@@ -3,4 +3,4 @@
  * Không sửa tay: chạy `node scripts/bump-version.mjs <YYYYMMDD_NNN>` để đồng bộ
  * hằng này với mọi `?v=` trong index.html và js/**.
  */
-export const BUILD = '20261126_314';
+export const BUILD = '20261126_315';

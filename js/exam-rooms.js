@@ -1,14 +1,14 @@
-﻿import { ensureXLSX, ensureMammoth } from './lazy-libs.js?v=20261126_314';
+﻿import { ensureXLSX, ensureMammoth } from './lazy-libs.js?v=20261126_315';
 /**
  * TIN HỌC HUB - EXAM ROOMS & ASSIGNMENT CONTROLLER
  * Quản lý giao đề thi theo khung giờ, trường học, lớp học, mật khẩu và chống gian lận cho Giáo viên & Admin
  */
 
-import { Storage } from './storage.js?v=20261126_314';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_314';
-import { escapeHtml, genId, shuffle } from './utils.js?v=20261126_314';
-import { loadGrade } from './core/grade-data.js?v=20261126_314';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_314';
+import { Storage } from './storage.js?v=20261126_315';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_315';
+import { escapeHtml, genId, shuffle } from './utils.js?v=20261126_315';
+import { loadGrade } from './core/grade-data.js?v=20261126_315';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_315';
 
 export const ExamRooms = {
   container: null,

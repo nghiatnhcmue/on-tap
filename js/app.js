@@ -3,26 +3,26 @@
  * Hệ thống Ôn tập & Thi thử Tin học THPT - Chuẩn GDPT 2018
  */
 
-import { Storage, CURRENT_BUILD } from './storage.js?v=20261126_314';
-import { Practice } from './practice.js?v=20261126_314';
-import { Exam } from './exam.js?v=20261126_314';
-import { Search } from './search.js?v=20261126_314';
-import { PrintManager } from './print.js?v=20261126_314';
-import { Auth } from './auth.js?v=20261126_314';
-import { Leaderboard } from './leaderboard.js?v=20261126_314';
-import { QuestionsManager } from './questions-manager.js?v=20261126_314';
-import { ExamRooms } from './exam-rooms.js?v=20261126_314';
-import { Proctor } from './proctor.js?v=20261126_314';
-import { Gradebook } from './gradebook.js?v=20261126_314';
-import { CloudSync } from './cloud-sync.js?v=20261126_314';
-import { fetchRawGrade, cleanGradeKey, loadManifest as loadManifestData } from './core/grade-data.js?v=20261126_314';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_314';
-import { getAdminManager, getInteractiveVideo, getLiveVideo, getArena, getRandomPicker } from './app/lazy-modules.js?v=20261126_314';
-import { AppHome } from './app/home.js?v=20261126_314';
-import { AppPracticeSetup } from './app/practice-setup.js?v=20261126_314';
-import { AppExamSetup } from './app/exam-setup.js?v=20261126_314';
-import { AppLibrary } from './app/library.js?v=20261126_314';
-import { AppAuthUi } from './app/auth-ui.js?v=20261126_314';
+import { Storage, CURRENT_BUILD } from './storage.js?v=20261126_315';
+import { Practice } from './practice.js?v=20261126_315';
+import { Exam } from './exam.js?v=20261126_315';
+import { Search } from './search.js?v=20261126_315';
+import { PrintManager } from './print.js?v=20261126_315';
+import { Auth } from './auth.js?v=20261126_315';
+import { Leaderboard } from './leaderboard.js?v=20261126_315';
+import { QuestionsManager } from './questions-manager.js?v=20261126_315';
+import { ExamRooms } from './exam-rooms.js?v=20261126_315';
+import { Proctor } from './proctor.js?v=20261126_315';
+import { Gradebook } from './gradebook.js?v=20261126_315';
+import { CloudSync } from './cloud-sync.js?v=20261126_315';
+import { fetchRawGrade, cleanGradeKey, loadManifest as loadManifestData } from './core/grade-data.js?v=20261126_315';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_315';
+import { getAdminManager, getInteractiveVideo, getLiveVideo, getArena, getRandomPicker } from './app/lazy-modules.js?v=20261126_315';
+import { AppHome } from './app/home.js?v=20261126_315';
+import { AppPracticeSetup } from './app/practice-setup.js?v=20261126_315';
+import { AppExamSetup } from './app/exam-setup.js?v=20261126_315';
+import { AppLibrary } from './app/library.js?v=20261126_315';
+import { AppAuthUi } from './app/auth-ui.js?v=20261126_315';
 
 if (typeof window !== 'undefined') {
   window.CURRENT_BUILD = CURRENT_BUILD;

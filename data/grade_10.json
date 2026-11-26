@@ -2606,12 +2606,12 @@
     "topic": "1: Máy tính và xã hội tri thức",
     "lesson": "Bài 4: Hệ nhị phân và số nguyên",
     "level": "2",
-    "question": "Số 19 trong hệ thập phân khi chuyển sang hệ nhị phân có kết quả là gì?",
+    "question": "Số nhị phân 10110 có giá trị trong hệ thập phân là bao nhiêu?",
     "options": [
-      "10011",
-      "10101",
-      "11001",
-      "10111"
+      "22",
+      "26",
+      "20",
+      "18"
     ],
     "answer": "A",
     "video": "TIN10-BAI4.mp4",
@@ -3926,7 +3926,7 @@
     "topic": "1: Máy tính và xã hội tri thức",
     "lesson": "Bài 5: Dữ liệu lôgic",
     "level": "4",
-    "question": "Phép toán nào lấy phủ định của phép toán AND? (NAND)",
+    "question": "Phép toán NAND (phủ định của phép AND) cho kết quả như thế nào?",
     "options": [
       "Trả về 0 khi và chỉ khi cả hai đầu vào là 1.",
       "Trả về 1 khi và chỉ khi cả hai đầu vào là 1.",
@@ -13089,8 +13089,8 @@
     "question": "Kí hiệu nào được sử dụng để thực hiện lệnh gán?",
     "options": [
       "Dấu hai chấm (:)",
-      "Dấu gạch ngang ()",
-      "Dấu mũi tên (>)",
+      "Dấu gạch ngang (-)",
+      "Dấu mũi tên (->)",
       "Dấu bằng (=)"
     ],
     "answer": "D",
@@ -13250,7 +13250,7 @@
     "options": [
       "my_variable",
       "if",
-      "myvariable",
+      "my-variable",
       "1st_variable"
     ],
     "answer": "A",
@@ -13551,7 +13551,7 @@
       "hoc_sinh_1",
       "hoc sinh 1",
       "1_hoc_sinh",
-      "hocsinh1"
+      "hoc-sinh-1"
     ],
     "answer": "A",
     "video": "TIN10-BAI17.mp4",
@@ -14386,7 +14386,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 18: Các lệnh vào ra đơn giản",
     "level": "3",
-    "question": "Nguyên nhân chính khiến câu lệnh ép kiểu int(\"3.14\") ném ra thông báo lỗi cú pháp là gì?",
+    "question": "Nguyên nhân chính khiến câu lệnh ép kiểu int(\"3.14\") gây ra lỗi ValueError là gì?",
     "options": [
       "Trình thông dịch không thể ép chuỗi biểu diễn số thập phân trực tiếp thành số nguyên.",
       "Số 3.14 là một hằng số toán học đặc biệt được bảo vệ bởi bộ nhớ máy tính.",
@@ -15769,9 +15769,9 @@
     "question": "Cú pháp range(m, n) (với m < n) sẽ tạo ra dãy số kết thúc tại giá trị nào?",
     "options": [
       "Giá trị n.",
-      "Giá trị n 1.",
+      "Giá trị n - 1.",
       "Giá trị n + 1.",
-      "Giá trị m 1."
+      "Giá trị m - 1."
     ],
     "answer": "B",
     "video": "TIN10-BAI20.mp4",
@@ -15791,7 +15791,7 @@
       "range(0, n)",
       "range(1, n)",
       "range(n, 0)",
-      "range(0, n 1)"
+      "range(0, n - 1)"
     ],
     "answer": "A",
     "video": "TIN10-BAI20.mp4",
@@ -16213,7 +16213,7 @@
       "Sinh ra 6 giá trị.",
       "Không sinh ra giá trị nào."
     ],
-    "answer": "A",
+    "answer": "D",
     "video": "TIN10-BAI20.mp4",
     "video_stop": null,
     "video_quiz": null,
@@ -16328,10 +16328,10 @@
     "level": "1",
     "question": "Từ khóa nào trong Python được sử dụng để bắt đầu một vòng lặp không xác định?",
     "options": [
-      "Từ khóa forin.",
+      "Từ khóa for-in.",
       "Từ khóa while.",
       "Từ khóa repeat.",
-      "Từ khóa loopdo."
+      "Từ khóa loop-do."
     ],
     "answer": "B",
     "video": "TIN10-BAI21.mp4",
@@ -16486,7 +16486,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 21: Lệnh lặp while",
     "level": "3",
-    "question": "Đoạn mã: \"n = 3; while n > 0: n = n 1\", vòng lặp sẽ thực hiện bao nhiêu lần?",
+    "question": "Đoạn mã: \"n = 3; while n > 0: n = n - 1\", vòng lặp sẽ thực hiện bao nhiêu lần?",
     "options": [
       "Thực hiện vòng lặp vô hạn.",
       "Thực hiện vòng lặp 2 lần.",
@@ -16686,7 +16686,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 21: Lệnh lặp while",
     "level": "3",
-    "question": "Đoạn mã: \"x = 10; while x > 5: x = x 2\". Giá trị cuối cùng của x khi vòng lặp kết thúc là?",
+    "question": "Đoạn mã: \"x = 10; while x > 5: x = x - 2\". Giá trị cuối cùng của x khi vòng lặp kết thúc là?",
     "options": [
       "x có giá trị là 4.",
       "x có giá trị là 5.",
@@ -16766,7 +16766,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 21: Lệnh lặp while",
     "level": "2",
-    "question": "Cho mã: \"while n > 0: print('*'); n = 1\". Để in ra 5 dấu sao, biến n cần khởi tạo bằng mấy?",
+    "question": "Cho mã: \"while n > 0: print('*'); n -= 1\". Để in ra 5 dấu sao, biến n cần khởi tạo bằng mấy?",
     "options": [
       "n phải khởi tạo bằng 5.",
       "n phải khởi tạo bằng 0.",
@@ -16866,7 +16866,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 21: Lệnh lặp while",
     "level": "2",
-    "question": "Cho đoạn mã: i = 5; while i >= 1: i = i 1. Khi vòng lặp kết thúc, điều kiện i >= 1 mang giá trị gì?",
+    "question": "Cho đoạn mã: i = 5; while i >= 1: i = i - 1. Khi vòng lặp kết thúc, điều kiện i >= 1 mang giá trị gì?",
     "options": [
       "Giá trị False.",
       "Giá trị True.",
@@ -17208,7 +17208,7 @@
     "level": "2",
     "question": "Một danh sách (List) trong Python có thể chứa tối đa bao nhiêu loại kiểu dữ liệu khác nhau?",
     "options": [
-      "==",
+      "Tối đa ba kiểu dữ liệu.",
       "Chỉ được phép chứa một kiểu dữ liệu.",
       "Chỉ được phép chứa hai kiểu dữ liệu.",
       "Không giới hạn số lượng kiểu dữ liệu."
@@ -17866,7 +17866,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 22: Kiểu dữ liệu danh sách",
     "level": "2",
-    "question": "Trong Python, chỉ số (index) của danh sách có thể mang giá trị âm. Vậy A[1] mang ý nghĩa gì?",
+    "question": "Trong Python, chỉ số (index) của danh sách có thể mang giá trị âm. Vậy A[-1] mang ý nghĩa gì?",
     "options": [
       "Truy cập đến phần tử cuối cùng của danh sách.",
       "Truy cập đến phần tử đầu tiên của danh sách.",
@@ -18089,7 +18089,7 @@
     "question": "Để biểu diễn ý nghĩa \"Giá trị x không nằm trong danh sách A\", ta dùng biểu thức nào?",
     "options": [
       "x not in A.",
-      "not x in A.",
+      "x !in A.",
       "x in not A.",
       "x in A == False."
     ],
@@ -18948,10 +18948,10 @@
     "level": "1",
     "question": "Lệnh lặp nào thường được sử dụng để duyệt qua các kí tự trong xâu?",
     "options": [
-      "Lệnh lặp repeatuntil.",
-      "Lệnh lặp switchcase.",
+      "Lệnh lặp repeat-until.",
+      "Lệnh lặp switch-case.",
       "Lệnh lặp for.",
-      "Lệnh lặp dowhile."
+      "Lệnh lặp do-while."
     ],
     "answer": "C",
     "video": "TIN10-BAI24.mp4",
@@ -19290,7 +19290,7 @@
     "options": [
       "Phép cộng: s1 + s2",
       "Phép nhân: s1 * s2",
-      "Phép trừ: s1 s2",
+      "Phép trừ: s1 - s2",
       "Phép và: s1 & s2"
     ],
     "answer": "A",
@@ -19326,7 +19326,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 24: Xâu kí tự",
     "level": "3",
-    "question": "Nếu biến xâu s đang lưu trữ chữ \"Vietnam\", thì kí tự tại vị trí s[len(s)1] là chữ gì?",
+    "question": "Nếu biến xâu s đang lưu trữ chữ \"Vietnam\", thì kí tự tại vị trí s[len(s) - 1] là chữ gì?",
     "options": [
       "Đó là kí tự 'm'.",
       "Đó là kí tự 'V'.",
@@ -19426,7 +19426,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 24: Xâu kí tự",
     "level": "2",
-    "question": "Trong ngôn ngữ Python, chỉ số âm 2 được hệ thống dùng để đại diện cho vị trí kí tự nào?",
+    "question": "Trong ngôn ngữ Python, chỉ số âm -2 được hệ thống dùng để đại diện cho vị trí kí tự nào?",
     "options": [
       "Kí tự thứ hai tính từ phía cuối ngược lên.",
       "Kí tự thứ hai tính từ phía đầu đếm xuống.",
@@ -19608,8 +19608,8 @@
     "level": "2",
     "question": "Nếu xâu con không tồn tại trong xâu mẹ, lệnh find() sẽ trả về giá trị nào?",
     "options": [
-      "Báo lỗi cú pháp",
-      "True",
+      "Báo lỗi ValueError",
+      "-1",
       "0",
       "False"
     ],
@@ -19628,12 +19628,12 @@
     "level": "2",
     "question": "Trong xâu \"hello\", vị trí xuất hiện đầu tiên của kí tự \"e\" là bao nhiêu?",
     "options": [
-      "True",
+      "-1",
       "0",
       "1",
       "2"
     ],
-    "answer": "A",
+    "answer": "C",
     "video": "TIN10-BAI25.mp4",
     "video_stop": 183,
     "video_quiz": "1",
@@ -19708,7 +19708,7 @@
     "level": "3",
     "question": "Nếu tham số start truyền vào lớn hơn độ dài của xâu, lệnh find() sẽ xử lý như thế nào?",
     "options": [
-      "Trả về giá trị 1",
+      "Trả về giá trị -1",
       "Trả về độ dài của xâu",
       "Trả về giá trị 0",
       "Hệ thống sẽ báo lỗi"
@@ -20346,7 +20346,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 26: Hàm trong Python",
     "level": "3",
-    "question": "Hình ảnh minh họa việc gom các khối mã phức tạp thành một biểu tượng đơn giản đại diện cho khái niệm nào?",
+    "question": "Việc gom một nhóm câu lệnh thành một khối có tên riêng để gọi lại nhiều lần là ý tưởng của khái niệm nào?",
     "options": [
       "Khái niệm vòng lặp vô hạn mất kiểm soát.",
       "Khái niệm Hàm (Function) trong lập trình.",
@@ -20468,7 +20468,7 @@
     "level": "1",
     "question": "Trong ngôn ngữ Python, hàm \"len()\" được xếp vào nhóm các hàm nào?",
     "options": [
-      "Các hàm đã được thiết kế sẵn (Builtin).",
+      "Các hàm đã được thiết kế sẵn (Built-in).",
       "Các hàm ẩn danh (Lambda function).",
       "Các hàm do người dùng tự thiết lập.",
       "Các hàm toán học tính toán phức tạp."
@@ -22249,7 +22249,7 @@
     "question": "Thông báo \"NameError: name 'x' is not defined\" xuất hiện khi nào?",
     "options": [
       "Khi cố gắng in hoặc tính toán với một biến cục bộ 'x' ở bên ngoài hàm.",
-      "Khi gọi một hàm có tên là 'x' nhưng quên chưa định nghĩa hàm đó.",
+      "Khi gọi một hàm với số lượng tham số nhiều hơn số tham số đã khai báo.",
       "Khi biến 'x' được gán giá trị bằng chữ nhưng lại đem đi cộng với số.",
       "Khi chia một số nguyên bất kỳ cho biến 'x' đang có giá trị bằng 0."
     ],
@@ -23470,7 +23470,7 @@
     "options": [
       "int(\"123\")",
       "int(\"abc\")",
-      "36800",
+      "int(\"1.5\")",
       "int([1, 2])"
     ],
     "answer": "A",
@@ -23766,7 +23766,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 30: Kiểm thử và gỡ lỗi chương trình",
     "level": "2",
-    "question": "Lợi ích lớn nhất của tính năng chạy chương trình từng bước (stepbystep) là gì?",
+    "question": "Lợi ích lớn nhất của tính năng chạy chương trình từng bước (step-by-step) là gì?",
     "options": [
       "Quan sát chi tiết sự thay đổi của luồng điều khiển và dữ liệu.",
       "Định dạng lại mã nguồn cho đẹp mắt và dễ đọc hơn rất nhiều.",
@@ -23848,7 +23848,7 @@
     "level": "2",
     "question": "Đối với bài toán tính UCLN của hai số nguyên dương a và b, bộ test nào là bất hợp lệ?",
     "options": [
-      "Kiểm tra với a = 5, b = 10.",
+      "Kiểm tra với a = -5, b = 10.",
       "Kiểm tra với a = 20, b = 20.",
       "Kiểm tra với a = 15, b = 25.",
       "Kiểm tra với a = 1, b = 100."
@@ -24469,7 +24469,7 @@
     "question": "Trong mã nguồn phân tích số nguyên tố, người ta thường dùng loại vòng lặp nào để chia liên tiếp?",
     "options": [
       "Vòng lặp for.",
-      "Vòng lặp dowhile.",
+      "Vòng lặp do-while.",
       "Vòng lặp switch.",
       "Vòng lặp while."
     ],
@@ -24606,7 +24606,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 31: Thực hành Python",
     "level": "1",
-    "question": "Hình ảnh chiếc kính lúp trong phần \"Kỹ năng gỡ lỗi\" thường mang ý nghĩa ẩn dụ cho hành động gì?",
+    "question": "Trong gỡ lỗi chương trình, biểu tượng chiếc kính lúp thường mang ý nghĩa ẩn dụ cho hành động gì?",
     "options": [
       "Phóng to văn bản trên màn hình.",
       "Tìm kiếm và soi xét chi tiết lỗi.",
@@ -24668,10 +24668,10 @@
     "level": "2",
     "question": "Theo sơ đồ logic, phương trình được coi là phương trình bậc nhất khi nào?",
     "options": [
-      "Khi cả a,b,c đều khác 0.",
-      "Khi a=0 và b=0.",
-      "Khi a=0 và b=0.",
-      "Khi a=0, b=0, c=0."
+      "Khi cả a, b, c đều khác 0.",
+      "Khi a ≠ 0 và b = 0.",
+      "Khi a = 0 và b ≠ 0.",
+      "Khi a = 0, b = 0, c ≠ 0."
     ],
     "answer": "C",
     "video": "TIN10-BAI31.mp4",
@@ -24766,14 +24766,14 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 31: Thực hành Python",
     "level": "2",
-    "question": "Nếu phương trình ax² + bx + c = 0 có a=0,b=0,c=0, chương trình cần đưa ra kết luận gì?",
+    "question": "Nếu phương trình ax² + bx + c = 0 có a = 0, b = 0, c ≠ 0, chương trình cần đưa ra kết luận gì?",
     "options": [
       "Phương trình vô nghiệm.",
       "Phương trình vô số nghiệm.",
       "Có một nghiệm là −c/a.",
       "Có một nghiệm là −c/b."
     ],
-    "answer": "B",
+    "answer": "A",
     "video": "TIN10-BAI31.mp4",
     "video_stop": null,
     "video_quiz": null,
@@ -24848,10 +24848,10 @@
     "level": "3",
     "question": "Để tính Δ cho phương trình bậc hai, ta có thể viết biểu thức bằng Python như thế nào?",
     "options": [
-      "b**2 4*a*c",
-      "b^2 4*a*c",
-      "b*2 4ac",
-      "b(2) 4*a*c"
+      "b**2 - 4*a*c",
+      "b^2 - 4*a*c",
+      "b*2 - 4ac",
+      "b(2) - 4*a*c"
     ],
     "answer": "A",
     "video": "TIN10-BAI31.mp4",
@@ -24866,7 +24866,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 31: Thực hành Python",
     "level": "3",
-    "question": "Nếu a=0 và Δ=0, nghiệm kép của phương trình bậc hai được tính bằng công thức nào?",
+    "question": "Nếu a ≠ 0 và Δ = 0, nghiệm kép của phương trình bậc hai được tính bằng công thức nào?",
     "options": [
       "−b/(2∗a)",
       "−c/(2∗a)",
@@ -24886,12 +24886,12 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 31: Thực hành Python",
     "level": "3",
-    "question": "Nếu Δ>0, công thức nghiệm x1​ trong Python (với math.sqrt) được viết đúng chuẩn là gì?",
+    "question": "Nếu Δ > 0, công thức nghiệm x1 trong Python (với math.sqrt) được viết đúng chuẩn là gì?",
     "options": [
-      "(b + math.sqrt(delta)) / (2*a)",
-      "(b sqrt(delta)) / 2a",
-      "(b + math.sqrt) / (2*a)",
-      "(b + delta) / 2*a"
+      "(-b + math.sqrt(delta)) / (2*a)",
+      "(-b - sqrt(delta)) / 2a",
+      "(-b + math.sqrt) / (2*a)",
+      "(-b + delta) / 2*a"
     ],
     "answer": "A",
     "video": "TIN10-BAI31.mp4",
@@ -25348,7 +25348,7 @@
     "level": "1",
     "question": "Công thức tính trọng lượng P khi biết khối lượng m và gia tốc trọng trường g là gì?",
     "options": [
-      "P = m g",
+      "P = m - g",
       "P = m + g",
       "P = m * g",
       "P = m / g"
@@ -25370,7 +25370,7 @@
     "options": [
       "*",
       "x",
-      ".",
+      "·",
       "^"
     ],
     "answer": "A",
@@ -25388,10 +25388,10 @@
     "level": "1",
     "question": "Gia tốc trọng trường g trên Trái Đất thường được lấy giá trị xấp xỉ bằng bao nhiêu?",
     "options": [
-      "10.5 m/s2",
-      "9.0 m/s2",
-      "8.9 m/s2",
-      "9.8 m/s2"
+      "10.5 m/s²",
+      "9.0 m/s²",
+      "8.9 m/s²",
+      "9.8 m/s²"
     ],
     "answer": "D",
     "video": "TIN10-BAI32.mp4",
@@ -25948,9 +25948,9 @@
     "level": "2",
     "question": "Phép toán lôgic not (5 > 3) trả về giá trị gì?",
     "options": [
+      "False",
+      "True",
       "0",
-      "1",
-      "2",
       "Báo lỗi cú pháp"
     ],
     "answer": "A",

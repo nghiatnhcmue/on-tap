@@ -2,7 +2,7 @@
  * js/storage/classroom.js — phần `ClassroomStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261126_314';
+import { STORAGE_KEYS } from './constants.js?v=20261126_315';
 
 export const ClassroomStore = {
   // --- QUẢN LÝ DANH SÁCH LỚP HỌC CHO BỘ RANDOM GỌI TÊN ---

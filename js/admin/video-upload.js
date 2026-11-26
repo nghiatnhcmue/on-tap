@@ -2,9 +2,9 @@
  * js/admin/video-upload.js — phần `AdminVideoUpload` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { getIdToken, apiJson } from '../api.js?v=20261126_314';
-import { Storage } from '../storage.js?v=20261126_314';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261126_314';
+import { getIdToken, apiJson } from '../api.js?v=20261126_315';
+import { Storage } from '../storage.js?v=20261126_315';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261126_315';
 
 export const AdminVideoUpload = {
   /** Lấy danh sách video trong kho R2 và đánh dấu vào remoteVideoFiles (tên viết thường). */

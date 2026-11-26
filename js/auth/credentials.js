@@ -2,11 +2,11 @@
  * js/auth/credentials.js — phần `AuthCredentials` của Auth (ghép tại js/auth.js).
  * Phương thức dùng `this` = Auth, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261126_314';
-import { CloudSync } from '../cloud-sync.js?v=20261126_314';
-import { getAvatarDataUrl } from '../avatars.js?v=20261126_314';
-import { normalizeRole } from '../core/roles.js?v=20261126_314';
-import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261126_314';
+import { Storage } from '../storage.js?v=20261126_315';
+import { CloudSync } from '../cloud-sync.js?v=20261126_315';
+import { getAvatarDataUrl } from '../avatars.js?v=20261126_315';
+import { normalizeRole } from '../core/roles.js?v=20261126_315';
+import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261126_315';
 
 export const AuthCredentials = {
   loginOrRegisterWithGoogleInfo({ email, fullName, picture = '', sub = '' }) {

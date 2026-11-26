@@ -3,13 +3,13 @@
  * Hỗ trợ đề chuẩn Bộ GD&ĐT 2025, kiểm tra định kỳ 15p, 45p và tùy biến đề thi
  */
 
-import { Storage } from './storage.js?v=20261126_314';
-import { Auth } from './auth.js?v=20261126_314';
-import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261126_314';
-import { Proctor } from './proctor.js?v=20261126_314';
-import { apiJson } from './api.js?v=20261126_314';
-import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer } from './core/question.js?v=20261126_314';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_314';
+import { Storage } from './storage.js?v=20261126_315';
+import { Auth } from './auth.js?v=20261126_315';
+import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261126_315';
+import { Proctor } from './proctor.js?v=20261126_315';
+import { apiJson } from './api.js?v=20261126_315';
+import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer } from './core/question.js?v=20261126_315';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_315';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };

@@ -2,10 +2,10 @@
  * js/admin/render.js — phần `AdminRender` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261126_314';
-import { Auth } from '../auth.js?v=20261126_314';
-import { escapeHtml } from '../utils.js?v=20261126_314';
-import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261126_314';
+import { Storage } from '../storage.js?v=20261126_315';
+import { Auth } from '../auth.js?v=20261126_315';
+import { escapeHtml } from '../utils.js?v=20261126_315';
+import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261126_315';
 
 export const AdminRender = {
   render() {
