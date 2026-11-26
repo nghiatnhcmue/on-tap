@@ -2,10 +2,10 @@
  * js/admin/render.js — phần `AdminRender` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261126_311';
-import { Auth } from '../auth.js?v=20261126_311';
-import { escapeHtml } from '../utils.js?v=20261126_311';
-import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261126_311';
+import { Storage } from '../storage.js?v=20261126_312';
+import { Auth } from '../auth.js?v=20261126_312';
+import { escapeHtml } from '../utils.js?v=20261126_312';
+import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261126_312';
 
 export const AdminRender = {
   render() {
@@ -65,7 +65,7 @@ export const AdminRender = {
     const uploadedRecord = videoConfig.uploadedVideos || {};
     let uploadedCount = 0;
     manifestVideos.forEach(v => {
-      const isUp = !!uploadedRecord[v.video] || this.remoteArchiveFiles.has(v.video.toLowerCase());
+      const isUp = !!uploadedRecord[v.video] || this.remoteVideoFiles.has(v.video.toLowerCase());
       if (isUp) uploadedCount++;
     });
 
@@ -82,7 +82,7 @@ export const AdminRender = {
               Bảng Điều Khiển Quản Trị Viên (Admin)
             </h2>
             <p class="text-xs sm:text-sm text-slate-400 mt-1">
-              Toàn quyền cấu hình máy chủ, đồng bộ đám mây, tải lên video Archive.org, giám sát thi và bảo trì dữ liệu.
+              Toàn quyền cấu hình máy chủ, đồng bộ đám mây, quản lý kho video bài giảng (Cloudflare R2), giám sát thi và bảo trì dữ liệu.
             </p>
           </div>
 
@@ -1210,18 +1210,18 @@ export const AdminRender = {
           </form>
         </div>
 
-        <!-- 3. QUẢN LÝ & TẢI LÊN VIDEO BÀI GIẢNG ARCHIVE.ORG S3 (CHỈ DÀNH CHO ADMIN) -->
+        <!-- 3. KHO VIDEO BÀI GIẢNG CLOUDFLARE R2 (CHỈ DÀNH CHO ADMIN) -->
         <div id="admin-archive-uploader-card" class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-6">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-700 pb-4">
             <div>
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-bold uppercase tracking-wider mb-1">
-                <i class="fa-solid fa-film"></i> Lưu Trữ Video Miễn Phí Vĩnh Viễn
+                <i class="fa-solid fa-film"></i> Kho Video Bài Giảng
               </div>
               <h3 class="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                <i class="fa-solid fa-cloud-arrow-up text-rose-600"></i> Trình Tải Video Lên Archive.org (Archive.org S3 Uploader)
+                <i class="fa-solid fa-cloud-arrow-up text-rose-600"></i> Kho Video Bài Giảng (Cloudflare R2)
               </h3>
               <p class="text-xs text-slate-400 mt-0.5">
-                Tải trực tiếp 93 video bài giảng MP4 (Khối 10, 11, 12) lên Archive.org ngay trong trình duyệt. Không tốn phí, không giới hạn băng thông.
+                Video được lưu trên Cloudflare R2 (bucket <b>video-on-tap</b>) và phát cho học sinh qua máy chủ của web tại <code>/media/</code>, hỗ trợ tua nhanh. Có thể tải video (tối đa 100 MB/tệp) ngay tại đây.
               </p>
             </div>
             
@@ -1232,54 +1232,43 @@ export const AdminRender = {
             </div>
           </div>
 
-          <!-- A. Form Cấu hình Archive.org S3 Keys -->
-          <form id="form-archive-config" class="space-y-4 p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700">
+          <!-- A. Cấu hình kho video R2 -->
+          <form id="form-media-config" class="space-y-4 p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <h4 class="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                <i class="fa-solid fa-cloud-arrow-up text-indigo-500"></i> Cấu Hình Lưu Trữ Video Archive.org
+                <i class="fa-solid fa-cloud-arrow-up text-indigo-500"></i> Cấu Hình Kho Video
               </h4>
             </div>
 
-            <!-- Huy hiệu bảo mật: S3 Keys quản lý trên Cloudflare Worker -->
             <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center gap-3">
               <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-lg flex-shrink-0">
                 <i class="fa-solid fa-shield-check"></i>
               </div>
               <div class="flex-1">
-                <div class="font-bold text-xs text-emerald-900 dark:text-emerald-200">Khóa S3 Archive.org được bảo vệ trên Cloudflare Worker Secrets</div>
+                <div class="font-bold text-xs text-emerald-900 dark:text-emerald-200">Không có khóa bí mật nào ở trình duyệt</div>
                 <div class="text-[11px] text-emerald-700 dark:text-emerald-400 mt-0.5 leading-relaxed">
-                  Khóa bí mật S3 không còn lưu ở trình duyệt máy khách hay Realtime Database. Mọi hoạt động tải video đều được chuyển tiếp bảo mật qua Cloudflare Worker với quyền Giáo viên / Quản trị viên.
+                  Worker truy cập bucket R2 qua binding <code>VIDEO_BUCKET</code> (khai báo trong <code>wrangler.jsonc</code>). Chỉ Giáo viên/Quản trị viên đã đăng nhập mới tải lên hoặc xem danh sách được; học sinh chỉ phát video.
                 </div>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Item Identifier (Tên Bucket lưu trữ)
-                </label>
-                <input type="text" id="archive-cfg-identifier" value="${escapeHtml(videoConfig.archiveIdentifier || 'tinhoc-hub-thpt')}" placeholder="tinhoc-hub-thpt" class="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500" />
-                <span class="text-[10px] text-slate-400">Tên định danh gói lưu trữ trên Archive.org (chỉ viết chữ thường, số và dấu gạch nối).</span>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Direct Stream Base URL (Link phát video cho học sinh - Direct CORS)
-                </label>
-                <input type="url" id="archive-cfg-base-url" value="${escapeHtml(Storage.getVideoBaseUrl())}" placeholder="https://archive.org/cors/tinhoc-hub-thpt/" class="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500" />
-                <span class="text-[10px] text-slate-400">Học sinh bấm phát video sẽ gọi trực tiếp từ địa chỉ này (dùng /cors/ để chống chặn đường truyền tại VN). Tự động đồng bộ tới mọi máy qua Cloud.</span>
-              </div>
+            <div>
+              <label for="media-cfg-base-url" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                Đường dẫn gốc phát video (Base URL)
+              </label>
+              <input type="text" id="media-cfg-base-url" value="${escapeHtml(Storage.getVideoBaseUrl())}" placeholder="/media/" class="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500" />
+              <span class="text-[10px] text-slate-400">Mặc định <code>/media/</code> (phát qua Worker). Nếu đã gắn tên miền riêng cho bucket, nhập dạng <code>https://media.ten-mien.vn/</code>. Tự động đồng bộ tới mọi máy.</span>
             </div>
 
             <div class="flex items-center gap-3 pt-2 flex-wrap">
-              <button type="submit" id="btn-save-archive-s3" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-md shadow-blue-500/20 flex items-center gap-2">
+              <button type="submit" id="btn-save-media-config" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-md shadow-blue-500/20 flex items-center gap-2">
                 <i class="fa-solid fa-floppy-disk"></i> Lưu Cấu Hình Video Lên Cloud
               </button>
-              <button type="button" id="btn-test-archive-s3" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition shadow-md shadow-amber-500/20 flex items-center gap-2">
-                <i class="fa-solid fa-key"></i> Kiểm Tra Kết Nối S3 Worker
+              <button type="button" id="btn-test-media-store" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition shadow-md shadow-amber-500/20 flex items-center gap-2">
+                <i class="fa-solid fa-plug-circle-check"></i> Kiểm Tra Kết Nối Kho R2
               </button>
-              <button type="button" id="btn-archive-check-remote" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-md shadow-emerald-500/20 flex items-center gap-2">
-                <i class="fa-solid fa-magnifying-glass"></i> Quét File Đã Có Trên Archive.org
+              <button type="button" id="btn-media-check-remote" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-md shadow-emerald-500/20 flex items-center gap-2">
+                <i class="fa-solid fa-magnifying-glass"></i> Quét Video Đã Có Trong Kho
               </button>
             </div>
           </form>

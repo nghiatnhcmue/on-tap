@@ -10,16 +10,17 @@
  * - Tổng kết buổi học: Bục vinh danh Podium Top 1-2-3, lưu vào Sổ điểm lớp (Gradebook) và xuất Excel BOM tiếng Việt.
  */
 
-import { getDbBaseUrl, dbRestUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261126_311';
-import { Storage } from './storage.js?v=20261126_311';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_311';
-import { escapeHtml, genId, formatMMSS } from './utils.js?v=20261126_311';
-import { Proctor } from './proctor.js?v=20261126_311';
-import { Gradebook } from './gradebook.js?v=20261126_311';
-import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261126_311';
-import { loadGrade, loadManifest } from './core/grade-data.js?v=20261126_311';
-import { showToast } from './ui/toast.js?v=20261126_311';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261126_311';
+import { getDbBaseUrl, dbRestUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261126_312';
+import { Storage } from './storage.js?v=20261126_312';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_312';
+import { escapeHtml, genId, formatMMSS } from './utils.js?v=20261126_312';
+import { Proctor } from './proctor.js?v=20261126_312';
+import { Gradebook } from './gradebook.js?v=20261126_312';
+import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261126_312';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261126_312';
+import { showToast } from './ui/toast.js?v=20261126_312';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261126_312';
+import { resolveVideoUrl } from './core/video-url.js?v=20261126_312';
 
 export const LiveVideo = {
   manifest: null,
@@ -3831,24 +3832,7 @@ export const LiveVideo = {
 
       video.onerror = () => {
         console.warn('Live Master Video load error for:', video.src);
-        const restoreTime = this.savedPlaybackTime || 0;
-        if (video.src && (video.src.includes('archive.org/download/') || video.src.includes('.us.archive.org/'))) {
-          const corsUrl = `https://archive.org/cors/tinhoc-hub-thpt/${room.videoFileName}`;
-          if (video.src !== corsUrl) {
-            video.src = corsUrl;
-            video.load();
-            if (restoreTime > 0) {
-              const onRestore = () => {
-                try { video.currentTime = restoreTime; } catch (e) {}
-                if (this.remoteState?.state === 'playing') {
-                  video.play().catch(() => {});
-                }
-              };
-              video.addEventListener('loadedmetadata', onRestore, { once: true });
-              video.addEventListener('canplay', onRestore, { once: true });
-            }
-          }
-        }
+        this.showToast('Không tải được video bài giảng từ kho. Thầy/Cô kiểm tra kết nối mạng hoặc tải lại trang.', 'error');
       };
     }
 
@@ -4991,17 +4975,6 @@ export const LiveVideo = {
       video.onerror = () => {
         if (!video.src || video.src === window.location.href || !video.getAttribute('src')) return;
         console.warn('Live Student Video load error for:', video.src);
-        if (video.src && (video.src.includes('archive.org/download/') || video.src.includes('.us.archive.org/')) && !video._hasFallbackRetried) {
-          video._hasFallbackRetried = true;
-          const corsUrl = `https://archive.org/cors/tinhoc-hub-thpt/${room.videoFileName}`;
-          if (video.src !== corsUrl) {
-            console.log('Chuyển Student sang nguồn Archive CORS trực tiếp:', corsUrl);
-            video.src = corsUrl;
-            video.load();
-            video.play().catch(() => {});
-            return;
-          }
-        }
         // Fallback sang màn hình máy chiếu lớp học để học sinh không bị kẹt màn hình đen
         const projView = document.getElementById('student-projector-companion-view');
         if (projView) {
@@ -5092,40 +5065,12 @@ export const LiveVideo = {
   },
 
   resolveVideoStreamingUrl(fileName) {
-    if (!fileName) return '';
-    const vTrim = String(fileName).trim();
-    if (vTrim.startsWith('http://') || vTrim.startsWith('https://') || vTrim.startsWith('blob:') || vTrim.startsWith('data:')) {
-      if (vTrim.includes('archive.org/download/')) {
-        return vTrim;
-      }
-      return vTrim;
-    }
-
-    if (window.InteractiveVideo && window.InteractiveVideo.localVideoMap) {
-      const entry = window.InteractiveVideo.localVideoMap[vTrim] || window.InteractiveVideo.localVideoMap[vTrim.toLowerCase()];
-      if (entry) {
-        return typeof entry === 'string' ? entry : (entry.url || '');
-      }
-    }
-
-    if (typeof Storage !== 'undefined' && typeof Storage.getCustomVideoUrl === 'function') {
-      const customUrl = Storage.getCustomVideoUrl(vTrim);
-      if (customUrl) {
-        if (customUrl.includes('archive.org/download/')) {
-          return customUrl;
-        }
-        return customUrl;
-      }
-    }
-
-    let baseUrl = 'https://archive.org/download/tinhoc-hub-thpt/';
-    if (typeof Storage !== 'undefined' && typeof Storage.getVideoBaseUrl === 'function') {
-      baseUrl = Storage.getVideoBaseUrl();
-      if (baseUrl && baseUrl.includes('archive.org/download/')) {
-        
-      }
-    }
-    return `${baseUrl}${vTrim}`;
+    const name = String(fileName || '').trim();
+    return resolveVideoUrl(name, {
+      localVideoMap: window.InteractiveVideo?.localVideoMap || null,
+      customUrl: name ? Storage.getCustomVideoUrl(name) : '',
+      baseUrl: Storage.getVideoBaseUrl()
+    });
   },
 
   formatTime(seconds) {

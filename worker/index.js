@@ -6,9 +6,10 @@
  * - /api/auth/verify: Xác minh Firebase ID Token phía server
  * - /api/exam/submit: Chấm điểm server-authoritative độc lập
  * - /api/exam/:roomId/answers: Trả đáp án sau khi nộp bài
- * - /api/archive/status: Kiểm tra cấu hình S3 Archive.org
- * - /api/archive/files: Lấy danh sách video trên Archive.org
- * - /api/archive/upload/:filename: Tải video lên Archive.org S3 bằng secret máy chủ
+ * - /api/media/status: Kiểm tra kho video R2 (GV/Admin)
+ * - /api/media/files: Danh sách video trong kho R2 (GV/Admin)
+ * - /api/media/upload/:filename: Tải video lên kho R2 (GV/Admin)
+ * - /media/:filename: Phát video từ R2 (công khai, hỗ trợ Range/tua)
  * - /api/*: Các endpoint API nghiệp vụ được bảo vệ
  * - Các request còn lại: Chuyển giao phục vụ Static Assets (HTML, CSS, JS, JSON)
  */
@@ -17,11 +18,12 @@ import { verifyFirebaseIdToken } from './auth.js';
 import { gradeSubmission } from './grading.js';
 import { answerStore } from './data/answer_store.js';
 import {
-  isArchiveConfigured,
-  getArchiveIdentifier,
-  uploadVideoToArchive,
-  getArchiveRemoteFiles
-} from './archive.js';
+  isMediaConfigured,
+  getBucketName,
+  serveMedia,
+  listMedia,
+  uploadMedia
+} from './media.js';
 
 // Tiêu đề CORS chuẩn cho các phản hồi API
 const CORS_HEADERS = {
@@ -75,6 +77,33 @@ async function checkTeacherOrAdminRole(uid, token, dbUrl) {
   return false;
 }
 
+/**
+ * Xác thực Bearer token + vai trò Giáo viên/Admin.
+ * Trả về { authUser } nếu hợp lệ, hoặc { response } (401/403) để trả ngay cho client.
+ */
+async function requireTeacherOrAdmin(request, projectId, dbUrl, actionLabel) {
+  const token = extractBearerToken(request);
+  if (!token) {
+    return {
+      response: jsonResponse({
+        error: 'Unauthorized',
+        message: 'Yêu cầu không kèm Bearer ID Token trong Authorization header.'
+      }, 401)
+    };
+  }
+  const authUser = await verifyFirebaseIdToken(token, projectId);
+  const ok = await checkTeacherOrAdminRole(authUser.uid, token, dbUrl);
+  if (!ok) {
+    return {
+      response: jsonResponse({
+        error: 'Forbidden',
+        message: `Chỉ Giáo viên và Quản trị viên mới được phép ${actionLabel}.`
+      }, 403)
+    };
+  }
+  return { authUser };
+}
+
 export default {
   /**
    * Main fetch handler của Cloudflare Worker
@@ -95,7 +124,12 @@ export default {
       return this.handleApiRequest(request, env, ctx, url);
     }
 
-    // 3. Phục vụ tài nguyên tĩnh qua Static Assets binding
+    // 3. Phát video bài giảng từ kho R2 (cùng origin, hỗ trợ Range để tua)
+    if (url.pathname.startsWith('/media/')) {
+      return serveMedia(request, env, url.pathname.slice('/media/'.length));
+    }
+
+    // 4. Phục vụ tài nguyên tĩnh qua Static Assets binding
     if (env.ASSETS && typeof env.ASSETS.fetch === 'function') {
       const assetRes = await env.ASSETS.fetch(request);
       // Chống cache cho trang chủ index.html để đảm bảo người dùng luôn nhận bản cập nhật mới nhất
@@ -384,113 +418,68 @@ export default {
       }
 
       // -----------------------------------------------------------------------
-      // ENDPOINT 5: GET /api/archive/status (Kiểm tra cấu hình S3 Archive.org)
+      // ENDPOINT 5: GET /api/media/status (Kiểm tra kho video R2)
       // -----------------------------------------------------------------------
-      if (path === '/api/archive/status') {
+      if (path === '/api/media/status') {
         if (method !== 'GET') {
           return jsonResponse({ error: 'Method Not Allowed' }, 405);
         }
-
-        const token = extractBearerToken(request);
-        if (!token) {
-          return jsonResponse({
-            error: 'Unauthorized',
-            message: 'Yêu cầu không kèm Bearer ID Token trong Authorization header.'
-          }, 401);
-        }
-
-        const authUser = await verifyFirebaseIdToken(token, projectId);
-        const isTeacherOrAdmin = await checkTeacherOrAdminRole(authUser.uid, token, dbUrl);
-        if (!isTeacherOrAdmin) {
-          return jsonResponse({
-            error: 'Forbidden',
-            message: 'Chỉ Giáo viên và Quản trị viên mới được phép truy cập trạng thái S3.'
-          }, 403);
-        }
+        const auth = await requireTeacherOrAdmin(request, projectId, dbUrl, 'xem trạng thái kho video');
+        if (auth.response) return auth.response;
 
         return jsonResponse({
           success: true,
-          configured: isArchiveConfigured(env),
-          identifier: getArchiveIdentifier(env),
+          configured: isMediaConfigured(env),
+          bucket: getBucketName(env),
           checkedAt: new Date().toISOString()
         });
       }
 
       // -----------------------------------------------------------------------
-      // ENDPOINT 6: GET /api/archive/files (Quét danh sách file trên Archive.org)
+      // ENDPOINT 6: GET /api/media/files (Danh sách video trong kho R2)
       // -----------------------------------------------------------------------
-      if (path === '/api/archive/files') {
+      if (path === '/api/media/files') {
         if (method !== 'GET') {
           return jsonResponse({ error: 'Method Not Allowed' }, 405);
         }
-
-        const token = extractBearerToken(request);
-        if (!token) {
-          return jsonResponse({
-            error: 'Unauthorized',
-            message: 'Yêu cầu không kèm Bearer ID Token trong Authorization header.'
-          }, 401);
+        const auth = await requireTeacherOrAdmin(request, projectId, dbUrl, 'xem danh sách video');
+        if (auth.response) return auth.response;
+        if (!isMediaConfigured(env)) {
+          return jsonResponse({ error: 'Service Unavailable', message: 'Kho video R2 chưa được gắn vào Worker (thiếu binding VIDEO_BUCKET).' }, 503);
         }
-
-        const authUser = await verifyFirebaseIdToken(token, projectId);
-        const isTeacherOrAdmin = await checkTeacherOrAdminRole(authUser.uid, token, dbUrl);
-        if (!isTeacherOrAdmin) {
-          return jsonResponse({
-            error: 'Forbidden',
-            message: 'Chỉ Giáo viên và Quản trị viên mới được phép xem danh sách tệp.'
-          }, 403);
-        }
-
-        const fileResult = await getArchiveRemoteFiles(env);
-        return jsonResponse(fileResult, 200);
+        return jsonResponse(await listMedia(env), 200);
       }
 
       // -----------------------------------------------------------------------
-      // ENDPOINT 7: PUT /api/archive/upload/:filename (Tải video lên Archive.org S3)
+      // ENDPOINT 7: PUT /api/media/upload/:filename (Tải video lên kho R2)
       // -----------------------------------------------------------------------
-      const uploadMatch = path.match(/^\/api\/archive\/upload\/(.+)$/);
-      if (uploadMatch || path === '/api/archive/upload') {
+      const uploadMatch = path.match(/^\/api\/media\/upload\/(.+)$/);
+      if (uploadMatch) {
         if (method !== 'PUT' && method !== 'POST') {
           return jsonResponse({ error: 'Method Not Allowed' }, 405);
         }
-
-        const filename = uploadMatch
-          ? decodeURIComponent(uploadMatch[1])
-          : (url.searchParams.get('filename') || request.headers.get('x-filename'));
-
-        if (!filename) {
-          return jsonResponse({ error: 'Bad Request', message: 'Thiếu tên tệp video (filename).' }, 400);
+        const auth = await requireTeacherOrAdmin(request, projectId, dbUrl, 'tải video lên máy chủ');
+        if (auth.response) return auth.response;
+        if (!isMediaConfigured(env)) {
+          return jsonResponse({ error: 'Service Unavailable', message: 'Kho video R2 chưa được gắn vào Worker (thiếu binding VIDEO_BUCKET).' }, 503);
         }
 
-        const token = extractBearerToken(request);
-        if (!token) {
-          return jsonResponse({
-            error: 'Unauthorized',
-            message: 'Yêu cầu không kèm Bearer ID Token trong Authorization header.'
-          }, 401);
+        let filename;
+        try {
+          filename = decodeURIComponent(uploadMatch[1]);
+        } catch (e) {
+          return jsonResponse({ error: 'Bad Request', message: 'Tên tệp không hợp lệ.' }, 400);
         }
-
-        const authUser = await verifyFirebaseIdToken(token, projectId);
-        const isTeacherOrAdmin = await checkTeacherOrAdminRole(authUser.uid, token, dbUrl);
-        if (!isTeacherOrAdmin) {
-          return jsonResponse({
-            error: 'Forbidden',
-            message: 'Chỉ Giáo viên và Quản trị viên mới có quyền tải video lên máy chủ.'
-          }, 403);
+        try {
+          const result = await uploadMedia(env, filename, request.body, {
+            contentType: request.headers.get('Content-Type') || 'video/mp4',
+            contentLength: Number(request.headers.get('Content-Length') || 0)
+          });
+          return jsonResponse(result, 200);
+        } catch (e) {
+          if (e.status) return jsonResponse({ error: 'Upload Rejected', message: e.message }, e.status);
+          throw e;
         }
-
-        // Kiểm tra xem Worker đã được cấu hình Secrets S3 chưa
-        if (!isArchiveConfigured(env)) {
-          return jsonResponse({
-            error: 'Service Unavailable',
-            message: 'Khóa S3 Archive.org chưa được cấu hình trên máy chủ Cloudflare Worker (Thiếu ARCHIVE_S3_ACCESS / ARCHIVE_S3_SECRET). Vui lòng cấu hình qua wrangler secret put.'
-          }, 503);
-        }
-
-        const lessonName = url.searchParams.get('lesson') || request.headers.get('x-lesson-title') || '';
-        const uploadResult = await uploadVideoToArchive(request.body, filename, lessonName, env);
-
-        return jsonResponse(uploadResult, 200);
       }
 
       // -----------------------------------------------------------------------

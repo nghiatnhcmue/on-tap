@@ -2,11 +2,23 @@
  * js/admin/video-upload.js — phần `AdminVideoUpload` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { getIdToken } from '../api.js?v=20261126_311';
-import { Storage } from '../storage.js?v=20261126_311';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261126_311';
+import { getIdToken, apiJson } from '../api.js?v=20261126_312';
+import { Storage } from '../storage.js?v=20261126_312';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261126_312';
 
 export const AdminVideoUpload = {
+  /** Lấy danh sách video trong kho R2 và đánh dấu vào remoteVideoFiles (tên viết thường). */
+  async refreshRemoteVideoFiles() {
+    const res = await apiJson('/api/media/files');
+    if (!res.ok) {
+      throw new Error(res.data.message || `Mã lỗi HTTP ${res.status}`);
+    }
+    const files = Array.isArray(res.data.files) ? res.data.files : [];
+    this.remoteVideoFiles.clear();
+    files.forEach(name => { if (name) this.remoteVideoFiles.add(String(name).toLowerCase()); });
+    return { bucket: res.data.bucket || 'video-on-tap', count: res.data.objectCount ?? files.length, totalBytes: res.data.totalBytes || 0 };
+  },
+
   bindRowEvents() {
     // Nút tải lên từng file riêng lẻ
     this.container.querySelectorAll('[data-single-upload-video]').forEach(btn => {
@@ -64,18 +76,19 @@ export const AdminVideoUpload = {
     manifestVideos.forEach(v => {
       const vLower = v.video.toLowerCase();
       const file = this.selectedLocalFiles.get(vLower);
-      const isAlreadyUp = !!config.uploadedVideos?.[v.video] || this.remoteArchiveFiles.has(vLower);
+      const isAlreadyUp = !!config.uploadedVideos?.[v.video] || this.remoteVideoFiles.has(vLower);
       if (file && !isAlreadyUp) {
         queue.push({ videoName: v.video, file, lesson: v.lesson });
       }
     });
 
     if (queue.length === 0) {
-      alertDialog('Không có video nào cần tải lên (hoặc các video đã có trên Archive.org rồi)!');
+      alertDialog('Không có video nào cần tải lên (hoặc các video đã có trong kho rồi)!');
       return;
     }
 
-    const confirmMsg = `Chuẩn bị tải ${queue.length} video bài giảng lên Archive.org (${config.archiveIdentifier || 'tinhoc-hub-thpt'}) qua Worker.\nBạn có muốn bắt đầu ngay?`;
+    const confirmMsg = `Chuẩn bị tải ${queue.length} video bài giảng lên kho video R2 qua Worker.
+Bạn có muốn bắt đầu ngay?`;
     if (!await confirmDialog(confirmMsg)) return;
 
     this.uploadQueue = queue;
@@ -105,11 +118,11 @@ export const AdminVideoUpload = {
 
       if (stats.successCount === 0) {
         const firstErr = stats.failures[0] || 'Lỗi mạng hoặc Worker từ chối xác thực';
-        alertDialog(`❌ TẢI LÊN THẤT BẠI!\n\nKhông có video nào được lưu trên Archive.org (${stats.failedCount} video lỗi).\nNguyên nhân: ${firstErr}\n\n👉 Vui lòng bấm nút "Kiểm Tra Kết Nối S3 Worker" để xác thực cấu hình máy chủ.`);
+        alertDialog(`❌ TẢI LÊN THẤT BẠI!\n\nKhông có video nào được lưu vào kho (${stats.failedCount} video lỗi).\nNguyên nhân: ${firstErr}\n\n👉 Vui lòng bấm nút "Kiểm Tra Kết Nối S3 Worker" để xác thực cấu hình máy chủ.`);
       } else if (stats.failedCount > 0) {
         alertDialog(`⚠️ Đã tải lên thành công ${stats.successCount} / ${stats.totalCount} video.\nCó ${stats.failedCount} video bị lỗi (xem chi tiết ở cột Trạng thái bên dưới).`);
       } else {
-        alertDialog(`🎉 Chúc mừng! Đã tải lên thành công trọn vẹn ${stats.successCount} video bài giảng lên Archive.org qua Worker!\nHọc sinh trên mọi thiết bị có thể bấm xem ngay bây giờ.`);
+        alertDialog(`🎉 Chúc mừng! Đã tải lên thành công trọn vẹn ${stats.successCount} video bài giảng lên kho video R2!\nHọc sinh trên mọi thiết bị có thể bấm xem ngay bây giờ.`);
       }
       return;
     }
@@ -132,7 +145,7 @@ export const AdminVideoUpload = {
         size: fileSize
       };
       Storage.saveVideoConfig(cfg);
-      this.remoteArchiveFiles.add(item.videoName.toLowerCase());
+      this.remoteVideoFiles.add(item.videoName.toLowerCase());
       this.uploadProgressStats.successCount++;
       this.updateRowStatus(item.videoName, 'success');
     } catch (err) {
@@ -141,14 +154,18 @@ export const AdminVideoUpload = {
       this.uploadProgressStats.failures.push(err.message);
       this.updateRowStatus(item.videoName, 'error', err.message);
 
-      // Nếu lỗi từ chối xác thực khóa S3 (401 hoặc 403 Forbidden / InvalidAccessKeyId / chưa cấu hình)
+      // Lỗi quyền (401/403) hoặc kho chưa gắn (503): dừng cả hàng đợi
       const errStr = (err.message || '').toLowerCase();
-      if (errStr.includes('403') || errStr.includes('401') || errStr.includes('invalidaccesskey') || errStr.includes('accessdenied') || errStr.includes('chưa được cấu hình')) {
+      if (errStr.includes('403') || errStr.includes('401') || errStr.includes('503') || errStr.includes('chưa được gắn')) {
         this.isUploading = false;
         this.currentUploadingName = null;
         this.uploadQueue = [];
         this.render();
-        alertDialog(`❌ LỖI XÁC THỰC S3 ARCHIVE.ORG!\n\nChi tiết: ${err.message}\n\nNguyên nhân: Khóa S3 Access Key hoặc Secret Key trên Cloudflare Worker chưa hợp lệ hoặc phiên đăng nhập của bạn không có quyền Giáo viên / Quản trị viên.`);
+        alertDialog(`❌ KHÔNG TẢI ĐƯỢC LÊN KHO VIDEO!
+
+Chi tiết: ${err.message}
+
+Kiểm tra: tài khoản đang đăng nhập có vai trò Giáo viên/Quản trị viên trong /roles, và Worker đã gắn bucket R2 (VIDEO_BUCKET).`);
         return;
       }
     }
@@ -161,7 +178,7 @@ export const AdminVideoUpload = {
 
   async uploadSingleFile(videoName, file) {
     if (!file) return;
-    const confirmMsg = `Chuẩn bị tải lên video "${videoName}" lên Archive.org qua Worker.\nBạn có muốn tiếp tục?`;
+    const confirmMsg = `Chuẩn bị tải lên video "${videoName}" lên kho video R2.\nBạn có muốn tiếp tục?`;
     if (!await confirmDialog(confirmMsg)) return;
 
     this.isUploading = true;
@@ -178,9 +195,9 @@ export const AdminVideoUpload = {
         size: file.size
       };
       Storage.saveVideoConfig(cfg);
-      this.remoteArchiveFiles.add(videoName.toLowerCase());
+      this.remoteVideoFiles.add(videoName.toLowerCase());
       this.updateRowStatus(videoName, 'success');
-      alertDialog(`✅ Tải lên thành công video "${videoName}" lên Archive.org qua Worker!`);
+      alertDialog(`✅ Tải lên thành công video "${videoName}" vào kho video!`);
     } catch (err) {
       console.error(`Lỗi tải lên ${videoName}:`, err);
       this.updateRowStatus(videoName, 'error', err.message);
@@ -195,7 +212,7 @@ export const AdminVideoUpload = {
   performS3Upload(videoName, file, lessonName = '') {
     return new Promise(async (resolve, reject) => {
       try {
-        const url = `/api/archive/upload/${encodeURIComponent(videoName)}?lesson=${encodeURIComponent(lessonName || '')}`;
+        const url = `/api/media/upload/${encodeURIComponent(videoName)}`;
         const idToken = await getIdToken();
 
         if (!idToken) {

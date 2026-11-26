@@ -10,17 +10,18 @@
  * - HỖ TRỢ THIẾT LẬP CÂU HỎI & MỐC DỪNG (Question & Checkpoint Editor): Cho phép Giáo viên & Admin tạo, sửa, xóa mốc dừng và câu hỏi trực tiếp trên web, tự động đồng bộ đám mây realtime!
  */
 
-import { Storage } from './storage.js?v=20261126_311';
-import { Auth } from './auth.js?v=20261126_311';
-import { escapeHtml, genId, formatMMSS } from './utils.js?v=20261126_311';
-import { Proctor } from './proctor.js?v=20261126_311';
-import { loadGrade, loadManifest } from './core/grade-data.js?v=20261126_311';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261126_311';
+import { Storage } from './storage.js?v=20261126_312';
+import { Auth } from './auth.js?v=20261126_312';
+import { escapeHtml, genId, formatMMSS } from './utils.js?v=20261126_312';
+import { Proctor } from './proctor.js?v=20261126_312';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261126_312';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261126_312';
+import { resolveVideoUrl, normalizeStreamingUrl } from './core/video-url.js?v=20261126_312';
 
 async function getLiveVideo() {
   if (typeof window !== 'undefined' && window.LiveVideo) return window.LiveVideo;
   try {
-    const mod = await import('./live-video.js?v=20261126_311');
+    const mod = await import('./live-video.js?v=20261126_312');
     if (typeof window !== 'undefined') window.LiveVideo = mod.LiveVideo;
     return mod.LiveVideo;
   } catch (err) {
@@ -227,56 +228,18 @@ export const InteractiveVideo = {
     return Array.from(set);
   },
 
-  // Chuẩn hóa và tối ưu hóa URL phát video (hỗ trợ chuyển đổi link Google Drive, Dropbox, Archive.org trực tiếp)
+  // Chuyển link chia sẻ (Google Drive, Dropbox) sang link phát trực tiếp
   normalizeStreamingUrl(url) {
-    if (!url) return '';
-    url = url.trim();
-    // 1. Google Drive view/share link -> direct high-speed stream via lh3 CDN
-    if (url.includes('drive.google.com')) {
-      const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (match && match[1]) {
-        return `https://lh3.googleusercontent.com/d/${match[1]}`;
-      }
-    }
-    // 2. Dropbox share link -> raw stream
-    if (url.includes('dropbox.com')) {
-      return url.replace('?dl=0', '?raw=1').replace('&dl=0', '&raw=1');
-    }
-    // 3. Archive.org download redirect fix
-    if (url.includes('archive.org/download/')) {
-      return url.replace('archive.org/download/', 'archive.org/cors/');
-    }
-    return url;
+    return normalizeStreamingUrl(url);
   },
 
-  // Xác định đường dẫn phát video (Ưu tiên: 1. Link trực tiếp http/https -> 2. File local -> 3. Custom URL -> 4. Archive.org S3)
+  // Đường dẫn phát video: URL trực tiếp -> tệp cục bộ -> URL riêng của bài -> kho video R2 (/media/)
   getVideoUrl(videoFile) {
-    if (!videoFile) return '';
-    if (videoFile.startsWith('http://') || videoFile.startsWith('https://')) {
-      return this.normalizeStreamingUrl(videoFile);
-    }
-    const vLower = videoFile.toLowerCase();
-
-    // 1. Tệp video cục bộ chọn từ máy tính
-    if (this.localVideoMap[videoFile]) {
-      return this.localVideoMap[videoFile].url;
-    }
-    if (this.localVideoMap[vLower]) {
-      return this.localVideoMap[vLower].url;
-    }
-
-    // 2. Đường link URL trực tiếp do người dùng/giáo viên cài đặt
-    const customUrl = Storage.getCustomVideoUrl(videoFile);
-    if (customUrl) {
-      return this.normalizeStreamingUrl(customUrl);
-    }
-
-    // 3. Mặc định tải từ Archive.org (bắt buộc dùng /cors/ để không bị redirect 302 sang ia*.us.archive.org gây lỗi ERR_CONNECTION_RESET tại Việt Nam)
-    let baseUrl = Storage.getVideoBaseUrl();
-    if (baseUrl.includes('archive.org/download/')) {
-      baseUrl = baseUrl.replace('archive.org/download/', 'archive.org/cors/');
-    }
-    return `${baseUrl}${videoFile}`;
+    return resolveVideoUrl(videoFile, {
+      localVideoMap: this.localVideoMap,
+      customUrl: videoFile ? Storage.getCustomVideoUrl(videoFile) : '',
+      baseUrl: Storage.getVideoBaseUrl()
+    });
   },
 
   getLocalVideoFile(videoFile) {
@@ -710,9 +673,9 @@ export const InteractiveVideo = {
                           <i class="fa-solid fa-sliders"></i> Cài đặt câu hỏi
                         </button>
 
-                        <!-- Nút Tải lên Archive.org (Dành cho Admin khi đã có file) -->
+                        <!-- Nút tải lên kho video (Dành cho Admin khi đã có file) -->
                         ${isAdmin && hasLocal ? `
-                          <button type="button" data-admin-upload-archive="${escapeHtml(v.video)}" class="py-1.5 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-300 text-[11px] font-bold transition" title="Tải file video này lên Archive.org">
+                          <button type="button" data-admin-upload-archive="${escapeHtml(v.video)}" class="py-1.5 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-300 text-[11px] font-bold transition" title="Tải file video này lên kho video">
                             <i class="fa-solid fa-cloud-arrow-up"></i>
                           </button>
                         ` : ''}
@@ -891,7 +854,7 @@ export const InteractiveVideo = {
       };
     });
 
-    // Admin tải video lên Archive.org
+    // Admin tải video lên kho video
     this.container.querySelectorAll('[data-admin-upload-archive]').forEach(btn => {
       btn.onclick = () => {
         const videoName = btn.getAttribute('data-admin-upload-archive');
@@ -1140,7 +1103,7 @@ export const InteractiveVideo = {
     const isAdmin = Auth.isAdmin();
     const hasLocal = lesson.hasLocalVideo || !!this.localVideoMap[lesson.video];
 
-    let sourceBadge = 'Archive.org Cloud';
+    let sourceBadge = 'Kho video R2';
     let badgeClass = 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300';
     if (this.localVideoMap[lesson.video]) {
       sourceBadge = `Tệp máy tính: ${this.localVideoMap[lesson.video].name}`;
@@ -1598,23 +1561,9 @@ export const InteractiveVideo = {
         this.handleVideoEnded();
       };
 
-      // 6. Xử lý khi video bị lỗi tải từ đám mây Archive.org
+      // 6. Xử lý khi video bị lỗi tải từ kho video
       video.onerror = () => {
         console.warn('InteractiveVideo: Video không phát được từ URL:', video.src);
-        // Tự động thử chuyển đổi sang giao thức /cors/ trực tiếp nếu đang bị vướng /download/ hoặc ia*.us.archive.org gây ERR_CONNECTION_RESET
-        if (video.src && (video.src.includes('archive.org/download/') || video.src.includes('.us.archive.org/'))) {
-          const fileName = this.activeLesson?.video;
-          if (fileName) {
-            const corsUrl = `https://archive.org/cors/tinhoc-hub-thpt/${fileName}`;
-            if (video.src !== corsUrl) {
-              console.log('InteractiveVideo: Tự động chuyển sang luồng Archive CORS trực tiếp chống chặn:', corsUrl);
-              video.src = corsUrl;
-              video.load();
-              video.play().catch(() => {});
-              return;
-            }
-          }
-        }
         this.renderVideoErrorFallback();
       };
 
@@ -1766,7 +1715,7 @@ export const InteractiveVideo = {
       };
     }
 
-    // Nút Admin upload lên Archive.org
+    // Nút Admin tải video lên kho
     const btnAdminUpload = document.getElementById('btn-player-admin-upload');
     if (btnAdminUpload) {
       btnAdminUpload.onclick = () => {
@@ -1775,7 +1724,7 @@ export const InteractiveVideo = {
           if (file) {
             this.uploadVideoToArchive(this.activeLesson, file);
           } else {
-            alertDialog('Vui lòng chọn file video từ máy trước khi tải lên Archive.org!');
+            alertDialog('Vui lòng chọn file video từ máy trước khi tải lên kho video!');
           }
         }
       };
@@ -1895,7 +1844,7 @@ export const InteractiveVideo = {
     }
   },
 
-  // Hiển thị khung thông báo khi video chưa có trên Archive.org
+  // Hiển thị khung thông báo khi video chưa có trong kho / không tải được
   renderVideoErrorFallback() {
     if (!this.videoElem || !this.activeLesson) return;
     const parent = this.videoElem.parentElement;
@@ -1920,7 +1869,7 @@ export const InteractiveVideo = {
           Chưa kết nối được video bài giảng
         </h4>
         <p class="text-xs text-slate-300 mt-1 max-w-md mx-auto leading-relaxed">
-          Tệp <code class="font-mono text-amber-300">${escapeHtml(this.activeLesson.video)}</code> chưa có sẵn trên đám mây hoặc mạng đang chặn Archive.org (ERR_CONNECTION_RESET). Thầy Cô có thể gắn link Google Drive hoặc chọn video từ máy để phát ngay!
+          Tệp <code class="font-mono text-amber-300">${escapeHtml(this.activeLesson.video)}</code> chưa có trong kho video hoặc kết nối mạng đang gián đoạn. Thầy Cô có thể gắn link Google Drive hoặc chọn video từ máy để phát ngay!
         </p>
       </div>
       <div class="flex items-center gap-2.5 flex-wrap justify-center pt-2">
@@ -1973,8 +1922,7 @@ export const InteractiveVideo = {
     if (btnRetryCors) {
       btnRetryCors.onclick = () => {
         if (this.activeLesson && this.videoElem) {
-          const corsUrl = `https://archive.org/cors/tinhoc-hub-thpt/${this.activeLesson.video}`;
-          this.videoElem.src = corsUrl;
+          this.videoElem.src = this.getVideoUrl(this.activeLesson.video);
           this.videoElem.load();
           this.videoElem.play().catch(() => {});
           this.removeVideoErrorFallback();
@@ -3213,7 +3161,7 @@ export const InteractiveVideo = {
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Đường dẫn Video (URL) <span class="text-rose-500">*</span>
               </label>
-              <input type="url" id="tv-input-url" required placeholder="Dán link YouTube (youtube.com/watch?v=...), Archive.org hoặc link video MP4..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-800 dark:text-white focus:ring-2 focus:ring-rose-500" />
+              <input type="url" id="tv-input-url" required placeholder="Dán link YouTube (youtube.com/watch?v=...), Google Drive hoặc link video MP4..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-800 dark:text-white focus:ring-2 focus:ring-rose-500" />
               <p class="text-[11px] text-slate-400 mt-1">
                 Hỗ trợ link YouTube, link chia sẻ video trên mạng hoặc link máy chủ trường học.
               </p>
@@ -3416,7 +3364,7 @@ export const InteractiveVideo = {
       btnDelUrl.onclick = () => {
         if (!this.currentCustomUrlLesson) return;
         Storage.saveCustomVideoUrl(this.currentCustomUrlLesson.video, '');
-        alertDialog('Đã xóa link URL tùy chỉnh. Hệ thống sẽ dùng nguồn Archive.org mặc định.');
+        alertDialog('Đã xóa link URL tùy chỉnh. Hệ thống sẽ dùng kho video mặc định.');
         document.getElementById('modal-video-custom-url')?.classList.add('hidden');
         this.render();
       };
@@ -3424,10 +3372,10 @@ export const InteractiveVideo = {
   },
 
   // ==========================================
-  // 8. TẢI VIDEO LÊN ARCHIVE.ORG S3 TRỰC TIẾP TỪ APP (ADMIN) - BẢO LƯU CHO GIAI ĐOẠN 2
+  // 8. TẢI VIDEO LÊN KHO (chuyển hướng Admin sang trang Quản trị)
   // ==========================================
   async uploadVideoToArchive(lesson, file) {
-    alertDialog('Tính năng tải video trực tiếp từ trình duyệt tạm thời được bảo lưu để nâng cấp cơ chế xác thực an toàn qua máy chủ (Cloudflare Worker API tại Giai đoạn 2).\n\nThầy/Cô và Quản trị viên vui lòng liên hệ Ban Quản Trị để được hỗ trợ nạp video lên máy chủ.');
+    alertDialog(`Để tải video "${lesson?.video || ''}" lên kho, Quản trị viên vào trang Quản trị → mục "Kho Video Bài Giảng (Cloudflare R2)", chọn tệp rồi bấm Tải lên.`);
     return;
   }
 };

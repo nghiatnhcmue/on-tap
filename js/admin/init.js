@@ -2,10 +2,10 @@
  * js/admin/init.js — phần `AdminInit` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261126_311';
-import { CloudSync } from '../cloud-sync.js?v=20261126_311';
-import { loadManifest } from '../core/grade-data.js?v=20261126_311';
-import { AdminManager } from './self.js?v=20261126_311';
+import { Storage } from '../storage.js?v=20261126_312';
+import { CloudSync } from '../cloud-sync.js?v=20261126_312';
+import { loadManifest } from '../core/grade-data.js?v=20261126_312';
+import { AdminManager } from './self.js?v=20261126_312';
 
 export const AdminInit = {
   container: null,
@@ -17,7 +17,7 @@ export const AdminInit = {
   isPaused: false,
   currentXhr: null,
   currentUploadingName: null,
-  remoteArchiveFiles: new Set(),
+  remoteVideoFiles: new Set(),
   videoGradeFilter: 'all',
   videoSearchQuery: '',
   roleRequests: [],
@@ -41,7 +41,7 @@ export const AdminInit = {
         console.warn('AdminManager: Không thể tải manifest.json', e);
       }
     }
-    // Đồng bộ tức thì Khóa S3 từ Cloud TRƯỚC KHI render để máy mới luôn nhận khóa ngay lập tức
+    // Đồng bộ cấu hình kho video từ Cloud TRƯỚC KHI render
     if (CloudSync && typeof CloudSync.syncVideoConfig === 'function') {
       try {
         await CloudSync.syncVideoConfig();
@@ -58,16 +58,14 @@ export const AdminInit = {
     await this.loadRoleRequests();
     this.render();
     this.syncS3InputsFromStorage();
+    // Quét ngầm kho R2 để đánh dấu video đã có (kể cả video tải qua Cloudflare Dashboard)
+    this.refreshRemoteVideoFiles().then(() => this.render()).catch(() => {});
   },
 
   syncS3InputsFromStorage() {
     const cfg = Storage.getVideoConfig();
     if (!cfg) return;
-    const elId = document.getElementById('archive-cfg-identifier');
-    if (elId && document.activeElement !== elId && cfg.archiveIdentifier) {
-      elId.value = cfg.archiveIdentifier;
-    }
-    const elBase = document.getElementById('archive-cfg-base-url');
+    const elBase = document.getElementById('media-cfg-base-url');
     if (elBase && document.activeElement !== elBase && cfg.videoBaseUrl) {
       elBase.value = cfg.videoBaseUrl;
     }

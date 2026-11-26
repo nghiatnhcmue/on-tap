@@ -2,13 +2,13 @@
  * js/admin/bind-events.js — phần `AdminBindEvents` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { apiJson } from '../api.js?v=20261126_311';
-import { Storage } from '../storage.js?v=20261126_311';
-import { Auth } from '../auth.js?v=20261126_311';
-import { genId } from '../utils.js?v=20261126_311';
-import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261126_311';
-import { dbPut } from '../core/db.js?v=20261126_311';
-import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261126_311';
+import { apiJson } from '../api.js?v=20261126_312';
+import { Storage } from '../storage.js?v=20261126_312';
+import { Auth } from '../auth.js?v=20261126_312';
+import { genId } from '../utils.js?v=20261126_312';
+import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261126_312';
+import { dbPut } from '../core/db.js?v=20261126_312';
+import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261126_312';
 
 export const AdminBindEvents = {
   bindEvents() {
@@ -332,128 +332,71 @@ export const AdminBindEvents = {
       };
     }
 
-    // 2. Cấu hình Archive.org S3
-    const formArchive = document.getElementById('form-archive-config');
-    if (formArchive) {
-      formArchive.onsubmit = async (e) => {
+    // 2. Cấu hình kho video (Cloudflare R2 qua Worker)
+    const formMedia = document.getElementById('form-media-config');
+    if (formMedia) {
+      formMedia.onsubmit = async (e) => {
         e.preventDefault();
-        const identifier = document.getElementById('archive-cfg-identifier')?.value.trim() || 'tinhoc-hub-thpt';
-        let baseUrl = document.getElementById('archive-cfg-base-url')?.value.trim() || `https://archive.org/cors/${identifier}/`;
-
-        if (baseUrl.includes('archive.org/download/')) {
-          baseUrl = baseUrl.replace('archive.org/download/', 'archive.org/cors/');
-        }
-        if (!baseUrl.endsWith('/')) baseUrl += '/';
-
-        const btnSave = document.getElementById('btn-save-archive-s3');
+        const baseUrl = document.getElementById('media-cfg-base-url')?.value.trim() || '';
+        const btnSave = document.getElementById('btn-save-media-config');
+        const restore = btnSave ? btnSave.innerHTML : '';
         if (btnSave) {
           btnSave.disabled = true;
           btnSave.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang đồng bộ lên Cloud...';
         }
-
-        const updated = Storage.saveVideoConfig({
-          archiveAccessKey: '',
-          archiveSecretKey: '',
-          archiveIdentifier: identifier,
-          videoBaseUrl: baseUrl
-        }, false);
-
+        const updated = Storage.saveVideoConfig({ videoBaseUrl: baseUrl }, false);
         const ok = await CloudSync.pushVideoConfigToCloud(updated);
-
         if (btnSave) {
           btnSave.disabled = false;
-          btnSave.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Lưu Cấu Hình Video Lên Cloud';
+          btnSave.innerHTML = restore;
         }
-
         if (ok) {
-          alertDialog('✅ Đã lưu cấu hình video lên máy chủ đám mây thành công!\n\nLưu ý: Khóa S3 Archive.org được quản lý tập trung và an toàn trên Cloudflare Worker Secrets.');
+          alertDialog(`✅ Đã lưu cấu hình kho video lên Cloud!\nĐường dẫn phát video: ${updated.videoBaseUrl}`);
         } else {
           alertDialog('⚠️ Đã lưu cục bộ trên máy này nhưng chưa kết nối được tới máy chủ Cloud.');
         }
         this.render();
       };
-
-      // Tự động lưu ngầm cấu hình video khi Admin nhập xong ô Identifier hoặc BaseUrl
-      const saveS3InputsSilently = () => {
-        const identifier = document.getElementById('archive-cfg-identifier')?.value.trim() || 'tinhoc-hub-thpt';
-        let baseUrl = document.getElementById('archive-cfg-base-url')?.value.trim() || `https://archive.org/cors/${identifier}/`;
-        if (baseUrl.includes('archive.org/download/')) {
-          baseUrl = baseUrl.replace('archive.org/download/', 'archive.org/cors/');
-        }
-        if (!baseUrl.endsWith('/')) baseUrl += '/';
-        const cfg = Storage.saveVideoConfig({
-          archiveAccessKey: '',
-          archiveSecretKey: '',
-          archiveIdentifier: identifier,
-          videoBaseUrl: baseUrl
-        });
-        CloudSync.pushVideoConfigToCloud(cfg);
-      };
-
-      ['archive-cfg-identifier', 'archive-cfg-base-url'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.addEventListener('change', saveS3InputsSilently);
-          el.addEventListener('blur', saveS3InputsSilently);
-        }
-      });
     }
 
-    // Kiểm tra tính hợp lệ của Khóa S3 API Archive.org qua Worker
-    const btnTestS3 = document.getElementById('btn-test-archive-s3');
-    if (btnTestS3) {
-      btnTestS3.onclick = async () => {
-        btnTestS3.disabled = true;
-        btnTestS3.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang kiểm tra Worker...';
+    // Kiểm tra Worker đã gắn bucket R2 chưa
+    const btnTestStore = document.getElementById('btn-test-media-store');
+    if (btnTestStore) {
+      btnTestStore.onclick = async () => {
+        const restore = btnTestStore.innerHTML;
+        btnTestStore.disabled = true;
+        btnTestStore.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang kiểm tra...';
         try {
-          const res = await apiJson('/api/archive/status');
+          const res = await apiJson('/api/media/status');
           const data = res.data;
           if (res.ok && data.configured) {
-            alertDialog(`✅ KẾT NỐI S3 WORKER SẴN SÀNG!\n\n• Bucket: ${data.identifier}\n• Trạng thái Worker Secrets: Khóa S3 đã được nạp an toàn trên Cloudflare Worker.`);
-          } else if (res.ok && !data.configured) {
-            alertDialog(`⚠️ KHÓA S3 CHƯA ĐƯỢC THIẾT LẬP TRÊN WORKER!\n\nWorker chưa nhận diện được ARCHIVE_S3_ACCESS hoặc ARCHIVE_S3_SECRET.\n👉 Quản trị viên vui lòng cấu hình bằng lệnh:\nwrangler secret put ARCHIVE_S3_ACCESS\nwrangler secret put ARCHIVE_S3_SECRET`);
+            alertDialog(`✅ KHO VIDEO R2 SẴN SÀNG!\n\n• Bucket: ${data.bucket}\n• Worker đã gắn binding VIDEO_BUCKET.`);
+          } else if (res.ok) {
+            alertDialog('⚠️ Worker chưa gắn bucket R2!\n\nKiểm tra mục "r2_buckets" (binding VIDEO_BUCKET) trong wrangler.jsonc rồi deploy lại Worker.');
           } else {
             alertDialog(`❌ Không thể kiểm tra: ${data.message || res.statusText}`);
           }
         } catch (err) {
           alertDialog(`❌ Lỗi kết nối tới Worker: ${err.message}`);
         } finally {
-          btnTestS3.disabled = false;
-          btnTestS3.innerHTML = '<i class="fa-solid fa-key mr-1"></i> Kiểm Tra Kết Nối S3 Worker';
+          btnTestStore.disabled = false;
+          btnTestStore.innerHTML = restore;
         }
       };
     }
 
-    // Quét file đã có trên Archive.org qua Worker API
-    const btnCheckRemote = document.getElementById('btn-archive-check-remote');
+    // Quét video đã có trong kho R2
+    const btnCheckRemote = document.getElementById('btn-media-check-remote');
     if (btnCheckRemote) {
       btnCheckRemote.onclick = async () => {
-        const id = document.getElementById('archive-cfg-identifier')?.value.trim() || 'tinhoc-hub-thpt';
         btnCheckRemote.disabled = true;
-        btnCheckRemote.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang quét qua Worker...';
-
+        btnCheckRemote.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang quét kho...';
         try {
-          const res = await apiJson('/api/archive/files');
-          if (!res.ok) {
-            throw new Error(res.data.message || `Mã lỗi HTTP ${res.status}`);
-          }
-          const data = res.data;
-          const files = Array.isArray(data.files) ? data.files : [];
-          this.remoteArchiveFiles.clear();
-          let count = 0;
-          files.forEach(name => {
-            if (name) {
-              this.remoteArchiveFiles.add(String(name).toLowerCase());
-              count++;
-            }
-          });
-
-          alertDialog(`✅ Đã quét xong Bucket [${data.identifier || id}] qua Worker!\nTìm thấy ${count} file đã lưu trữ trên Archive.org.`);
+          const data = await this.refreshRemoteVideoFiles();
+          alertDialog(`✅ Đã quét xong kho [${data.bucket}]!\nTìm thấy ${data.count} video, tổng dung lượng ${(data.totalBytes / 1048576).toFixed(0)} MB.`);
         } catch (err) {
-          alertDialog(`⚠️ Không thể quét tệp từ Archive.org: ${err.message}\n(Lưu ý: Nếu đây là bucket mới toanh chưa tải file nào thì Archive.org sẽ chưa có metadata, bạn hãy bấm Tải Lên file đầu tiên để tự động khởi tạo bucket).`);
+          alertDialog(`⚠️ Không thể quét kho video: ${err.message}`);
         } finally {
-          btnCheckRemote.disabled = false;
-          btnCheckRemote.innerHTML = '<i class="fa-solid fa-magnifying-glass mr-1"></i> Quét File Đã Có Trên Archive.org';
           this.render();
         }
       };

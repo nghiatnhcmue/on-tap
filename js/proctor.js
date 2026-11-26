@@ -3,8 +3,8 @@
  * Hệ thống giám sát thi trực tuyến đa nền tảng: Windows, macOS, Android, iOS (iPhone / iPadOS)
  */
 
-import { escapeHtml } from './utils.js?v=20261126_311';
-import { getAudioContext } from './core/audio.js?v=20261126_311';
+import { escapeHtml } from './utils.js?v=20261126_312';
+import { getAudioContext } from './core/audio.js?v=20261126_312';
 
 export const Proctor = {
   active: false,

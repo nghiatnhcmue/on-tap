@@ -2,10 +2,10 @@
  * js/admin/editors.js — phần `AdminEditors` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261126_311';
-import { Auth } from '../auth.js?v=20261126_311';
-import { escapeHtml } from '../utils.js?v=20261126_311';
-import { alertDialog } from '../ui/dialog.js?v=20261126_311';
+import { Storage } from '../storage.js?v=20261126_312';
+import { Auth } from '../auth.js?v=20261126_312';
+import { escapeHtml } from '../utils.js?v=20261126_312';
+import { alertDialog } from '../ui/dialog.js?v=20261126_312';
 
 export const AdminEditors = {
   renderVideoRowsHtml(manifestVideos, uploadedRecord) {
@@ -34,7 +34,7 @@ export const AdminEditors = {
     return filtered.map((v, idx) => {
       const vLower = v.video.toLowerCase();
       const localFile = this.selectedLocalFiles.get(vLower);
-      const isUploaded = !!uploadedRecord[v.video] || this.remoteArchiveFiles.has(vLower);
+      const isUploaded = !!uploadedRecord[v.video] || this.remoteVideoFiles.has(vLower);
       const isCurrentUploading = this.isUploading && this.currentUploadingName === v.video;
 
       let statusBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-400">⚪ Chưa chọn file</span>';
@@ -47,7 +47,7 @@ export const AdminEditors = {
         statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">🟡 Sẵn sàng (${sizeMb} MB)</span>`;
       }
 
-      const directUrl = `${baseUrl}${v.video}`;
+      const directUrl = escapeHtml(`${baseUrl}${encodeURIComponent(v.video)}`);
 
       return `
         <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition">
@@ -87,7 +87,7 @@ export const AdminEditors = {
                 </button>
               ` : ''}
               ${isUploaded ? `
-                <a href="${directUrl}" target="_blank" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold transition flex items-center gap-1" title="Mở link video trên Archive.org">
+                <a href="${directUrl}" target="_blank" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold transition flex items-center gap-1" title="Mở video trong kho">
                   <i class="fa-solid fa-external-link"></i> Link
                 </a>
               ` : ''}

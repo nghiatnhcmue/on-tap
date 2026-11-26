@@ -1,15 +1,15 @@
 /**
  * js/app/home.js — nhóm phương thức `AppHome` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261126_311';
-import { dbGet } from '../core/db.js?v=20261126_311';
-import { Practice } from '../practice.js?v=20261126_311';
-import { Exam } from '../exam.js?v=20261126_311';
-import { Auth } from '../auth.js?v=20261126_311';
-import { escapeHtml } from '../utils.js?v=20261126_311';
-import { CloudSync } from '../cloud-sync.js?v=20261126_311';
-import { confirmDialog } from '../ui/dialog.js?v=20261126_311';
-import { getLiveVideo } from './lazy-modules.js?v=20261126_311';
+import { Storage } from '../storage.js?v=20261126_312';
+import { dbGet } from '../core/db.js?v=20261126_312';
+import { Practice } from '../practice.js?v=20261126_312';
+import { Exam } from '../exam.js?v=20261126_312';
+import { Auth } from '../auth.js?v=20261126_312';
+import { escapeHtml } from '../utils.js?v=20261126_312';
+import { CloudSync } from '../cloud-sync.js?v=20261126_312';
+import { confirmDialog } from '../ui/dialog.js?v=20261126_312';
+import { getLiveVideo } from './lazy-modules.js?v=20261126_312';
 
 export const AppHome = {
   renderHome() {

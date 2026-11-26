@@ -2,57 +2,35 @@
  * js/storage/video.js — phần `VideoStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS, DEFAULT_ARCHIVE_ACCESS_KEY, DEFAULT_ARCHIVE_SECRET_KEY } from './constants.js?v=20261126_311';
+import { STORAGE_KEYS } from './constants.js?v=20261126_312';
+import { normalizeVideoBaseUrl } from '../core/video-url.js?v=20261126_312';
 
 export const VideoStore = {
-  // --- CẤU HÌNH VIDEO BÀI GIẢNG & ARCHIVE.ORG S3 ---
+  // --- CẤU HÌNH KHO VIDEO BÀI GIẢNG (CLOUDFLARE R2 QUA WORKER) ---
   getVideoConfig() {
+    let parsed = {};
     try {
-      const data = localStorage.getItem(STORAGE_KEYS.VIDEO_CONFIG);
-      let parsed = data ? JSON.parse(data) : {
-        archiveAccessKey: DEFAULT_ARCHIVE_ACCESS_KEY,
-        archiveSecretKey: DEFAULT_ARCHIVE_SECRET_KEY,
-        archiveIdentifier: 'tinhoc-hub-thpt',
-        videoBaseUrl: 'https://archive.org/cors/tinhoc-hub-thpt/',
-        uploadedVideos: {}
-      };
-      parsed.archiveAccessKey = '';
-      parsed.archiveSecretKey = '';
-      // Tự động chuyển đổi download/ sang cors/ để chống lỗi ERR_CONNECTION_RESET tại Việt Nam
-      if (parsed.videoBaseUrl && parsed.videoBaseUrl.includes('archive.org/download/')) {
-        parsed.videoBaseUrl = parsed.videoBaseUrl.replace('archive.org/download/', 'archive.org/cors/');
-      }
-      return parsed;
+      parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.VIDEO_CONFIG) || '{}') || {};
     } catch (e) {
-      return {
-        archiveAccessKey: DEFAULT_ARCHIVE_ACCESS_KEY,
-        archiveSecretKey: DEFAULT_ARCHIVE_SECRET_KEY,
-        archiveIdentifier: 'tinhoc-hub-thpt',
-        videoBaseUrl: 'https://archive.org/cors/tinhoc-hub-thpt/',
-        uploadedVideos: {}
-      };
+      parsed = {};
     }
+    // Bỏ các trường của kho Archive.org cũ (khóa S3 không bao giờ lưu ở client)
+    const { archiveAccessKey, archiveSecretKey, archiveIdentifier, ...rest } = parsed;
+    return {
+      uploadedVideos: {},
+      ...rest,
+      videoBaseUrl: normalizeVideoBaseUrl(rest.videoBaseUrl)
+    };
   },
 
   saveVideoConfig(config, pushToCloud = true) {
     try {
-      const current = this.getVideoConfig();
+      const { archiveAccessKey, archiveSecretKey, archiveIdentifier, ...incoming } = config || {};
       const updated = {
-        ...current,
-        ...config,
-        archiveAccessKey: '',
-        archiveSecretKey: ''
+        ...this.getVideoConfig(),
+        ...incoming
       };
-      // Chuẩn hóa videoBaseUrl kết thúc bằng dấu gạch chéo & dùng cors/
-      if (updated.videoBaseUrl) {
-        updated.videoBaseUrl = updated.videoBaseUrl.trim();
-        if (updated.videoBaseUrl.includes('archive.org/download/')) {
-          updated.videoBaseUrl = updated.videoBaseUrl.replace('archive.org/download/', 'archive.org/cors/');
-        }
-        if (!updated.videoBaseUrl.endsWith('/')) {
-          updated.videoBaseUrl += '/';
-        }
-      }
+      updated.videoBaseUrl = normalizeVideoBaseUrl(updated.videoBaseUrl);
       localStorage.setItem(STORAGE_KEYS.VIDEO_CONFIG, JSON.stringify(updated));
       if (pushToCloud) {
         const cs = this.cloudSync || (typeof window !== 'undefined' ? window.CloudSync : null);
@@ -67,18 +45,7 @@ export const VideoStore = {
   },
 
   getVideoBaseUrl() {
-    const cfg = this.getVideoConfig();
-    let url = '';
-    if (cfg && cfg.videoBaseUrl && cfg.videoBaseUrl.trim()) {
-      url = cfg.videoBaseUrl.trim();
-    } else {
-      const id = (cfg && cfg.archiveIdentifier) ? cfg.archiveIdentifier.trim() : 'tinhoc-hub-thpt';
-      url = `https://archive.org/cors/${id}/`;
-    }
-    if (url.includes('archive.org/download/')) {
-      url = url.replace('archive.org/download/', 'archive.org/cors/');
-    }
-    return url.endsWith('/') ? url : url + '/';
+    return normalizeVideoBaseUrl(this.getVideoConfig().videoBaseUrl);
   },
 
   // --- TIẾN TRÌNH HỌC TẬP VIDEO TƯƠNG TÁC ---

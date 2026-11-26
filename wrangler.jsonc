@@ -8,8 +8,15 @@
     "directory": ".",
     "binding": "ASSETS"
   },
+  "r2_buckets": [
+    {
+      "binding": "VIDEO_BUCKET",
+      "bucket_name": "video-on-tap"
+    }
+  ],
   "vars": {
     "FIREBASE_PROJECT_ID": "on-tap-nghiaedu-tin-hoc",
-    "FIREBASE_DB_URL": "https://on-tap-nghiaedu-tin-hoc-default-rtdb.asia-southeast1.firebasedatabase.app"
+    "FIREBASE_DB_URL": "https://on-tap-nghiaedu-tin-hoc-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "VIDEO_BUCKET_NAME": "video-on-tap"
   }
 }

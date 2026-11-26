@@ -1,7 +1,7 @@
 /**
  * js/storage/constants.js — Khóa localStorage và dữ liệu mặc định của Storage.
  */
-import { FIREBASE_API_KEY } from '../core/firebase-config.js?v=20261126_311';
+import { FIREBASE_API_KEY } from '../core/firebase-config.js?v=20261126_312';
 
 
 export const STORAGE_KEYS = {
@@ -36,8 +36,6 @@ export const STORAGE_KEYS = {
   CLASSROOM_PRESETS: 'tinhoc_classroom_presets'
 };
 export const DEFAULT_FIREBASE_API_KEY = FIREBASE_API_KEY;
-export const DEFAULT_ARCHIVE_ACCESS_KEY = '';
-export const DEFAULT_ARCHIVE_SECRET_KEY = '';
 export const DEFAULT_SCHOOLS_DATA = {
   'EMASI': {
     name: 'Hệ thống Trường Song ngữ Quốc tế EMASI',

@@ -10,19 +10,20 @@
  * 5. Cơ chế Local-First an toàn: Mất mạng vẫn làm bài bình thường, khi có mạng tự động đẩy dữ liệu lên đám mây.
  */
 
-import { Storage } from './storage.js?v=20261126_311';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_311';
+import { Storage } from './storage.js?v=20261126_312';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_312';
+import { normalizeVideoBaseUrl } from './core/video-url.js?v=20261126_312';
 import {
   CLOUD_CONFIG_KEY, getDbBaseUrl, normalizeDbBaseUrl, firebaseKey,
   dbGet, dbPut, dbPatch, dbDelete, dbSoftDelete
-} from './core/db.js?v=20261126_311';
+} from './core/db.js?v=20261126_312';
 import {
   FIREBASE_DB_URL as DEFAULT_FIREBASE_DB_URL,
   FIREBASE_PROJECT_ID as DEFAULT_FIREBASE_PROJECT_ID,
   FIREBASE_AUTH_DOMAIN as DEFAULT_FIREBASE_AUTH_DOMAIN,
   FIREBASE_API_KEY as DEFAULT_FIREBASE_API_KEY,
   cleanFirebaseApiKey, isFirebaseApiKey
-} from './core/firebase-config.js?v=20261126_311';
+} from './core/firebase-config.js?v=20261126_312';
 
 // Giữ các tên export cũ để không vỡ module đang import từ cloud-sync.js
 export { DEFAULT_FIREBASE_DB_URL, DEFAULT_FIREBASE_PROJECT_ID, DEFAULT_FIREBASE_AUTH_DOMAIN, DEFAULT_FIREBASE_API_KEY };
@@ -761,20 +762,15 @@ export const CloudSync = {
     return String(cleanKey).replace(/_(mp4|webm|ogg|mov|mkv)$/i, '.$1');
   },
 
-  // --- ĐỒNG BỘ CẤU HÌNH VIDEO ARCHIVE.ORG ĐA THIẾT BỊ (KHÔNG LƯU KHÓA S3 TRÊN RTDB) ---
+  // --- ĐỒNG BỘ CẤU HÌNH KHO VIDEO ĐA THIẾT BỊ (chỉ base URL & danh sách đã tải lên; không có khóa bí mật) ---
   async syncVideoConfig(baseUrl) {
     const url = baseUrl || this.getBaseUrl();
     try {
       const remoteConfig = (await dbGet(`config/video`, { base: url }).catch(() => undefined)) ?? null;
       const localConfig = Storage.getVideoConfig();
 
-      const finalIdentifier = String(remoteConfig?.archiveIdentifier || localConfig?.archiveIdentifier || 'tinhoc-hub-thpt').trim();
-
-      let cleanBaseUrl = String(remoteConfig?.videoBaseUrl || localConfig?.videoBaseUrl || `https://archive.org/cors/${finalIdentifier}/`).trim();
-      if (cleanBaseUrl.includes('archive.org/download/')) {
-        cleanBaseUrl = cleanBaseUrl.replace('archive.org/download/', 'archive.org/cors/');
-      }
-      if (!cleanBaseUrl.endsWith('/')) cleanBaseUrl += '/';
+      // Base URL cũ trỏ archive.org (kho trước đây) tự chuyển về kho R2 mặc định '/media/'
+      const cleanBaseUrl = normalizeVideoBaseUrl(remoteConfig?.videoBaseUrl || localConfig?.videoBaseUrl);
 
       const restoredUploadedVideos = { ...(localConfig?.uploadedVideos || {}) };
       if (remoteConfig?.uploadedVideos && typeof remoteConfig.uploadedVideos === 'object') {
@@ -787,31 +783,18 @@ export const CloudSync = {
         });
       }
 
-      const merged = {
+      const { archiveIdentifier, archiveAccessKey, archiveSecretKey, ...remoteRest } = remoteConfig || {};
+      const merged = Storage.saveVideoConfig({
         ...localConfig,
-        ...(remoteConfig || {}),
-        archiveIdentifier: finalIdentifier,
+        ...remoteRest,
         videoBaseUrl: cleanBaseUrl,
-        archiveAccessKey: '',
-        archiveSecretKey: '',
         uploadedVideos: restoredUploadedVideos
-      };
-
-      localStorage.setItem('tinhoc_video_config', JSON.stringify(merged));
+      }, false);
 
       if (typeof document !== 'undefined') {
-        const elId = document.getElementById('archive-cfg-identifier');
-        if (elId && document.activeElement !== elId && finalIdentifier) {
-          elId.value = finalIdentifier;
-        }
-        const elBase = document.getElementById('archive-cfg-base-url');
+        const elBase = document.getElementById('media-cfg-base-url');
         if (elBase && document.activeElement !== elBase && cleanBaseUrl) {
           elBase.value = cleanBaseUrl;
-        }
-        const statusBadge = document.getElementById('s3-cloud-sync-badge');
-        if (statusBadge) {
-          statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300';
-          statusBadge.innerHTML = '<i class="fa-solid fa-server"></i> Quản lý bảo mật qua Worker (Giai đoạn 2)';
         }
       }
 
@@ -826,14 +809,11 @@ export const CloudSync = {
     if (!config) return false;
     const url = this.getBaseUrl();
     try {
-      const cleanId = String(config.archiveIdentifier || 'tinhoc-hub-thpt').trim();
-      let cleanBaseUrl = String(config.videoBaseUrl || `https://archive.org/cors/${cleanId}/`).trim().replace('archive.org/download/', 'archive.org/cors/');
-      if (!cleanBaseUrl.endsWith('/')) cleanBaseUrl += '/';
-
-      // TUYỆT ĐỐI KHÔNG gửi khóa S3 lên RTDB. Chỉ đồng bộ identifier & videoBaseUrl
+      // Chỉ đồng bộ base URL phát video; xóa trường của kho Archive.org cũ trên RTDB
       const payload = {
-        archiveIdentifier: cleanId,
-        videoBaseUrl: cleanBaseUrl,
+        videoBaseUrl: normalizeVideoBaseUrl(config.videoBaseUrl),
+        storage: 'cloudflare-r2',
+        archiveIdentifier: null,
         updatedAt: new Date().toISOString()
       };
 

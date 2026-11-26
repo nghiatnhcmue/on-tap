@@ -129,4 +129,33 @@ assert.equal(R.isPrivilegedUser({ role: 'teacher' }), true);
 assert.equal(R.isAdminUser({ role: 'teacher' }), false);
 console.log('  ✔ core/roles');
 
+// --- core/video-url: kho R2 qua /media/, tự bỏ cấu hình Archive.org cũ ---
+const VU = await import('../js/core/video-url.js');
+assert.equal(VU.normalizeVideoBaseUrl(''), '/media/');
+assert.equal(VU.normalizeVideoBaseUrl('https://archive.org/cors/tinhoc-hub-thpt/'), '/media/', 'base archive.org cũ -> /media/');
+assert.equal(VU.normalizeVideoBaseUrl('https://archive.org/download/tinhoc-hub-thpt'), '/media/');
+assert.equal(VU.normalizeVideoBaseUrl('https://media.example.vn'), 'https://media.example.vn/');
+assert.equal(VU.normalizeVideoBaseUrl('http://insecure.example/'), '/media/', 'không nhận http');
+assert.equal(VU.normalizeVideoBaseUrl('javascript:alert(1)'), '/media/');
+assert.equal(VU.resolveVideoUrl('K12Bai01.mp4'), '/media/K12Bai01.mp4');
+assert.equal(VU.resolveVideoUrl('Bài 1 có dấu.mp4'), '/media/B%C3%A0i%201%20c%C3%B3%20d%E1%BA%A5u.mp4');
+assert.equal(VU.resolveVideoUrl('TIN10-BAI1.mp4', { baseUrl: 'https://media.example.vn/' }), 'https://media.example.vn/TIN10-BAI1.mp4');
+assert.equal(VU.resolveVideoUrl('a.mp4', { localVideoMap: { 'a.mp4': { url: 'blob:x' } } }), 'blob:x');
+assert.equal(VU.resolveVideoUrl('a.mp4', { customUrl: 'https://drive.google.com/file/d/ABC123/view' }), 'https://lh3.googleusercontent.com/d/ABC123');
+assert.equal(VU.resolveVideoUrl('a.mp4', { customUrl: 'https://archive.org/cors/tinhoc-hub-thpt/a.mp4' }), '/media/a.mp4', 'URL riêng trỏ item Archive cũ bị bỏ qua');
+assert.equal(VU.resolveVideoUrl('a.mp4', { customUrl: 'https://cdn.example/x.mp4' }), 'https://cdn.example/x.mp4');
+assert.equal(VU.resolveVideoUrl(''), '');
+console.log('  ✔ core/video-url');
+
+// --- Storage.getVideoConfig: cấu hình cũ trong localStorage được chuẩn hóa ---
+const { Storage: S } = await import('../js/storage.js');
+localStorage.setItem('tinhoc_video_config', JSON.stringify({ archiveIdentifier: 'tinhoc-hub-thpt', videoBaseUrl: 'https://archive.org/cors/tinhoc-hub-thpt/', archiveAccessKey: 'x', uploadedVideos: { 'a.mp4': {} } }));
+const cfgV = S.getVideoConfig();
+assert.equal(cfgV.videoBaseUrl, '/media/');
+assert.equal('archiveIdentifier' in cfgV || 'archiveAccessKey' in cfgV, false);
+assert.deepEqual(cfgV.uploadedVideos, { 'a.mp4': {} });
+assert.equal(S.getVideoBaseUrl(), '/media/');
+localStorage.clear();
+console.log('  ✔ Storage video config chuyển sang R2');
+
 console.log('\n🎉 core.test.js: tất cả test PASS');
