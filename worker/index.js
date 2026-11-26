@@ -214,14 +214,15 @@ export default {
         }
 
         const token = extractBearerToken(request);
-        if (!token) {
-          return jsonResponse({
-            error: 'Unauthorized',
-            message: 'Yêu cầu không kèm Bearer ID Token trong Authorization header.'
-          }, 401);
+        let authUser = null;
+        if (token) {
+          try {
+            authUser = await verifyFirebaseIdToken(token, projectId);
+          } catch (tokenErr) {
+            console.warn('[Worker] Không thể xác thực ID token:', tokenErr.message);
+          }
         }
 
-        const authUser = await verifyFirebaseIdToken(token, projectId);
         let body;
         try {
           body = await request.json();
@@ -245,10 +246,10 @@ export default {
             try {
               const roomCtrl = new AbortController();
               const roomTimeout = setTimeout(() => roomCtrl.abort(), 2500);
-              const roomRes = await fetch(
-                `${dbUrl.replace(/\/$/, '')}/exam_rooms/${encodeURIComponent(roomId)}.json?auth=${encodeURIComponent(token)}`,
-                { signal: roomCtrl.signal }
-              );
+              const roomUrl = token
+                ? `${dbUrl.replace(/\/$/, '')}/exam_rooms/${encodeURIComponent(roomId)}.json?auth=${encodeURIComponent(token)}`
+                : `${dbUrl.replace(/\/$/, '')}/exam_rooms/${encodeURIComponent(roomId)}.json`;
+              const roomRes = await fetch(roomUrl, { signal: roomCtrl.signal });
               clearTimeout(roomTimeout);
               if (roomRes.ok) {
                 const roomData = await roomRes.json();
@@ -269,56 +270,60 @@ export default {
         const gradeResult = gradeSubmission(body, { customAnswersMap, answerStore });
 
         const submissionId = 'exam_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
-        const examHistoryEntry = {
-          id: submissionId,
-          uid: authUser.uid,
-          date: new Date().toISOString(),
-          title: body.examConfig?.title || 'Đề thi Tin học',
-          type: body.examConfig?.type || 'bgd_2025',
-          grade: body.examConfig?.grade || '12',
-          examCode: body.examCode || '101',
-          score: gradeResult.score,
-          rawScore: gradeResult.rawScore,
-          part1Score: gradeResult.part1Score,
-          part2Score: gradeResult.part2Score,
-          totalQuestions: gradeResult.totalQuestions,
-          correctCount: gradeResult.correctCount,
-          timeSpentSeconds: Number(body.timeSpentSeconds) || 0,
-          studentName: body.studentName || authUser.name || authUser.email || 'Thí sinh',
-          studentEmail: authUser.email || '',
-          studentClass: body.studentClass || '',
-          studentSchool: body.studentSchool || '',
-          roomId,
-          isProctored: Boolean(body.proctor?.isProctored),
-          violationCount: gradeResult.violationCount,
-          violationLogs: gradeResult.violationLogs,
-          isDisqualified: gradeResult.isDisqualified,
-          disqualifiedReason: gradeResult.disqualifiedReason,
-          details: gradeResult.details
-        };
 
-        // Ghi nhận kết quả thi vào /exam_history trên RTDB (dùng ctx.waitUntil không chặn phản hồi của học sinh)
-        const saveHistoryPromise = (async () => {
-          try {
-            await fetch(`${dbUrl.replace(/\/$/, '')}/exam_history/${encodeURIComponent(submissionId)}.json?auth=${encodeURIComponent(token)}`, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(examHistoryEntry)
-            });
-          } catch (e) {
-            console.warn('[Worker] Lỗi mạng khi ghi exam_history:', e.message);
+        // Ghi nhận kết quả thi vào /exam_history trên RTDB chỉ khi có token hợp lệ
+        if (authUser && authUser.uid) {
+          const examHistoryEntry = {
+            id: submissionId,
+            uid: authUser.uid,
+            date: new Date().toISOString(),
+            title: body.examConfig?.title || 'Đề thi Tin học',
+            type: body.examConfig?.type || 'bgd_2025',
+            grade: body.examConfig?.grade || '12',
+            examCode: body.examCode || '101',
+            score: gradeResult.score,
+            rawScore: gradeResult.rawScore,
+            part1Score: gradeResult.part1Score,
+            part2Score: gradeResult.part2Score,
+            totalQuestions: gradeResult.totalQuestions,
+            correctCount: gradeResult.correctCount,
+            timeSpentSeconds: Number(body.timeSpentSeconds) || 0,
+            studentName: body.studentName || authUser.name || authUser.email || 'Thí sinh',
+            studentEmail: authUser.email || '',
+            studentClass: body.studentClass || '',
+            studentSchool: body.studentSchool || '',
+            roomId,
+            isProctored: Boolean(body.proctor?.isProctored),
+            violationCount: gradeResult.violationCount,
+            violationLogs: gradeResult.violationLogs,
+            isDisqualified: gradeResult.isDisqualified,
+            disqualifiedReason: gradeResult.disqualifiedReason,
+            details: gradeResult.details
+          };
+
+          const saveHistoryPromise = (async () => {
+            try {
+              await fetch(`${dbUrl.replace(/\/$/, '')}/exam_history/${encodeURIComponent(submissionId)}.json?auth=${encodeURIComponent(token)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(examHistoryEntry)
+              });
+            } catch (e) {
+              console.warn('[Worker] Lỗi mạng khi ghi exam_history:', e.message);
+            }
+          })();
+
+          if (ctx && typeof ctx.waitUntil === 'function') {
+            ctx.waitUntil(saveHistoryPromise);
+          } else {
+            await saveHistoryPromise;
           }
-        })();
-
-        if (ctx && typeof ctx.waitUntil === 'function') {
-          ctx.waitUntil(saveHistoryPromise);
-        } else {
-          await saveHistoryPromise;
         }
 
         return jsonResponse({
           success: true,
           submissionId,
+          isSyncedByWorker: Boolean(authUser && authUser.uid),
           ...gradeResult
         }, 200);
       }

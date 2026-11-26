@@ -130,7 +130,8 @@ let student1State, student2State;
   assert.strictEqual(studentArena1.activeRole, 'player');
   student1State = studentArena1;
 
-  // Học sinh 2: Bảo An (Ninja Neko)
+  // Học sinh 2: Bảo An (Ninja Neko) (chờ 550ms qua lock debounce tim_tran)
+  await new Promise(r => setTimeout(r, 550));
   const studentArena2 = Object.create(Arena);
   studentArena2.container = createContainerMock();
   await studentArena2.joinArenaByPin(hostRoomPin, 'Trần Bảo An', 'cat');
@@ -261,10 +262,16 @@ let student1State, student2State;
 
   // 7a. Lưu sổ điểm
   let alertMsg = '';
+  const origLog = console.log;
+  console.log = (...args) => {
+    alertMsg += args.join(' ') + ' ';
+    origLog(...args);
+  };
   const originalAlert = global.alert;
   global.alert = (msg) => { alertMsg = msg; };
 
   Arena.saveMatchToLmsGradebook(Arena.activeRoom, sorted);
+  console.log = origLog;
   assert.ok(alertMsg.includes('ĐÃ LƯU THÀNH CÔNG VÀO SỔ ĐIỂM'));
 
   // Kiểm tra kết quả trong Storage
@@ -289,9 +296,12 @@ let student1State, student2State;
     appendChild: () => {},
     removeChild: () => {}
   };
-  global.URL = {
-    createObjectURL: () => 'blob:mock-csv'
-  };
+  if (typeof global.URL.createObjectURL !== 'function') {
+    global.URL.createObjectURL = () => 'blob:mock-csv';
+  }
+  if (typeof global.URL.revokeObjectURL !== 'function') {
+    global.URL.revokeObjectURL = () => {};
+  }
 
   Arena.exportMatchToExcel(Arena.activeRoom, sorted);
   console.log('  ✔ Xuất file Excel báo cáo kết quả thi đấu UTF-8 BOM thành công!');
@@ -346,3 +356,4 @@ let student1State, student2State;
 }
 
 console.log('\n🎉 TOÀN BỘ 8/8 KỊCH BẢN GIÁO VIÊN & HỌC SINH ĐÃ VƯỢT QUA 100% THÀNH CÔNG!');
+process.exit(0);

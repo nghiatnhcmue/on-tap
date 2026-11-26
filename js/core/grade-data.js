@@ -6,7 +6,7 @@
  * các đường fetch dự phòng ở arena/live-video/... bỏ qua bước này nên dữ liệu lệch nhau.
  */
 
-import { Storage, CURRENT_BUILD, getCachedJson, setCachedJson } from '../storage.js?v=20261126_312';
+import { Storage, CURRENT_BUILD, getCachedJson, setCachedJson } from '../storage.js?v=20261126_313';
 
 const rawGrades = new Map();
 const inflight = new Map();

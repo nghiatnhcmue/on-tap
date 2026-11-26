@@ -55,8 +55,10 @@ export function gradeSubmission(submissionData, options = {}) {
   }
 
   for (const qid of questionIds) {
-    // 1. Tìm thông tin đáp án gốc máy chủ
-    const qMeta = customMap[qid] || examQuestionsMap[qid] || store[qid] || {};
+    // 1. Tìm thông tin đáp án gốc máy chủ (ưu tiên customMap/store server-authoritative, bổ trợ clientQ)
+    const base = customMap[qid] || store[qid] || {};
+    const clientQ = examQuestionsMap[qid] || {};
+    const qMeta = { ...clientQ, ...base };
     const level = String(qMeta.level || '1').trim();
     const userAns = answers[qid] || null;
 

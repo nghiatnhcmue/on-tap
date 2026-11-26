@@ -2,8 +2,8 @@
  * js/auth/profile-check.js — phần `AuthProfileCheck` của Auth (ghép tại js/auth.js).
  * Phương thức dùng `this` = Auth, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261126_312';
-import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261126_312';
+import { Storage } from '../storage.js?v=20261126_313';
+import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261126_313';
 
 export const AuthProfileCheck = {
   isProfileComplete() {
@@ -47,10 +47,10 @@ export const AuthProfileCheck = {
           (uname && a.username && a.username.toLowerCase() === uname)
         );
 
-        if (found) {
-          // Học sinh đã có trong hệ thống -> Tự động khôi phục và không tự bật modal bắt buộc
-          this.currentUser.school = found.school || this.currentUser.school || 'TT GDNN GDTX Chu Văn An';
-          this.currentUser.className = found.className || this.currentUser.className || '12A1';
+        if (found && found.school && found.className) {
+          // Học sinh đã có thông tin trường/lớp trong hệ thống -> Tự động khôi phục
+          this.currentUser.school = found.school;
+          this.currentUser.className = found.className;
           this.currentUser.grade = found.grade || this.currentUser.grade || '12';
           this.currentUser.fullName = found.fullName || this.currentUser.fullName || 'Học sinh';
           this.currentUser.profileCompleted = true;

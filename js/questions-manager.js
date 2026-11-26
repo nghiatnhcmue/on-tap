@@ -1,14 +1,14 @@
-﻿import { ensureXLSX } from './lazy-libs.js?v=20261126_312';
+﻿import { ensureXLSX } from './lazy-libs.js?v=20261126_313';
 /**
  * tinhoc-hub: Questions Manager (Quản Lý Câu Hỏi)
  * Dành cho Giáo viên (GV) & Quản trị viên (Admin)
  * Cho phép: Thêm, Sửa, Xóa câu hỏi trong ngân hàng đề, lọc và tìm kiếm trực quan.
  */
 
-import { Storage } from './storage.js?v=20261126_312';
-import { Auth } from './auth.js?v=20261126_312';
-import { escapeHtml, genId } from './utils.js?v=20261126_312';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_312';
+import { Storage } from './storage.js?v=20261126_313';
+import { Auth } from './auth.js?v=20261126_313';
+import { escapeHtml, genId } from './utils.js?v=20261126_313';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_313';
 
 export const QuestionsManager = {
   container: null,

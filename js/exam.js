@@ -3,13 +3,13 @@
  * Hỗ trợ đề chuẩn Bộ GD&ĐT 2025, kiểm tra định kỳ 15p, 45p và tùy biến đề thi
  */
 
-import { Storage } from './storage.js?v=20261126_312';
-import { Auth } from './auth.js?v=20261126_312';
-import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261126_312';
-import { Proctor } from './proctor.js?v=20261126_312';
-import { apiJson } from './api.js?v=20261126_312';
-import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer } from './core/question.js?v=20261126_312';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_312';
+import { Storage } from './storage.js?v=20261126_313';
+import { Auth } from './auth.js?v=20261126_313';
+import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261126_313';
+import { Proctor } from './proctor.js?v=20261126_313';
+import { apiJson } from './api.js?v=20261126_313';
+import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer } from './core/question.js?v=20261126_313';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_313';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };
@@ -1353,7 +1353,25 @@ export const Exam = {
     let submissionId = null;
     let isSyncedByWorker = false;
     let serverGraded = false;
-    let networkFailed = false;
+
+    // Chuẩn bị danh sách câu trả lời giàu thông tin (kèm ký tự và nội dung phương án để Worker chấm chính xác khi đảo phương án)
+    const enrichedAnswers = {};
+    if (this.userAnswers && typeof this.userAnswers === 'object') {
+      Object.entries(this.userAnswers).forEach(([qid, ans]) => {
+        if (!ans) return;
+        const q = this.examQuestions.find(eq => eq.id === qid);
+        const copy = { ...ans };
+        if (q && Array.isArray(q.displayOptions) && q.displayOptions.length === 4) {
+          const letter = (ans.chosen || ans.chosenLetter || '').trim().toUpperCase();
+          const idx = ['A', 'B', 'C', 'D'].indexOf(letter);
+          if (idx !== -1 && q.displayOptions[idx]) {
+            copy.chosenLetter = letter;
+            copy.chosenText = q.displayOptions[idx];
+          }
+        }
+        enrichedAnswers[qid] = copy;
+      });
+    }
 
     // Chuẩn bị payload nộp bài gửi lên Cloudflare Worker
     const payload = {
@@ -1361,7 +1379,7 @@ export const Exam = {
       examConfig: this.examConfig,
       examCode: this.examCode || '101',
       timeSpentSeconds: timeSpent,
-      answers: this.userAnswers,
+      answers: enrichedAnswers,
       examQuestions: this.examQuestions.map(q => ({
         id: q.id,
         level: q.level,
@@ -1380,10 +1398,10 @@ export const Exam = {
     };
 
     try {
-      // 5s timeout bảo vệ chống treo spinner
-      const res = await apiJson('/api/exam/submit', { method: 'POST', body: payload, timeoutMs: 5000 });
+      // 10s timeout bảo vệ chống treo spinner nhưng đủ thời gian trên mạng 3G/4G
+      const res = await apiJson('/api/exam/submit', { method: 'POST', body: payload, timeoutMs: 10000 });
 
-      if (res.ok) {
+      if (res && res.ok) {
         const sRes = res.data;
         if (sRes && sRes.success) {
           totalScore = sRes.score;
@@ -1391,29 +1409,21 @@ export const Exam = {
           part1Score = sRes.part1Score;
           part2Score = sRes.part2Score;
           correctCount = sRes.correctCount;
-          details = sRes.details || [];
           submissionId = sRes.submissionId;
-          isSyncedByWorker = true;
+          isSyncedByWorker = !!sRes.isSyncedByWorker;
           serverGraded = true;
+
+          // Gắn thêm đối tượng question vào từng detail để màn hình review hiển thị đầy đủ
+          details = (sRes.details || []).map(d => ({
+            ...d,
+            question: this.examQuestions.find(eq => eq.id === d.questionId) || d.question || null
+          }));
         }
       } else {
-        if (res.status === 404 && !this.examConfig?.roomId) {
-          console.warn('/api/exam/submit không tìm thấy (404), tự động chuyển sang chấm cục bộ.');
-        } else {
-          networkFailed = true;
-        }
+        console.warn('Máy chủ chấm điểm phản hồi HTTP ' + (res?.status || 'lỗi') + ', chuyển sang chấm cục bộ an toàn.');
       }
     } catch (err) {
-      console.warn('Không thể kết nối Worker API hoặc quá hạn (5s timeout):', err);
-      networkFailed = true;
-    }
-
-    // Nếu mạng lỗi hoặc quá hạn 5s khi nộp bài thủ công:
-    // Mở khóa an toàn và kích hoạt lại các nút bấm kèm thông báo thân thiện
-    if (networkFailed && !isForced) {
-      restoreButtonsOnFailure();
-      alertDialog('Không thể nộp bài do mất kết nối mạng hoặc máy chủ phản hồi chậm (quá 5 giây). Bài làm của bạn đã được lưu tạm an toàn. Vui lòng kiểm tra lại kết nối mạng và bấm "Nộp bài" lại!');
-      return;
+      console.warn('Không thể kết nối Worker API hoặc quá hạn (10s timeout), chuyển sang chấm cục bộ an toàn:', err);
     }
 
     try {
@@ -1927,28 +1937,32 @@ export const Exam = {
     }
 
     return list.map((item, idx) => {
-      const q = item.question;
+      const q = item.question || (this.examQuestions && this.examQuestions.find(eq => eq.id === item.questionId)) || {};
+      const qIndex = q.examIndex || (idx + 1);
+      const qLevel = q.level || item.level || '1';
       const letters = ['A', 'B', 'C', 'D'];
+      const qOptions = q.displayOptions || q.options || [];
+      const userChoice = item.userChoice || '';
 
       return `
         <div class="p-6 rounded-2xl border ${item.isCorrect ? 'border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/20' : 'border-rose-200 dark:border-rose-900/50 bg-rose-50/20'}">
           <div class="flex items-center justify-between gap-3 mb-3">
             <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${item.isCorrect ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300'}">
-              Câu ${q.examIndex || idx + 1}: ${item.isCorrect ? 'Đúng (+ ' + item.score + 'đ)' : 'Sai (' + item.score + 'đ)'}
+              Câu ${qIndex}: ${item.isCorrect ? 'Đúng (+ ' + (item.score || 0) + 'đ)' : 'Sai (' + (item.score || 0) + 'đ)'}
             </span>
             <span class="text-xs text-slate-400">${escapeHtml(q.lesson || '')}</span>
           </div>
 
           <h4 class="text-sm sm:text-base font-bold text-slate-800 dark:text-white mb-4">
-            ${escapeHtml(q.question)}
+            ${escapeHtml(q.question || 'Câu hỏi #' + qIndex)}
           </h4>
 
-          ${['1', '2', '3', '4'].includes(q.level) ? `
+          ${['1', '2', '3', '4'].includes(qLevel) ? `
             <div class="space-y-2 mb-3">
-              ${(q.displayOptions || q.options).map((opt, oIdx) => {
+              ${qOptions.map((opt, oIdx) => {
                 const letter = letters[oIdx];
-                const isCorrectAns = (letter === (q.displayAnswer || q.answer));
-                const isUserChoice = (letter === item.userChoice);
+                const isCorrectAns = (letter === (q.displayAnswer || q.answer || item.correctAnswer));
+                const isUserChoice = (letter === userChoice);
 
                 let optClass = 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400';
                 if (isCorrectAns) optClass = 'border-emerald-500 bg-emerald-100/60 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-bold';
@@ -1966,13 +1980,15 @@ export const Exam = {
                 `;
               }).join('')}
             </div>
-          ` : (q.level === 'DS' ? `
+          ` : (qLevel === 'DS' ? `
             <div class="text-xs space-y-1.5 mb-3">
-              ${q.options.map((opt, oIdx) => {
+              ${(qOptions.length ? qOptions : ['Ý 1', 'Ý 2', 'Ý 3', 'Ý 4']).map((opt, oIdx) => {
                 const subL = ['a', 'b', 'c', 'd'][oIdx];
-                const userVal = item.choices ? item.choices[oIdx] : 'Chưa chọn';
-                const correctVal = item.correctParts ? item.correctParts[oIdx] : '';
-                const match = (userVal === correctVal);
+                const choices = item.choices || item.userChoices || [];
+                const userVal = choices[oIdx] || 'Chưa chọn';
+                const parts = item.correctParts || [];
+                const correctVal = parts[oIdx] || '';
+                const match = (userVal && correctVal && userVal === correctVal);
 
                 return `
                   <div class="p-2.5 rounded-lg border ${match ? 'border-emerald-300 bg-emerald-50/40' : 'border-rose-300 bg-rose-50/40'} flex items-center justify-between">
@@ -1986,8 +2002,8 @@ export const Exam = {
             </div>
           ` : `
             <div class="text-xs p-3 rounded-lg bg-slate-100 dark:bg-slate-700/60 space-y-1">
-              <div>Câu trả lời của bạn: <b>${escapeHtml(item.userInput || 'Chưa nhập')}</b></div>
-              <div>Đáp án chính xác: <b class="text-emerald-600">${escapeHtml(item.correctAnswer)}</b></div>
+              <div>Câu trả lời của bạn: <b>${escapeHtml(item.userInput || item.userChoice || 'Chưa nhập')}</b></div>
+              <div>Đáp án chính xác: <b class="text-emerald-600">${escapeHtml(item.correctAnswer || q.answer || '')}</b></div>
             </div>
           `)}
         </div>
