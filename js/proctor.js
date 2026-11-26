@@ -4,6 +4,7 @@
  */
 
 import { escapeHtml } from './utils.js?v=20261126_311';
+import { getAudioContext } from './core/audio.js?v=20261126_311';
 
 export const Proctor = {
   active: false,
@@ -188,19 +189,7 @@ export const Proctor = {
   },
 
   initAudio() {
-    try {
-      if (!this.audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          this.audioCtx = new AudioContextClass();
-        }
-      }
-      if (this.audioCtx && this.audioCtx.state === 'suspended') {
-        this.audioCtx.resume();
-      }
-    } catch (e) {
-      console.warn('Web Audio API not supported', e);
-    }
+    this.audioCtx = getAudioContext();
   },
 
   triggerHaptic(pattern = [200, 100, 200]) {

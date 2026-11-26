@@ -16,159 +16,80 @@ import { Storage } from './storage.js?v=20261126_311';
 import { escapeHtml, shuffle } from './utils.js?v=20261126_311';
 import { AVATARS, renderAvatar } from './avatars.js?v=20261126_311';
 import { loadGrade } from './core/grade-data.js?v=20261126_311';
+import { getAudioContext, playTone, playSequence } from './core/audio.js?v=20261126_311';
 
 
 // ============================================================================
 // 1. SOUND FX SYNTHESIZER (WEB AUDIO API KHÔNG CẦN FILE NGOÀI)
 // ============================================================================
 const SoundFX = {
-  ctx: null,
   isMuted: false,
 
   init() {
-    if (!this.ctx && typeof window !== 'undefined') {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) this.ctx = new AudioCtx();
-    }
+    getAudioContext();
   },
 
   playTick() {
     if (this.isMuted) return;
-    this.init();
-    if (!this.ctx) return;
-    try {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(800 + Math.random() * 200, this.ctx.currentTime);
-      gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start();
-      osc.stop(this.ctx.currentTime + 0.04);
-    } catch {}
+    playTone(800 + Math.random() * 200, 0.04, { type: 'triangle', gain: 0.12 });
   },
 
   playSlotTick() {
     if (this.isMuted) return;
-    this.init();
-    if (!this.ctx) return;
-    try {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(540, this.ctx.currentTime);
-      gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start();
-      osc.stop(this.ctx.currentTime + 0.05);
-    } catch {}
+    playTone(540, 0.05, { type: 'square', gain: 0.1 });
   },
 
   playBoxOpen() {
     if (this.isMuted) return;
-    this.init();
-    if (!this.ctx) return;
-    try {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(320, this.ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(950, this.ctx.currentTime + 0.25);
-      gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start();
-      osc.stop(this.ctx.currentTime + 0.3);
-    } catch {}
+    playTone(320, 0.3, { type: 'sine', gain: 0.2, endGain: 0.01, sweepTo: 950 });
   },
 
   playBoom() {
     if (this.isMuted) return;
-    this.init();
-    if (!this.ctx) return;
+    const ac = getAudioContext();
+    if (!ac) return;
     try {
-      const bufferSize = this.ctx.sampleRate * 0.5;
-      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const bufferSize = ac.sampleRate * 0.5;
+      const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
       const output = buffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {
-        output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.15));
+        output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.15));
       }
-      const whiteNoise = this.ctx.createBufferSource();
+      const whiteNoise = ac.createBufferSource();
       whiteNoise.buffer = buffer;
-      const filter = this.ctx.createBiquadFilter();
+      const filter = ac.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(350, this.ctx.currentTime);
-      filter.frequency.exponentialRampToValueAtTime(50, this.ctx.currentTime + 0.45);
-      const gain = this.ctx.createGain();
-      gain.gain.setValueAtTime(0.45, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.5);
+      filter.frequency.setValueAtTime(350, ac.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(50, ac.currentTime + 0.45);
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(0.45, ac.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ac.currentTime + 0.5);
       whiteNoise.connect(filter);
       filter.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(ac.destination);
       whiteNoise.start();
     } catch {}
   },
 
   playFanfare() {
     if (this.isMuted) return;
-    this.init();
-    if (!this.ctx) return;
-    const notes = [523.25, 659.25, 783.99, 1046.50];
-    const delays = [0, 90, 180, 270];
-    notes.forEach((f, idx) => {
-      setTimeout(() => {
-        try {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(f, this.ctx.currentTime);
-          gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.4);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start();
-          osc.stop(this.ctx.currentTime + 0.4);
-        } catch {}
-      }, delays[idx]);
-    });
+    playSequence([[523.25, 0], [659.25, 90], [783.99, 180], [1046.50, 270]], 0.4, { type: 'triangle', gain: 0.2 });
   },
 
   playAlarm() {
     if (this.isMuted) return;
-    this.init();
-    if (!this.ctx) return;
-    for (let i = 0; i < 3; i++) {
-      setTimeout(() => {
-        try {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(880, this.ctx.currentTime);
-          gain.gain.setValueAtTime(0.18, this.ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start();
-          osc.stop(this.ctx.currentTime + 0.15);
-        } catch {}
-      }, i * 200);
-    }
+    playSequence([[880, 0], [880, 200], [880, 400]], 0.15, { type: 'square', gain: 0.18, endGain: 0.01 });
   },
 
   playQuack() {
     if (this.isMuted) return;
-    this.init();
-    if (!this.ctx) return;
+    const ac = getAudioContext();
+    if (!ac) return;
     try {
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const filter = this.ctx.createBiquadFilter();
-      const gain = this.ctx.createGain();
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const filter = ac.createBiquadFilter();
+      const gain = ac.createGain();
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(420 + Math.random() * 80, now);
       osc.frequency.exponentialRampToValueAtTime(260, now + 0.14);
@@ -179,7 +100,7 @@ const SoundFX = {
       gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
       osc.connect(filter);
       filter.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(ac.destination);
       osc.start(now);
       osc.stop(now + 0.15);
     } catch {}
@@ -187,25 +108,7 @@ const SoundFX = {
 
   playMagicChime() {
     if (this.isMuted) return;
-    this.init();
-    if (!this.ctx) return;
-    const freqs = [587.33, 880, 1174.66, 1760];
-    freqs.forEach((f, i) => {
-      setTimeout(() => {
-        try {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, this.ctx.currentTime);
-          gain.gain.setValueAtTime(0.14, this.ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.28);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start();
-          osc.stop(this.ctx.currentTime + 0.28);
-        } catch {}
-      }, i * 65);
-    });
+    playSequence([[587.33, 0], [880, 65], [1174.66, 130], [1760, 195]], 0.28, { type: 'sine', gain: 0.14 });
   }
 };
 

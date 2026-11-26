@@ -19,6 +19,7 @@ import { CloudSync } from './cloud-sync.js?v=20261126_311';
 import { escapeHtml, shuffle } from './utils.js?v=20261126_311';
 import { answerToIndex } from './core/question.js?v=20261126_311';
 import { loadGrade } from './core/grade-data.js?v=20261126_311';
+import { getAudioContext, playTone } from './core/audio.js?v=20261126_311';
 import {
   AVATARS,
   AVATAR_CATEGORIES,
@@ -75,31 +76,12 @@ const Arena = {
   // 1. WEB AUDIO API SYNTHESIZER (ÂM THANH ĐỘNG)
   // ==========================================
   initAudio() {
-    if (!this.soundCtx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) this.soundCtx = new AudioCtx();
-    }
-    if (this.soundCtx && this.soundCtx.state === 'suspended') {
-      this.soundCtx.resume();
-    }
+    this.soundCtx = getAudioContext();
   },
 
   playTone(freq, duration, type = 'sine', gainVal = 0.15) {
     if (this.isMuted) return;
-    try {
-      this.initAudio();
-      if (!this.soundCtx) return;
-      const osc = this.soundCtx.createOscillator();
-      const gain = this.soundCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, this.soundCtx.currentTime);
-      gain.gain.setValueAtTime(gainVal, this.soundCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.soundCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(this.soundCtx.destination);
-      osc.start();
-      osc.stop(this.soundCtx.currentTime + duration);
-    } catch {}
+    playTone(freq, duration, { type, gain: gainVal });
   },
 
   playChime() {
