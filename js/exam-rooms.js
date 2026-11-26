@@ -7,6 +7,7 @@
 import { Storage } from './storage.js?v=20261126_311';
 import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_311';
 import { escapeHtml, genId, shuffle } from './utils.js?v=20261126_311';
+import { loadGrade } from './core/grade-data.js?v=20261126_311';
 
 export const ExamRooms = {
   container: null,
@@ -702,21 +703,10 @@ export const ExamRooms = {
     if (!this.gradeQuestionsCache) this.gradeQuestionsCache = {};
 
     let data = [];
-    if (window.AppInstance && typeof window.AppInstance.loadGradeData === 'function') {
-      try {
-        data = await window.AppInstance.loadGradeData(grade);
-      } catch (e) {
-        data = [];
-      }
-    }
-
-    if (!data || data.length === 0) {
-      try {
-        const res = await fetch(`data/grade_${grade}.json`);
-        data = await res.json();
-      } catch (e) {
-        data = [];
-      }
+    try {
+      data = await loadGrade(grade);
+    } catch (e) {
+      data = [];
     }
 
     // Nếu khối 11 thì bổ sung thêm câu Đúng/Sai (DS) từ khối 12 để GV có thể chọn đề chuẩn Bộ 28 câu
@@ -724,8 +714,7 @@ export const ExamRooms = {
       try {
         let q12 = this.gradeQuestionsCache['12'];
         if (!q12) {
-          const res12 = await fetch('data/grade_12.json');
-          q12 = await res12.json();
+          q12 = await loadGrade('12');
           this.gradeQuestionsCache['12'] = q12;
         }
         const ds12 = (q12 || []).filter(q => q.level === 'DS');

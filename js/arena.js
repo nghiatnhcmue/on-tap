@@ -18,6 +18,7 @@ import { Auth } from './auth.js?v=20261126_311';
 import { CloudSync } from './cloud-sync.js?v=20261126_311';
 import { escapeHtml, shuffle } from './utils.js?v=20261126_311';
 import { answerToIndex } from './core/question.js?v=20261126_311';
+import { loadGrade } from './core/grade-data.js?v=20261126_311';
 import {
   AVATARS,
   AVATAR_CATEGORIES,
@@ -700,14 +701,7 @@ const Arena = {
     const grade = (typeof window !== 'undefined' && window.AppInstance?.currentGrade) || '12';
     let questions = [];
     try {
-      if (typeof this.loadGradeFn === 'function') {
-        questions = await this.loadGradeFn(grade);
-      } else if (typeof window !== 'undefined' && typeof window.AppInstance?.loadGradeData === 'function') {
-        questions = await window.AppInstance.loadGradeData(grade);
-      } else {
-        const res = await fetch(`data/grade_${grade}.json`);
-        if (res.ok) questions = await res.json();
-      }
+      questions = await (this.loadGradeFn || loadGrade)(grade);
     } catch (e) {
       console.warn('Không tải được câu hỏi cho chế độ tự luyện:', e);
     }
@@ -1187,14 +1181,7 @@ const Arena = {
         const g = src.replace('grade_', '');
         currentGrade = g;
         try {
-          if (typeof this.loadGradeFn === 'function') {
-            loadedQuestions = await this.loadGradeFn(g);
-          } else if (typeof window !== 'undefined' && typeof window.App?.loadGradeData === 'function') {
-            loadedQuestions = await window.App.loadGradeData(g);
-          } else {
-            const res = await fetch(`data/grade_${g}.json`);
-            if (res.ok) loadedQuestions = await res.json();
-          }
+          loadedQuestions = await (this.loadGradeFn || loadGrade)(g);
         } catch (e) {
           console.warn('Lỗi nạp câu hỏi cho đấu trường:', e);
           loadedQuestions = [];
@@ -1507,14 +1494,7 @@ const Arena = {
       } else {
         const grade = source.replace('grade_', '');
         try {
-          if (typeof this.loadGradeFn === 'function') {
-            candidateQuestions = await this.loadGradeFn(grade);
-          } else if (typeof window !== 'undefined' && typeof window.App?.loadGradeData === 'function') {
-            candidateQuestions = await window.App.loadGradeData(grade);
-          } else {
-            const res = await fetch(`data/grade_${grade}.json`);
-            if (res.ok) candidateQuestions = await res.json();
-          }
+          candidateQuestions = await (this.loadGradeFn || loadGrade)(grade);
         } catch (err) {
           console.warn('Không tải được câu hỏi khối:', grade, err);
         }

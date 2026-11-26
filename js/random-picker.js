@@ -15,6 +15,7 @@
 import { Storage } from './storage.js?v=20261126_311';
 import { escapeHtml, shuffle } from './utils.js?v=20261126_311';
 import { AVATARS, renderAvatar } from './avatars.js?v=20261126_311';
+import { loadGrade } from './core/grade-data.js?v=20261126_311';
 
 
 // ============================================================================
@@ -1461,14 +1462,7 @@ Nhóm ${chosen.id} - ${chosen.mascot.name} (${chosen.members.length} bạn)!`);
     let questions = this.cachedQuestions[grade];
     if (!questions) {
       try {
-        if (typeof this.loadGradeFn === 'function') {
-          questions = await this.loadGradeFn(grade);
-        } else if (typeof window !== 'undefined' && window.App?.loadGradeData) {
-          questions = await window.App.loadGradeData(grade);
-        } else {
-          const res = await fetch(`data/grade_${grade}.json`);
-          if (res.ok) questions = await res.json();
-        }
+        questions = await (this.loadGradeFn || loadGrade)(grade);
         if (questions) this.cachedQuestions[grade] = questions;
       } catch (err) {
         console.warn('Lỗi tải câu hỏi random picker:', err);

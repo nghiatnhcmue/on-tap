@@ -17,6 +17,7 @@ import { escapeHtml, genId, formatMMSS } from './utils.js?v=20261126_311';
 import { Proctor } from './proctor.js?v=20261126_311';
 import { Gradebook } from './gradebook.js?v=20261126_311';
 import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261126_311';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261126_311';
 
 export const LiveVideo = {
   manifest: null,
@@ -200,9 +201,9 @@ export const LiveVideo = {
     }
     if (!this.manifest || !this.manifest.grades) {
       try {
-        const res = await fetch(`data/manifest.json?v=${Date.now()}`, { cache: 'no-cache' });
-        if (res.ok) {
-          this.manifest = await res.json();
+        const manifest = await loadManifest();
+        if (manifest) {
+          this.manifest = manifest;
           if (window.App) window.App.manifest = this.manifest;
           if (window.AppInstance) window.AppInstance.manifest = this.manifest;
         }
@@ -460,15 +461,7 @@ export const LiveVideo = {
           candidateQuestions = customQ.filter(q => q.video_stop !== null && q.video_stop !== undefined && parseInt(q.video_stop, 10) > 5);
         } else {
           // 2. Nạp từ ngân hàng câu hỏi gốc của khối
-          let allGradeQ = [];
-          if (window.App && typeof window.App.loadGradeData === 'function') {
-            await window.App.loadGradeData(grade);
-            allGradeQ = window.App.gradeCache?.[grade] || [];
-          }
-          if (allGradeQ.length === 0) {
-            const gRes = await fetch(`data/grade_${grade}.json`);
-            if (gRes.ok) allGradeQ = await gRes.json();
-          }
+          const allGradeQ = await loadGrade(grade);
           candidateQuestions = allGradeQ.filter(q => {
             if (!q.video || q.video.toLowerCase() !== videoFileName.toLowerCase()) return false;
             if (q.video_stop === null || q.video_stop === undefined) return false;
@@ -539,16 +532,7 @@ export const LiveVideo = {
           manifestCps = [60, 120, 180, 240];
         }
 
-        let allGradeQ = [];
-        if (window.App && typeof window.App.loadGradeData === 'function') {
-          allGradeQ = window.App.gradeCache?.[grade] || [];
-        }
-        if (allGradeQ.length === 0) {
-          try {
-            const gRes = await fetch(`data/grade_${grade}.json`);
-            if (gRes.ok) allGradeQ = await gRes.json();
-          } catch (e) {}
-        }
+        const allGradeQ = await loadGrade(grade);
         let lessonQuestions = allGradeQ.filter(q => {
           if (q.video && q.video.toLowerCase() === videoFileName.toLowerCase()) return true;
           if (lessonTitle && q.lesson && q.lesson.toLowerCase().includes(lessonTitle.toLowerCase())) return true;

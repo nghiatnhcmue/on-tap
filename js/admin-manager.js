@@ -11,6 +11,7 @@ import { Auth } from './auth.js?v=20261126_311';
 import { escapeHtml, genId } from './utils.js?v=20261126_311';
 import { CloudSync, DEFAULT_FIREBASE_DB_URL } from './cloud-sync.js?v=20261126_311';
 import { dbGet, dbPut, dbDelete } from './core/db.js?v=20261126_311';
+import { loadManifest } from './core/grade-data.js?v=20261126_311';
 
 export const AdminManager = {
   container: null,
@@ -41,8 +42,7 @@ export const AdminManager = {
       this.manifest = manifest;
     } else if (!this.manifest) {
       try {
-        const res = await fetch('data/manifest.json');
-        if (res.ok) this.manifest = await res.json();
+        this.manifest = await loadManifest();
       } catch (e) {
         console.warn('AdminManager: Không thể tải manifest.json', e);
       }

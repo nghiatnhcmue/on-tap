@@ -14,6 +14,7 @@ import { Storage } from './storage.js?v=20261126_311';
 import { Auth } from './auth.js?v=20261126_311';
 import { escapeHtml, genId, formatMMSS } from './utils.js?v=20261126_311';
 import { Proctor } from './proctor.js?v=20261126_311';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261126_311';
 
 async function getLiveVideo() {
   if (typeof window !== 'undefined' && window.LiveVideo) return window.LiveVideo;
@@ -144,8 +145,7 @@ export const InteractiveVideo = {
 
     if (!this.manifest) {
       try {
-        const res = await fetch('data/manifest.json');
-        if (res.ok) this.manifest = await res.json();
+        this.manifest = await loadManifest();
       } catch (e) {
         console.warn('InteractiveVideo: Không tải được manifest.json', e);
       }
@@ -961,17 +961,7 @@ export const InteractiveVideo = {
 
     if (!videoQuestions || !Array.isArray(videoQuestions) || videoQuestions.length === 0) {
       // 2. Nếu chưa có, nạp câu hỏi gốc từ ngân hàng
-      let questions = [];
-      if (typeof this.loadGradeFn === 'function') {
-        questions = await this.loadGradeFn(this.currentGrade);
-      } else {
-        try {
-          const res = await fetch(`data/grade_${this.currentGrade}.json`);
-          if (res.ok) questions = await res.json();
-        } catch (e) {
-          console.warn('Lỗi nạp câu hỏi:', e);
-        }
-      }
+      const questions = await (this.loadGradeFn || loadGrade)(this.currentGrade);
 
       videoQuestions = questions.filter(q => {
         return q.video && q.video.toLowerCase() === lesson.video.toLowerCase() && q.video_stop !== undefined && q.video_stop !== null;
@@ -2637,15 +2627,7 @@ export const InteractiveVideo = {
     // Nạp danh sách câu hỏi hiện tại của bài học này
     let questions = Storage.getCustomVideoQuestions(this.currentGrade, lesson.video);
     if (!questions || !Array.isArray(questions) || questions.length === 0) {
-      let allQ = [];
-      if (typeof this.loadGradeFn === 'function') {
-        allQ = await this.loadGradeFn(this.currentGrade);
-      } else {
-        try {
-          const res = await fetch(`data/grade_${this.currentGrade}.json`);
-          if (res.ok) allQ = await res.json();
-        } catch (e) {}
-      }
+      const allQ = await (this.loadGradeFn || loadGrade)(this.currentGrade);
       questions = allQ.filter(q => q.video && q.video.toLowerCase() === lesson.video.toLowerCase() && q.video_stop != null);
     }
 
@@ -3030,15 +3012,7 @@ export const InteractiveVideo = {
     Storage.resetCustomVideoQuestions(this.currentGrade, this.editingLesson.video);
 
     // Nạp lại câu hỏi gốc từ file json
-    let questions = [];
-    if (typeof this.loadGradeFn === 'function') {
-      questions = await this.loadGradeFn(this.currentGrade);
-    } else {
-      try {
-        const res = await fetch(`data/grade_${this.currentGrade}.json`);
-        if (res.ok) questions = await res.json();
-      } catch (e) {}
-    }
+    const questions = await (this.loadGradeFn || loadGrade)(this.currentGrade);
 
     const filtered = questions.filter(q => q.video && q.video.toLowerCase() === this.editingLesson.video.toLowerCase() && q.video_stop != null);
     this.editingQuestions = JSON.parse(JSON.stringify(filtered));

@@ -3,7 +3,7 @@
  * Hệ thống Ôn tập & Thi thử Tin học THPT - Chuẩn GDPT 2018
  */
 
-import { Storage, CURRENT_BUILD, getCachedJson, setCachedJson } from './storage.js?v=20261126_311';
+import { Storage, CURRENT_BUILD } from './storage.js?v=20261126_311';
 import { getAvatarDataUrl } from './avatars.js?v=20261126_311';
 import { dbGet } from './core/db.js?v=20261126_311';
 import { Practice } from './practice.js?v=20261126_311';
@@ -20,6 +20,7 @@ import { Gradebook } from './gradebook.js?v=20261126_311';
 import { CloudSync } from './cloud-sync.js?v=20261126_311';
 import { getLevelLabel } from './core/question.js?v=20261126_311';
 import { roleOf } from './core/roles.js?v=20261126_311';
+import { fetchRawGrade, cleanGradeKey, loadManifest as loadManifestData } from './core/grade-data.js?v=20261126_311';
 
 // Dynamic loaders cho các module đồ sộ (chỉ tải khi mở tính năng tương ứng)
 async function getAdminManager() {
@@ -224,78 +225,23 @@ class App {
 
   // --- DATA LOADING & CLIENT PERSISTENT CACHE ---
   async loadManifest() {
-    try {
-      // 1. Kiểm tra cache IndexedDB trước (0ms latency, zero network bandwidth)
-      const cached = await Storage.getCachedJson('manifest', CURRENT_BUILD);
-      if (cached && typeof cached === 'object' && cached.grades) {
-        this.manifest = cached;
-        this.updateManifestBadges();
-        if (window.LiveVideo) window.LiveVideo.manifest = this.manifest;
-        return this.manifest;
-      }
-
-      // 2. Cache miss: tải qua mạng với cache-busting chuẩn
-      const res = await fetch(`data/manifest.json?v=${CURRENT_BUILD}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      this.manifest = await res.json();
-      this.updateManifestBadges();
-      if (window.LiveVideo) window.LiveVideo.manifest = this.manifest;
-
-      // 3. Lưu vào IndexedDB cache chạy ngầm (không chặn flow)
-      Storage.setCachedJson('manifest', CURRENT_BUILD, this.manifest).catch(() => {});
-      return this.manifest;
-    } catch (e) {
-      console.error('Không thể nạp file manifest.json', e);
-    }
+    const manifest = await loadManifestData();
+    if (!manifest) return null;
+    this.manifest = manifest;
+    this.updateManifestBadges();
+    if (window.LiveVideo) window.LiveVideo.manifest = this.manifest;
+    return this.manifest;
   }
 
   async loadGradeData(grade) {
-    if (!this.rawGradeCache) this.rawGradeCache = {};
-    const cleanGrade = String(grade).replace(/^grade_/, '').replace(/\.json$/, '');
-    if (this.rawGradeCache[grade] || this.rawGradeCache[cleanGrade]) {
-      const raw = this.rawGradeCache[grade] || this.rawGradeCache[cleanGrade];
+    const cleanGrade = cleanGradeKey(grade);
+    try {
+      const raw = await fetchRawGrade(cleanGrade, { onNetwork: loading => this.showGlobalLoading(loading) });
       const customized = Storage.applyCustomizations(cleanGrade, raw);
       this.gradeCache[grade] = customized;
       this.gradeCache[cleanGrade] = customized;
       return customized;
-    }
-
-    const cacheKey = `grade_${cleanGrade}`;
-
-    // 1. Kiểm tra cache IndexedDB trước (0ms latency, zero network bandwidth!)
-    try {
-      const cached = await Storage.getCachedJson(cacheKey, CURRENT_BUILD);
-      if (cached && Array.isArray(cached) && cached.length > 0) {
-        this.rawGradeCache[grade] = cached;
-        this.rawGradeCache[cleanGrade] = cached;
-        const customized = Storage.applyCustomizations(cleanGrade, cached);
-        this.gradeCache[grade] = customized;
-        this.gradeCache[cleanGrade] = customized;
-        return customized;
-      }
-    } catch (cacheErr) {
-      console.warn(`[Cache] Không thể đọc cache IndexedDB cho ${cacheKey}:`, cacheErr);
-    }
-
-    // 2. Cache miss: hiển thị loading và tải qua mạng với cache-busting
-    this.showGlobalLoading(true);
-    try {
-      const res = await fetch(`data/grade_${cleanGrade}.json?v=${CURRENT_BUILD}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      this.rawGradeCache[grade] = data;
-      this.rawGradeCache[cleanGrade] = data;
-      this.showGlobalLoading(false);
-
-      // Lưu vào cache IndexedDB chạy ngầm (không chặn flow)
-      Storage.setCachedJson(cacheKey, CURRENT_BUILD, data).catch(() => {});
-
-      const customized = Storage.applyCustomizations(cleanGrade, data);
-      this.gradeCache[grade] = customized;
-      this.gradeCache[cleanGrade] = customized;
-      return customized;
     } catch (e) {
-      this.showGlobalLoading(false);
       console.error(`Không thể nạp dữ liệu Khối ${grade}`, e);
       return [];
     }
