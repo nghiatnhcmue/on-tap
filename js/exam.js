@@ -8,52 +8,17 @@ import { Auth } from './auth.js?v=20261126_311';
 import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261126_311';
 import { Proctor } from './proctor.js?v=20261126_311';
 import { apiJson } from './api.js?v=20261126_311';
+import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer } from './core/question.js?v=20261126_311';
 
-/**
- * Fast KaTeX Math Rendering:
- * Before invoking KaTeX rendering, checks if text or element contains math delimiters ('$', '\(', '\[').
- * If no math delimiters are present, skips KaTeX rendering completely (eliminates DOM parsing for 95%+ of questions).
- */
-export function hasMathDelimiters(target) {
-  if (!target) return false;
-  const str = typeof target === 'string' ? target : (target.textContent || target.innerText || '');
-  return str.includes('$') || str.includes('\\(') || str.includes('\\[');
-}
-
-export function renderMath(element) {
-  if (!element || !hasMathDelimiters(element)) return;
-  const renderer = (typeof window !== 'undefined') && (window.renderMathInElement || window.katex?.renderMathInElement);
-  if (typeof renderer === 'function') {
-    try {
-      renderer(element, {
-        delimiters: [
-          { left: '$$', right: '$$', display: true },
-          { left: '$', right: '$', display: false },
-          { left: '\\(', right: '\\)', display: false },
-          { left: '\\[', right: '\\]', display: true }
-        ],
-        throwOnError: false
-      });
-    } catch (e) {
-      console.warn('[KaTeX] render error:', e);
-    }
-  }
-}
-
+// renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
+export { renderMath, hasMathDelimiters };
 if (typeof window !== 'undefined') {
   window.renderMath = renderMath;
   window.hasMathDelimiters = hasMathDelimiters;
 }
 
 // Helpers an toàn: chống văng lỗi khi localStorage hoặc JSON bị hỏng
-function safeGetMasteredIds() {
-  try {
-    const ids = Storage.getMasteredQuestionIds();
-    return (ids instanceof Set) ? ids : new Set(Array.isArray(ids) ? ids : []);
-  } catch {
-    return new Set();
-  }
-}
+const safeGetMasteredIds = () => Storage.getMasteredIdsSafe();
 
 export const Exam = {
   questions: [],
@@ -1495,15 +1460,11 @@ export const Exam = {
               score: itemScore
             });
           } else if (q.level === 'DS') {
-            const correctParts = (q.answer || 'Đ,Đ,Đ,Đ').split(',');
             const choices = (userAns && userAns.choices) ? userAns.choices : ['', '', '', ''];
-            let correctSub = 0;
-            for (let i = 0; i < 4; i++) {
-              if (choices[i] && choices[i] === correctParts[i]) correctSub++;
-            }
-            const pointMap = [0, 0.1, 0.25, 0.5, 1.0];
-            itemScore = pointMap[correctSub];
-            isCorrect = (correctSub === 4);
+            const ds = scoreTrueFalse(choices, q.answer);
+            const { correctParts, correctSub } = ds;
+            itemScore = ds.points;
+            isCorrect = ds.isCorrect;
             if (correctSub >= 2) correctCount += (correctSub / 4);
             part2Score += itemScore;
             details.push({
@@ -1517,9 +1478,7 @@ export const Exam = {
             });
           } else if (q.level === 'TLN') {
             const inputVal = (userAns && (userAns.input || userAns.userInput)) ? String(userAns.input || userAns.userInput).trim() : '';
-            const normUser = inputVal.toLowerCase().replace(/\s+/g, '');
-            const normAns = (q.answer || '').toLowerCase().replace(/\s+/g, '');
-            if (normUser && normUser === normAns) {
+            if (checkShortAnswer(inputVal, q.answer)) {
               isCorrect = true;
               correctCount++;
               itemScore = isBgdFormat ? 0.25 : (10 / this.examQuestions.length);

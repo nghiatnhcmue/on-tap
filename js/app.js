@@ -18,6 +18,7 @@ import { ExamRooms } from './exam-rooms.js?v=20261126_311';
 import { Proctor } from './proctor.js?v=20261126_311';
 import { Gradebook } from './gradebook.js?v=20261126_311';
 import { CloudSync } from './cloud-sync.js?v=20261126_311';
+import { getLevelLabel } from './core/question.js?v=20261126_311';
 
 // Dynamic loaders cho các module đồ sộ (chỉ tải khi mở tính năng tương ứng)
 async function getAdminManager() {
@@ -1667,14 +1668,7 @@ class App {
         const count = parseInt(document.getElementById('exam-matrix-count')?.value || '30', 10);
         const duration = parseInt(document.getElementById('exam-matrix-duration')?.value || '45', 10);
 
-        const levelNames = {
-          '1': 'Mức 1: Nhận biết',
-          '2': 'Mức 2: Thông hiểu',
-          '3': 'Mức 3: Vận dụng',
-          '4': 'Mức 4: Vận dụng cao',
-          'DS': 'Dạng Đúng / Sai'
-        };
-        const levelSuffix = levelNames[level] ? ` (${levelNames[level]})` : '';
+        const levelSuffix = ['1', '2', '3', '4', 'DS'].includes(level) ? ` (${getLevelLabel(level)})` : '';
         const title = `Thi thử Tin học ${duration} phút - Khối ${curGrade}${levelSuffix}`;
         const { shuffleQuestions, shuffleOptions, antiCheat } = getExamShuffleConfig();
         const examCode = String(Math.floor(100 + Math.random() * 900));

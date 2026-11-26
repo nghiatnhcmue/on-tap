@@ -1,4 +1,5 @@
 import { shuffle } from './utils.js?v=20261126_311';
+import { answerToIndex } from './core/question.js?v=20261126_311';
 ﻿/**
  * TinHocHub - Decoupled Game Engine & Strategy Adapters
  * Architecture: Pluggable Game Modes over Decoupled Question Sets
@@ -730,14 +731,7 @@ export class GameSessionManager {
     }
 
     // 1. Authoritative correctness evaluation
-    let correctIdx = 0;
-    if (typeof question.answer === 'number') {
-      correctIdx = question.answer;
-    } else if (typeof question.answer === 'string') {
-      const char = question.answer.trim().toUpperCase()[0];
-      correctIdx = ['A', 'B', 'C', 'D'].indexOf(char);
-      if (correctIdx === -1) correctIdx = 0;
-    }
+    const correctIdx = answerToIndex(question.answer);
 
     const isCorrect = (Number(answerIndex) === correctIdx);
 

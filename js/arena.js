@@ -17,6 +17,7 @@ import { getDbBaseUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20
 import { Auth } from './auth.js?v=20261126_311';
 import { CloudSync } from './cloud-sync.js?v=20261126_311';
 import { escapeHtml, shuffle } from './utils.js?v=20261126_311';
+import { answerToIndex } from './core/question.js?v=20261126_311';
 import {
   AVATARS,
   AVATAR_CATEGORIES,
@@ -1936,13 +1937,7 @@ const Arena = {
     });
 
     // Xác định đáp án đúng
-    let correctIdx = 0;
-    if (typeof q.answer === 'number') correctIdx = q.answer;
-    else if (typeof q.answer === 'string') {
-      const char = q.answer.trim().toUpperCase()[0];
-      correctIdx = ['A', 'B', 'C', 'D'].indexOf(char);
-      if (correctIdx === -1) correctIdx = 0;
-    }
+    const correctIdx = answerToIndex(q.answer);
 
     // Leaderboard Top 5 hiện tại qua GameEngine rankPlayers
     const topPlayers = defaultGameEngine.rankPlayers(room).slice(0, 5);

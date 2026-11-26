@@ -6,52 +6,17 @@
 import { Storage } from './storage.js?v=20261126_311';
 import { Auth } from './auth.js?v=20261126_311';
 import { escapeHtml, shuffle, shuffleInPlace } from './utils.js?v=20261126_311';
+import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer, LEVEL_LABELS } from './core/question.js?v=20261126_311';
 
-/**
- * Fast KaTeX Math Rendering:
- * Before invoking KaTeX rendering, checks if text or element contains math delimiters ('$', '\(', '\[').
- * If no math delimiters are present, skips KaTeX rendering completely (eliminates DOM parsing for 95%+ of questions).
- */
-export function hasMathDelimiters(target) {
-  if (!target) return false;
-  const str = typeof target === 'string' ? target : (target.textContent || target.innerText || '');
-  return str.includes('$') || str.includes('\\(') || str.includes('\\[');
-}
-
-export function renderMath(element) {
-  if (!element || !hasMathDelimiters(element)) return;
-  const renderer = (typeof window !== 'undefined') && (window.renderMathInElement || window.katex?.renderMathInElement);
-  if (typeof renderer === 'function') {
-    try {
-      renderer(element, {
-        delimiters: [
-          { left: '$$', right: '$$', display: true },
-          { left: '$', right: '$', display: false },
-          { left: '\\(', right: '\\)', display: false },
-          { left: '\\[', right: '\\]', display: true }
-        ],
-        throwOnError: false
-      });
-    } catch (e) {
-      console.warn('[KaTeX] render error:', e);
-    }
-  }
-}
-
+// renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
+export { renderMath, hasMathDelimiters };
 if (typeof window !== 'undefined') {
   window.renderMath = renderMath;
   window.hasMathDelimiters = hasMathDelimiters;
 }
 
 // Helpers an toàn: chống văng lỗi khi localStorage hoặc JSON bị hỏng
-function safeGetMasteredIds() {
-  try {
-    const ids = Storage.getMasteredQuestionIds();
-    return (ids instanceof Set) ? ids : new Set(Array.isArray(ids) ? ids : []);
-  } catch {
-    return new Set();
-  }
-}
+const safeGetMasteredIds = () => Storage.getMasteredIdsSafe();
 
 export const Practice = {
   questions: [],
@@ -648,16 +613,16 @@ export const Practice = {
   },
 
   getLevelBadge(level) {
-    const map = {
-      '1': { label: 'Nhận biết', cls: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300' },
-      '2': { label: 'Thông hiểu', cls: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300' },
-      '3': { label: 'Vận dụng', cls: 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300' },
-      '4': { label: 'Vận dụng cao', cls: 'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300' },
-      'DS': { label: 'Đúng / Sai', cls: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300' },
-      'TLN': { label: 'Trả lời ngắn', cls: 'bg-cyan-100 dark:bg-cyan-900/40 text-cyan-700 dark:text-cyan-300' }
-    };
-    const item = map[level] || { label: 'Mức ' + level, cls: 'bg-slate-100 text-slate-700' };
-    return `<span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold ${item.cls}">${item.label}</span>`;
+    const cls = {
+      '1': 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300',
+      '2': 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300',
+      '3': 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300',
+      '4': 'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300',
+      'DS': 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300',
+      'TLN': 'bg-cyan-100 dark:bg-cyan-900/40 text-cyan-700 dark:text-cyan-300'
+    }[level] || 'bg-slate-100 text-slate-700';
+    const label = LEVEL_LABELS[level] || `Mức ${escapeHtml(level)}`;
+    return `<span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold ${cls}">${label}</span>`;
   },
 
   /**
@@ -752,16 +717,8 @@ export const Practice = {
     });
 
     const choices = this.tempTfChoices[qId] || ['', '', '', ''];
-    const correctParts = (q.answer || 'Đ,Đ,Đ,Đ').split(',');
-    let correctSubCount = 0;
-    for (let i = 0; i < 4; i++) {
-      if (choices[i] && choices[i] === correctParts[i]) {
-        correctSubCount++;
-      }
-    }
     // Thang điểm Bộ GD: 1 ý = 0.1, 2 ý = 0.25, 3 ý = 0.5, 4 ý = 1.0
-    const pointMap = [0, 0.1, 0.25, 0.5, 1.0];
-    const points = pointMap[correctSubCount];
+    const { correctParts, correctSub: correctSubCount, points } = scoreTrueFalse(choices, q.answer);
 
     this.userAnswers[qId] = {
       choices: [...choices],
@@ -857,9 +814,7 @@ export const Practice = {
       inputEl.setAttribute('disabled', 'true');
     }
 
-    const normUser = val.toLowerCase().replace(/\s+/g, '');
-    const normAns = (q.answer || '').toLowerCase().replace(/\s+/g, '');
-    const isCorrect = (normUser === normAns);
+    const isCorrect = checkShortAnswer(val, q.answer);
 
     this.userAnswers[qId] = { input: val, isCorrect };
     this.sessionStats.answered++;

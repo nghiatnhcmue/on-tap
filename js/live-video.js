@@ -16,6 +16,7 @@ import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_311';
 import { escapeHtml, genId, formatMMSS } from './utils.js?v=20261126_311';
 import { Proctor } from './proctor.js?v=20261126_311';
 import { Gradebook } from './gradebook.js?v=20261126_311';
+import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261126_311';
 
 export const LiveVideo = {
   manifest: null,
@@ -1902,9 +1903,7 @@ export const LiveVideo = {
   // 6B. BỘ MÁY THỐNG KÊ TẠI TỪNG MỐC & LŨY KẾ TOÀN BỘ TÍNH ĐẾN MỐC ĐÓ
   // =========================================================================
   normalizeAnswerLetter(ans) {
-    const raw = String(ans ?? '').trim().toUpperCase();
-    const mapIdx = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', '0': 'A' };
-    return mapIdx[raw] || raw;
+    return normalizeAnswerLetter(ans);
   },
 
   computeMilestoneStats(remote, upToQuestionIdx = null) {
@@ -3061,7 +3060,7 @@ export const LiveVideo = {
       const subCountEl = document.getElementById('master-q-submitted-count');
       const totStudEl = document.getElementById('master-q-total-students');
 
-      const levelLabel = q.level === '1' ? 'Mức 1 (Nhận biết)' : (q.level === '2' ? 'Mức 2 (Thông hiểu)' : (q.level === '3' ? 'Mức 3 (Vận dụng)' : 'Mức 4 (Vận dụng cao)'));
+      const levelLabel = getLevelLabel(['1', '2', '3', '4'].includes(q.level) ? q.level : '4');
       if (qNumEl) {
         if (q.totalInMilestone > 1) {
           qNumEl.textContent = `Mốc #${q.index + 1} • Câu ${(q.subIndex || 0) + 1}/${q.totalInMilestone}`;

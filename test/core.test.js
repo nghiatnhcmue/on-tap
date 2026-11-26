@@ -95,4 +95,24 @@ assert.deepEqual(safeJsonParse([1]), [1]);
 assert.equal(escapeHtml('<b a="1">\'&'), '&lt;b a=&quot;1&quot;&gt;&#039;&amp;');
 console.log('  ✔ safeJsonParse / escapeHtml');
 
+// --- core/question ---
+const Q = await import('../js/core/question.js');
+assert.deepEqual(Q.scoreTrueFalse(['Đ', 'S', 'Đ', 'Đ'], 'Đ,S,Đ,Đ'), { correctSub: 4, points: 1, isCorrect: true, correctParts: ['Đ', 'S', 'Đ', 'Đ'] });
+assert.equal(Q.scoreTrueFalse(['Đ', 'Đ', '', ''], 'Đ,S,Đ,Đ').points, 0.1);
+assert.equal(Q.scoreTrueFalse(['Đ', 'S', 'Đ', 'S'], 'Đ,S,Đ,Đ').points, 0.5);
+assert.equal(Q.scoreTrueFalse(null, 'Đ,S,Đ,Đ').points, 0);
+assert.equal(Q.checkShortAnswer(' 1 0 ', '10'), true);
+assert.equal(Q.checkShortAnswer('ABC', 'abc'), true);
+assert.equal(Q.checkShortAnswer('', ''), false, 'bỏ trống không được tính đúng');
+assert.equal(Q.answerToIndex('c'), 2);
+assert.equal(Q.answerToIndex(3), 3);
+assert.equal(Q.answerToIndex('Z'), 0);
+assert.equal(Q.normalizeAnswerLetter('2'), 'B');
+assert.equal(Q.normalizeAnswerLetter(' d '), 'D');
+assert.equal(Q.getLevelLabel('3'), 'Mức 3: Vận dụng');
+assert.equal(Q.getLevelLabel('DS'), 'Đúng / Sai');
+assert.equal(Q.hasMathDelimiters('x = $a^2$'), true);
+assert.equal(Q.hasMathDelimiters('không có toán'), false);
+console.log('  ✔ core/question');
+
 console.log('\n🎉 core.test.js: tất cả test PASS');

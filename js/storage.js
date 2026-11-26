@@ -1932,6 +1932,16 @@ export const Storage = {
     }
   },
 
+  /** Như getMasteredQuestionIds() nhưng không bao giờ ném lỗi (dữ liệu localStorage hỏng -> Set rỗng). */
+  getMasteredIdsSafe(grade = null, topic = null, lesson = null) {
+    try {
+      const ids = this.getMasteredQuestionIds(grade, topic, lesson);
+      return (ids instanceof Set) ? ids : new Set(Array.isArray(ids) ? ids : []);
+    } catch {
+      return new Set();
+    }
+  },
+
   getMasteredQuestionIds(grade = null, topic = null, lesson = null) {
     const all = this.getAllMasteredQuestions();
     const ids = new Set();
