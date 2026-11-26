@@ -144,7 +144,24 @@ export async function serveMedia(request, env, rawName) {
     return new Response(object.body, { status: 200, headers });
   }
 
+  // Dự phòng TẠM THỜI trong lúc chuyển kho: video chưa có trên R2 -> chuyển hướng sang kho cũ.
+  // Bật bằng biến LEGACY_VIDEO_FALLBACK_URL (wrangler.jsonc); xóa biến khi R2 đã đủ video.
+  const fallback = legacyFallbackUrl(env, name);
+  if (fallback) {
+    return new Response(null, {
+      status: 302,
+      headers: { Location: fallback, 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' }
+    });
+  }
+
   return textResponse(404, 'Không tìm thấy video trong kho.');
+}
+
+/** URL kho cũ cho một video (null nếu không bật dự phòng). */
+export function legacyFallbackUrl(env, name) {
+  const base = String((env && env.LEGACY_VIDEO_FALLBACK_URL) || '').trim();
+  if (!/^https:\/\//i.test(base) || !isValidVideoName(name)) return null;
+  return `${base.replace(/\/+$/, '')}/${encodeURIComponent(name)}`;
 }
 
 /** Liệt kê toàn bộ video trong bucket (kèm tên cũ tương ứng để Admin đối chiếu). */

@@ -17,6 +17,7 @@
   "vars": {
     "FIREBASE_PROJECT_ID": "on-tap-nghiaedu-tin-hoc",
     "FIREBASE_DB_URL": "https://on-tap-nghiaedu-tin-hoc-default-rtdb.asia-southeast1.firebasedatabase.app",
-    "VIDEO_BUCKET_NAME": "video-on-tap"
+    "VIDEO_BUCKET_NAME": "video-on-tap",
+    "LEGACY_VIDEO_FALLBACK_URL": "https://archive.org/cors/tinhoc-hub-thpt/"
   }
 }

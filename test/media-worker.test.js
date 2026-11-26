@@ -70,6 +70,17 @@ assert.equal((await serveMedia(req('/media/x', {}, 'DELETE'), env, 'TIN10-BAI1.m
 assert.equal((await serveMedia(req('/media/x'), {}, 'TIN10-BAI1.mp4')).status, 503);
 console.log('  ✔ 404 / 400 (đường dẫn độc hại) / 405 / 503');
 
+// 6b. Dự phòng tạm thời sang kho cũ khi R2 chưa có video
+const envFb = { ...env, LEGACY_VIDEO_FALLBACK_URL: 'https://archive.org/cors/tinhoc-hub-thpt/' };
+res = await serveMedia(req('/media/x'), envFb, 'TIN11-BAI9.mp4');
+assert.equal(res.status, 302);
+assert.equal(res.headers.get('Location'), 'https://archive.org/cors/tinhoc-hub-thpt/TIN11-BAI9.mp4');
+assert.equal(res.headers.get('Cache-Control'), 'no-store', 'không cache để tự chuyển về R2 khi đã tải lên');
+assert.equal((await serveMedia(req('/media/x'), envFb, 'TIN10-BAI1.mp4')).status, 200, 'có trên R2 thì vẫn phát từ R2');
+assert.equal((await serveMedia(req('/media/x'), envFb, '..%2Fx.mp4')).status, 400, 'tên độc hại không được chuyển hướng');
+assert.equal((await serveMedia(req('/media/x'), { ...env, LEGACY_VIDEO_FALLBACK_URL: 'http://insecure/' }, 'KhongCo.mp4')).status, 404);
+console.log('  ✔ Dự phòng 302 sang kho cũ (chỉ khi bật biến, chỉ https, không cache)');
+
 // 7. Liệt kê kèm tên cũ để Admin đối chiếu
 const list = await listMedia(env);
 assert.ok(list.files.includes('Bai01.mp4') && list.files.includes('K12Bai01.mp4') && list.files.includes('TIN10-BAI1.mp4'));
