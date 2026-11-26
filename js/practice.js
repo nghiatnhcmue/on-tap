@@ -7,6 +7,7 @@ import { Storage } from './storage.js?v=20261126_311';
 import { Auth } from './auth.js?v=20261126_311';
 import { escapeHtml, shuffle, shuffleInPlace } from './utils.js?v=20261126_311';
 import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer, LEVEL_LABELS } from './core/question.js?v=20261126_311';
+import { promptDialog } from './ui/dialog.js?v=20261126_311';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };
@@ -573,7 +574,7 @@ export const Practice = {
   bindNoteButtons() {
     if (!this.container) return;
     this.container.querySelectorAll('[data-edit-note]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         if (this._isPromptingNote) return;
         this._isPromptingNote = true;
         try {
@@ -582,7 +583,7 @@ export const Practice = {
           try {
             currentNote = Storage.getQuestionNote(qId) || '';
           } catch {}
-          const updated = prompt('Nhập ghi chú cá nhân / mẹo nhớ nhanh cho câu hỏi này (để trống nếu muốn xóa):', currentNote);
+          const updated = await promptDialog('Nhập ghi chú cá nhân / mẹo nhớ nhanh cho câu hỏi này (để trống nếu muốn xóa):', currentNote);
           if (updated !== null) {
             try {
               Storage.saveQuestionNote(qId, updated);

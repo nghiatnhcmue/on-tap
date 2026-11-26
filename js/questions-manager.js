@@ -8,6 +8,7 @@
 import { Storage } from './storage.js?v=20261126_311';
 import { Auth } from './auth.js?v=20261126_311';
 import { escapeHtml, genId } from './utils.js?v=20261126_311';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_311';
 
 export const QuestionsManager = {
   container: null,
@@ -113,7 +114,7 @@ export const QuestionsManager = {
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
 
         if (!rows || rows.length < 2) {
-          alert('Tệp Excel trống hoặc không có dòng dữ liệu câu hỏi!');
+          alertDialog('Tệp Excel trống hoặc không có dòng dữ liệu câu hỏi!');
           return;
         }
 
@@ -145,7 +146,7 @@ export const QuestionsManager = {
         const colNote = getColIdx(['giải thích', 'giai thich', 'hướng dẫn', 'note', 'explain']);
 
         if (colQ === -1) {
-          alert('Không tìm thấy cột "Nội dung câu hỏi" trong file Excel! Vui lòng tải file mẫu để xem định dạng chuẩn.');
+          alertDialog('Không tìm thấy cột "Nội dung câu hỏi" trong file Excel! Vui lòng tải file mẫu để xem định dạng chuẩn.');
           return;
         }
 
@@ -194,7 +195,7 @@ export const QuestionsManager = {
         }
 
         if (parsedQuestions.length === 0) {
-          alert('Không trích xuất được câu hỏi nào từ file Excel!');
+          alertDialog('Không trích xuất được câu hỏi nào từ file Excel!');
           return;
         }
 
@@ -207,7 +208,7 @@ export const QuestionsManager = {
         this.showExcelPreviewModal(packageData);
       } catch (err) {
         console.error('Lỗi phân tích Excel:', err);
-        alert('Có lỗi xảy ra khi đọc file Excel: ' + err.message);
+        alertDialog('Có lỗi xảy ra khi đọc file Excel: ' + err.message);
       }
     };
     reader.readAsArrayBuffer(file);
@@ -335,7 +336,7 @@ export const QuestionsManager = {
         questionsCount: packageData.questions.length,
         questions: packageData.questions
       });
-      alert(`Đã lưu ${packageData.questions.length} câu hỏi vào "Kho Câu Hỏi Đóng Góp Của Tôi" (Bản nháp)!`);
+      alertDialog(`Đã lưu ${packageData.questions.length} câu hỏi vào "Kho Câu Hỏi Đóng Góp Của Tôi" (Bản nháp)!`);
       closeModal();
       this.activeManagerTab = 'my-contributions';
       this.render();
@@ -355,7 +356,7 @@ export const QuestionsManager = {
         questionsCount: packageData.questions.length,
         questions: packageData.questions
       });
-      alert(`Đã gửi bộ câu hỏi "${title}" (${packageData.questions.length} câu) lên Kho chung thành công!
+      alertDialog(`Đã gửi bộ câu hỏi "${title}" (${packageData.questions.length} câu) lên Kho chung thành công!
 Quản trị viên (Admin) sẽ xem xét và phê duyệt trong thời gian sớm nhất.`);
       closeModal();
       this.activeManagerTab = 'my-contributions';
@@ -1055,21 +1056,21 @@ ${mainTabContentHtml}
 
     // Nút Xóa câu hỏi
     this.container.querySelectorAll('[data-qm-delete]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const id = btn.getAttribute('data-qm-delete');
-        if (confirm('Thầy/Cô có chắc chắn muốn xóa câu hỏi này khỏi ngân hàng đề?')) {
+        if (await confirmDialog('Thầy/Cô có chắc chắn muốn xóa câu hỏi này khỏi ngân hàng đề?')) {
           Storage.deleteQuestion(id, this.currentGrade);
-          alert('Đã xóa câu hỏi thành công!');
+          alertDialog('Đã xóa câu hỏi thành công!');
           this.render();
         }
       });
     });
 
     // Nút Khôi phục dữ liệu gốc
-    this.container.querySelector('#btn-qm-reset-default')?.addEventListener('click', () => {
-      if (confirm(`Khôi phục ngân hàng câu hỏi Khối ${this.currentGrade} về mặc định ban đầu? Mọi câu hỏi Thầy/Cô đã thêm hoặc sửa của khối này sẽ bị hủy bỏ.`)) {
+    this.container.querySelector('#btn-qm-reset-default')?.addEventListener('click', async () => {
+      if (await confirmDialog(`Khôi phục ngân hàng câu hỏi Khối ${this.currentGrade} về mặc định ban đầu? Mọi câu hỏi Thầy/Cô đã thêm hoặc sửa của khối này sẽ bị hủy bỏ.`)) {
         Storage.resetQuestionsToDefault(this.currentGrade);
-        alert('Đã khôi phục ngân hàng câu hỏi về dữ liệu gốc ban đầu!');
+        alertDialog('Đã khôi phục ngân hàng câu hỏi về dữ liệu gốc ban đầu!');
         this.render();
       }
     });
@@ -1102,7 +1103,7 @@ ${mainTabContentHtml}
             const parsed = JSON.parse(ev.target.result);
             const list = Array.isArray(parsed) ? parsed : (parsed.questions || []);
             if (!Array.isArray(list) || list.length === 0) {
-              alert('Tệp JSON không hợp lệ hoặc không chứa danh sách câu hỏi!');
+              alertDialog('Tệp JSON không hợp lệ hoặc không chứa danh sách câu hỏi!');
               return;
             }
             let added = 0;
@@ -1121,10 +1122,10 @@ ${mainTabContentHtml}
                 added++;
               }
             });
-            alert(`Đã nhập thành công ${added} câu hỏi vào ngân hàng đề!`);
+            alertDialog(`Đã nhập thành công ${added} câu hỏi vào ngân hàng đề!`);
             this.render();
           } catch (err) {
-            alert('Không thể đọc tệp JSON! Vui lòng kiểm tra định dạng tệp.');
+            alertDialog('Không thể đọc tệp JSON! Vui lòng kiểm tra định dạng tệp.');
           }
         };
         reader.readAsText(file);
@@ -1201,7 +1202,7 @@ ${mainTabContentHtml}
 
         Storage.saveQuestion(questionPayload);
         this.closeEditModal();
-        alert('Đã lưu câu hỏi thành công!');
+        alertDialog('Đã lưu câu hỏi thành công!');
         this.render();
       };
     }
@@ -1242,11 +1243,11 @@ ${mainTabContentHtml}
 
     // Gửi duyệt gói câu hỏi đóng góp
     this.container.querySelectorAll('[data-qm-submit-pkg]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         const pkgId = btn.getAttribute('data-qm-submit-pkg');
-        if (confirm('Bạn có chắc muốn gửi gói câu hỏi này lên Kho chung để Ban Quản Trị (Admin) phê duyệt?')) {
+        if (await confirmDialog('Bạn có chắc muốn gửi gói câu hỏi này lên Kho chung để Ban Quản Trị (Admin) phê duyệt?')) {
           Storage.submitContributionForApproval(pkgId);
-          alert('🚀 Đã gửi gói câu hỏi lên Kho chung thành công! Vui lòng đợi Admin kiểm duyệt.');
+          alertDialog('🚀 Đã gửi gói câu hỏi lên Kho chung thành công! Vui lòng đợi Admin kiểm duyệt.');
           this.render();
         }
       };
@@ -1254,9 +1255,9 @@ ${mainTabContentHtml}
 
     // Xóa gói câu hỏi đóng góp
     this.container.querySelectorAll('[data-qm-delete-pkg]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         const pkgId = btn.getAttribute('data-qm-delete-pkg');
-        if (confirm('Bạn có chắc chắn muốn xóa gói câu hỏi này không?')) {
+        if (await confirmDialog('Bạn có chắc chắn muốn xóa gói câu hỏi này không?')) {
           Storage.deleteTeacherContribution(pkgId);
           this.render();
         }

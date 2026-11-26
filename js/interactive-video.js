@@ -15,6 +15,7 @@ import { Auth } from './auth.js?v=20261126_311';
 import { escapeHtml, genId, formatMMSS } from './utils.js?v=20261126_311';
 import { Proctor } from './proctor.js?v=20261126_311';
 import { loadGrade, loadManifest } from './core/grade-data.js?v=20261126_311';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261126_311';
 
 async function getLiveVideo() {
   if (typeof window !== 'undefined' && window.LiveVideo) return window.LiveVideo;
@@ -768,11 +769,11 @@ export const InteractiveVideo = {
 
     // Gửi duyệt video
     this.container.querySelectorAll('[data-iv-submit-video]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         const vidId = btn.getAttribute('data-iv-submit-video');
-        if (confirm('Bạn có chắc muốn gửi video bài giảng này lên Kho chung để Ban Quản Trị (Admin) phê duyệt?')) {
+        if (await confirmDialog('Bạn có chắc muốn gửi video bài giảng này lên Kho chung để Ban Quản Trị (Admin) phê duyệt?')) {
           Storage.submitVideoForApproval(vidId);
-          alert('🚀 Đã gửi video bài giảng lên Kho chung thành công! Vui lòng đợi Admin kiểm duyệt.');
+          alertDialog('🚀 Đã gửi video bài giảng lên Kho chung thành công! Vui lòng đợi Admin kiểm duyệt.');
           this.render();
         }
       };
@@ -780,9 +781,9 @@ export const InteractiveVideo = {
 
     // Xóa video đóng góp
     this.container.querySelectorAll('[data-iv-delete-video]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         const vidId = btn.getAttribute('data-iv-delete-video');
-        if (confirm('Bạn có chắc chắn muốn xóa video bài giảng này không?')) {
+        if (await confirmDialog('Bạn có chắc chắn muốn xóa video bài giảng này không?')) {
           Storage.deleteTeacherVideo(vidId);
           this.render();
         }
@@ -820,7 +821,7 @@ export const InteractiveVideo = {
     if (btnCreateLive) {
       btnCreateLive.onclick = async () => {
         if (!Auth.isTeacher()) {
-          alert('Chức năng tạo phòng học video trực tuyến chỉ dành riêng cho Giáo viên (GV) và Quản trị viên (Admin)!\nHọc sinh chỉ có quyền tham gia phòng học do Thầy/Cô cung cấp.');
+          alertDialog('Chức năng tạo phòng học video trực tuyến chỉ dành riêng cho Giáo viên (GV) và Quản trị viên (Admin)!\nHọc sinh chỉ có quyền tham gia phòng học do Thầy/Cô cung cấp.');
           return;
         }
         const lv = await getLiveVideo();
@@ -941,7 +942,7 @@ export const InteractiveVideo = {
       }
     });
 
-    alert(`✅ Đã nạp thành công các tệp video từ máy tính!\nKhớp tự động với ${matchedCount} bài giảng trong khối lớp ${this.currentGrade}.\nBạn có thể nhấn "Bắt đầu học" để phát ngay lập tức không cần mạng internet.`);
+    alertDialog(`✅ Đã nạp thành công các tệp video từ máy tính!\nKhớp tự động với ${matchedCount} bài giảng trong khối lớp ${this.currentGrade}.\nBạn có thể nhấn "Bắt đầu học" để phát ngay lập tức không cần mạng internet.`);
     this.render();
   },
 
@@ -952,7 +953,7 @@ export const InteractiveVideo = {
     const videos = this.getLessonVideosForCurrentGrade();
     const lesson = videos.find(v => v.video.toLowerCase() === videoName.toLowerCase());
     if (!lesson) {
-      alert('Không tìm thấy thông tin bài giảng!');
+      alertDialog('Không tìm thấy thông tin bài giảng!');
       return;
     }
 
@@ -971,12 +972,12 @@ export const InteractiveVideo = {
     if (videoQuestions.length === 0) {
       const isTeacher = Auth.isTeacher() || Auth.isAdmin();
       if (isTeacher) {
-        if (confirm(`Bài giảng này chưa có câu hỏi dừng tương tác nào!\nBạn có muốn mở bảng Cài Đặt Câu Hỏi để thiết lập câu hỏi và mốc dừng ngay bây giờ không?`)) {
+        if (await confirmDialog(`Bài giảng này chưa có câu hỏi dừng tương tác nào!\nBạn có muốn mở bảng Cài Đặt Câu Hỏi để thiết lập câu hỏi và mốc dừng ngay bây giờ không?`)) {
           this.openQuestionEditor(lesson);
           return;
         }
       } else {
-        alert(`Bài giảng này chưa có câu hỏi dừng tương tác trong ngân hàng câu hỏi!`);
+        alertDialog(`Bài giảng này chưa có câu hỏi dừng tương tác trong ngân hàng câu hỏi!`);
       }
       return;
     }
@@ -1004,7 +1005,7 @@ export const InteractiveVideo = {
     const activeSession = Storage.getActiveVideoSession(lesson.video);
     let shouldResume = false;
     if (activeSession && activeSession.completedCheckpoints && activeSession.completedCheckpoints.length > 0) {
-      const confirmResume = confirm(
+      const confirmResume = await confirmDialog(
         'Bạn có phiên học dở dang trước đó (Đã hoàn thành ' + activeSession.completedCheckpoints.length + ' mốc tại ' + this.formatTime(activeSession.savedPlaybackTime || 0) + '). Bạn có muốn HỌC TIẾP không?\n- Chọn OK để tiếp tục học tiếp\n- Chọn Cancel để học lại từ đầu.'
       );
       if (confirmResume) {
@@ -1494,8 +1495,8 @@ export const InteractiveVideo = {
   bindPlayerEvents() {
     const btnBack = document.getElementById('btn-back-to-lessons');
     if (btnBack) {
-      btnBack.onclick = () => {
-        if (confirm('Bạn có chắc muốn thoát phòng học video? Điểm số đến hiện tại sẽ được lưu trữ.')) {
+      btnBack.onclick = async () => {
+        if (await confirmDialog('Bạn có chắc muốn thoát phòng học video? Điểm số đến hiện tại sẽ được lưu trữ.')) {
           this.saveCurrentSessionProgress();
           this.cleanupActivePlayer();
           this.activeLesson = null;
@@ -1774,7 +1775,7 @@ export const InteractiveVideo = {
           if (file) {
             this.uploadVideoToArchive(this.activeLesson, file);
           } else {
-            alert('Vui lòng chọn file video từ máy trước khi tải lên Archive.org!');
+            alertDialog('Vui lòng chọn file video từ máy trước khi tải lên Archive.org!');
           }
         }
       };
@@ -2909,19 +2910,19 @@ export const InteractiveVideo = {
     const answer = document.querySelector('input[name="vqe-correct-choice"]:checked')?.value || 'A';
 
     if (!stopSecRaw || isNaN(this.parseStopSec(stopSecRaw))) {
-      alert('Vui lòng nhập mốc thời gian dừng hợp lệ (ví dụ: 120 hoặc 02:00)!');
+      alertDialog('Vui lòng nhập mốc thời gian dừng hợp lệ (ví dụ: 120 hoặc 02:00)!');
       document.getElementById('vqe-input-stop-sec')?.focus();
       return;
     }
 
     if (!questionText) {
-      alert('Vui lòng nhập nội dung câu hỏi dừng!');
+      alertDialog('Vui lòng nhập nội dung câu hỏi dừng!');
       document.getElementById('vqe-input-question-text')?.focus();
       return;
     }
 
     if (!optA || !optB || !optC || !optD) {
-      alert('Vui lòng nhập đầy đủ cả 4 phương án A, B, C, D!');
+      alertDialog('Vui lòng nhập đầy đủ cả 4 phương án A, B, C, D!');
       return;
     }
 
@@ -2976,10 +2977,10 @@ export const InteractiveVideo = {
     this.renderEditorQuestionsList();
   },
 
-  deleteQuestionFromEditor(idx) {
+  async deleteQuestionFromEditor(idx) {
     if (idx < 0 || idx >= this.editingQuestions.length) return;
     const q = this.editingQuestions[idx];
-    if (!confirm(`Bạn có chắc chắn muốn xóa câu hỏi này khỏi mốc ${q.video_stop}s?`)) return;
+    if (!await confirmDialog(`Bạn có chắc chắn muốn xóa câu hỏi này khỏi mốc ${q.video_stop}s?`)) return;
 
     this.editingQuestions.splice(idx, 1);
 
@@ -3005,7 +3006,7 @@ export const InteractiveVideo = {
 
   async resetQuestionsToBankDefault() {
     if (!this.editingLesson) return;
-    if (!confirm(`Khôi phục lại toàn bộ câu hỏi mặc định từ ngân hàng đề cho bài giảng này?\nMọi câu hỏi và mốc dừng do bạn tự thêm/sửa sẽ được khôi phục về trạng thái ban đầu.`)) {
+    if (!await confirmDialog(`Khôi phục lại toàn bộ câu hỏi mặc định từ ngân hàng đề cho bài giảng này?\nMọi câu hỏi và mốc dừng do bạn tự thêm/sửa sẽ được khôi phục về trạng thái ban đầu.`)) {
       return;
     }
 
@@ -3031,7 +3032,7 @@ export const InteractiveVideo = {
     }
 
     this.renderEditorQuestionsList();
-    alert('✅ Đã khôi phục câu hỏi mặc định cho bài giảng thành công!');
+    alertDialog('✅ Đã khôi phục câu hỏi mặc định cho bài giảng thành công!');
   },
 
   // Cập nhật các chip mốc dừng trên player view thời gian thực
@@ -3294,16 +3295,16 @@ export const InteractiveVideo = {
       });
 
       // Thêm mốc dừng
-      modal.querySelector('#btn-add-tv-checkpoint').onclick = () => {
-        const timeSec = prompt('Nhập thời điểm dừng video (tính bằng giây, ví dụ: 90 là 1 phút 30 giây):', '60');
+      modal.querySelector('#btn-add-tv-checkpoint').onclick = async () => {
+        const timeSec = await promptDialog('Nhập thời điểm dừng video (tính bằng giây, ví dụ: 90 là 1 phút 30 giây):', '60');
         if (!timeSec) return;
-        const qText = prompt('Nhập nội dung câu hỏi trắc nghiệm:', '');
+        const qText = await promptDialog('Nhập nội dung câu hỏi trắc nghiệm:', '');
         if (!qText) return;
-        const optA = prompt('Phương án A:', '');
-        const optB = prompt('Phương án B:', '');
-        const optC = prompt('Phương án C:', '');
-        const optD = prompt('Phương án D:', '');
-        const ans = (prompt('Đáp án đúng (A, B, C, D):', 'A') || 'A').toUpperCase();
+        const optA = await promptDialog('Phương án A:', '');
+        const optB = await promptDialog('Phương án B:', '');
+        const optC = await promptDialog('Phương án C:', '');
+        const optD = await promptDialog('Phương án D:', '');
+        const ans = (await promptDialog('Đáp án đúng (A, B, C, D):', 'A') || 'A').toUpperCase();
 
         this.tempCheckpoints.push({
           time_sec: parseInt(timeSec, 10) || 60,
@@ -3317,8 +3318,8 @@ export const InteractiveVideo = {
       const collectVideoData = (status) => {
         const title = modal.querySelector('#tv-input-title').value.trim();
         const url = modal.querySelector('#tv-input-url').value.trim();
-        if (!title) { alert('Vui lòng nhập Tiêu đề bài giảng!'); return null; }
-        if (!url) { alert('Vui lòng nhập Đường dẫn Video (URL)!'); return null; }
+        if (!title) { alertDialog('Vui lòng nhập Tiêu đề bài giảng!'); return null; }
+        if (!url) { alertDialog('Vui lòng nhập Đường dẫn Video (URL)!'); return null; }
 
         let subject = subjectSelect.value;
         if (subject === '__other__') {
@@ -3348,7 +3349,7 @@ export const InteractiveVideo = {
         const data = collectVideoData('draft');
         if (!data) return;
         Storage.saveTeacherVideo(data);
-        alert(`Đã lưu video "${data.title}" vào "Video Đóng Góp Của Tôi" (Bản nháp)!`);
+        alertDialog(`Đã lưu video "${data.title}" vào "Video Đóng Góp Của Tôi" (Bản nháp)!`);
         closeModal();
         this.activeVideoTab = 'my-videos';
         this.render();
@@ -3360,7 +3361,7 @@ export const InteractiveVideo = {
         if (!data) return;
         data.submittedAt = new Date().toISOString();
         Storage.saveTeacherVideo(data);
-        alert(`Đã gửi video "${data.title}" lên Kho chung thành công!\nBan Quản Trị (Admin) sẽ xem xét và phê duyệt phát hành.`);
+        alertDialog(`Đã gửi video "${data.title}" lên Kho chung thành công!\nBan Quản Trị (Admin) sẽ xem xét và phê duyệt phát hành.`);
         closeModal();
         this.activeVideoTab = 'my-videos';
         this.render();
@@ -3402,7 +3403,7 @@ export const InteractiveVideo = {
             this.videoElem.play().catch(() => {});
             this.removeVideoErrorFallback();
           }
-          alert('✅ Đã lưu URL tùy chỉnh và đồng bộ lên Cloud Database thành công!');
+          alertDialog('✅ Đã lưu URL tùy chỉnh và đồng bộ lên Cloud Database thành công!');
         }
         document.getElementById('modal-video-custom-url')?.classList.add('hidden');
         this.render();
@@ -3415,7 +3416,7 @@ export const InteractiveVideo = {
       btnDelUrl.onclick = () => {
         if (!this.currentCustomUrlLesson) return;
         Storage.saveCustomVideoUrl(this.currentCustomUrlLesson.video, '');
-        alert('Đã xóa link URL tùy chỉnh. Hệ thống sẽ dùng nguồn Archive.org mặc định.');
+        alertDialog('Đã xóa link URL tùy chỉnh. Hệ thống sẽ dùng nguồn Archive.org mặc định.');
         document.getElementById('modal-video-custom-url')?.classList.add('hidden');
         this.render();
       };
@@ -3426,7 +3427,7 @@ export const InteractiveVideo = {
   // 8. TẢI VIDEO LÊN ARCHIVE.ORG S3 TRỰC TIẾP TỪ APP (ADMIN) - BẢO LƯU CHO GIAI ĐOẠN 2
   // ==========================================
   async uploadVideoToArchive(lesson, file) {
-    alert('Tính năng tải video trực tiếp từ trình duyệt tạm thời được bảo lưu để nâng cấp cơ chế xác thực an toàn qua máy chủ (Cloudflare Worker API tại Giai đoạn 2).\n\nThầy/Cô và Quản trị viên vui lòng liên hệ Ban Quản Trị để được hỗ trợ nạp video lên máy chủ.');
+    alertDialog('Tính năng tải video trực tiếp từ trình duyệt tạm thời được bảo lưu để nâng cấp cơ chế xác thực an toàn qua máy chủ (Cloudflare Worker API tại Giai đoạn 2).\n\nThầy/Cô và Quản trị viên vui lòng liên hệ Ban Quản Trị để được hỗ trợ nạp video lên máy chủ.');
     return;
   }
 };

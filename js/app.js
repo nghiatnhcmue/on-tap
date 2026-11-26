@@ -21,6 +21,7 @@ import { CloudSync } from './cloud-sync.js?v=20261126_311';
 import { getLevelLabel } from './core/question.js?v=20261126_311';
 import { roleOf } from './core/roles.js?v=20261126_311';
 import { fetchRawGrade, cleanGradeKey, loadManifest as loadManifestData } from './core/grade-data.js?v=20261126_311';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261126_311';
 
 // Dynamic loaders cho các module đồ sộ (chỉ tải khi mở tính năng tương ứng)
 async function getAdminManager() {
@@ -308,7 +309,7 @@ class App {
   async switchTab(tab, submode = null) {
     // Cảnh báo nếu thí sinh đang làm bài thi mà bấm chuyển sang tab khác
     if (this.currentTab === 'exam-room' && tab !== 'exam-room' && Exam.examState === 'taking') {
-      const confirmLeave = confirm('Bạn đang trong quá trình làm bài thi thử. Nếu rời khỏi phòng thi lúc này, bài làm chưa nộp sẽ bị hủy.\nBạn có chắc chắn muốn thoát không?');
+      const confirmLeave = await confirmDialog('Bạn đang trong quá trình làm bài thi thử. Nếu rời khỏi phòng thi lúc này, bài làm chưa nộp sẽ bị hủy.\nBạn có chắc chắn muốn thoát không?');
       if (!confirmLeave) return false;
       Exam.resetState();
     }
@@ -336,20 +337,20 @@ class App {
       } else {
         document.getElementById('modal-login')?.classList.remove('hidden');
       }
-      alert('Vui lòng Đăng nhập hoặc Đăng ký tài khoản để sử dụng tính năng này!');
+      alertDialog('Vui lòng Đăng nhập hoặc Đăng ký tài khoản để sử dụng tính năng này!');
       return false;
     }
 
     // Kiểm tra hoàn tất hồ sơ
     if (Auth.isLoggedIn() && !Auth.isProfileComplete() && tab !== 'home') {
       Auth.openRequiredProfileModal();
-      alert('Vui lòng hoàn tất thông tin Họ và tên, Lớp, Trường để tiếp tục!');
+      alertDialog('Vui lòng hoàn tất thông tin Họ và tên, Lớp, Trường để tiếp tục!');
       return false;
     }
 
     // Kiểm tra quyền truy cập theo vai trò (RBAC)
     if (tab === 'admin-system' && !Auth.isAdmin()) {
-      alert('Chức năng Quản Trị Hệ Thống chỉ dành riêng cho Quản trị viên (Admin)!');
+      alertDialog('Chức năng Quản Trị Hệ Thống chỉ dành riêng cho Quản trị viên (Admin)!');
       return false;
     }
     if (tab === 'gradebook' && !Auth.isTeacher()) {
@@ -363,7 +364,7 @@ class App {
       return false;
     }
     if ((tab === 'questions-manage' || tab === 'print') && !Auth.isTeacher()) {
-      alert('Chức năng này dành cho Giáo viên (GV) & Quản trị viên (Admin)!\nHọc sinh vui lòng tham gia thi thử và xem bảng vinh danh.');
+      alertDialog('Chức năng này dành cho Giáo viên (GV) & Quản trị viên (Admin)!\nHọc sinh vui lòng tham gia thi thử và xem bảng vinh danh.');
       return false;
     }
 
@@ -475,7 +476,7 @@ class App {
         break;
       case 'random-picker':
         if (!Auth.isTeacher() && !Auth.isAdmin()) {
-          alert('Tính năng Vòng quay gọi tên & Chia nhóm lớp học chỉ dành riêng cho Thầy/Cô Giáo viên tổ chức hoạt động lớp!');
+          alertDialog('Tính năng Vòng quay gọi tên & Chia nhóm lớp học chỉ dành riêng cho Thầy/Cô Giáo viên tổ chức hoạt động lớp!');
           this.switchTab('home');
           return;
         }
@@ -774,8 +775,8 @@ class App {
     }
 
     if (discardBtn) {
-      discardBtn.onclick = () => {
-        if (confirm('Bạn có chắc chắn muốn hủy bỏ bài thi đang làm dở này không?')) {
+      discardBtn.onclick = async () => {
+        if (await confirmDialog('Bạn có chắc chắn muốn hủy bỏ bài thi đang làm dở này không?')) {
           Storage.clearActiveExamSession();
           if (this.currentTab === 'home') this.renderHome();
           else if (this.currentTab === 'exam-setup') this.renderExamSetup();
@@ -1218,7 +1219,7 @@ class App {
     container.querySelectorAll('[data-home-close-live]').forEach(btn => {
       btn.onclick = async () => {
         const liveId = btn.getAttribute('data-home-close-live');
-        if (confirm(`Bạn có chắc chắn muốn đóng / kết thúc phòng trực tuyến "${liveId}"?`)) {
+        if (await confirmDialog(`Bạn có chắc chắn muốn đóng / kết thúc phòng trực tuyến "${liveId}"?`)) {
           if (window.LiveVideo && typeof window.LiveVideo.closeOrDeleteRoom === 'function') {
             await window.LiveVideo.closeOrDeleteRoom(liveId, false);
             this.renderStudentAssignedTasks();
@@ -1316,7 +1317,7 @@ class App {
       wrongBtn.onclick = () => {
         const latestWrong = Storage.getWrongQuestions();
         if (latestWrong.length === 0) {
-          alert('Tuyệt vời! Hiện tại bạn không có câu hỏi nào trong danh sách làm sai.');
+          alertDialog('Tuyệt vời! Hiện tại bạn không có câu hỏi nào trong danh sách làm sai.');
           return;
         }
         Practice.setQuestions(latestWrong);
@@ -1533,7 +1534,7 @@ class App {
         const customTitle = document.getElementById('exam-lesson-custom-title')?.value.trim();
 
         if (count === 0) {
-          alert('Không còn câu hỏi nào phù hợp với bộ lọc (tất cả câu đã làm đúng)! Hãy bỏ chọn "Bỏ qua các câu đã làm đúng" hoặc bấm "Ôn lại từ đầu".');
+          alertDialog('Không còn câu hỏi nào phù hợp với bộ lọc (tất cả câu đã làm đúng)! Hãy bỏ chọn "Bỏ qua các câu đã làm đúng" hoặc bấm "Ôn lại từ đầu".');
           return;
         }
 
@@ -1542,12 +1543,12 @@ class App {
           const lesson = document.getElementById('exam-lesson-select')?.value;
 
           if (!topic) {
-            alert('Vui lòng chọn Chủ đề trước!');
+            alertDialog('Vui lòng chọn Chủ đề trước!');
             document.getElementById('exam-lesson-topic-select')?.focus();
             return;
           }
           if (!lesson) {
-            alert('Vui lòng chọn Bài học cụ thể cần ôn luyện!');
+            alertDialog('Vui lòng chọn Bài học cụ thể cần ôn luyện!');
             document.getElementById('exam-lesson-select')?.focus();
             return;
           }
@@ -1575,7 +1576,7 @@ class App {
           // Multi-lessons mode
           const checkedBoxes = Array.from(document.querySelectorAll('#exam-lesson-multi-checklist input[type="checkbox"]:checked'));
           if (checkedBoxes.length === 0) {
-            alert('Vui lòng tích chọn ít nhất 1 bài học để tạo đề ôn luyện!');
+            alertDialog('Vui lòng tích chọn ít nhất 1 bài học để tạo đề ôn luyện!');
             return;
           }
 
@@ -1925,27 +1926,27 @@ class App {
 
     // 4. Setup Nút Reset Tiến Trình Bài Học
     if (btnResetProgress) {
-      btnResetProgress.onclick = () => {
+      btnResetProgress.onclick = async () => {
         if (this.lessonSubMode === 'single') {
           const selTopic = topicSelect?.value;
           const selLesson = lessonSelect?.value;
           if (!selTopic || !selLesson) {
-            alert('Vui lòng chọn bài học cần đặt lại tiến trình!');
+            alertDialog('Vui lòng chọn bài học cần đặt lại tiến trình!');
             return;
           }
-          if (!confirm(`Bạn có chắc muốn đặt lại tiến trình nắm vững câu hỏi của "${selLesson}" để ôn lại từ đầu không?`)) {
+          if (!await confirmDialog(`Bạn có chắc muốn đặt lại tiến trình nắm vững câu hỏi của "${selLesson}" để ôn lại từ đầu không?`)) {
             return;
           }
           Storage.clearMasteredQuestions(grade, selTopic, selLesson);
           updateSingleStats();
-          alert(`Đã đặt lại tiến trình của "${selLesson}" thành công!`);
+          alertDialog(`Đã đặt lại tiến trình của "${selLesson}" thành công!`);
         } else {
           const checkedBoxes = Array.from(multiChecklist.querySelectorAll('input[type="checkbox"]:checked'));
           if (checkedBoxes.length === 0) {
-            alert('Vui lòng chọn các bài học cần đặt lại tiến trình!');
+            alertDialog('Vui lòng chọn các bài học cần đặt lại tiến trình!');
             return;
           }
-          if (!confirm(`Bạn có chắc muốn đặt lại tiến trình câu hỏi của ${checkedBoxes.length} bài học đã chọn để ôn lại từ đầu không?`)) {
+          if (!await confirmDialog(`Bạn có chắc muốn đặt lại tiến trình câu hỏi của ${checkedBoxes.length} bài học đã chọn để ôn lại từ đầu không?`)) {
             return;
           }
           checkedBoxes.forEach(cb => {
@@ -1955,7 +1956,7 @@ class App {
           });
           if (multiTopicFilter) multiTopicFilter.dispatchEvent(new Event('change'));
           updateMultiStats();
-          alert(`Đã đặt lại tiến trình của ${checkedBoxes.length} bài học thành công!`);
+          alertDialog(`Đã đặt lại tiến trình của ${checkedBoxes.length} bài học thành công!`);
         }
       };
     }
@@ -1985,7 +1986,7 @@ class App {
         const pwd = pwdInput ? pwdInput.value.trim() : '';
 
         if (!roomId) {
-          alert('Em vui lòng nhập Mã bài kiểm tra hoặc mã PIN do Thầy/Cô cung cấp nhé!');
+          alertDialog('Em vui lòng nhập Mã bài kiểm tra hoặc mã PIN do Thầy/Cô cung cấp nhé!');
           roomIdInput?.focus();
           return;
         }
@@ -1998,7 +1999,7 @@ class App {
 
         const access = Storage.validateRoomAccess(roomId, pwd, Auth.currentUser);
         if (!access.valid) {
-          alert(`⚠️ KHÔNG THỂ VÀO KIỂM TRA:\n${access.message}`);
+          alertDialog(`⚠️ KHÔNG THỂ VÀO KIỂM TRA:\n${access.message}`);
           return;
         }
 
@@ -2127,12 +2128,12 @@ class App {
   async startExam(config) {
     // Kiểm tra đăng nhập và hồ sơ học sinh bắt buộc
     if (!Auth.isLoggedIn()) {
-      alert('Quy định: Vui lòng đăng nhập bằng Google để hệ thống ghi nhận Họ tên, Lớp và Trường của bạn!');
+      alertDialog('Quy định: Vui lòng đăng nhập bằng Google để hệ thống ghi nhận Họ tên, Lớp và Trường của bạn!');
       document.getElementById('modal-login')?.classList.remove('hidden');
       return;
     }
     if (!Auth.isProfileComplete()) {
-      alert('Hồ sơ học sinh chưa hoàn tất! Bạn bắt buộc phải điền Họ và tên, Lớp, Trường để tham gia thi.');
+      alertDialog('Hồ sơ học sinh chưa hoàn tất! Bạn bắt buộc phải điền Họ và tên, Lớp, Trường để tham gia thi.');
       Auth.openRequiredProfileModal();
       return;
     }
@@ -2536,12 +2537,12 @@ class App {
 
     const clearBtn = container.querySelector('#btn-clear-history');
     if (clearBtn) {
-      clearBtn.addEventListener('click', () => {
+      clearBtn.addEventListener('click', async () => {
         if (!Auth.isAdmin() && !Auth.isTeacher()) {
-          alert('Học sinh không có quyền xóa lịch sử thi!');
+          alertDialog('Học sinh không có quyền xóa lịch sử thi!');
           return;
         }
-        if (confirm('Thầy/Cô có chắc chắn muốn xóa toàn bộ lịch sử thi thử không?')) {
+        if (await confirmDialog('Thầy/Cô có chắc chắn muốn xóa toàn bộ lịch sử thi thử không?')) {
           Storage.clearExamHistory();
           this.renderHistory();
         }
@@ -2802,25 +2803,25 @@ class App {
         const secretCode = document.getElementById('reg-input-secret')?.value || '';
 
         if (!school) {
-          alert('Vui lòng chọn hoặc nhập tên Trường của bạn!');
+          alertDialog('Vui lòng chọn hoặc nhập tên Trường của bạn!');
           return;
         }
         if (!className) {
-          alert('Vui lòng chọn hoặc nhập Lớp học của bạn!');
+          alertDialog('Vui lòng chọn hoặc nhập Lớp học của bạn!');
           return;
         }
         if (!email) {
-          alert('Vui lòng nhập Email của bạn để phân biệt và định danh tài khoản duy nhất!');
+          alertDialog('Vui lòng nhập Email của bạn để phân biệt và định danh tài khoản duy nhất!');
           document.getElementById('reg-input-email')?.focus();
           return;
         }
         if (!password || password.length < 6) {
-          alert('Mật khẩu cá nhân phải có tối thiểu 6 ký tự để bảo mật tài khoản!');
+          alertDialog('Mật khẩu cá nhân phải có tối thiểu 6 ký tự để bảo mật tài khoản!');
           document.getElementById('reg-input-password')?.focus();
           return;
         }
         if (password !== passwordConfirm) {
-          alert('Mật khẩu xác nhận không khớp! Vui lòng nhập lại.');
+          alertDialog('Mật khẩu xác nhận không khớp! Vui lòng nhập lại.');
           document.getElementById('reg-input-password-confirm')?.focus();
           return;
         }
@@ -2840,11 +2841,11 @@ class App {
         }
 
         if (!res.success) {
-          alert(res.message);
+          alertDialog(res.message);
           return;
         }
 
-        alert(`🎉 Chúc mừng bạn ${res.user.fullName} đã đăng ký tài khoản thành công!`);
+        alertDialog(`🎉 Chúc mừng bạn ${res.user.fullName} đã đăng ký tài khoản thành công!`);
         if (grade !== this.currentGrade) {
           await this.switchGrade(grade);
         }
@@ -2857,12 +2858,12 @@ class App {
       btn.addEventListener('click', () => {
         const modalId = btn.getAttribute('data-close-modal');
         if (modalId === 'modal-login' && !Auth.isLoggedIn()) {
-          alert('Hệ thống yêu cầu Đăng ký hoặc Đăng nhập để truy cập trang web!');
+          alertDialog('Hệ thống yêu cầu Đăng ký hoặc Đăng nhập để truy cập trang web!');
           return;
         }
         if (modalId === 'modal-required-profile') {
           if (!Auth.isProfileComplete()) {
-            alert('Bạn bắt buộc phải điền đầy đủ Họ và tên, Lớp, Trường để tiếp tục!');
+            alertDialog('Bạn bắt buộc phải điền đầy đủ Họ và tên, Lớp, Trường để tiếp tục!');
             return;
           }
           Auth.closeRequiredProfileModal();
@@ -2927,7 +2928,7 @@ class App {
     if (btnOpenUpgrade) {
       btnOpenUpgrade.addEventListener('click', () => {
         if (!Auth.isLoggedIn()) {
-          alert('Vui lòng đăng nhập trước khi kích hoạt vai trò!');
+          alertDialog('Vui lòng đăng nhập trước khi kích hoạt vai trò!');
           document.getElementById('modal-login')?.classList.remove('hidden');
           return;
         }
@@ -2942,7 +2943,7 @@ class App {
         e.preventDefault();
         const code = inputRoleCode?.value?.trim() || '';
         if (!code) {
-          alert('Vui lòng nhập mã kích hoạt vai trò!');
+          alertDialog('Vui lòng nhập mã kích hoạt vai trò!');
           return;
         }
 
@@ -2960,7 +2961,7 @@ class App {
           submitBtn.innerHTML = prevHtml;
         }
 
-        alert(res.message);
+        alertDialog(res.message);
         if (res.success) {
           modalUpgrade?.classList.add('hidden');
           if (inputRoleCode) inputRoleCode.value = '';
@@ -2990,7 +2991,7 @@ class App {
           submitBtn.innerHTML = prevHtml;
         }
 
-        alert(res.message);
+        alertDialog(res.message);
         if (res.success) {
           modalUpgrade?.classList.add('hidden');
         }
@@ -3072,8 +3073,8 @@ class App {
     // Nút Đăng xuất
     const logoutBtn = document.getElementById('btn-auth-logout');
     if (logoutBtn) {
-      logoutBtn.addEventListener('click', () => {
-        if (confirm('Bạn có chắc chắn muốn đăng xuất tài khoản?')) {
+      logoutBtn.addEventListener('click', async () => {
+        if (await confirmDialog('Bạn có chắc chắn muốn đăng xuất tài khoản?')) {
           Auth.logout();
           this.switchTab('home');
         }
@@ -3103,15 +3104,15 @@ class App {
         const className = (classSelectVal === '__other__' ? document.getElementById('profile-input-class-custom')?.value?.trim() : classSelectVal) || '';
 
         if (!fullName.trim()) {
-          alert('Vui lòng nhập Họ và tên của bạn!');
+          alertDialog('Vui lòng nhập Họ và tên của bạn!');
           return;
         }
         if (!school) {
-          alert('Vui lòng chọn hoặc nhập tên Trường của bạn!');
+          alertDialog('Vui lòng chọn hoặc nhập tên Trường của bạn!');
           return;
         }
         if (!className) {
-          alert('Vui lòng chọn hoặc nhập Lớp của bạn!');
+          alertDialog('Vui lòng chọn hoặc nhập Lớp của bạn!');
           return;
         }
 
@@ -3125,7 +3126,7 @@ class App {
         if (this.currentTab === 'exam-setup') {
           this.renderExamSetup();
         }
-        alert(`✅ Đã cập nhật thông tin học sinh thành công!\n• Họ tên: ${fullName.trim()}\n• Trường: ${school}\n• Khối ${grade} - Lớp: ${className}`);
+        alertDialog(`✅ Đã cập nhật thông tin học sinh thành công!\n• Họ tên: ${fullName.trim()}\n• Trường: ${school}\n• Khối ${grade} - Lớp: ${className}`);
         this.enforceAuthentication();
       });
     }
@@ -3147,7 +3148,7 @@ class App {
       btnSaveClientId.addEventListener('click', () => {
         Auth.setGoogleClientId(inputClientId.value);
         modalGoogleConfig?.classList.add('hidden');
-        alert('Đã lưu Google Client ID thành công!');
+        alertDialog('Đã lưu Google Client ID thành công!');
       });
     }
 
@@ -3162,7 +3163,7 @@ class App {
         const email = document.getElementById('google-quick-email')?.value || '';
         const fullName = document.getElementById('google-quick-name')?.value || '';
         if (!email.trim()) {
-          alert('Vui lòng nhập địa chỉ Email Google của bạn!');
+          alertDialog('Vui lòng nhập địa chỉ Email Google của bạn!');
           return;
         }
         modalGoogleQuick?.classList.add('hidden');
@@ -3187,12 +3188,12 @@ class App {
         const identity = document.getElementById('login-input-identity')?.value?.trim();
         const password = document.getElementById('login-input-password')?.value?.trim();
         if (!identity) {
-          alert('Vui lòng nhập Email hoặc Tên tài khoản của bạn!');
+          alertDialog('Vui lòng nhập Email hoặc Tên tài khoản của bạn!');
           document.getElementById('login-input-identity')?.focus();
           return;
         }
         if (!password) {
-          alert('Vui lòng nhập Mật khẩu cá nhân để xác thực!');
+          alertDialog('Vui lòng nhập Mật khẩu cá nhân để xác thực!');
           document.getElementById('login-input-password')?.focus();
           return;
         }
@@ -3212,7 +3213,7 @@ class App {
           this.enforceAuthentication();
         } else {
           if (res.code === 'NOT_FOUND') {
-            const wantReg = confirm(`${res.message || 'Tài khoản chưa tồn tại!'}\n\n👉 Bấm OK để chuyển sang tab "Đăng Ký Mới" tạo tài khoản.`);
+            const wantReg = await confirmDialog(`${res.message || 'Tài khoản chưa tồn tại!'}\n\n👉 Bấm OK để chuyển sang tab "Đăng Ký Mới" tạo tài khoản.`);
             if (wantReg) {
               const tabRegBtn = document.getElementById('tab-btn-auth-register');
               if (tabRegBtn) tabRegBtn.click();
@@ -3227,7 +3228,7 @@ class App {
               document.getElementById('reg-input-fullname')?.focus();
             }
           } else {
-            alert(res.message || 'Email/Tài khoản hoặc mật khẩu không chính xác!');
+            alertDialog(res.message || 'Email/Tài khoản hoặc mật khẩu không chính xác!');
           }
         }
       });
@@ -3239,14 +3240,14 @@ class App {
     if (btnForgot) {
       btnForgot.addEventListener('click', async () => {
         const currentEmail = document.getElementById('login-input-identity')?.value?.trim() || '';
-        const email = prompt('Vui lòng nhập địa chỉ Email của bạn để nhận liên kết khôi phục mật khẩu:', currentEmail);
+        const email = await promptDialog('Vui lòng nhập địa chỉ Email của bạn để nhận liên kết khôi phục mật khẩu:', currentEmail);
         if (email === null) return;
         if (!email.trim() || !email.includes('@')) {
-          alert('Vui lòng nhập đúng định dạng email (ví dụ: hocsinh@gmail.com)!');
+          alertDialog('Vui lòng nhập đúng định dạng email (ví dụ: hocsinh@gmail.com)!');
           return;
         }
         const res = await Auth.sendPasswordReset(email.trim());
-        alert(res.message);
+        alertDialog(res.message);
       });
     }
 
@@ -3572,7 +3573,7 @@ class App {
     if (homeLiveBtn) {
       homeLiveBtn.addEventListener('click', async () => {
         if (!Auth.isTeacher()) {
-          alert('Chức năng tạo phòng học video trực tuyến chỉ dành riêng cho Giáo viên (GV) và Quản trị viên (Admin)!\nHọc sinh chỉ có quyền tham gia phòng học do Thầy/Cô cung cấp.');
+          alertDialog('Chức năng tạo phòng học video trực tuyến chỉ dành riêng cho Giáo viên (GV) và Quản trị viên (Admin)!\nHọc sinh chỉ có quyền tham gia phòng học do Thầy/Cô cung cấp.');
           return;
         }
         const lv = await getLiveVideo(); lv.openCreateModal();

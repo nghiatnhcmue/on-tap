@@ -11,6 +11,7 @@
  */
 
 import { Storage } from './storage.js?v=20261126_311';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_311';
 import {
   CLOUD_CONFIG_KEY, getDbBaseUrl, normalizeDbBaseUrl, firebaseKey,
   dbGet, dbPut, dbPatch, dbDelete, dbSoftDelete
@@ -257,14 +258,14 @@ export const CloudSync = {
       }
 
       if (showUiNotice && window.alert) {
-        alert('✅ Đồng bộ dữ liệu Đám mây thành công!\nToàn bộ Tài khoản, Phòng thi, Câu hỏi và Điểm số đã được cập nhật mới nhất.');
+        alertDialog('✅ Đồng bộ dữ liệu Đám mây thành công!\nToàn bộ Tài khoản, Phòng thi, Câu hỏi và Điểm số đã được cập nhật mới nhất.');
       }
 
       return true;
     } catch (err) {
       console.warn('Lỗi trong quá trình đồng bộ Cloud:', err);
       if (showUiNotice && window.alert) {
-        alert(`⚠️ Đồng bộ chưa hoàn tất: ${err.message}`);
+        alertDialog(`⚠️ Đồng bộ chưa hoàn tất: ${err.message}`);
       }
       return false;
     } finally {
@@ -1056,11 +1057,11 @@ export const CloudSync = {
   // 6. ĐẨY TOÀN BỘ DỮ LIỆU LOCAL LÊN ĐÁM MÂY (FORCE PUSH)
   async pushAllLocalToCloud() {
     if (!this.isConfigured()) {
-      alert('Vui lòng nhập URL Cơ sở dữ liệu Cloud và Bật kết nối trước!');
+      alertDialog('Vui lòng nhập URL Cơ sở dữ liệu Cloud và Bật kết nối trước!');
       return false;
     }
 
-    const confirmPush = confirm('Bạn có chắc chắn muốn TẢI TOÀN BỘ dữ liệu từ máy tính này lên Cloud không?\n(Dữ liệu bao gồm: Tất cả Tài khoản, Phòng thi và Lịch sử điểm)');
+    const confirmPush = await confirmDialog('Bạn có chắc chắn muốn TẢI TOÀN BỘ dữ liệu từ máy tính này lên Cloud không?\n(Dữ liệu bao gồm: Tất cả Tài khoản, Phòng thi và Lịch sử điểm)');
     if (!confirmPush) return false;
 
     this.isSyncing = true;
@@ -1095,10 +1096,10 @@ export const CloudSync = {
       await this.pushSubjectsToCloud(Storage.getSubjectsList());
       await this.pushTeacherAssignmentsToCloud(Storage.getAllTeacherAssignments());
 
-      alert(`✅ Tải lên Đám mây thành công!\n• ${accSuccess} Tài khoản\n• ${roomSuccess} Phòng thi\n• ${histSuccess} Lượt thi\n• Ngân hàng câu hỏi tùy biến`);
+      alertDialog(`✅ Tải lên Đám mây thành công!\n• ${accSuccess} Tài khoản\n• ${roomSuccess} Phòng thi\n• ${histSuccess} Lượt thi\n• Ngân hàng câu hỏi tùy biến`);
       return true;
     } catch (e) {
-      alert(`⚠️ Lỗi tải lên: ${e.message}`);
+      alertDialog(`⚠️ Lỗi tải lên: ${e.message}`);
       return false;
     } finally {
       this.isSyncing = false;
@@ -1109,11 +1110,11 @@ export const CloudSync = {
   // 7. KÉO TOÀN BỘ DỮ LIỆU TỪ ĐÁM MÂY VỀ MÁY (FORCE PULL)
   async pullAllCloudToLocal() {
     if (!this.isConfigured()) {
-      alert('Vui lòng cấu hình URL Cloud trước!');
+      alertDialog('Vui lòng cấu hình URL Cloud trước!');
       return false;
     }
 
-    const confirmPull = confirm('Kéo toàn bộ dữ liệu từ Đám mây về trình duyệt máy này?');
+    const confirmPull = await confirmDialog('Kéo toàn bộ dữ liệu từ Đám mây về trình duyệt máy này?');
     if (!confirmPull) return false;
 
     const ok = await this.syncAll(true);

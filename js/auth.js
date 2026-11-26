@@ -11,6 +11,8 @@ import { CloudSync } from './cloud-sync.js?v=20261126_311';
 import { getAvatarDataUrl } from './avatars.js?v=20261126_311';
 import { escapeHtml } from './utils.js?v=20261126_311';
 import { roleOf, normalizeRole } from './core/roles.js?v=20261126_311';
+import { showToast } from './ui/toast.js?v=20261126_311';
+import { alertDialog } from './ui/dialog.js?v=20261126_311';
 
 const AUTH_STORAGE_KEY = 'tinhoc_user';
 
@@ -51,42 +53,7 @@ export const Auth = {
   _toastTimer: null,
 
   showToast(msg, type = 'error') {
-    if (typeof document === 'undefined') return;
-    try {
-      let toast = document.getElementById('tinhoc-auth-toast');
-      if (!toast) {
-        toast = document.createElement('div');
-        toast.id = 'tinhoc-auth-toast';
-        document.body.appendChild(toast);
-      }
-      const isWarn = type === 'warning';
-      const isInfo = type === 'info';
-      let bgCls = 'bg-rose-600 text-white border-rose-400 shadow-rose-900/40';
-      let icon = 'fa-circle-exclamation';
-      if (isWarn) {
-        bgCls = 'bg-amber-500 text-slate-950 border-amber-300 shadow-amber-900/30';
-        icon = 'fa-triangle-exclamation';
-      } else if (isInfo) {
-        bgCls = 'bg-blue-600 text-white border-blue-400 shadow-blue-900/40';
-        icon = 'fa-circle-info';
-      } else if (type === 'success') {
-        bgCls = 'bg-emerald-600 text-white border-emerald-400 shadow-emerald-900/40';
-        icon = 'fa-circle-check';
-      }
-
-      toast.className = `fixed top-6 left-1/2 -translate-x-1/2 z-[99999] px-5 py-3 rounded-2xl text-xs font-bold shadow-2xl border flex items-center gap-2.5 transition-all duration-300 pointer-events-none max-w-md text-left ${bgCls}`;
-      toast.innerHTML = `<i class="fa-solid ${icon} text-sm shrink-0"></i> <span class="leading-relaxed">${escapeHtml(msg)}</span>`;
-      toast.style.opacity = '1';
-      toast.style.transform = 'translate(-50%, 0)';
-
-      if (this._toastTimer) clearTimeout(this._toastTimer);
-      this._toastTimer = setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translate(-50%, -12px)';
-      }, 4000);
-    } catch (e) {
-      console.warn('showToast error:', e);
-    }
+    showToast(msg, type);
   },
 
   setAuthButtonsLoading(isLoading, actionType = 'auth') {
@@ -665,12 +632,12 @@ export const Auth = {
         }
 
         if (!cleanKey) {
-          alert('Vui lòng nhập Firebase Web API Key!');
+          alertDialog('Vui lòng nhập Firebase Web API Key!');
           return;
         }
 
         if (!this.isFirebaseApiKey(cleanKey)) {
-          alert('Mã Firebase Web API Key không đúng định dạng!\nMã hợp lệ phải bắt đầu bằng "AIzaSy..." và có độ dài tối thiểu 25 ký tự.');
+          alertDialog('Mã Firebase Web API Key không đúng định dạng!\nMã hợp lệ phải bắt đầu bằng "AIzaSy..." và có độ dài tối thiểu 25 ký tự.');
           return;
         }
 
@@ -685,7 +652,7 @@ export const Auth = {
           CloudSync.pushAuthConfigToCloud(savedAuth);
         }
 
-        alert('✅ Đã lưu cấu hình Firebase Auth lên máy chủ thành công!\nToàn bộ học sinh và giáo viên sẽ tự động đăng nhập được bằng Google mà không cần nhập key.');
+        alertDialog('✅ Đã lưu cấu hình Firebase Auth lên máy chủ thành công!\nToàn bộ học sinh và giáo viên sẽ tự động đăng nhập được bằng Google mà không cần nhập key.');
         const modal = document.getElementById('modal-firebase-config');
         if (modal) modal.classList.add('hidden');
 
@@ -716,7 +683,7 @@ export const Auth = {
             hintEl.parentElement.className = 'p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 leading-relaxed mb-4 flex items-start gap-2.5';
           }
         }
-        alert(res.ok ? `🎉 ${res.message}` : `❌ ${res.message}`);
+        alertDialog(res.ok ? `🎉 ${res.message}` : `❌ ${res.message}`);
       };
     }
 
@@ -767,7 +734,7 @@ export const Auth = {
           this.firebaseAuth = null;
           this.isFirebaseInitialized = false;
         }
-        alert('Đã xóa cấu hình Firebase API Key.');
+        alertDialog('Đã xóa cấu hình Firebase API Key.');
         const modal = document.getElementById('modal-firebase-config');
         if (modal) modal.classList.add('hidden');
       };
@@ -787,7 +754,7 @@ export const Auth = {
   openFirebaseConfigModal(hintMessage = '') {
     // Chỉ Admin mới được phép mở modal cấu hình kỹ thuật Firebase Web API Key
     if (!this.isAdmin()) {
-      alert('Chức năng cài đặt API Key chỉ dành riêng cho Quản trị viên (Admin).\nNếu em là học sinh, hãy đăng nhập trực tiếp bằng Email/Tài khoản và Mật khẩu ở bên dưới nhé!');
+      alertDialog('Chức năng cài đặt API Key chỉ dành riêng cho Quản trị viên (Admin).\nNếu em là học sinh, hãy đăng nhập trực tiếp bằng Email/Tài khoản và Mật khẩu ở bên dưới nhé!');
       return;
     }
     const modal = document.getElementById('modal-firebase-config');

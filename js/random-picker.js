@@ -17,6 +17,7 @@ import { escapeHtml, shuffle } from './utils.js?v=20261126_311';
 import { AVATARS, renderAvatar } from './avatars.js?v=20261126_311';
 import { loadGrade } from './core/grade-data.js?v=20261126_311';
 import { getAudioContext, playTone, playSequence } from './core/audio.js?v=20261126_311';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261126_311';
 
 
 // ============================================================================
@@ -438,20 +439,20 @@ export const RandomPicker = {
     // Lưu Preset
     const btnSavePreset = document.getElementById('rp-btn-save-preset');
     if (btnSavePreset) {
-      btnSavePreset.onclick = () => {
-        const name = prompt('Nhập tên Lớp / Nhóm cho danh sách này:', 'Lớp mới');
+      btnSavePreset.onclick = async () => {
+        const name = await promptDialog('Nhập tên Lớp / Nhóm cho danh sách này:', 'Lớp mới');
         if (name && name.trim()) {
           const ta = document.getElementById('rp-textarea-names');
           const names = this.parseNamesFromText(ta ? ta.value : '');
           if (names.length === 0) {
-            alert('Danh sách tên đang trống!');
+            alertDialog('Danh sách tên đang trống!');
             return;
           }
           Storage.saveClassroomPreset({
             name: name.trim(),
             names
           });
-          alert(`Đã lưu thành công preset [${name}]!`);
+          alertDialog(`Đã lưu thành công preset [${name}]!`);
           this.render();
         }
       };
@@ -496,15 +497,15 @@ export const RandomPicker = {
         if (taNames) taNames.value = this.rawNames.join('\n');
         this.updateCountBadge();
         this.renderCurrentGameStage();
-        alert('Đã khôi phục toàn bộ danh sách học sinh ban đầu!');
+        alertDialog('Đã khôi phục toàn bộ danh sách học sinh ban đầu!');
       };
     }
 
     // Xóa trắng
     const btnClear = document.getElementById('rp-btn-clear');
     if (btnClear) {
-      btnClear.onclick = () => {
-        if (confirm('Em có chắc chắn muốn xóa danh sách tên này không?')) {
+      btnClear.onclick = async () => {
+        if (await confirmDialog('Em có chắc chắn muốn xóa danh sách tên này không?')) {
           this.setNames([]);
           if (taNames) taNames.value = '';
           this.updateCountBadge();
@@ -751,7 +752,7 @@ export const RandomPicker = {
   spinWheel() {
     if (this.isSpinning) return;
     if (this.activeNames.length === 0) {
-      alert('Không còn học sinh nào trong vòng quay!');
+      alertDialog('Không còn học sinh nào trong vòng quay!');
       return;
     }
 
@@ -868,7 +869,7 @@ export const RandomPicker = {
   spinSlotMachine(reelsCount) {
     if (this.isSpinning) return;
     if (this.activeNames.length < reelsCount) {
-      alert(`Số lượng học sinh còn lại (${this.activeNames.length}) không đủ để quay ${reelsCount} bạn!`);
+      alertDialog(`Số lượng học sinh còn lại (${this.activeNames.length}) không đủ để quay ${reelsCount} bạn!`);
       return;
     }
 
@@ -998,7 +999,7 @@ export const RandomPicker = {
   openMysteryBox(boxIdx, boxBtn) {
     if (this.isSpinning) return;
     if (this.activeNames.length === 0) {
-      alert('Không còn học sinh nào trong danh sách!');
+      alertDialog('Không còn học sinh nào trong danh sách!');
       return;
     }
 
@@ -1090,7 +1091,7 @@ export const RandomPicker = {
   startBombCountdown(seconds) {
     if (this.isSpinning) return;
     if (this.activeNames.length === 0) {
-      alert('Không còn học sinh nào trong danh sách!');
+      alertDialog('Không còn học sinh nào trong danh sách!');
       return;
     }
 
@@ -1201,7 +1202,7 @@ export const RandomPicker = {
 
   generateTeams() {
     if (this.rawNames.length === 0) {
-      alert('Danh sách học sinh đang trống!');
+      alertDialog('Danh sách học sinh đang trống!');
       return;
     }
 
@@ -1308,7 +1309,7 @@ export const RandomPicker = {
         if (typeof window.confetti === 'function') {
           window.confetti({ particleCount: 80, spread: 70, origin: { y: 0.5 } });
         }
-        alert(`🎉 NHÓM ĐẠI DIỆN ĐƯỢC CHỌN:
+        alertDialog(`🎉 NHÓM ĐẠI DIỆN ĐƯỢC CHỌN:
 Nhóm ${chosen.id} - ${chosen.mascot.name} (${chosen.members.length} bạn)!`);
       }
     }, 120);
@@ -1316,7 +1317,7 @@ Nhóm ${chosen.id} - ${chosen.mascot.name} (${chosen.members.length} bạn)!`);
 
   copyTeamsList() {
     if (!this.lastGeneratedGroups || this.lastGeneratedGroups.length === 0) {
-      alert('Chưa có danh sách chia nhóm để sao chép!');
+      alertDialog('Chưa có danh sách chia nhóm để sao chép!');
       return;
     }
 
@@ -1326,7 +1327,7 @@ Nhóm ${chosen.id} - ${chosen.mascot.name} (${chosen.members.length} bạn)!`);
     }).join('\n\n');
 
     navigator.clipboard.writeText(text);
-    alert('📋 Đã sao chép danh sách chia nhóm vào clipboard! Thầy/Cô có thể dán ngay vào Zalo/Teams của lớp.');
+    alertDialog('📋 Đã sao chép danh sách chia nhóm vào clipboard! Thầy/Cô có thể dán ngay vào Zalo/Teams của lớp.');
   },
 
   // ============================================================================

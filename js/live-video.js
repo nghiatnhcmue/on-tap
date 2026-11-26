@@ -18,6 +18,8 @@ import { Proctor } from './proctor.js?v=20261126_311';
 import { Gradebook } from './gradebook.js?v=20261126_311';
 import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261126_311';
 import { loadGrade, loadManifest } from './core/grade-data.js?v=20261126_311';
+import { showToast } from './ui/toast.js?v=20261126_311';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261126_311';
 
 export const LiveVideo = {
   manifest: null,
@@ -67,27 +69,7 @@ export const LiveVideo = {
   },
 
   showToast(message, type = 'info') {
-    if (typeof document === 'undefined') return;
-    let toastContainer = document.getElementById('live-toast-container');
-    if (!toastContainer) {
-      toastContainer = document.createElement('div');
-      toastContainer.id = 'live-toast-container';
-      toastContainer.className = 'fixed bottom-6 right-6 z-[9999] flex flex-col gap-2 pointer-events-none max-w-sm';
-      document.body.appendChild(toastContainer);
-    }
-    const toast = document.createElement('div');
-    const colorClasses = type === 'warning'
-      ? 'bg-amber-500 text-slate-950 border-amber-300'
-      : (type === 'error' ? 'bg-rose-600 text-white border-rose-400' : 'bg-slate-900 text-white border-slate-700');
-    toast.className = `px-4 py-3 rounded-2xl shadow-2xl border text-xs font-bold flex items-center gap-2 pointer-events-auto transition-all duration-300 animate-slideUp ${colorClasses}`;
-    const icon = type === 'warning' ? 'fa-triangle-exclamation' : (type === 'error' ? 'fa-circle-xmark' : 'fa-circle-info');
-    toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(message)}</span>`;
-    toastContainer.appendChild(toast);
-    setTimeout(() => {
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateY(10px)';
-      setTimeout(() => toast.remove(), 300);
-    }, 4000);
+    showToast(message, type);
   },
 
   // Tiện ích: Luôn trả về danh sách Checkpoints chuẩn dạng Array an toàn
@@ -173,11 +155,11 @@ export const LiveVideo = {
     try {
       await dbPatch(`live_video_rooms/${roomId}`, { state: 'finished', endedAt: Date.now(), updatedAt: Date.now() });
       if (!silent) {
-        alert(`Đã đóng phòng học trực tuyến "${roomId}" thành công!`);
+        alertDialog(`Đã đóng phòng học trực tuyến "${roomId}" thành công!`);
       }
       return true;
     } catch (e) {
-      if (!silent) alert(`Không thể đóng phòng: ${e.message}`);
+      if (!silent) alertDialog(`Không thể đóng phòng: ${e.message}`);
       return false;
     }
   },
@@ -191,7 +173,7 @@ export const LiveVideo = {
   // =========================================================================
   async openCreateModal() {
     if (!this.checkIsPrivileged()) {
-      alert('Chức năng tạo phòng học video trực tuyến chỉ dành riêng cho Giáo viên (GV) và Quản trị viên (Admin)!\nHọc sinh chỉ có quyền tham gia phòng học do Thầy/Cô cung cấp.');
+      alertDialog('Chức năng tạo phòng học video trực tuyến chỉ dành riêng cho Giáo viên (GV) và Quản trị viên (Admin)!\nHọc sinh chỉ có quyền tham gia phòng học do Thầy/Cô cung cấp.');
       return;
     }
 
@@ -407,7 +389,7 @@ export const LiveVideo = {
   // =========================================================================
   async handleCreateRoomSubmit() {
     if (!this.checkIsPrivileged()) {
-      alert('Chức năng tạo phòng học video trực tuyến chỉ dành riêng cho Giáo viên (GV) và Quản trị viên (Admin)!\nHọc sinh chỉ có quyền tham gia phòng học do Thầy/Cô cung cấp.');
+      alertDialog('Chức năng tạo phòng học video trực tuyến chỉ dành riêng cho Giáo viên (GV) và Quản trị viên (Admin)!\nHọc sinh chỉ có quyền tham gia phòng học do Thầy/Cô cung cấp.');
       return;
     }
 
@@ -424,7 +406,7 @@ export const LiveVideo = {
     const rawCode = (codeInput?.value || '').trim().toUpperCase();
     const roomId = rawCode.replace(/\s+/g, '-').replace(/[^A-Z0-9_-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
     if (!roomId || roomId.length < 3) {
-      alert('Vui lòng nhập Mã phòng hợp lệ (từ 3 ký tự chữ và số, ví dụ LIVE-12E-01)');
+      alertDialog('Vui lòng nhập Mã phòng hợp lệ (từ 3 ký tự chữ và số, ví dụ LIVE-12E-01)');
       codeInput?.focus();
       return;
     }
@@ -432,7 +414,7 @@ export const LiveVideo = {
     const selectedOption = lessonSel?.selectedOptions?.[0];
     const videoFileName = lessonSel?.value;
     if (!videoFileName) {
-      alert('Vui lòng chọn bài giảng video cho phòng học!');
+      alertDialog('Vui lòng chọn bài giảng video cho phòng học!');
       return;
     }
 
@@ -667,7 +649,7 @@ export const LiveVideo = {
       this.openHostMasterConsole(roomPayload);
     } catch (err) {
       console.error('Lỗi tạo phòng Live Video:', err);
-      alert(`Không thể kết nối đến máy chủ trực tuyến: ${err.message}\nVui lòng kiểm tra kết nối mạng Internet.`);
+      alertDialog(`Không thể kết nối đến máy chủ trực tuyến: ${err.message}\nVui lòng kiểm tra kết nối mạng Internet.`);
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
@@ -744,7 +726,7 @@ export const LiveVideo = {
 
     try {
       if (!roomId) {
-        alert('Em vui lòng nhập Mã phòng hoặc mã PIN do Thầy/Cô cung cấp để vào lớp học nhé!');
+        alertDialog('Em vui lòng nhập Mã phòng hoặc mã PIN do Thầy/Cô cung cấp để vào lớp học nhé!');
         if (input) {
           input.disabled = false;
           input.focus();
@@ -753,7 +735,7 @@ export const LiveVideo = {
       }
 
       if (!Auth.isLoggedIn()) {
-        alert('Vui lòng đăng nhập hoặc cập nhật thông tin học sinh để vào lớp học trực tuyến!');
+        alertDialog('Vui lòng đăng nhập hoặc cập nhật thông tin học sinh để vào lớp học trực tuyến!');
         Auth.openLoginModal();
         return;
       }
@@ -867,7 +849,7 @@ export const LiveVideo = {
       }
 
       if (!roomData || !roomData.roomId) {
-        alert(`Không tìm thấy phòng học trực tuyến với mã "${rawCode}"!\nEm vui lòng kiểm tra lại mã phòng hoặc mã PIN do Thầy/Cô cung cấp nhé.`);
+        alertDialog(`Không tìm thấy phòng học trực tuyến với mã "${rawCode}"!\nEm vui lòng kiểm tra lại mã phòng hoặc mã PIN do Thầy/Cô cung cấp nhé.`);
         return;
       }
 
@@ -879,7 +861,7 @@ export const LiveVideo = {
           await this.closeOrDeleteRoom(resolvedRoomId, true);
         }
         if (isRoomHost) {
-          const wantReopen = confirm(`Phòng trực tuyến "${resolvedRoomId}" hiện đã kết thúc hoặc ngừng phát.\n\nBạn đang là Quản trị viên / Giáo viên chủ phòng:\n- Bấm OK để MỞ LẠI & ĐIỀU KHIỂN phòng học này.\n- Bấm Cancel để đóng hẳn phòng.`);
+          const wantReopen = await confirmDialog(`Phòng trực tuyến "${resolvedRoomId}" hiện đã kết thúc hoặc ngừng phát.\n\nBạn đang là Quản trị viên / Giáo viên chủ phòng:\n- Bấm OK để MỞ LẠI & ĐIỀU KHIỂN phòng học này.\n- Bấm Cancel để đóng hẳn phòng.`);
           if (!wantReopen) {
             await this.closeOrDeleteRoom(resolvedRoomId, true);
             document.getElementById('modal-join-live-video-room')?.classList.add('hidden');
@@ -893,7 +875,7 @@ export const LiveVideo = {
           roomData.updatedAt = Date.now();
           await dbPatch(`live_video_rooms/${resolvedRoomId}`, { state: 'waiting', hostLastSeen: Date.now(), updatedAt: Date.now() }).catch(() => {});
         } else {
-          alert(`Phòng học trực tuyến "${resolvedRoomId}" hiện chưa được kích hoạt hoặc Thầy/Cô đã kết thúc buổi học!\nEm hãy liên hệ Thầy/Cô bộ môn để biết thời gian mở lớp nhé.`);
+          alertDialog(`Phòng học trực tuyến "${resolvedRoomId}" hiện chưa được kích hoạt hoặc Thầy/Cô đã kết thúc buổi học!\nEm hãy liên hệ Thầy/Cô bộ môn để biết thời gian mở lớp nhé.`);
           return;
         }
       }
@@ -901,12 +883,12 @@ export const LiveVideo = {
       // Kiểm tra đối tượng tham gia (Trường & Lớp) - CHỈ áp dụng cho Học sinh, Admin & Giáo viên vào thẳng không hỏi!
       if (!isPrivileged) {
         if (roomData.school !== 'all' && user.school && roomData.school.toLowerCase() !== user.school.toLowerCase()) {
-          const confirmJoin = confirm(`Phòng học này được Thầy/Cô giao riêng cho trường "${roomData.school}".\nTài khoản của em đang thuộc trường "${user.school}".\nEm có chắc chắn muốn tham gia không?`);
+          const confirmJoin = await confirmDialog(`Phòng học này được Thầy/Cô giao riêng cho trường "${roomData.school}".\nTài khoản của em đang thuộc trường "${user.school}".\nEm có chắc chắn muốn tham gia không?`);
           if (!confirmJoin) return;
         }
 
         if (roomData.className !== 'all' && user.className && roomData.className.toLowerCase() !== user.className.toLowerCase()) {
-          const confirmJoin = confirm(`Phòng học này được Thầy/Cô giao cho lớp "${roomData.className}".\nLớp của em là "${user.className}".\nEm có muốn tiếp tục tham gia không?`);
+          const confirmJoin = await confirmDialog(`Phòng học này được Thầy/Cô giao cho lớp "${roomData.className}".\nLớp của em là "${user.className}".\nEm có muốn tiếp tục tham gia không?`);
           if (!confirmJoin) return;
         }
       }
@@ -1003,7 +985,7 @@ export const LiveVideo = {
     } catch (err) {
       console.error('Lỗi vào phòng Live Video:', err);
       if (!options?.isRestoring) {
-        alert(`Không thể tham gia phòng: ${err.message}`);
+        alertDialog(`Không thể tham gia phòng: ${err.message}`);
       }
     } finally {
       if (this.joiningSafetyTimer) {
@@ -3494,8 +3476,8 @@ export const LiveVideo = {
           const orig = btnCopyCode.innerHTML;
           btnCopyCode.innerHTML = `<i class="fa-solid fa-check text-emerald-400"></i> <span class="text-emerald-300">ĐÃ COPY: ${escapeHtml(roomId)}</span>`;
           setTimeout(() => { btnCopyCode.innerHTML = orig; }, 2000);
-        }).catch(() => {
-          prompt('Mã phòng Live của Thầy/Cô:', roomId);
+        }).catch(async () => {
+          await promptDialog('Mã phòng Live của Thầy/Cô:', roomId);
         });
       };
     }
@@ -3508,9 +3490,9 @@ export const LiveVideo = {
         const link = `${origin}?live_video=${encodeURIComponent(roomId)}`;
         const text = `📢 [THÔNG BÁO TIẾT HỌC TIN HỌC TRỰC TUYẾN]\nThầy/Cô mời các em lớp ${room.className} tham gia phòng chiếu phim bài giảng tương tác:\n🎬 Bài học: ${room.lessonTitle}\n🎟️ Mã phòng truy cập: ${roomId}\n👉 Link vào thẳng: ${link}\n(Các em nhập mã phòng ${roomId} hoặc mở link để vào hàng đợi phòng Live nhé!)`;
         navigator.clipboard.writeText(text).then(() => {
-          alert('Đã sao chép mẫu thông báo kèm Mã Phòng vào clipboard!\nThầy/Cô dán vào nhóm Zalo/Facebook của lớp nhé.');
-        }).catch(() => {
-          prompt('Mời Thầy/Cô sao chép liên kết:', link);
+          alertDialog('Đã sao chép mẫu thông báo kèm Mã Phòng vào clipboard!\nThầy/Cô dán vào nhóm Zalo/Facebook của lớp nhé.');
+        }).catch(async () => {
+          await promptDialog('Mời Thầy/Cô sao chép liên kết:', link);
         });
       };
     }
@@ -3884,7 +3866,7 @@ export const LiveVideo = {
       const cur = Number(video.currentTime || this.savedPlaybackTime || 0);
       const allCps = this.getCheckpointsList();
       if (!allCps || allCps.length === 0) {
-        alert('Không tìm thấy câu hỏi tương tác nào trong bài học này!');
+        alertDialog('Không tìm thấy câu hỏi tương tác nào trong bài học này!');
         return;
       }
 
@@ -3905,7 +3887,7 @@ export const LiveVideo = {
       }
 
       if (!targetQ) {
-        alert('Không tìm thấy câu hỏi tương tác nào trong bài học này!');
+        alertDialog('Không tìm thấy câu hỏi tương tác nào trong bài học này!');
         return;
       }
 
@@ -3923,7 +3905,7 @@ export const LiveVideo = {
 
     // 5. Nút Mốc Kế Tiếp
     const btnNextCp = document.getElementById('btn-master-next-checkpoint');
-    const handleNextCheckpoint = () => {
+    const handleNextCheckpoint = async () => {
       if (!video) return;
       const cur = Number(video.currentTime || this.savedPlaybackTime || 0);
       const allCps = this.getCheckpointsList();
@@ -3950,7 +3932,7 @@ export const LiveVideo = {
 
         this.triggerMasterQuestion(next);
       } else {
-        if (confirm('Đã đến cuối các mốc câu hỏi trong bài giảng!\nThầy/Cô có muốn Dừng Live & Xuất Báo Cáo Tổng Kết ngay không?')) {
+        if (await confirmDialog('Đã đến cuối các mốc câu hỏi trong bài giảng!\nThầy/Cô có muốn Dừng Live & Xuất Báo Cáo Tổng Kết ngay không?')) {
           finishLiveSession(false);
         }
       }
@@ -4050,7 +4032,7 @@ export const LiveVideo = {
           this.triggerMasterQuestion(nextQ);
         } else {
           // Đã hết câu hỏi -> Xuất thứ hạng tổng kết
-          if (confirm('Đã hoàn thành toàn bộ các mốc câu hỏi trong bài giảng!\nThầy/Cô có muốn Xuất Thứ Hạng & Thống Kê Tổng Kết ngay không?')) {
+          if (await confirmDialog('Đã hoàn thành toàn bộ các mốc câu hỏi trong bài giảng!\nThầy/Cô có muốn Xuất Thứ Hạng & Thống Kê Tổng Kết ngay không?')) {
             finishLiveSession(false);
           }
         }
@@ -4184,7 +4166,7 @@ export const LiveVideo = {
     // 8. Hàm Dừng Phòng Live / Xuất Thứ Hạng & Thống Kê Tổng Kết
     const finishLiveSession = async (askConfirmation = true) => {
       if (askConfirmation) {
-        const confirmEnd = confirm('Thầy/Cô muốn dừng phòng Live và xuất Bảng Xếp Hạng & Thống Kê toàn bộ các mốc câu hỏi?');
+        const confirmEnd = await confirmDialog('Thầy/Cô muốn dừng phòng Live và xuất Bảng Xếp Hạng & Thống Kê toàn bộ các mốc câu hỏi?');
         if (!confirmEnd) return;
       }
 
@@ -4855,7 +4837,7 @@ export const LiveVideo = {
         };
         Storage.saveExamResult(record);
       });
-      alert('Đã lưu toàn bộ kết quả thứ hạng và điểm số của học sinh vào Sổ Điểm Điện Tử!');
+      alertDialog('Đã lưu toàn bộ kết quả thứ hạng và điểm số của học sinh vào Sổ Điểm Điện Tử!');
     });
 
     document.getElementById('btn-master-exit')?.addEventListener('click', () => {
@@ -4944,7 +4926,7 @@ export const LiveVideo = {
     const btnLeave = document.getElementById('btn-student-leave-room');
     if (btnLeave) {
       btnLeave.onclick = async () => {
-        if (confirm('Em có chắc chắn muốn rời khỏi phòng học trực tuyến của Thầy/Cô không?')) {
+        if (await confirmDialog('Em có chắc chắn muốn rời khỏi phòng học trực tuyến của Thầy/Cô không?')) {
           try {
             const uid = this.studentInfo?.uid;
             if (uid && this.activeRoom?.roomId) {

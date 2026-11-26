@@ -8,6 +8,7 @@ import { Storage } from './storage.js?v=20261126_311';
 import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_311';
 import { escapeHtml, genId, shuffle } from './utils.js?v=20261126_311';
 import { loadGrade } from './core/grade-data.js?v=20261126_311';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_311';
 
 export const ExamRooms = {
   container: null,
@@ -58,7 +59,7 @@ export const ExamRooms = {
       if (!sanitizedPin) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        alert('Em vui lòng nhập Mã bài kiểm tra hoặc mã PIN do Thầy/Cô cung cấp nhé!');
+        alertDialog('Em vui lòng nhập Mã bài kiểm tra hoặc mã PIN do Thầy/Cô cung cấp nhé!');
         roomIdInput?.focus();
         return;
       }
@@ -78,7 +79,7 @@ export const ExamRooms = {
         btn.disabled = false;
         btn.innerHTML = prevHtml;
         delete btn.dataset.prevHtml;
-        alert('Quá thời gian kết nối phòng thi (8 giây). Vui lòng thử lại!');
+        alertDialog('Quá thời gian kết nối phòng thi (8 giây). Vui lòng thử lại!');
       }, 8000);
 
       try {
@@ -105,7 +106,7 @@ export const ExamRooms = {
           btn.disabled = false;
           btn.innerHTML = prevHtml;
           delete btn.dataset.prevHtml;
-          alert(`⚠️ KHÔNG THỂ VÀO KIỂM TRA:\n${access.message}`);
+          alertDialog(`⚠️ KHÔNG THỂ VÀO KIỂM TRA:\n${access.message}`);
           return;
         }
 
@@ -135,7 +136,7 @@ export const ExamRooms = {
         }
       } catch (err) {
         console.error('Lỗi khi vào phòng kiểm tra:', err);
-        alert(`Có lỗi xảy ra khi kết nối phòng thi: ${err.message || 'Lỗi mạng'}\nVui lòng thử lại.`);
+        alertDialog(`Có lỗi xảy ra khi kết nối phòng thi: ${err.message || 'Lỗi mạng'}\nVui lòng thử lại.`);
       } finally {
         clearTimeout(safetyTimer);
         this.isJoining = false;
@@ -557,7 +558,7 @@ export const ExamRooms = {
       btn.onclick = () => {
         const id = btn.getAttribute('data-copy-room');
         navigator.clipboard.writeText(id).then(() => {
-          alert(`Đã sao chép mã phòng thi: ${id}`);
+          alertDialog(`Đã sao chép mã phòng thi: ${id}`);
         });
       };
     });
@@ -606,7 +607,7 @@ export const ExamRooms = {
 (Hoặc vào https://on-tap.nghiaedu.workers.dev/ -> Chọn mục "Thi Thử" -> Nhập Mã phòng & Mật khẩu)`;
 
         navigator.clipboard.writeText(msg).then(() => {
-          alert('Đã sao chép toàn bộ thông tin phòng thi vào bộ nhớ tạm!\nThầy Cô có thể dán (Paste) ngay vào nhóm Zalo hoặc Facebook của lớp.');
+          alertDialog('Đã sao chép toàn bộ thông tin phòng thi vào bộ nhớ tạm!\nThầy Cô có thể dán (Paste) ngay vào nhóm Zalo hoặc Facebook của lớp.');
         });
       };
     });
@@ -630,13 +631,13 @@ export const ExamRooms = {
 
     // Xóa phòng
     this.container.querySelectorAll('[data-delete-room]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         if (!Auth.isTeacher() && !Auth.isAdmin()) {
-          alert('Chỉ Giáo viên và Quản trị viên mới có quyền xóa phòng thi!');
+          alertDialog('Chỉ Giáo viên và Quản trị viên mới có quyền xóa phòng thi!');
           return;
         }
         const id = btn.getAttribute('data-delete-room');
-        if (confirm(`Thầy/Cô có chắc chắn muốn xóa phòng thi [${id}] không?`)) {
+        if (await confirmDialog(`Thầy/Cô có chắc chắn muốn xóa phòng thi [${id}] không?`)) {
           Storage.deleteExamRoom(id);
           this.render();
         }
@@ -989,10 +990,10 @@ export const ExamRooms = {
 
     // Gắn sự kiện xóa câu hỏi tự soạn
     listContainer.querySelectorAll('[data-qpick-delete]').forEach(btn => {
-      btn.onclick = (e) => {
+      btn.onclick = async (e) => {
         e.stopPropagation();
         const qKey = btn.getAttribute('data-qpick-delete');
-        if (confirm('Thầy Cô có chắc chắn muốn xóa câu hỏi tự soạn này khỏi đề thi không?')) {
+        if (await confirmDialog('Thầy Cô có chắc chắn muốn xóa câu hỏi tự soạn này khỏi đề thi không?')) {
           this.selectedQuestionsMap.delete(qKey);
           if (this.loadedGradeQuestions) {
             this.loadedGradeQuestions = this.loadedGradeQuestions.filter(q => q.id !== qKey);
@@ -1064,7 +1065,7 @@ export const ExamRooms = {
 
     const pool = this.loadedGradeQuestions || [];
     if (pool.length === 0) {
-      alert('Chưa có câu hỏi nào trong ngân hàng đề để chọn!');
+      alertDialog('Chưa có câu hỏi nào trong ngân hàng đề để chọn!');
       return;
     }
 
@@ -1093,7 +1094,7 @@ export const ExamRooms = {
 
     this.renderQuestionsPicker();
     this.updateQuestionsPickSummary();
-    alert(`Đã chọn ngẫu nhiên thành công ${this.selectedQuestionsMap.size} câu hỏi theo chuẩn đề! Thầy Cô có thể đọc lại từng câu và chỉnh sửa câu tùy ý.`);
+    alertDialog(`Đã chọn ngẫu nhiên thành công ${this.selectedQuestionsMap.size} câu hỏi theo chuẩn đề! Thầy Cô có thể đọc lại từng câu và chỉnh sửa câu tùy ý.`);
   },
 
   deselectAllQuestions() {
@@ -1239,7 +1240,7 @@ export const ExamRooms = {
     const saveQuestionData = (continueNext = false) => {
       const qText = qContent?.value.trim();
       if (!qText) {
-        alert('Vui lòng nhập nội dung câu hỏi!');
+        alertDialog('Vui lòng nhập nội dung câu hỏi!');
         qContent?.focus();
         return false;
       }
@@ -1259,7 +1260,7 @@ export const ExamRooms = {
         const valC = optC?.value.trim();
         const valD = optD?.value.trim();
         if (!valA || !valB || !valC || !valD) {
-          alert('Vui lòng điền đủ 4 phương án A, B, C, D!');
+          alertDialog('Vui lòng điền đủ 4 phương án A, B, C, D!');
           return false;
         }
         optionsArr = [valA, valB, valC, valD];
@@ -1270,7 +1271,7 @@ export const ExamRooms = {
         const valC = dsTextC?.value.trim();
         const valD = dsTextD?.value.trim();
         if (!valA || !valB || !valC || !valD) {
-          alert('Vui lòng điền đủ nội dung cho cả 4 nhận định a, b, c, d!');
+          alertDialog('Vui lòng điền đủ nội dung cho cả 4 nhận định a, b, c, d!');
           return false;
         }
         subItemsArr = [
@@ -1283,7 +1284,7 @@ export const ExamRooms = {
       } else if (qType === 'TLN') {
         shortAns = tlnAnswer?.value.trim();
         if (!shortAns) {
-          alert('Vui lòng nhập đáp án ngắn chuẩn xác!');
+          alertDialog('Vui lòng nhập đáp án ngắn chuẩn xác!');
           tlnAnswer?.focus();
           return false;
         }
@@ -1356,10 +1357,10 @@ export const ExamRooms = {
         if (tlnAnswer) tlnAnswer.value = '';
         if (qExplanation) qExplanation.value = '';
         qContent?.focus();
-        alert('✅ Đã lưu câu hỏi vào đề thi! Thầy Cô có thể tiếp tục soạn câu tiếp theo.');
+        alertDialog('✅ Đã lưu câu hỏi vào đề thi! Thầy Cô có thể tiếp tục soạn câu tiếp theo.');
       } else {
         closeModal();
-        alert('🎉 Đã thêm thành công câu hỏi tự soạn vào đề thi!');
+        alertDialog('🎉 Đã thêm thành công câu hỏi tự soạn vào đề thi!');
       }
 
       return true;
@@ -1417,12 +1418,12 @@ export const ExamRooms = {
       btnParseWord.onclick = () => {
         const text = document.getElementById('textarea-room-import-word')?.value || '';
         if (!text.trim()) {
-          alert('Vui lòng dán nội dung đề thi từ Word vào ô văn bản!');
+          alertDialog('Vui lòng dán nội dung đề thi từ Word vào ô văn bản!');
           return;
         }
         const questions = this.parseWordText(text);
         if (questions.length === 0) {
-          alert('Không tìm thấy câu hỏi hợp lệ nào trong văn bản Word vừa dán!\nVui lòng kiểm tra định dạng: "Câu 1: ... A. ... B. ... C. ... D. ... Đáp án: A".');
+          alertDialog('Không tìm thấy câu hỏi hợp lệ nào trong văn bản Word vừa dán!\nVui lòng kiểm tra định dạng: "Câu 1: ... A. ... B. ... C. ... D. ... Đáp án: A".');
           return;
         }
         this.displayImportedPreview(questions);
@@ -1452,13 +1453,13 @@ export const ExamRooms = {
               if (questions.length > 0) {
                 this.displayImportedPreview(questions);
               } else {
-                alert(`Đã đọc file [${file.name}], vui lòng bấm nút "Trích Xuất Câu Hỏi Từ Word" để phân tích.`);
+                alertDialog(`Đã đọc file [${file.name}], vui lòng bấm nút "Trích Xuất Câu Hỏi Từ Word" để phân tích.`);
               }
             } else {
-              alert('Thư viện đọc file Word đang được nạp, vui lòng thử lại sau 2 giây.');
+              alertDialog('Thư viện đọc file Word đang được nạp, vui lòng thử lại sau 2 giây.');
             }
           } catch (err) {
-            alert('Lỗi khi đọc file Word: ' + err.message);
+            alertDialog('Lỗi khi đọc file Word: ' + err.message);
           }
         };
         reader.readAsArrayBuffer(file);
@@ -1471,12 +1472,12 @@ export const ExamRooms = {
       btnParseExcel.onclick = () => {
         const text = document.getElementById('textarea-room-import-excel')?.value || '';
         if (!text.trim()) {
-          alert('Vui lòng dán dữ liệu bảng từ Excel vào ô!');
+          alertDialog('Vui lòng dán dữ liệu bảng từ Excel vào ô!');
           return;
         }
         const questions = this.parseExcelData(text, true);
         if (questions.length === 0) {
-          alert('Không tìm thấy dòng câu hỏi hợp lệ trong bảng Excel vừa dán!');
+          alertDialog('Không tìm thấy dòng câu hỏi hợp lệ trong bảng Excel vừa dán!');
           return;
         }
         this.displayImportedPreview(questions);
@@ -1506,13 +1507,13 @@ export const ExamRooms = {
               if (questions.length > 0) {
                 this.displayImportedPreview(questions);
               } else {
-                alert('Không thể nhận diện câu hỏi từ file Excel này! Vui lòng kiểm tra đúng thứ tự cột.');
+                alertDialog('Không thể nhận diện câu hỏi từ file Excel này! Vui lòng kiểm tra đúng thứ tự cột.');
               }
             } else {
-              alert('Thư viện SheetJS đang nạp, vui lòng thử lại sau 2 giây.');
+              alertDialog('Thư viện SheetJS đang nạp, vui lòng thử lại sau 2 giây.');
             }
           } catch (err) {
-            alert('Lỗi khi đọc file Excel: ' + err.message);
+            alertDialog('Lỗi khi đọc file Excel: ' + err.message);
           }
         };
         reader.readAsArrayBuffer(file);
@@ -1873,7 +1874,7 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
   // Áp dụng danh sách câu hỏi vừa import làm đề thi cố định cho phòng này
   applyImportedQuestionsToRoom() {
     if (!this.importedQuestionsList || this.importedQuestionsList.length === 0) {
-      alert('Chưa có câu hỏi nào được trích xuất!');
+      alertDialog('Chưa có câu hỏi nào được trích xuất!');
       return;
     }
 
@@ -1912,7 +1913,7 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
       btnScopeQuestions.click();
     }
 
-    alert(`🎉 Đã áp dụng thành công ${this.importedQuestionsList.length} câu hỏi vào đề thi của phòng này!\nThầy Cô hãy bấm Lưu Phòng Thi để kích hoạt cho học sinh.`);
+    alertDialog(`🎉 Đã áp dụng thành công ${this.importedQuestionsList.length} câu hỏi vào đề thi của phòng này!\nThầy Cô hãy bấm Lưu Phòng Thi để kích hoạt cho học sinh.`);
   },
 
   populateModalTopicsAndLessons(grade, existingRoom = null) {
@@ -2128,7 +2129,7 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
     const targetTotal = parseInt(countInput?.value || '28', 10);
     const checkedRows = [...listContainer.querySelectorAll('[data-matrix-lesson-check]:checked')];
     if (checkedRows.length === 0) {
-      alert('Vui lòng tích chọn ít nhất 1 bài học để phân bổ số câu!');
+      alertDialog('Vui lòng tích chọn ít nhất 1 bài học để phân bổ số câu!');
       return;
     }
 
@@ -2473,7 +2474,7 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
     // Nút Lưu phòng thi
     const saveBtn = document.getElementById('btn-save-exam-room');
     if (saveBtn) {
-      saveBtn.onclick = () => {
+      saveBtn.onclick = async () => {
         const title = document.getElementById('room-input-title')?.value.trim();
         const rawId = (document.getElementById('room-input-id')?.value || '').trim();
         const id = this.sanitizePin(rawId);
@@ -2503,11 +2504,11 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
         }
 
         if (!title) {
-          alert('Vui lòng nhập Tên bài kiểm tra / Phòng thi!');
+          alertDialog('Vui lòng nhập Tên bài kiểm tra / Phòng thi!');
           return;
         }
         if (!id) {
-          alert('Vui lòng nhập Mã phòng thi!');
+          alertDialog('Vui lòng nhập Mã phòng thi!');
           return;
         }
 
@@ -2522,7 +2523,7 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
         if (isQuestionsScope) {
           fixedQuestions = Array.from(this.selectedQuestionsMap.values());
           if (fixedQuestions.length === 0) {
-            alert('⚠️ Bạn đang ở chế độ "Đọc & Chọn từng câu" nhưng chưa chọn câu hỏi nào!\nVui lòng tick chọn ít nhất 1 câu hỏi hoặc chuyển sang "Toàn khối".');
+            alertDialog('⚠️ Bạn đang ở chế độ "Đọc & Chọn từng câu" nhưng chưa chọn câu hỏi nào!\nVui lòng tick chọn ít nhất 1 câu hỏi hoặc chuyển sang "Toàn khối".');
             return;
           }
           finalQuestionCount = fixedQuestions.length;
@@ -2531,7 +2532,7 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
           if (matrixList) {
             const checks = matrixList.querySelectorAll('[data-matrix-lesson-check]:checked');
             if (checks.length === 0) {
-              alert('⚠️ Bạn đang ở chế độ "Chọn bài & Tỉ lệ" nhưng chưa tích chọn bài học nào!\nVui lòng chọn ít nhất 1 bài học hoặc bấm chuyển sang "Toàn bộ khối".');
+              alertDialog('⚠️ Bạn đang ở chế độ "Chọn bài & Tỉ lệ" nhưng chưa tích chọn bài học nào!\nVui lòng chọn ít nhất 1 bài học hoặc bấm chuyển sang "Toàn bộ khối".');
               return;
             }
 
@@ -2555,7 +2556,7 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
 
             // Nếu tổng số câu phân bổ khác tổng số câu của đề, tự động cân bằng
             if (sumCount !== questionCount) {
-              const autoFix = confirm(`Tổng số câu phân bổ cho các bài (${sumCount} câu) chưa khớp với Tổng số câu của đề thi (${questionCount} câu).\nBạn có muốn hệ thống tự động phân bổ đều lại cho khớp đúng ${questionCount} câu không?`);
+              const autoFix = await confirmDialog(`Tổng số câu phân bổ cho các bài (${sumCount} câu) chưa khớp với Tổng số câu của đề thi (${questionCount} câu).\nBạn có muốn hệ thống tự động phân bổ đều lại cho khớp đúng ${questionCount} câu không?`);
               if (autoFix) {
                 this.distributeQuestionsEvenly();
                 selectedLessons = [];
@@ -2623,7 +2624,7 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
         } else if (isCustomScope) {
           scopeDesc = `${selectedLessons.length} bài học cụ thể (${finalQuestionCount} câu)`;
         }
-        alert(`Tạo phòng thi [${id}] thành công!\n• Cấu trúc: ${scopeDesc}\n• Đối tượng: ${targetSchool === 'all' ? 'Mọi trường' : targetSchool} - Khối ${grade} (${targetClass === 'all' ? 'Tất cả các lớp' : targetClass}).\nThầy Cô hãy bấm nút "Copy thông báo lớp" để gửi thông tin cho học sinh.`);
+        alertDialog(`Tạo phòng thi [${id}] thành công!\n• Cấu trúc: ${scopeDesc}\n• Đối tượng: ${targetSchool === 'all' ? 'Mọi trường' : targetSchool} - Khối ${grade} (${targetClass === 'all' ? 'Tất cả các lớp' : targetClass}).\nThầy Cô hãy bấm nút "Copy thông báo lớp" để gửi thông tin cho học sinh.`);
       };
     }
   }

@@ -20,6 +20,7 @@ import { escapeHtml, shuffle } from './utils.js?v=20261126_311';
 import { answerToIndex } from './core/question.js?v=20261126_311';
 import { loadGrade } from './core/grade-data.js?v=20261126_311';
 import { getAudioContext, playTone } from './core/audio.js?v=20261126_311';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_311';
 import {
   AVATARS,
   AVATAR_CATEGORIES,
@@ -541,11 +542,11 @@ const Arena = {
         const pin = String(rawPin).replace(/[\s\-_]/g, '').trim();
         const name = document.getElementById('arena-input-name')?.value.trim();
         if (!pin || pin.length < 4) {
-          alert('Vui lòng nhập đúng mã PIN trận đấu (tối thiểu 4-6 số)!');
+          alertDialog('Vui lòng nhập đúng mã PIN trận đấu (tối thiểu 4-6 số)!');
           return;
         }
         if (!name) {
-          alert('Vui lòng nhập tên của em!');
+          alertDialog('Vui lòng nhập tên của em!');
           return;
         }
 
@@ -627,9 +628,9 @@ const Arena = {
     });
 
     this.container.querySelectorAll('[data-delete-arena-room]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         const pin = btn.getAttribute('data-delete-arena-room');
-        if (confirm(`Bạn có chắc chắn muốn đóng và xóa phòng đấu trường [PIN: ${pin}] không?`)) {
+        if (await confirmDialog(`Bạn có chắc chắn muốn đóng và xóa phòng đấu trường [PIN: ${pin}] không?`)) {
           Storage.deleteArenaRoom(pin);
           if (typeof CloudSync !== 'undefined' && typeof CloudSync.deleteArenaRoomFromCloud === 'function') {
             CloudSync.deleteArenaRoomFromCloud(pin);
@@ -657,13 +658,13 @@ const Arena = {
     });
 
     this.container.querySelectorAll('[data-delete-arena-hist]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         if (!this.checkIsTeacher()) {
-          alert('Chỉ Giáo viên và Quản trị viên mới có quyền xóa lịch sử trận đấu!');
+          alertDialog('Chỉ Giáo viên và Quản trị viên mới có quyền xóa lịch sử trận đấu!');
           return;
         }
         const hid = btn.getAttribute('data-delete-arena-hist');
-        if (confirm('Thầy/Cô có chắc chắn muốn xóa kết quả trận đấu này khỏi lịch sử không?')) {
+        if (await confirmDialog('Thầy/Cô có chắc chắn muốn xóa kết quả trận đấu này khỏi lịch sử không?')) {
           if (typeof Storage.deleteArenaHistory === 'function') {
             Storage.deleteArenaHistory(hid);
           }
@@ -690,7 +691,7 @@ const Arena = {
 
     const mcqQuestions = (questions || []).filter(q => Array.isArray(q.options) && q.options.length >= 2);
     if (mcqQuestions.length === 0) {
-      alert('Đang tải ngân hàng câu hỏi, vui lòng thử lại sau giây lát!');
+      alertDialog('Đang tải ngân hàng câu hỏi, vui lòng thử lại sau giây lát!');
       return;
     }
 
@@ -805,7 +806,7 @@ const Arena = {
   // ==========================================
   openCreateArenaModal(defaultMode = 'resource_quest') {
     if (!this.checkIsTeacher()) {
-      alert('Chức năng tạo phòng Đấu trường chỉ dành riêng cho Giáo viên (GV) và Quản trị viên (Admin)!');
+      alertDialog('Chức năng tạo phòng Đấu trường chỉ dành riêng cho Giáo viên (GV) và Quản trị viên (Admin)!');
       return;
     }
     let modal = document.getElementById('modal-create-arena');
@@ -1391,7 +1392,7 @@ const Arena = {
 
           if (activeScope === 'pick_questions') {
             if (pickedQuestionIds.size < 5) {
-              alert('Thầy/Cô vui lòng tích chọn ít nhất 5 câu hỏi để khởi tạo đấu trường!');
+              alertDialog('Thầy/Cô vui lòng tích chọn ít nhất 5 câu hỏi để khởi tạo đấu trường!');
               if (submitBtn) {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> Khởi Tạo & Vào Phòng Chờ (Host)';
@@ -1403,7 +1404,7 @@ const Arena = {
             const selTopic = selectTopicEl?.value;
             chosenQuestions = loadedQuestions.filter(q => q.topic === selTopic);
             if (chosenQuestions.length === 0) {
-              alert('Không tìm thấy câu hỏi nào thuộc chủ đề đã chọn!');
+              alertDialog('Không tìm thấy câu hỏi nào thuộc chủ đề đã chọn!');
               if (submitBtn) {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> Khởi Tạo & Vào Phòng Chờ (Host)';
@@ -1412,7 +1413,7 @@ const Arena = {
             }
           } else if (activeScope === 'by_lesson') {
             if (selectedLessonNames.size === 0) {
-              alert('Thầy/Cô vui lòng tích chọn ít nhất một bài học!');
+              alertDialog('Thầy/Cô vui lòng tích chọn ít nhất một bài học!');
               if (submitBtn) {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> Khởi Tạo & Vào Phòng Chờ (Host)';
@@ -1421,7 +1422,7 @@ const Arena = {
             }
             chosenQuestions = loadedQuestions.filter(q => selectedLessonNames.has(q.lesson));
             if (chosenQuestions.length === 0) {
-              alert('Không tìm thấy câu hỏi nào thuộc các bài học đã chọn!');
+              alertDialog('Không tìm thấy câu hỏi nào thuộc các bài học đã chọn!');
               if (submitBtn) {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> Khởi Tạo & Vào Phòng Chờ (Host)';
@@ -1452,7 +1453,7 @@ const Arena = {
           });
         } catch (err) {
           console.error('Lỗi khởi tạo đấu trường:', err);
-          alert('Lỗi khởi tạo đấu trường: ' + err.message);
+          alertDialog('Lỗi khởi tạo đấu trường: ' + err.message);
           if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> Khởi Tạo & Vào Phòng Chờ (Host)';
@@ -1485,7 +1486,7 @@ const Arena = {
 
     if (!candidateQuestions || candidateQuestions.length === 0) {
       if (typeof alert === 'function') {
-        alert('Không tìm thấy câu hỏi cho nguồn đề đã chọn. Vui lòng kiểm tra lại!');
+        alertDialog('Không tìm thấy câu hỏi cho nguồn đề đã chọn. Vui lòng kiểm tra lại!');
       }
       return null;
     }
@@ -1642,8 +1643,8 @@ const Arena = {
     // Event listeners
     const btnExit = document.getElementById('btn-host-exit-room');
     if (btnExit) {
-      btnExit.onclick = () => {
-        if (confirm('Thầy/Cô có chắc chắn muốn đóng phòng đấu trường này không?')) {
+      btnExit.onclick = async () => {
+        if (await confirmDialog('Thầy/Cô có chắc chắn muốn đóng phòng đấu trường này không?')) {
           this.cleanupRoomListener();
           this.renderMainView();
         }
@@ -1654,7 +1655,7 @@ const Arena = {
     if (btnCopy) {
       btnCopy.onclick = () => {
         navigator.clipboard.writeText(joinUrl);
-        alert(`Đã copy link đấu trường: ${joinUrl}`);
+        alertDialog(`Đã copy link đấu trường: ${joinUrl}`);
       };
     }
 
@@ -2191,7 +2192,7 @@ const Arena = {
   // ==========================================
   saveMatchToLmsGradebook(room, sortedPlayers) {
     if (!sortedPlayers || sortedPlayers.length === 0) {
-      alert('Không có học sinh nào trong trận đấu để lưu sổ điểm!');
+      alertDialog('Không có học sinh nào trong trận đấu để lưu sổ điểm!');
       return;
     }
 
@@ -2234,7 +2235,7 @@ const Arena = {
       savedCount++;
     });
 
-    alert(`🎉 ĐÃ LƯU THÀNH CÔNG VÀO SỔ ĐIỂM!
+    alertDialog(`🎉 ĐÃ LƯU THÀNH CÔNG VÀO SỔ ĐIỂM!
 Đã ghi nhận điểm số của ${savedCount} học sinh vào hệ thống LMS Sổ Điểm Lớp.`);
   },
 
@@ -2288,12 +2289,12 @@ const Arena = {
       return;
     }
     if (!pin) {
-      alert('Em vui lòng nhập mã PIN trận đấu do Thầy/Cô cung cấp nhé!');
+      alertDialog('Em vui lòng nhập mã PIN trận đấu do Thầy/Cô cung cấp nhé!');
       return;
     }
     const cleanPin = String(pin).replace(/[\s\-_#]/g, '').trim().toUpperCase();
     if (!cleanPin) {
-      alert('Mã PIN không hợp lệ! Em vui lòng kiểm tra lại.');
+      alertDialog('Mã PIN không hợp lệ! Em vui lòng kiểm tra lại.');
       return;
     }
 
@@ -2321,12 +2322,12 @@ const Arena = {
     }
 
     if (!room) {
-      alert(`Không tìm thấy phòng đấu trường có mã PIN [${cleanPin}]!\nEm vui lòng kiểm tra lại mã PIN hiển thị trên màn hình máy chiếu của Thầy/Cô nhé.`);
+      alertDialog(`Không tìm thấy phòng đấu trường có mã PIN [${cleanPin}]!\nEm vui lòng kiểm tra lại mã PIN hiển thị trên màn hình máy chiếu của Thầy/Cô nhé.`);
       return;
     }
 
     if (room.state === 'finished' || room.state === 'closed' || room.status === 'ended') {
-      alert(`Trận đấu trường [${cleanPin}] hiện đã kết thúc!\nEm hãy đợi Thầy/Cô mở lượt chơi mới nhé.`);
+      alertDialog(`Trận đấu trường [${cleanPin}] hiện đã kết thúc!\nEm hãy đợi Thầy/Cô mở lượt chơi mới nhé.`);
       return;
     }
 
@@ -2375,7 +2376,7 @@ const Arena = {
     if (!this.debounceAction('roi_phong', 500)) {
       return;
     }
-    if (confirmRequired && !confirm('Em có chắc chắn muốn rời phòng đấu trường không?')) {
+    if (confirmRequired && !await confirmDialog('Em có chắc chắn muốn rời phòng đấu trường không?')) {
       return;
     }
     const room = this.activeRoom;

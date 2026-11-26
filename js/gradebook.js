@@ -7,6 +7,7 @@
 import { Storage } from './storage.js?v=20261126_311';
 import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_311';
 import { escapeHtml } from './utils.js?v=20261126_311';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_311';
 
 export const Gradebook = {
   container: null,
@@ -852,7 +853,7 @@ export const Gradebook = {
   // --- MODAL: SỬA KẾT QUẢ BÀI THI TỪ SỔ ĐIỂM ---
   openResultEditorModal(resultId) {
     if (!Auth.isAdmin() && !Auth.isTeacher()) {
-      alert('Chức năng sửa thông tin bài thi chỉ dành riêng cho Giáo viên và Quản trị viên!');
+      alertDialog('Chức năng sửa thông tin bài thi chỉ dành riêng cho Giáo viên và Quản trị viên!');
       return;
     }
     const modal = document.getElementById('modal-admin-result-editor');
@@ -861,7 +862,7 @@ export const Gradebook = {
     const history = Storage.getExamHistory();
     const item = history.find(h => String(h.id) === String(resultId));
     if (!item) {
-      alert('Không tìm thấy kết quả bài thi này!');
+      alertDialog('Không tìm thấy kết quả bài thi này!');
       return;
     }
 
@@ -914,7 +915,7 @@ export const Gradebook = {
         const teacherNote = document.getElementById('admin-result-edit-note')?.value.trim();
 
         if (isNaN(score) || score < 0 || score > 10) {
-          alert('Điểm số phải nằm trong khoảng từ 0.0 đến 10.0!');
+          alertDialog('Điểm số phải nằm trong khoảng từ 0.0 đến 10.0!');
           return;
         }
 
@@ -931,7 +932,7 @@ export const Gradebook = {
           teacherNote
         });
 
-        alert(res.message);
+        alertDialog(res.message);
         if (res.success) {
           modal.classList.add('hidden');
           modal.classList.remove('flex');
@@ -1060,25 +1061,25 @@ export const Gradebook = {
 
     // Nút Xóa Kết Quả Bài Thi từ Sổ Điểm
     document.querySelectorAll('[data-gb-delete-result]').forEach(btn => {
-      btn.onclick = (e) => {
+      btn.onclick = async (e) => {
         e.stopPropagation();
         if (!Auth.isAdmin() && !Auth.isTeacher()) {
-          alert('Học sinh không có quyền xóa kết quả bài thi trong sổ điểm!');
+          alertDialog('Học sinh không có quyền xóa kết quả bài thi trong sổ điểm!');
           return;
         }
         const id = btn.getAttribute('data-gb-delete-result');
         const historyList = Storage.getExamHistory();
         const item = historyList.find(h => String(h.id) === String(id));
-        if (!confirm(`Thầy/Cô có chắc chắn muốn xóa vĩnh viễn kết quả bài thi này của thí sinh [${item?.studentName || 'Thí sinh'}] (${item?.score || 0} điểm)?`)) {
+        if (!await confirmDialog(`Thầy/Cô có chắc chắn muốn xóa vĩnh viễn kết quả bài thi này của thí sinh [${item?.studentName || 'Thí sinh'}] (${item?.score || 0} điểm)?`)) {
           return;
         }
         const res = Storage.deleteExamResult(id);
         if (res.success) {
-          alert(res.message);
+          alertDialog(res.message);
           document.getElementById('modal-student-progress')?.classList.add('hidden');
           this.render();
         } else {
-          alert(res.message || 'Không thể xóa bài thi. Vui lòng kiểm tra lại quyền hạn!');
+          alertDialog(res.message || 'Không thể xóa bài thi. Vui lòng kiểm tra lại quyền hạn!');
         }
       };
     });
@@ -1208,21 +1209,21 @@ export const Gradebook = {
         };
       });
       examsTableBody.querySelectorAll('[data-gb-delete-result]').forEach(btn => {
-        btn.onclick = (e) => {
+        btn.onclick = async (e) => {
           e.stopPropagation();
           if (!Auth.isAdmin() && !Auth.isTeacher()) {
-            alert('Học sinh không có quyền xóa bài thi!');
+            alertDialog('Học sinh không có quyền xóa bài thi!');
             return;
           }
           const id = btn.getAttribute('data-gb-delete-result');
-          if (confirm('Thầy/Cô có chắc chắn muốn xóa bài thi này không?')) {
+          if (await confirmDialog('Thầy/Cô có chắc chắn muốn xóa bài thi này không?')) {
             const res = Storage.deleteExamResult(id);
             if (res.success) {
-              alert(res.message);
+              alertDialog(res.message);
               modal.classList.add('hidden');
               this.render();
             } else {
-              alert(res.message || 'Không thể xóa bài thi. Vui lòng kiểm tra lại quyền hạn!');
+              alertDialog(res.message || 'Không thể xóa bài thi. Vui lòng kiểm tra lại quyền hạn!');
             }
           }
         };
@@ -1281,7 +1282,7 @@ export const Gradebook = {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    alert('Đã xuất thành công file Báo cáo Tiến trình Học sinh!\nFile tương thích 100% với Microsoft Excel, Google Sheets và không bị lỗi font tiếng Việt.');
+    alertDialog('Đã xuất thành công file Báo cáo Tiến trình Học sinh!\nFile tương thích 100% với Microsoft Excel, Google Sheets và không bị lỗi font tiếng Việt.');
   },
 
   // --- XUẤT EXCEL: CHI TIẾT TOÀN BỘ BÀI THI ---
@@ -1345,6 +1346,6 @@ export const Gradebook = {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    alert('Đã xuất thành công file Chi tiết Bài thi!\nFile có định dạng Unicode tiếng Việt chuẩn mở trực tiếp bằng Microsoft Excel.');
+    alertDialog('Đã xuất thành công file Chi tiết Bài thi!\nFile có định dạng Unicode tiếng Việt chuẩn mở trực tiếp bằng Microsoft Excel.');
   }
 };

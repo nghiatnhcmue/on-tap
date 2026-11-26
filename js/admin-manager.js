@@ -12,6 +12,7 @@ import { escapeHtml, genId } from './utils.js?v=20261126_311';
 import { CloudSync, DEFAULT_FIREBASE_DB_URL } from './cloud-sync.js?v=20261126_311';
 import { dbGet, dbPut, dbDelete } from './core/db.js?v=20261126_311';
 import { loadManifest } from './core/grade-data.js?v=20261126_311';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261126_311';
 
 export const AdminManager = {
   container: null,
@@ -1738,7 +1739,7 @@ export const AdminManager = {
     const history = Storage.getExamHistory();
     const item = history.find(h => String(h.id) === String(resultId));
     if (!item) {
-      alert('Không tìm thấy kết quả bài thi này!');
+      alertDialog('Không tìm thấy kết quả bài thi này!');
       return;
     }
 
@@ -1796,7 +1797,7 @@ export const AdminManager = {
   // --- HELPER: XUẤT DANH SÁCH TÀI KHOẢN CSV (BOM UTF-8) ---
   exportUsersToCsv(users) {
     if (!users || users.length === 0) {
-      alert('Không có tài khoản nào để xuất!');
+      alertDialog('Không có tài khoản nào để xuất!');
       return;
     }
     let csv = '\uFEFF';
@@ -1829,7 +1830,7 @@ export const AdminManager = {
   // --- HELPER: XUẤT KẾT QUẢ THI CSV (BOM UTF-8) ---
   exportResultsToCsv(results) {
     if (!results || results.length === 0) {
-      alert('Không có kết quả bài thi nào để xuất!');
+      alertDialog('Không có kết quả bài thi nào để xuất!');
       return;
     }
     let csv = '\uFEFF';
@@ -1894,12 +1895,12 @@ export const AdminManager = {
         const aliases = rawAliases ? rawAliases.split(',').map(s => s.trim()).filter(Boolean) : [];
 
         if (!key || !name) {
-          alert('Vui lòng nhập đầy đủ Mã trường và Tên trường!');
+          alertDialog('Vui lòng nhập đầy đủ Mã trường và Tên trường!');
           return;
         }
 
         const res = Storage.addSchool(key, name, aliases);
-        alert(res.message);
+        alertDialog(res.message);
         if (res.success) {
           CloudSync.pushSchoolsDataToCloud(Storage.getSchoolsData());
           this.render();
@@ -1909,11 +1910,11 @@ export const AdminManager = {
 
     // Xóa Trường Học
     this.container.querySelectorAll('[data-admin-del-school]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         const sKey = btn.getAttribute('data-admin-del-school');
-        if (confirm(`Bạn có chắc chắn muốn xóa toàn bộ Trường [${sKey}] và tất cả các lớp của trường này không?`)) {
+        if (await confirmDialog(`Bạn có chắc chắn muốn xóa toàn bộ Trường [${sKey}] và tất cả các lớp của trường này không?`)) {
           const res = Storage.deleteSchool(sKey);
-          alert(res.message);
+          alertDialog(res.message);
           if (res.success) {
             CloudSync.pushSchoolsDataToCloud(Storage.getSchoolsData());
             this.render();
@@ -1929,11 +1930,11 @@ export const AdminManager = {
         const input = document.getElementById(`admin-input-add-class-${sKey}-${grade}`);
         const className = input ? input.value.trim().toUpperCase() : '';
         if (!className) {
-          alert('Vui lòng nhập tên lớp (ví dụ: 10A1)!');
+          alertDialog('Vui lòng nhập tên lớp (ví dụ: 10A1)!');
           return;
         }
         const res = Storage.addClassToSchool(sKey, grade, className);
-        alert(res.message);
+        alertDialog(res.message);
         if (res.success) {
           CloudSync.pushSchoolsDataToCloud(Storage.getSchoolsData());
           this.render();
@@ -1943,9 +1944,9 @@ export const AdminManager = {
 
     // Xóa Lớp Khỏi Trường
     this.container.querySelectorAll('[data-admin-del-class]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         const [sKey, grade, cls] = btn.getAttribute('data-admin-del-class').split('|');
-        if (confirm(`Bạn có chắc muốn xóa lớp ${cls} khỏi trường ${sKey} (Khối ${grade})?`)) {
+        if (await confirmDialog(`Bạn có chắc muốn xóa lớp ${cls} khỏi trường ${sKey} (Khối ${grade})?`)) {
           const res = Storage.deleteClassFromSchool(sKey, grade, cls);
           if (res.success) {
             CloudSync.pushSchoolsDataToCloud(Storage.getSchoolsData());
@@ -1964,7 +1965,7 @@ export const AdminManager = {
         const name = input ? input.value.trim() : '';
         if (!name) return;
         const res = Storage.addSubject(name);
-        alert(res.message);
+        alertDialog(res.message);
         if (res.success) {
           CloudSync.pushSubjectsToCloud(Storage.getSubjectsList());
           this.render();
@@ -1974,11 +1975,11 @@ export const AdminManager = {
 
     // Xóa Môn Học
     this.container.querySelectorAll('[data-admin-del-subject]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         const name = btn.getAttribute('data-admin-del-subject');
-        if (confirm(`Bạn có chắc muốn xóa môn học [${name}] không?`)) {
+        if (await confirmDialog(`Bạn có chắc muốn xóa môn học [${name}] không?`)) {
           const res = Storage.deleteSubject(name);
-          alert(res.message);
+          alertDialog(res.message);
           if (res.success) {
             CloudSync.pushSubjectsToCloud(Storage.getSubjectsList());
             this.render();
@@ -2054,7 +2055,7 @@ export const AdminManager = {
       btnSaveAssign.onclick = async () => {
         const email = selectTeacher ? selectTeacher.value.trim() : '';
         if (!email) {
-          alert('Vui lòng chọn Giáo viên trước khi lưu phân công!');
+          alertDialog('Vui lòng chọn Giáo viên trước khi lưu phân công!');
           return;
         }
 
@@ -2073,7 +2074,7 @@ export const AdminManager = {
 
         Storage.saveTeacherAssignments(email, assignments);
         await CloudSync.pushTeacherAssignmentsToCloud(Storage.getAllTeacherAssignments());
-        alert(`✅ Đã lưu phân công giảng dạy cho Giáo viên [${email}] thành công!\nSố lớp phụ trách: ${assignments.length} lớp.`);
+        alertDialog(`✅ Đã lưu phân công giảng dạy cho Giáo viên [${email}] thành công!\nSố lớp phụ trách: ${assignments.length} lớp.`);
         this.render();
       };
     }
@@ -2084,13 +2085,13 @@ export const AdminManager = {
       btnClearAssign.onclick = async () => {
         const email = selectTeacher ? selectTeacher.value.trim() : '';
         if (!email) {
-          alert('Vui lòng chọn Giáo viên cần xóa phân công!');
+          alertDialog('Vui lòng chọn Giáo viên cần xóa phân công!');
           return;
         }
-        if (confirm(`Bạn có chắc muốn xóa TOÀN BỘ phân công lớp của Giáo viên [${email}]?`)) {
+        if (await confirmDialog(`Bạn có chắc muốn xóa TOÀN BỘ phân công lớp của Giáo viên [${email}]?`)) {
           Storage.saveTeacherAssignments(email, []);
           await CloudSync.pushTeacherAssignmentsToCloud(Storage.getAllTeacherAssignments());
-          alert(`Đã xóa phân công của [${email}].`);
+          alertDialog(`Đã xóa phân công của [${email}].`);
           this.render();
         }
       };
@@ -2133,7 +2134,7 @@ export const AdminManager = {
           }
         }
 
-        alert(`✅ Đã lưu cấu hình Đám mây thành công!\nCơ sở dữ liệu đang kết nối: ${url}`);
+        alertDialog(`✅ Đã lưu cấu hình Đám mây thành công!\nCơ sở dữ liệu đang kết nối: ${url}`);
         this.render();
 
         await CloudSync.syncAll(true);
@@ -2147,7 +2148,7 @@ export const AdminManager = {
       btnTest.onclick = async () => {
         const url = document.getElementById('cloud-cfg-url')?.value.trim() || '';
         if (!url) {
-          alert('Vui lòng nhập URL Firebase Database trước khi kiểm tra!');
+          alertDialog('Vui lòng nhập URL Firebase Database trước khi kiểm tra!');
           return;
         }
         btnTest.disabled = true;
@@ -2155,7 +2156,7 @@ export const AdminManager = {
         const res = await CloudSync.testConnection(url);
         btnTest.disabled = false;
         btnTest.innerHTML = '<i class="fa-solid fa-bolt mr-1"></i> Kiểm tra kết nối';
-        alert(res.message);
+        alertDialog(res.message);
       };
     }
 
@@ -2224,9 +2225,9 @@ export const AdminManager = {
         }
 
         if (ok) {
-          alert('✅ Đã lưu cấu hình video lên máy chủ đám mây thành công!\n\nLưu ý: Khóa S3 Archive.org được quản lý tập trung và an toàn trên Cloudflare Worker Secrets.');
+          alertDialog('✅ Đã lưu cấu hình video lên máy chủ đám mây thành công!\n\nLưu ý: Khóa S3 Archive.org được quản lý tập trung và an toàn trên Cloudflare Worker Secrets.');
         } else {
-          alert('⚠️ Đã lưu cục bộ trên máy này nhưng chưa kết nối được tới máy chủ Cloud.');
+          alertDialog('⚠️ Đã lưu cục bộ trên máy này nhưng chưa kết nối được tới máy chủ Cloud.');
         }
         this.render();
       };
@@ -2267,14 +2268,14 @@ export const AdminManager = {
           const res = await apiJson('/api/archive/status');
           const data = res.data;
           if (res.ok && data.configured) {
-            alert(`✅ KẾT NỐI S3 WORKER SẴN SÀNG!\n\n• Bucket: ${data.identifier}\n• Trạng thái Worker Secrets: Khóa S3 đã được nạp an toàn trên Cloudflare Worker.`);
+            alertDialog(`✅ KẾT NỐI S3 WORKER SẴN SÀNG!\n\n• Bucket: ${data.identifier}\n• Trạng thái Worker Secrets: Khóa S3 đã được nạp an toàn trên Cloudflare Worker.`);
           } else if (res.ok && !data.configured) {
-            alert(`⚠️ KHÓA S3 CHƯA ĐƯỢC THIẾT LẬP TRÊN WORKER!\n\nWorker chưa nhận diện được ARCHIVE_S3_ACCESS hoặc ARCHIVE_S3_SECRET.\n👉 Quản trị viên vui lòng cấu hình bằng lệnh:\nwrangler secret put ARCHIVE_S3_ACCESS\nwrangler secret put ARCHIVE_S3_SECRET`);
+            alertDialog(`⚠️ KHÓA S3 CHƯA ĐƯỢC THIẾT LẬP TRÊN WORKER!\n\nWorker chưa nhận diện được ARCHIVE_S3_ACCESS hoặc ARCHIVE_S3_SECRET.\n👉 Quản trị viên vui lòng cấu hình bằng lệnh:\nwrangler secret put ARCHIVE_S3_ACCESS\nwrangler secret put ARCHIVE_S3_SECRET`);
           } else {
-            alert(`❌ Không thể kiểm tra: ${data.message || res.statusText}`);
+            alertDialog(`❌ Không thể kiểm tra: ${data.message || res.statusText}`);
           }
         } catch (err) {
-          alert(`❌ Lỗi kết nối tới Worker: ${err.message}`);
+          alertDialog(`❌ Lỗi kết nối tới Worker: ${err.message}`);
         } finally {
           btnTestS3.disabled = false;
           btnTestS3.innerHTML = '<i class="fa-solid fa-key mr-1"></i> Kiểm Tra Kết Nối S3 Worker';
@@ -2306,9 +2307,9 @@ export const AdminManager = {
             }
           });
 
-          alert(`✅ Đã quét xong Bucket [${data.identifier || id}] qua Worker!\nTìm thấy ${count} file đã lưu trữ trên Archive.org.`);
+          alertDialog(`✅ Đã quét xong Bucket [${data.identifier || id}] qua Worker!\nTìm thấy ${count} file đã lưu trữ trên Archive.org.`);
         } catch (err) {
-          alert(`⚠️ Không thể quét tệp từ Archive.org: ${err.message}\n(Lưu ý: Nếu đây là bucket mới toanh chưa tải file nào thì Archive.org sẽ chưa có metadata, bạn hãy bấm Tải Lên file đầu tiên để tự động khởi tạo bucket).`);
+          alertDialog(`⚠️ Không thể quét tệp từ Archive.org: ${err.message}\n(Lưu ý: Nếu đây là bucket mới toanh chưa tải file nào thì Archive.org sẽ chưa có metadata, bạn hãy bấm Tải Lên file đầu tiên để tự động khởi tạo bucket).`);
         } finally {
           btnCheckRemote.disabled = false;
           btnCheckRemote.innerHTML = '<i class="fa-solid fa-magnifying-glass mr-1"></i> Quét File Đã Có Trên Archive.org';
@@ -2400,8 +2401,8 @@ export const AdminManager = {
     // Hủy bỏ upload
     const btnCancel = document.getElementById('btn-cancel-upload');
     if (btnCancel) {
-      btnCancel.onclick = () => {
-        if (confirm('Bạn có chắc chắn muốn hủy bỏ tiến trình tải lên?')) {
+      btnCancel.onclick = async () => {
+        if (await confirmDialog('Bạn có chắc chắn muốn hủy bỏ tiến trình tải lên?')) {
           if (this.currentXhr) {
             this.currentXhr.abort();
             this.currentXhr = null;
@@ -2443,11 +2444,11 @@ export const AdminManager = {
           } else if (val.includes('googleusercontent.com')) {
             Storage.saveAdminConfig({ googleClientId: val });
           } else {
-            alert('Lưu ý: Mã Firebase Web API Key phải bắt đầu bằng "AIzaSy...". Vui lòng kiểm tra lại!');
+            alertDialog('Lưu ý: Mã Firebase Web API Key phải bắt đầu bằng "AIzaSy...". Vui lòng kiểm tra lại!');
           }
         }
 
-        alert('Đã lưu cấu hình hệ thống thành công!');
+        alertDialog('Đã lưu cấu hình hệ thống thành công!');
         this.render();
       };
     }
@@ -2497,7 +2498,7 @@ export const AdminManager = {
           }
         }
 
-        alert(`Đã cập nhật vai trò của ${email} thành [${newRole.toUpperCase()}]!`);
+        alertDialog(`Đã cập nhật vai trò của ${email} thành [${newRole.toUpperCase()}]!`);
         this.render();
       });
     });
@@ -2547,14 +2548,14 @@ export const AdminManager = {
         if (user) {
           this.openUserEditorModal(user);
         } else {
-          alert('Không tìm thấy tài khoản: ' + key);
+          alertDialog('Không tìm thấy tài khoản: ' + key);
         }
       });
     });
 
     // Nút Xóa Tài Khoản
     this.container.querySelectorAll('[data-admin-delete-user]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const key = btn.getAttribute('data-admin-delete-user');
         const accounts = Storage.getAccountsList();
         const user = accounts.find(a => (a.email && a.email === key) || (a.username && a.username === key) || a.uid === key);
@@ -2562,17 +2563,17 @@ export const AdminManager = {
         const isSelf = currentUser && ((currentUser.email && currentUser.email === key) || currentUser.uid === key);
 
         if (isSelf) {
-          if (!confirm('CẢNH BÁO NGUY HIỂM: Thầy/Cô đang chuẩn bị xóa CHÍNH TÀI KHOẢN ADMIN đang đăng nhập hiện tại! Sau khi xóa, Thầy/Cô sẽ bị đăng xuất ngay lập tức. Có chắc chắn muốn xóa không?')) {
+          if (!await confirmDialog('CẢNH BÁO NGUY HIỂM: Thầy/Cô đang chuẩn bị xóa CHÍNH TÀI KHOẢN ADMIN đang đăng nhập hiện tại! Sau khi xóa, Thầy/Cô sẽ bị đăng xuất ngay lập tức. Có chắc chắn muốn xóa không?')) {
             return;
           }
         } else {
-          if (!confirm(`Thầy/Cô có chắc chắn muốn xóa vĩnh viễn tài khoản [${user?.fullName || key}] không?\n\nToàn bộ dữ liệu của tài khoản này trên thiết bị và Cloud Firebase sẽ bị xóa hoàn toàn.`)) {
+          if (!await confirmDialog(`Thầy/Cô có chắc chắn muốn xóa vĩnh viễn tài khoản [${user?.fullName || key}] không?\n\nToàn bộ dữ liệu của tài khoản này trên thiết bị và Cloud Firebase sẽ bị xóa hoàn toàn.`)) {
             return;
           }
         }
 
         const res = Storage.deleteAccount(key);
-        alert(res.message);
+        alertDialog(res.message);
         if (res.success) {
           if (isSelf) {
             Auth.logout();
@@ -2609,7 +2610,7 @@ export const AdminManager = {
         const className = (classSelectVal === '__other__' ? customClassVal : classSelectVal) || '';
 
         if (!fullName || !emailOrUser) {
-          alert('Vui lòng điền đầy đủ Họ và tên cùng Email/Tên tài khoản!');
+          alertDialog('Vui lòng điền đầy đủ Họ và tên cùng Email/Tên tài khoản!');
           return;
         }
 
@@ -2625,7 +2626,7 @@ export const AdminManager = {
             className,
             isProfileComplete: true
           });
-          alert(res.message);
+          alertDialog(res.message);
           if (res.success) {
             // Đồng bộ vai trò lên máy chủ /roles/$uid
             const targetUid = res.account?.uid || origId;
@@ -2645,7 +2646,7 @@ export const AdminManager = {
           const accounts = Storage.getAccountsList();
           const exists = accounts.some(a => (a.email && a.email.toLowerCase() === emailOrUser.toLowerCase()) || (a.username && a.username.toLowerCase() === emailOrUser.toLowerCase()));
           if (exists) {
-            alert(`Email hoặc tên tài khoản [${emailOrUser}] đã tồn tại trong hệ thống! Vui lòng chọn tài khoản khác.`);
+            alertDialog(`Email hoặc tên tài khoản [${emailOrUser}] đã tồn tại trong hệ thống! Vui lòng chọn tài khoản khác.`);
             return;
           }
 
@@ -2664,7 +2665,7 @@ export const AdminManager = {
 
           Storage.saveAccount(newAccount);
           CloudSync.saveAccountToCloud(newAccount);
-          alert(`Đã tạo tài khoản thành công cho [${fullName}] (${role.toUpperCase()})!`);
+          alertDialog(`Đã tạo tài khoản thành công cho [${fullName}] (${role.toUpperCase()})!`);
           document.getElementById('modal-admin-user-editor')?.classList.add('hidden');
           document.getElementById('modal-admin-user-editor')?.classList.remove('flex');
           this.render();
@@ -2715,15 +2716,15 @@ export const AdminManager = {
 
     // Nút Xóa Kết Quả Bài Thi
     this.container.querySelectorAll('[data-admin-delete-result]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const id = btn.getAttribute('data-admin-delete-result');
         const history = Storage.getExamHistory();
         const item = history.find(h => String(h.id) === String(id));
-        if (!confirm(`Thầy/Cô có chắc chắn muốn xóa vĩnh viễn kết quả bài thi này của thí sinh [${item?.studentName || 'Thí sinh'}] (${item?.score || 0} điểm)?`)) {
+        if (!await confirmDialog(`Thầy/Cô có chắc chắn muốn xóa vĩnh viễn kết quả bài thi này của thí sinh [${item?.studentName || 'Thí sinh'}] (${item?.score || 0} điểm)?`)) {
           return;
         }
         const res = Storage.deleteExamResult(id);
-        alert(res.message);
+        alertDialog(res.message);
         if (res.success) {
           this.render();
         }
@@ -2731,7 +2732,7 @@ export const AdminManager = {
     });
 
     // Nút Xóa Toàn Bộ Bài Thi Đang Lọc
-    this.container.querySelector('#btn-admin-delete-filtered-results')?.addEventListener('click', () => {
+    this.container.querySelector('#btn-admin-delete-filtered-results')?.addEventListener('click', async () => {
       const history = Storage.getExamHistory();
       const rq = (this.resultSearchQuery || '').toLowerCase().trim();
       const filtered = history.filter(item => {
@@ -2748,17 +2749,17 @@ export const AdminManager = {
       });
 
       if (filtered.length === 0) {
-        alert('Không có bài thi nào khớp với bộ lọc hiện tại để xóa!');
+        alertDialog('Không có bài thi nào khớp với bộ lọc hiện tại để xóa!');
         return;
       }
 
-      if (!confirm(`CẢNH BÁO NGUY HIỂM: Thầy/Cô có chắc chắn muốn xóa vĩnh viễn ${filtered.length} bài thi đang được lọc không?\n\nHành động này sẽ xóa dữ liệu cả trên thiết bị và Firebase Cloud, không thể khôi phục!`)) {
+      if (!await confirmDialog(`CẢNH BÁO NGUY HIỂM: Thầy/Cô có chắc chắn muốn xóa vĩnh viễn ${filtered.length} bài thi đang được lọc không?\n\nHành động này sẽ xóa dữ liệu cả trên thiết bị và Firebase Cloud, không thể khôi phục!`)) {
         return;
       }
 
       const idsToDelete = filtered.map(f => f.id);
       const res = Storage.deleteExamResultsBulk(idsToDelete);
-      alert(res.message);
+      alertDialog(res.message);
       if (res.success) {
         this.render();
       }
@@ -2806,7 +2807,7 @@ export const AdminManager = {
         const teacherNote = document.getElementById('admin-result-edit-note')?.value.trim();
 
         if (isNaN(score) || score < 0 || score > 10) {
-          alert('Điểm số phải nằm trong khoảng từ 0.0 đến 10.0!');
+          alertDialog('Điểm số phải nằm trong khoảng từ 0.0 đến 10.0!');
           return;
         }
 
@@ -2823,7 +2824,7 @@ export const AdminManager = {
           teacherNote
         });
 
-        alert(res.message);
+        alertDialog(res.message);
         if (res.success) {
           document.getElementById('modal-admin-result-editor')?.classList.add('hidden');
           document.getElementById('modal-admin-result-editor')?.classList.remove('flex');
@@ -2859,10 +2860,10 @@ export const AdminManager = {
         reader.onload = (ev) => {
           const ok = Storage.importBackup(ev.target.result);
           if (ok) {
-            alert('Đã phục hồi toàn bộ dữ liệu sao lưu thành công!');
+            alertDialog('Đã phục hồi toàn bộ dữ liệu sao lưu thành công!');
             this.render();
           } else {
-            alert('Tệp sao lưu không hợp lệ! Vui lòng chọn đúng tệp JSON sao lưu của TinHocHub.');
+            alertDialog('Tệp sao lưu không hợp lệ! Vui lòng chọn đúng tệp JSON sao lưu của TinHocHub.');
           }
         };
         reader.readAsText(file);
@@ -2870,20 +2871,20 @@ export const AdminManager = {
     }
 
     // Xóa lịch sử thi
-    this.container.querySelector('#btn-admin-clear-history')?.addEventListener('click', () => {
-      if (confirm('CẢNH BÁO: Thầy/Cô có chắc chắn muốn xóa TOÀN BỘ lịch sử bài thi và bảng xếp hạng? Hành động này không thể hoàn tác.')) {
+    this.container.querySelector('#btn-admin-clear-history')?.addEventListener('click', async () => {
+      if (await confirmDialog('CẢNH BÁO: Thầy/Cô có chắc chắn muốn xóa TOÀN BỘ lịch sử bài thi và bảng xếp hạng? Hành động này không thể hoàn tác.')) {
         Storage.clearExamHistory();
-        alert('Đã xóa sạch lịch sử thi thử!');
+        alertDialog('Đã xóa sạch lịch sử thi thử!');
         this.render();
       }
     });
 
     // Khôi phục gốc
-    this.container.querySelector('#btn-admin-reset-all')?.addEventListener('click', () => {
-      if (confirm('NGUY HIỂM: Thầy/Cô có chắc chắn muốn khôi phục toàn bộ hệ thống về mặc định ban đầu? Mọi câu hỏi thêm/sửa và bảng điểm sẽ được đặt lại.')) {
+    this.container.querySelector('#btn-admin-reset-all')?.addEventListener('click', async () => {
+      if (await confirmDialog('NGUY HIỂM: Thầy/Cô có chắc chắn muốn khôi phục toàn bộ hệ thống về mặc định ban đầu? Mọi câu hỏi thêm/sửa và bảng điểm sẽ được đặt lại.')) {
         Storage.resetQuestionsToDefault();
         Storage.clearExamHistory();
-        alert('Đã đặt lại toàn bộ hệ thống về dữ liệu gốc ban đầu!');
+        alertDialog('Đã đặt lại toàn bộ hệ thống về dữ liệu gốc ban đầu!');
         this.render();
       }
     });
@@ -2898,25 +2899,25 @@ export const AdminManager = {
         if (pkg) {
           this.showContributionPreviewModal(pkg);
         } else {
-          alert('Không tìm thấy gói câu hỏi này!');
+          alertDialog('Không tìm thấy gói câu hỏi này!');
         }
       };
     });
 
     // 2. Phê duyệt gói câu hỏi
     this.container.querySelectorAll('[data-admin-approve-contrib]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         const pkgId = btn.getAttribute('data-admin-approve-contrib');
-        if (confirm('Thầy/Cô có chắc chắn muốn phê duyệt gói câu hỏi này và đưa toàn bộ câu hỏi vào ngân hàng chung?')) {
+        if (await confirmDialog('Thầy/Cô có chắc chắn muốn phê duyệt gói câu hỏi này và đưa toàn bộ câu hỏi vào ngân hàng chung?')) {
           const user = Auth.getCurrentUser();
           const res = Storage.approveContribution(pkgId, user?.fullName || 'Admin');
           if (res.success) {
             CloudSync.pushTeacherContributionsToCloud();
             CloudSync.pushQuestionsToCloud();
-            alert(res.message);
+            alertDialog(res.message);
             this.render();
           } else {
-            alert('Lỗi: ' + res.message);
+            alertDialog('Lỗi: ' + res.message);
           }
         }
       };
@@ -2924,18 +2925,18 @@ export const AdminManager = {
 
     // 3. Từ chối gói câu hỏi
     this.container.querySelectorAll('[data-admin-reject-contrib]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         const pkgId = btn.getAttribute('data-admin-reject-contrib');
-        const reason = prompt('Nhập lý do từ chối gói câu hỏi này để gửi phản hồi cho Giáo viên:');
+        const reason = await promptDialog('Nhập lý do từ chối gói câu hỏi này để gửi phản hồi cho Giáo viên:');
         if (reason && reason.trim()) {
           const user = Auth.getCurrentUser();
           const res = Storage.rejectContribution(pkgId, reason.trim(), user?.fullName || 'Admin');
           if (res.success) {
             CloudSync.pushTeacherContributionsToCloud();
-            alert(res.message);
+            alertDialog(res.message);
             this.render();
           } else {
-            alert('Lỗi: ' + res.message);
+            alertDialog('Lỗi: ' + res.message);
           }
         }
       };
@@ -2943,17 +2944,17 @@ export const AdminManager = {
 
     // 4. Phê duyệt video bài giảng
     this.container.querySelectorAll('[data-admin-approve-video]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         const vidId = btn.getAttribute('data-admin-approve-video');
-        if (confirm('Thầy/Cô có chắc chắn muốn phê duyệt và phát hành video bài giảng này cho học sinh và giáo viên toàn trường cùng xem?')) {
+        if (await confirmDialog('Thầy/Cô có chắc chắn muốn phê duyệt và phát hành video bài giảng này cho học sinh và giáo viên toàn trường cùng xem?')) {
           const user = Auth.getCurrentUser();
           const res = Storage.approveVideo(vidId, user?.fullName || 'Admin');
           if (res.success) {
             CloudSync.pushTeacherVideosToCloud();
-            alert(res.message);
+            alertDialog(res.message);
             this.render();
           } else {
-            alert('Lỗi: ' + res.message);
+            alertDialog('Lỗi: ' + res.message);
           }
         }
       };
@@ -2961,18 +2962,18 @@ export const AdminManager = {
 
     // 5. Từ chối video bài giảng
     this.container.querySelectorAll('[data-admin-reject-video]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         const vidId = btn.getAttribute('data-admin-reject-video');
-        const reason = prompt('Nhập lý do từ chối phát hành video này để gửi phản hồi cho Giáo viên:');
+        const reason = await promptDialog('Nhập lý do từ chối phát hành video này để gửi phản hồi cho Giáo viên:');
         if (reason && reason.trim()) {
           const user = Auth.getCurrentUser();
           const res = Storage.rejectVideo(vidId, reason.trim(), user?.fullName || 'Admin');
           if (res.success) {
             CloudSync.pushTeacherVideosToCloud();
-            alert(res.message);
+            alertDialog(res.message);
             this.render();
           } else {
-            alert('Lỗi: ' + res.message);
+            alertDialog('Lỗi: ' + res.message);
           }
         }
       };
@@ -2988,7 +2989,7 @@ export const AdminManager = {
         if (file) {
           this.uploadSingleFile(videoName, file);
         } else {
-          alert(`Chưa chọn file ${videoName} từ máy tính! Vui lòng chọn file trước.`);
+          alertDialog(`Chưa chọn file ${videoName} từ máy tính! Vui lòng chọn file trước.`);
         }
       };
     });
@@ -3024,7 +3025,7 @@ export const AdminManager = {
 
 
 
-    alert(`📁 Đã duyệt ${fileList.length} tệp tin.\n✅ Đã ghép khớp thành công: ${matched} / ${manifestVideos.length} video bài giảng chuẩn!`);
+    alertDialog(`📁 Đã duyệt ${fileList.length} tệp tin.\n✅ Đã ghép khớp thành công: ${matched} / ${manifestVideos.length} video bài giảng chuẩn!`);
     this.render();
   },
 
@@ -3043,12 +3044,12 @@ export const AdminManager = {
     });
 
     if (queue.length === 0) {
-      alert('Không có video nào cần tải lên (hoặc các video đã có trên Archive.org rồi)!');
+      alertDialog('Không có video nào cần tải lên (hoặc các video đã có trên Archive.org rồi)!');
       return;
     }
 
     const confirmMsg = `Chuẩn bị tải ${queue.length} video bài giảng lên Archive.org (${config.archiveIdentifier || 'tinhoc-hub-thpt'}) qua Worker.\nBạn có muốn bắt đầu ngay?`;
-    if (!confirm(confirmMsg)) return;
+    if (!await confirmDialog(confirmMsg)) return;
 
     this.uploadQueue = queue;
     this.isUploading = true;
@@ -3077,11 +3078,11 @@ export const AdminManager = {
 
       if (stats.successCount === 0) {
         const firstErr = stats.failures[0] || 'Lỗi mạng hoặc Worker từ chối xác thực';
-        alert(`❌ TẢI LÊN THẤT BẠI!\n\nKhông có video nào được lưu trên Archive.org (${stats.failedCount} video lỗi).\nNguyên nhân: ${firstErr}\n\n👉 Vui lòng bấm nút "Kiểm Tra Kết Nối S3 Worker" để xác thực cấu hình máy chủ.`);
+        alertDialog(`❌ TẢI LÊN THẤT BẠI!\n\nKhông có video nào được lưu trên Archive.org (${stats.failedCount} video lỗi).\nNguyên nhân: ${firstErr}\n\n👉 Vui lòng bấm nút "Kiểm Tra Kết Nối S3 Worker" để xác thực cấu hình máy chủ.`);
       } else if (stats.failedCount > 0) {
-        alert(`⚠️ Đã tải lên thành công ${stats.successCount} / ${stats.totalCount} video.\nCó ${stats.failedCount} video bị lỗi (xem chi tiết ở cột Trạng thái bên dưới).`);
+        alertDialog(`⚠️ Đã tải lên thành công ${stats.successCount} / ${stats.totalCount} video.\nCó ${stats.failedCount} video bị lỗi (xem chi tiết ở cột Trạng thái bên dưới).`);
       } else {
-        alert(`🎉 Chúc mừng! Đã tải lên thành công trọn vẹn ${stats.successCount} video bài giảng lên Archive.org qua Worker!\nHọc sinh trên mọi thiết bị có thể bấm xem ngay bây giờ.`);
+        alertDialog(`🎉 Chúc mừng! Đã tải lên thành công trọn vẹn ${stats.successCount} video bài giảng lên Archive.org qua Worker!\nHọc sinh trên mọi thiết bị có thể bấm xem ngay bây giờ.`);
       }
       return;
     }
@@ -3120,7 +3121,7 @@ export const AdminManager = {
         this.currentUploadingName = null;
         this.uploadQueue = [];
         this.render();
-        alert(`❌ LỖI XÁC THỰC S3 ARCHIVE.ORG!\n\nChi tiết: ${err.message}\n\nNguyên nhân: Khóa S3 Access Key hoặc Secret Key trên Cloudflare Worker chưa hợp lệ hoặc phiên đăng nhập của bạn không có quyền Giáo viên / Quản trị viên.`);
+        alertDialog(`❌ LỖI XÁC THỰC S3 ARCHIVE.ORG!\n\nChi tiết: ${err.message}\n\nNguyên nhân: Khóa S3 Access Key hoặc Secret Key trên Cloudflare Worker chưa hợp lệ hoặc phiên đăng nhập của bạn không có quyền Giáo viên / Quản trị viên.`);
         return;
       }
     }
@@ -3134,7 +3135,7 @@ export const AdminManager = {
   async uploadSingleFile(videoName, file) {
     if (!file) return;
     const confirmMsg = `Chuẩn bị tải lên video "${videoName}" lên Archive.org qua Worker.\nBạn có muốn tiếp tục?`;
-    if (!confirm(confirmMsg)) return;
+    if (!await confirmDialog(confirmMsg)) return;
 
     this.isUploading = true;
     this.currentUploadingName = videoName;
@@ -3152,11 +3153,11 @@ export const AdminManager = {
       Storage.saveVideoConfig(cfg);
       this.remoteArchiveFiles.add(videoName.toLowerCase());
       this.updateRowStatus(videoName, 'success');
-      alert(`✅ Tải lên thành công video "${videoName}" lên Archive.org qua Worker!`);
+      alertDialog(`✅ Tải lên thành công video "${videoName}" lên Archive.org qua Worker!`);
     } catch (err) {
       console.error(`Lỗi tải lên ${videoName}:`, err);
       this.updateRowStatus(videoName, 'error', err.message);
-      alert(`❌ Tải lên thất bại: ${err.message}`);
+      alertDialog(`❌ Tải lên thất bại: ${err.message}`);
     } finally {
       this.isUploading = false;
       this.currentUploadingName = null;
@@ -3330,25 +3331,25 @@ export const AdminManager = {
       if (res.success) {
         CloudSync.pushTeacherContributionsToCloud();
         CloudSync.pushQuestionsToCloud();
-        alert(res.message);
+        alertDialog(res.message);
         this.render();
       } else {
-        alert('Lỗi: ' + res.message);
+        alertDialog('Lỗi: ' + res.message);
       }
     });
 
-    modal.querySelector('#btn-modal-reject-contrib')?.addEventListener('click', () => {
-      const reason = prompt('Nhập lý do từ chối gói câu hỏi này:');
+    modal.querySelector('#btn-modal-reject-contrib')?.addEventListener('click', async () => {
+      const reason = await promptDialog('Nhập lý do từ chối gói câu hỏi này:');
       if (reason && reason.trim()) {
         closeModal();
         const user = Auth.getCurrentUser();
         const res = Storage.rejectContribution(pkg.id, reason.trim(), user?.fullName || 'Admin');
         if (res.success) {
           CloudSync.pushTeacherContributionsToCloud();
-          alert(res.message);
+          alertDialog(res.message);
           this.render();
         } else {
-          alert('Lỗi: ' + res.message);
+          alertDialog('Lỗi: ' + res.message);
         }
       }
     });
@@ -3417,23 +3418,23 @@ export const AdminManager = {
       // Xóa khỏi danh sách yêu cầu
       await dbDelete(`role_requests/${encodeURIComponent(reqUid)}`);
 
-      alert(`✅ Đã phê duyệt cấp quyền [${requestedRole === 'admin' ? 'Quản trị viên' : 'Giáo viên'}] thành công cho tài khoản!`);
+      alertDialog(`✅ Đã phê duyệt cấp quyền [${requestedRole === 'admin' ? 'Quản trị viên' : 'Giáo viên'}] thành công cho tài khoản!`);
       await this.loadRoleRequests();
       this.render();
     } catch (e) {
-      alert(`⚠️ Lỗi khi phê duyệt: ${e.message}`);
+      alertDialog(`⚠️ Lỗi khi phê duyệt: ${e.message}`);
     }
   },
 
   async rejectRoleRequest(reqUid) {
-    if (!confirm('Bạn có chắc chắn muốn từ chối yêu cầu cấp quyền này không?')) return;
+    if (!await confirmDialog('Bạn có chắc chắn muốn từ chối yêu cầu cấp quyền này không?')) return;
     try {
       await dbDelete(`role_requests/${encodeURIComponent(reqUid)}`);
-      alert('Đã từ chối và xóa yêu cầu cấp quyền.');
+      alertDialog('Đã từ chối và xóa yêu cầu cấp quyền.');
       await this.loadRoleRequests();
       this.render();
     } catch (e) {
-      alert(`⚠️ Lỗi khi từ chối: ${e.message}`);
+      alertDialog(`⚠️ Lỗi khi từ chối: ${e.message}`);
     }
   }
 };

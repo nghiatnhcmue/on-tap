@@ -9,6 +9,7 @@ import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.j
 import { Proctor } from './proctor.js?v=20261126_311';
 import { apiJson } from './api.js?v=20261126_311';
 import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer } from './core/question.js?v=20261126_311';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_311';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };
@@ -144,7 +145,7 @@ export const Exam = {
     }
 
     if (gradePool.length === 0) {
-      alert('Không có dữ liệu câu hỏi cho khối lớp này!');
+      alertDialog('Không có dữ liệu câu hỏi cho khối lớp này!');
       return false;
     }
 
@@ -399,7 +400,7 @@ export const Exam = {
     }
 
     if (selectedQuestions.length === 0) {
-      alert('Không tìm thấy câu hỏi phù hợp với tiêu chí trộn đề đã chọn! Vui lòng chọn lại chủ đề hoặc bài học khác.');
+      alertDialog('Không tìm thấy câu hỏi phù hợp với tiêu chí trộn đề đã chọn! Vui lòng chọn lại chủ đề hoặc bài học khác.');
       return false;
     }
 
@@ -605,7 +606,7 @@ export const Exam = {
           return;
         }
         this.closeSubmitConfirmationModal();
-        alert('Hết giờ làm bài! Hệ thống sẽ tự động nộp bài.');
+        alertDialog('Hết giờ làm bài! Hệ thống sẽ tự động nộp bài.');
         this.submitExam(true, 'Hết giờ làm bài');
       }
     }, 1000);
@@ -1411,7 +1412,7 @@ export const Exam = {
     // Mở khóa an toàn và kích hoạt lại các nút bấm kèm thông báo thân thiện
     if (networkFailed && !isForced) {
       restoreButtonsOnFailure();
-      alert('Không thể nộp bài do mất kết nối mạng hoặc máy chủ phản hồi chậm (quá 5 giây). Bài làm của bạn đã được lưu tạm an toàn. Vui lòng kiểm tra lại kết nối mạng và bấm "Nộp bài" lại!');
+      alertDialog('Không thể nộp bài do mất kết nối mạng hoặc máy chủ phản hồi chậm (quá 5 giây). Bài làm của bạn đã được lưu tạm an toàn. Vui lòng kiểm tra lại kết nối mạng và bấm "Nộp bài" lại!');
       return;
     }
 
@@ -1574,7 +1575,7 @@ export const Exam = {
       console.error('Lỗi nghiêm trọng khi nộp bài:', fatalErr);
       if (!this.hasSubmitted) {
         restoreButtonsOnFailure();
-        alert('Đã xảy ra lỗi trong quá trình xử lý nộp bài. Vui lòng bấm Nộp bài lại!');
+        alertDialog('Đã xảy ra lỗi trong quá trình xử lý nộp bài. Vui lòng bấm Nộp bài lại!');
       }
     }
   },
@@ -2020,23 +2021,23 @@ export const Exam = {
     const deleteBtn = this.container.querySelector('#btn-delete-saved-exam');
     if (deleteBtn) {
       let isDeleting = false;
-      deleteBtn.onclick = () => {
+      deleteBtn.onclick = async () => {
         if (isDeleting) return;
         const isPrivilegedUser = typeof Auth !== 'undefined' && (Auth.isAdmin() || Auth.isTeacher());
         if (!isPrivilegedUser) {
-          alert('Học sinh không có quyền xóa lịch sử bài thi!');
+          alertDialog('Học sinh không có quyền xóa lịch sử bài thi!');
           return;
         }
         isDeleting = true;
         try {
           const id = deleteBtn.getAttribute('data-exam-id');
-          if (confirm('Thầy/Cô có chắc chắn muốn xóa bài thi này khỏi lịch sử và hệ thống không?')) {
+          if (await confirmDialog('Thầy/Cô có chắc chắn muốn xóa bài thi này khỏi lịch sử và hệ thống không?')) {
             const res = Storage.deleteExamResult(id);
             if (res.success) {
-              alert(res.message);
+              alertDialog(res.message);
               window.dispatchEvent(new CustomEvent('nav-to-tab', { detail: 'history' }));
             } else {
-              alert(res.message || 'Không thể xóa bài thi. Vui lòng kiểm tra lại quyền hạn!');
+              alertDialog(res.message || 'Không thể xóa bài thi. Vui lòng kiểm tra lại quyền hạn!');
             }
           }
         } catch (e) {
@@ -2069,7 +2070,7 @@ export const Exam = {
     const isPrivileged = typeof Auth !== 'undefined' && (Auth.isAdmin() || Auth.isTeacher());
     if (!isPrivileged) {
       console.warn('Học sinh không có quyền xóa bài thi hoặc lịch sử thi.');
-      if (typeof alert === 'function') alert('Học sinh không có quyền xóa lịch sử bài thi!');
+      if (typeof alert === 'function') alertDialog('Học sinh không có quyền xóa lịch sử bài thi!');
       return false;
     }
     return Storage.deleteExamResult(id)?.success ?? false;
