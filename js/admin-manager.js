@@ -1508,7 +1508,7 @@ export const AdminManager = {
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Mã xác thực Giáo viên (GV)
               </label>
-              <input type="text" id="admin-input-teacher-code" value="${escapeHtml(adminConfig.teacherSecretCode || 'GV2025')}" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500" />
+              <input type="text" id="admin-input-teacher-code" value="${escapeHtml(adminConfig.teacherSecretCode || '')}" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500" />
               <span class="text-[10px] text-slate-400">Giáo viên nhập mã này để được cấp quyền thêm/sửa/xóa câu hỏi.</span>
             </div>
 
@@ -1516,7 +1516,7 @@ export const AdminManager = {
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Mã xác thực Quản trị viên (Admin)
               </label>
-              <input type="text" id="admin-input-admin-code" value="${escapeHtml(adminConfig.adminSecretCode || 'ADMIN2025')}" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-rose-500" />
+              <input type="text" id="admin-input-admin-code" value="${escapeHtml(adminConfig.adminSecretCode || '')}" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-rose-500" />
               <span class="text-[10px] text-slate-400">Mã bí mật cấp quyền Admin tối cao cho toàn hệ thống.</span>
             </div>
 
@@ -1524,7 +1524,7 @@ export const AdminManager = {
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Email Quản trị viên chính thức (Auto-Admin)
               </label>
-              <input type="email" id="admin-input-admin-email" value="${escapeHtml(adminConfig.adminEmail || 'nghiatnhcmue@gmail.com')}" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-800 dark:text-white" />
+              <input type="email" id="admin-input-admin-email" value="${escapeHtml(adminConfig.adminEmail || '')}" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-800 dark:text-white" />
               <span class="text-[10px] text-slate-400">Email này đăng nhập bằng Google sẽ tự động trở thành Admin.</span>
             </div>
 
@@ -2421,8 +2421,8 @@ export const AdminManager = {
     if (formAdmin) {
       formAdmin.onsubmit = (e) => {
         e.preventDefault();
-        const teacherCode = document.getElementById('admin-input-teacher-code')?.value || 'GV2025';
-        const adminCode = document.getElementById('admin-input-admin-code')?.value || 'ADMIN2025';
+        const teacherCode = document.getElementById('admin-input-teacher-code')?.value || '';
+        const adminCode = document.getElementById('admin-input-admin-code')?.value || '';
         const adminEmail = document.getElementById('admin-input-admin-email')?.value || '';
         const clientId = document.getElementById('admin-input-client-id')?.value || '';
 

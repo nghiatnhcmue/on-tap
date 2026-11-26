@@ -372,6 +372,7 @@ export const CloudSync = {
       let updated = false;
       Object.entries(remoteData).forEach(([key, remoteAcc]) => {
         if (!remoteAcc || typeof remoteAcc !== 'object') return;
+        if (Storage.isLegacySeedAccount && Storage.isLegacySeedAccount(remoteAcc)) return; // bỏ tài khoản mẫu cũ (admin/123456)
         const cleanKey = this.getCleanKey(remoteAcc.email || remoteAcc.uid || key);
         if (remoteAcc.isDeleted) {
           if (localMap.has(cleanKey)) { localMap.delete(cleanKey); updated = true; }

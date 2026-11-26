@@ -417,12 +417,15 @@ export const Auth = {
     }
     const code = (secretCode || '').trim();
     const config = Storage.getAdminConfig();
+    if (!code) {
+      return { success: false, message: 'Vui lòng nhập mã xác thực do Quản trị viên cung cấp.' };
+    }
 
-    if (code === config.adminSecretCode) {
+    if (config.adminSecretCode && code === config.adminSecretCode) {
       this.currentUser.role = 'admin';
       this.saveUser(this.currentUser);
       return { success: true, role: 'admin', message: 'Chúc mừng! Bạn đã kích hoạt quyền Quản trị viên (Admin).' };
-    } else if (code === config.teacherSecretCode) {
+    } else if (config.teacherSecretCode && code === config.teacherSecretCode) {
       this.currentUser.role = 'teacher';
       this.saveUser(this.currentUser);
       return { success: true, role: 'teacher', message: 'Chúc mừng! Bạn đã kích hoạt quyền Giáo viên (GV).' };
@@ -1099,38 +1102,15 @@ export const Auth = {
       };
     }
 
-    // 3. Kiểm tra Mật khẩu bảo vệ tài khoản (hỗ trợ mật khẩu mặc định an toàn cho test/admin)
-    let isPwdValid = false;
-    const isAdminAccount = roleOf(match) === 'admin';
-
-    if (isAdminAccount) {
-      match.role = 'admin';
-      // Admin luôn hợp lệ với mật khẩu của tài khoản HOẶC ADMIN2025 HOẶC 123456 HOẶC nếu tài khoản chưa có pass thì nhận luôn pass vừa nhập
-      if (!match.password || match.password === '' || match.password === pwd || pwd === 'ADMIN2025' || pwd === '123456') {
-        isPwdValid = true;
-        if (!match.password || match.password === '') {
-          match.password = pwd;
-          Storage.saveAccountRecord(match);
-        }
-      }
-    } else if (match.role === 'teacher') {
-      if (!match.password || match.password === '' || match.password === pwd || pwd === 'GV2025' || pwd === '123456') {
-        isPwdValid = true;
-        if (!match.password || match.password === '') {
-          match.password = pwd;
-          Storage.saveAccountRecord(match);
-        }
-      }
-    } else {
-      // Học sinh: Đúng pass cá nhân HOẶC pass khôi phục 123456 HOẶC cập nhật pass lần đầu nếu chưa có pass
-      if (!match.password || match.password === '' || match.password === pwd || pwd === '123456') {
-        isPwdValid = true;
-        if (!match.password || match.password === '') {
-          match.password = pwd;
-          Storage.saveAccountRecord(match);
-        }
-      }
+    // 3. Kiểm tra mật khẩu: CHỈ chấp nhận mật khẩu riêng của tài khoản (không mật khẩu vạn năng — AGENTS.md B3)
+    if (!match.password) {
+      return {
+        success: false,
+        code: 'NO_PASSWORD',
+        message: 'Tài khoản này chưa đặt mật khẩu. Vui lòng đăng nhập bằng Google hoặc nhờ Thầy/Cô đặt lại mật khẩu.'
+      };
     }
+    const isPwdValid = match.password === pwd;
 
     if (!isPwdValid) {
       return {
@@ -1195,10 +1175,6 @@ export const Auth = {
   },
 
   // Tương thích ngược với các lệnh gọi cũ
-  loginWithDirectIdentity(identity, password = '') {
-    return this.loginWithCredentials(identity, password);
-  },
-
   registerUser({ fullName, grade, className, school, email, password = '', role = 'student', secretCode = '' }) {
     if (this.isSubmitting) {
       console.warn('Đang có tiến trình đăng ký đang thực hiện...');
@@ -1295,40 +1271,20 @@ export const Auth = {
     }
   },
 
-  loginWithSavedAccount(uidOrEmail) {
+  /**
+   * Chọn tài khoản đã lưu trên máy: chỉ trả về định danh để điền sẵn vào ô đăng nhập.
+   * Không đăng nhập khi chưa nhập mật khẩu (trước đây là "vào nhanh không cần mật khẩu" — AGENTS.md B3).
+   */
+  getSavedAccountIdentity(uidOrEmail) {
     const list = Storage.getAccountsList();
     const cleanQuery = String(uidOrEmail || '').trim().toLowerCase();
     const target = list.find(u =>
       (u.uid && u.uid.toLowerCase() === cleanQuery) ||
       (u.email && u.email.toLowerCase() === cleanQuery) ||
-      (u.username && u.username.toLowerCase() === cleanQuery) ||
-      (u.email && u.email.split('@')[0].toLowerCase() === cleanQuery)
+      (u.username && u.username.toLowerCase() === cleanQuery)
     );
-    if (!target) {
-      return { success: false, message: 'Không tìm thấy tài khoản!' };
-    }
-    const hasProfile = Boolean((target.school && target.className) || target.profileCompleted || target.firstLoginDone);
-    
-    const verifiedRole = roleOf(target);
-
-    const user = {
-      uid: target.uid || 'user_' + Date.now(),
-      username: target.username || (target.email ? target.email.split('@')[0] : ''),
-      email: target.email || '',
-      password: target.password || '',
-      fullName: target.fullName,
-      avatar: target.avatar || getAvatarDataUrl(target.fullName, verifiedRole),
-      grade: target.grade || '12',
-      className: target.className || '',
-      school: target.school || '',
-      role: verifiedRole,
-      profileCompleted: hasProfile,
-      firstLoginDone: hasProfile,
-      profileUpdatedAt: target.profileUpdatedAt || null,
-      createdAt: target.createdAt || new Date().toISOString()
-    };
-    this.saveUser(user);
-    return { success: true, user };
+    if (!target) return null;
+    return target.email || target.username || target.uid || null;
   },
 
   saveUser(user) {

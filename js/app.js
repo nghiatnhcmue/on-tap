@@ -3500,15 +3500,15 @@ class App {
       btn.onclick = () => {
         const uid = btn.getAttribute('data-login-uid');
         const email = btn.getAttribute('data-login-email');
-        const res = Auth.loginWithSavedAccount(uid || email);
-        if (res.success) {
-          const modalLogin = document.getElementById('modal-login');
-          if (modalLogin) {
-            modalLogin.classList.add('hidden');
-            modalLogin.style.setProperty('display', 'none', 'important');
+        const identity = Auth.getSavedAccountIdentity(uid || email);
+        const identityInput = document.getElementById('login-input-identity');
+        const passwordInput = document.getElementById('login-input-password');
+        if (identity && identityInput) {
+          identityInput.value = identity;
+          if (passwordInput) {
+            passwordInput.value = '';
+            passwordInput.focus();
           }
-          this.renderHome();
-          this.enforceAuthentication();
         }
       };
     });
