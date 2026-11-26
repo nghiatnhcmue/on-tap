@@ -819,47 +819,7 @@ export const InteractiveVideo = {
     const btnCreateLive = document.getElementById('btn-open-create-live-room');
     if (btnCreateLive) {
       btnCreateLive.onclick = async () => {
-        const authObj = (typeof window !== 'undefined' && window.Auth) ? window.Auth : (typeof Auth !== 'undefined' ? Auth : null);
-        let isPrivileged = false;
-        if (authObj) {
-          try {
-            if (typeof authObj.isAdmin === 'function' && authObj.isAdmin()) isPrivileged = true;
-            if (!isPrivileged && typeof authObj.isTeacher === 'function' && authObj.isTeacher()) isPrivileged = true;
-            if (!isPrivileged && typeof authObj.getUserRole === 'function') {
-              const r = String(authObj.getUserRole() || '').trim().toLowerCase();
-              if (r === 'admin' || r === 'teacher' || r === 'gv' || r === 'giao_vien' || r.includes('admin') || r.includes('quản trị') || r.includes('giáo viên')) {
-                isPrivileged = true;
-              }
-            }
-            if (!isPrivileged) {
-              const curUser = (typeof authObj.getCurrentUser === 'function') ? authObj.getCurrentUser() : authObj.currentUser;
-              if (curUser) {
-                const r = String(curUser.role || '').trim().toLowerCase();
-                const em = String(curUser.email || '').trim().toLowerCase();
-                if (r === 'admin' || r === 'teacher' || r === 'gv' || r === 'giao_vien' || r.includes('admin') || r.includes('quản trị') || r.includes('giáo viên') || curUser.isAdmin) {
-                  isPrivileged = true;
-                }
-                if (em.startsWith('admin') || em.includes('nghiatnhcmue') || em.includes('giaovien') || em.includes('gv')) {
-                  isPrivileged = true;
-                }
-              }
-            }
-          } catch (e) {}
-        }
-        if (!isPrivileged) {
-          try {
-            const raw = localStorage.getItem('tinhoc_user') || localStorage.getItem('user');
-            if (raw) {
-              const u = JSON.parse(raw);
-              const r = String(u.role || '').trim().toLowerCase();
-              const em = String(u.email || '').trim().toLowerCase();
-              if (r === 'admin' || r === 'teacher' || r === 'gv' || r === 'giao_vien' || r.includes('admin') || r.includes('quản trị') || r.includes('giáo viên') || u.isAdmin || em.startsWith('admin') || em.includes('nghiatnhcmue') || em.includes('giaovien') || em.includes('gv')) {
-                isPrivileged = true;
-              }
-            }
-          } catch (e) {}
-        }
-        if (!isPrivileged) {
+        if (!Auth.isTeacher()) {
           alert('Chức năng tạo phòng học video trực tuyến chỉ dành riêng cho Giáo viên (GV) và Quản trị viên (Admin)!\nHọc sinh chỉ có quyền tham gia phòng học do Thầy/Cô cung cấp.');
           return;
         }

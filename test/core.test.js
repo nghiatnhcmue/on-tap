@@ -115,4 +115,18 @@ assert.equal(Q.hasMathDelimiters('x = $a^2$'), true);
 assert.equal(Q.hasMathDelimiters('không có toán'), false);
 console.log('  ✔ core/question');
 
+// --- core/roles: KHÔNG suy đoán theo email ---
+const R = await import('../js/core/roles.js');
+assert.equal(R.roleOf({ email: 'admin.hacker@gmail.com' }), 'student', 'email bắt đầu bằng admin KHÔNG được thành admin');
+assert.equal(R.roleOf({ email: 'nguyengvan@gmail.com' }), 'student', 'email chứa "gv" KHÔNG được thành giáo viên');
+assert.equal(R.roleOf({ email: 'nghiatnhcmue@gmail.com' }), 'student', 'không có email đặc quyền');
+assert.equal(R.roleOf({ role: 'quantri' }), 'admin');
+assert.equal(R.roleOf({ role: 'Giáo viên' }), 'teacher');
+assert.equal(R.roleOf({ role: 'gv' }), 'teacher');
+assert.equal(R.roleOf({ role: 'student', customClaims: { admin: true } }), 'admin');
+assert.equal(R.roleOf(null), 'student');
+assert.equal(R.isPrivilegedUser({ role: 'teacher' }), true);
+assert.equal(R.isAdminUser({ role: 'teacher' }), false);
+console.log('  ✔ core/roles');
+
 console.log('\n🎉 core.test.js: tất cả test PASS');

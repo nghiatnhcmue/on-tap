@@ -182,47 +182,7 @@ export const LiveVideo = {
   },
 
   checkIsPrivileged() {
-    const authObj = (typeof window !== 'undefined' && window.Auth) ? window.Auth : (typeof Auth !== 'undefined' ? Auth : null);
-    if (authObj) {
-      try {
-        if (typeof authObj.isAdmin === 'function' && authObj.isAdmin()) return true;
-        if (typeof authObj.isTeacher === 'function' && authObj.isTeacher()) return true;
-        if (typeof authObj.getUserRole === 'function') {
-          const r = String(authObj.getUserRole() || '').trim().toLowerCase();
-          if (r === 'admin' || r === 'teacher' || r === 'gv' || r === 'giao_vien' || r.includes('admin') || r.includes('quản trị') || r.includes('giáo viên')) {
-            return true;
-          }
-        }
-        const curUser = (typeof authObj.getCurrentUser === 'function') ? authObj.getCurrentUser() : authObj.currentUser;
-        if (curUser) {
-          const r = String(curUser.role || '').trim().toLowerCase();
-          const em = String(curUser.email || '').trim().toLowerCase();
-          if (r === 'admin' || r === 'teacher' || r === 'gv' || r === 'giao_vien' || r.includes('admin') || r.includes('quản trị') || r.includes('giáo viên') || curUser.isAdmin) {
-            return true;
-          }
-          if (em.startsWith('admin') || em.includes('nghiatnhcmue') || em.includes('giaovien') || em.includes('gv')) {
-            return true;
-          }
-        }
-      } catch (e) {}
-    }
-    try {
-      const raw = localStorage.getItem('tinhoc_user') || localStorage.getItem('user');
-      if (raw) {
-        const u = JSON.parse(raw);
-        const r = String(u.role || '').trim().toLowerCase();
-        const em = String(u.email || '').trim().toLowerCase();
-        if (r === 'admin' || r === 'teacher' || r === 'gv' || r === 'giao_vien' || r.includes('admin') || r.includes('quản trị') || r.includes('giáo viên') || u.isAdmin) {
-          return true;
-        }
-        const adminCfg = (typeof Storage !== 'undefined' && typeof Storage.getAdminConfig === 'function') ? Storage.getAdminConfig() : {};
-        if (adminCfg?.adminEmail && em === adminCfg.adminEmail.toLowerCase()) return true;
-        if (em.startsWith('admin') || em.includes('nghiatnhcmue') || em.includes('giaovien') || em.includes('gv')) {
-          return true;
-        }
-      }
-    } catch (e) {}
-    return false;
+    return Auth.isTeacher();
   },
 
   // =========================================================================

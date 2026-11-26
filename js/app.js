@@ -19,6 +19,7 @@ import { Proctor } from './proctor.js?v=20261126_311';
 import { Gradebook } from './gradebook.js?v=20261126_311';
 import { CloudSync } from './cloud-sync.js?v=20261126_311';
 import { getLevelLabel } from './core/question.js?v=20261126_311';
+import { roleOf } from './core/roles.js?v=20261126_311';
 
 // Dynamic loaders cho các module đồ sộ (chỉ tải khi mở tính năng tương ứng)
 async function getAdminManager() {
@@ -3457,10 +3458,9 @@ class App {
 
     // Sắp xếp ưu tiên tài khoản Admin và Giáo viên lên đầu danh sách
     const accounts = [...rawAccounts].sort((a, b) => {
-      const isAAdmin = a.role === 'admin' || (a.email && a.email.toLowerCase().includes('nghiatnhcmue'));
-      const isBAdmin = b.role === 'admin' || (b.email && b.email.toLowerCase().includes('nghiatnhcmue'));
-      const scoreA = isAAdmin ? 3 : (a.role === 'teacher' ? 2 : 1);
-      const scoreB = isBAdmin ? 3 : (b.role === 'teacher' ? 2 : 1);
+      const rank = { admin: 3, teacher: 2, student: 1 };
+      const scoreA = rank[roleOf(a)];
+      const scoreB = rank[roleOf(b)];
       return scoreB - scoreA;
     });
 
@@ -3469,7 +3469,7 @@ class App {
       const avatar = acc.avatar || getAvatarDataUrl(acc.fullName || 'HS', acc.role);
       let roleLabel = 'Học sinh';
       let roleBg = 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300';
-      if (acc.role === 'admin' || (acc.email && acc.email.toLowerCase().includes('nghiatnhcmue'))) {
+      if (roleOf(acc) === 'admin') {
         roleLabel = 'Admin';
         roleBg = 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
       } else if (acc.role === 'teacher') {
@@ -3625,47 +3625,7 @@ class App {
     const homeLiveBtn = document.getElementById('btn-home-teacher-live-video');
     if (homeLiveBtn) {
       homeLiveBtn.addEventListener('click', async () => {
-        const authObj = (typeof window !== 'undefined' && window.Auth) ? window.Auth : (typeof Auth !== 'undefined' ? Auth : null);
-        let isPrivileged = false;
-        if (authObj) {
-          try {
-            if (typeof authObj.isAdmin === 'function' && authObj.isAdmin()) isPrivileged = true;
-            if (!isPrivileged && typeof authObj.isTeacher === 'function' && authObj.isTeacher()) isPrivileged = true;
-            if (!isPrivileged && typeof authObj.getUserRole === 'function') {
-              const r = String(authObj.getUserRole() || '').trim().toLowerCase();
-              if (r === 'admin' || r === 'teacher' || r === 'gv' || r === 'giao_vien' || r.includes('admin') || r.includes('quản trị') || r.includes('giáo viên')) {
-                isPrivileged = true;
-              }
-            }
-            if (!isPrivileged) {
-              const curUser = (typeof authObj.getCurrentUser === 'function') ? authObj.getCurrentUser() : authObj.currentUser;
-              if (curUser) {
-                const r = String(curUser.role || '').trim().toLowerCase();
-                const em = String(curUser.email || '').trim().toLowerCase();
-                if (r === 'admin' || r === 'teacher' || r === 'gv' || r === 'giao_vien' || r.includes('admin') || r.includes('quản trị') || r.includes('giáo viên') || curUser.isAdmin) {
-                  isPrivileged = true;
-                }
-                if (em.startsWith('admin') || em.includes('nghiatnhcmue') || em.includes('giaovien') || em.includes('gv')) {
-                  isPrivileged = true;
-                }
-              }
-            }
-          } catch (e) {}
-        }
-        if (!isPrivileged) {
-          try {
-            const raw = localStorage.getItem('tinhoc_user') || localStorage.getItem('user');
-            if (raw) {
-              const u = JSON.parse(raw);
-              const r = String(u.role || '').trim().toLowerCase();
-              const em = String(u.email || '').trim().toLowerCase();
-              if (r === 'admin' || r === 'teacher' || r === 'gv' || r === 'giao_vien' || r.includes('admin') || r.includes('quản trị') || r.includes('giáo viên') || u.isAdmin || em.startsWith('admin') || em.includes('nghiatnhcmue') || em.includes('giaovien') || em.includes('gv')) {
-                isPrivileged = true;
-              }
-            }
-          } catch (e) {}
-        }
-        if (!isPrivileged) {
+        if (!Auth.isTeacher()) {
           alert('Chức năng tạo phòng học video trực tuyến chỉ dành riêng cho Giáo viên (GV) và Quản trị viên (Admin)!\nHọc sinh chỉ có quyền tham gia phòng học do Thầy/Cô cung cấp.');
           return;
         }

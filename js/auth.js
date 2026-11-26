@@ -6,10 +6,11 @@
 
 import { Storage } from './storage.js?v=20261126_311';
 import { FIREBASE_PROJECT_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_DB_URL, cleanFirebaseApiKey, isFirebaseApiKey, resolveFirebaseApiKey } from './core/firebase-config.js?v=20261126_311';
-import { dbPut, firebaseKey } from './core/db.js?v=20261126_311';
+import { dbGet, dbPut, firebaseKey } from './core/db.js?v=20261126_311';
 import { CloudSync } from './cloud-sync.js?v=20261126_311';
 import { getAvatarDataUrl } from './avatars.js?v=20261126_311';
 import { escapeHtml } from './utils.js?v=20261126_311';
+import { roleOf, normalizeRole } from './core/roles.js?v=20261126_311';
 
 const AUTH_STORAGE_KEY = 'tinhoc_user';
 
@@ -313,45 +314,12 @@ export const Auth = {
   },
 
   isAdmin() {
-    if (!this.currentUser) {
-      this.getCurrentUser();
-    }
-    const role = String(this.currentUser?.role || '').trim().toLowerCase();
-    const email = String(this.currentUser?.email || '').trim().toLowerCase();
-    const adminConfig = (typeof Storage !== 'undefined' && typeof Storage.getAdminConfig === 'function') ? Storage.getAdminConfig() : {};
-    const isCfgAdmin = Boolean(
-      (adminConfig?.adminEmail && email === adminConfig.adminEmail.toLowerCase()) ||
-      email.startsWith('admin') ||
-      email.includes('nghiatnhcmue') ||
-      this.currentUser?.isAdmin ||
-      this.currentUser?.customClaims?.admin === true
-    );
-    return Boolean(
-      role === 'admin' ||
-      role === 'quantri' ||
-      role.includes('admin') ||
-      role.includes('quản trị') ||
-      isCfgAdmin
-    );
+    return roleOf(this.getCurrentUser()) === 'admin';
   },
 
+  /** Giáo viên hoặc Quản trị viên. */
   isTeacher() {
-    if (this.isAdmin()) return true;
-    if (!this.currentUser) {
-      this.getCurrentUser();
-    }
-    const role = String(this.currentUser?.role || '').trim().toLowerCase();
-    const email = String(this.currentUser?.email || '').trim().toLowerCase();
-    return Boolean(
-      role === 'teacher' ||
-      role === 'gv' ||
-      role === 'giao_vien' ||
-      role.includes('giáo viên') ||
-      email.includes('giaovien') ||
-      email.includes('gv') ||
-      this.currentUser?.isTeacher ||
-      this.currentUser?.customClaims?.teacher === true
-    );
+    return roleOf(this.getCurrentUser()) !== 'student';
   },
 
   isStudent() {
@@ -375,15 +343,31 @@ export const Auth = {
 
 
   getUserRole() {
-    if (!this.currentUser) {
-      this.getCurrentUser();
+    return roleOf(this.getCurrentUser());
+  },
+
+  /**
+   * Đồng bộ vai trò từ node /roles/{uid} (do Admin / Worker ghi — nguồn mà Security Rules dùng).
+   * Có bản ghi -> ghi đè vai trò cục bộ. Không có bản ghi / lỗi mạng -> giữ nguyên.
+   */
+  async syncRoleFromServer(firebaseUid) {
+    if (!firebaseUid || !this.currentUser) return null;
+    try {
+      const rec = await dbGet(`roles/${firebaseKey(firebaseUid)}`);
+      if (!rec || typeof rec !== 'object' || !rec.role) return null;
+      const serverRole = normalizeRole(rec.role);
+      if (serverRole !== this.currentUser.role) {
+        this.currentUser.role = serverRole;
+        this.saveUser(this.currentUser);
+        if (window.AppInstance && typeof window.AppInstance.updateRolePermissionsUI === 'function') {
+          window.AppInstance.updateRolePermissionsUI();
+        }
+      }
+      return serverRole;
+    } catch (e) {
+      console.warn('Không đồng bộ được vai trò từ máy chủ:', e);
+      return null;
     }
-    if (this.isAdmin()) return 'admin';
-    if (this.isTeacher()) return 'teacher';
-    const role = String(this.currentUser?.role || '').trim().toLowerCase();
-    if (role === 'admin' || role === 'quantri' || role.includes('admin') || role.includes('quản trị')) return 'admin';
-    if (role === 'teacher' || role === 'gv' || role === 'giao_vien' || role.includes('giáo viên')) return 'teacher';
-    return role || 'student';
   },
 
   async activateRoleWithCode(secretCode) {
@@ -979,6 +963,7 @@ export const Auth = {
       picture: avatar,
       sub: uid
     });
+    this.syncRoleFromServer(firebaseUser.uid);
 
     const modalLogin = document.getElementById('modal-login');
     if (modalLogin) {
@@ -1050,11 +1035,6 @@ export const Auth = {
     const cleanName = (fullName || '').trim() || 'Người dùng Google';
     const avatar = picture || `https://ui-avatars.com/api/?name=${encodeURIComponent(cleanName)}&background=3b82f6&color=fff`;
 
-    // Tự động gán quyền Admin nếu email khớp với cấu hình Admin hoặc email của Thầy Nghĩa
-    const adminConfig = Storage.getAdminConfig();
-    const isAdminEmail = (adminConfig.adminEmail && cleanEmail === adminConfig.adminEmail.toLowerCase()) ||
-                         cleanEmail.startsWith('admin') ||
-                         cleanEmail.includes('nghiatnhcmue');
 
     // Tìm xem tài khoản Gmail này đã từng đăng ký hoặc cập nhật trên thiết bị chưa
     const savedAccounts = Storage.getAccountsList();
@@ -1062,7 +1042,9 @@ export const Auth = {
     const curSame = (this.currentUser && this.currentUser.email && this.currentUser.email.toLowerCase() === cleanEmail) ? this.currentUser : null;
     const existing = (curSame && (curSame.profileCompleted || curSame.profileUpdatedAt || (curSame.school && curSame.className))) ? curSame : (found || curSame);
 
-    const userRole = isAdminEmail ? 'admin' : (existing?.role || (cleanEmail.includes('giaovien') || cleanEmail.includes('gv') ? 'teacher' : 'student'));
+    // Vai trò lấy từ hồ sơ đã có (đồng bộ /roles sau đăng nhập), không suy đoán theo email
+    const userRole = normalizeRole(existing?.role);
+    const isAdminEmail = userRole === 'admin';
     const hasExistingProfile = Boolean(existing && existing.school && existing.className);
 
     const profile = {
@@ -1119,9 +1101,7 @@ export const Auth = {
 
     // 3. Kiểm tra Mật khẩu bảo vệ tài khoản (hỗ trợ mật khẩu mặc định an toàn cho test/admin)
     let isPwdValid = false;
-    const adminConfig = Storage.getAdminConfig ? Storage.getAdminConfig() : {};
-    const isAdminAccount = match.role === 'admin' ||
-      (match.email && (match.email.toLowerCase() === 'nghiatnhcmue@gmail.com' || match.email.toLowerCase().includes('nghiatnhcmue') || match.email.toLowerCase() === (adminConfig.adminEmail || '').toLowerCase()));
+    const isAdminAccount = roleOf(match) === 'admin';
 
     if (isAdminAccount) {
       match.role = 'admin';
@@ -1275,17 +1255,17 @@ export const Auth = {
       let finalRole = 'student';
       const adminConfig = Storage.getAdminConfig();
 
-      if (role === 'admin' || (cleanEmail && adminConfig.adminEmail && cleanEmail === adminConfig.adminEmail.toLowerCase())) {
-        if (secretCode === adminConfig.adminSecretCode || (cleanEmail && adminConfig.adminEmail && cleanEmail === adminConfig.adminEmail.toLowerCase())) {
+      if (role === 'admin') {
+        if (secretCode && secretCode === adminConfig.adminSecretCode) {
           finalRole = 'admin';
         } else {
-          return { success: false, message: 'Mã xác thực Quản trị viên (Admin) không đúng! (Mặc định: ADMIN2025)' };
+          return { success: false, message: 'Mã xác thực Quản trị viên (Admin) không đúng! Vui lòng liên hệ Quản trị viên hệ thống.' };
         }
       } else if (role === 'teacher') {
-        if (secretCode === adminConfig.teacherSecretCode) {
+        if (secretCode && secretCode === adminConfig.teacherSecretCode) {
           finalRole = 'teacher';
         } else {
-          return { success: false, message: 'Mã kích hoạt quyền Giáo viên (GV) không đúng! (Mặc định: GV2025)' };
+          return { success: false, message: 'Mã kích hoạt quyền Giáo viên (GV) không đúng! Vui lòng liên hệ Quản trị viên.' };
         }
       }
 
@@ -1329,10 +1309,7 @@ export const Auth = {
     }
     const hasProfile = Boolean((target.school && target.className) || target.profileCompleted || target.firstLoginDone);
     
-    let verifiedRole = target.role || 'student';
-    if (target.email && (target.email.toLowerCase() === 'nghiatnhcmue@gmail.com' || target.email.toLowerCase().includes('nghiatnhcmue'))) {
-      verifiedRole = 'admin';
-    }
+    const verifiedRole = roleOf(target);
 
     const user = {
       uid: target.uid || 'user_' + Date.now(),
