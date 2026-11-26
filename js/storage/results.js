@@ -1,0 +1,373 @@
+/**
+ * js/storage/results.js — phần `ResultsStore` của đối tượng Storage (ghép tại js/storage.js).
+ * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
+ */
+import { STORAGE_KEYS } from './constants.js?v=20261126_311';
+import { genId } from '../utils.js?v=20261126_311';
+
+export const ResultsStore = {
+  // --- LỊCH SỬ THI THỬ ---
+  getExamResults() {
+    return this.getExamHistory();
+  },
+
+  getExamHistory() {
+    try {
+      const data = localStorage.getItem(STORAGE_KEYS.EXAM_HISTORY);
+      return data ? JSON.parse(data) : [];
+    } catch (e) {
+      console.error('Error loading exam history', e);
+      return [];
+    }
+  },
+
+  // Lọc lịch sử thi theo đúng học sinh đang đăng nhập (tránh trộn điểm với tài khoản khác trên cùng thiết bị/Cloud)
+  getUserExamHistory(user = null) {
+    const history = this.getExamHistory();
+    let cur = user;
+    if (!cur) {
+      try {
+        const raw = localStorage.getItem('tinhoc_user');
+        if (raw) cur = JSON.parse(raw);
+      } catch (e) {}
+    }
+    if (!cur) return history;
+
+    const email = (cur.email || '').trim().toLowerCase();
+    const uid = (cur.uid || '').trim().toLowerCase();
+    const username = (cur.username || (email ? email.split('@')[0] : '')).trim().toLowerCase();
+    const fullName = (cur.fullName || '').trim().toLowerCase();
+
+    return history.filter(item => {
+      const itemEmail = (item.studentEmail || '').trim().toLowerCase();
+      const itemName = (item.studentName || '').trim().toLowerCase();
+      if (email && itemEmail && itemEmail === email) return true;
+      if (uid && itemEmail && (itemEmail === uid || itemEmail.split('@')[0] === uid)) return true;
+      if (username && itemEmail && itemEmail.split('@')[0] === username) return true;
+      if (fullName && itemName && itemName === fullName) return true;
+      return false;
+    });
+  },
+
+  saveExamResult(result) {
+    try {
+      const history = this.getExamHistory();
+      
+      // Lấy thông tin học sinh hiện tại từ auth
+      let student = { fullName: 'Thí sinh tự do', className: 'Tự do', school: 'Tự do', email: '' };
+      try {
+        const u = localStorage.getItem('tinhoc_user');
+        if (u) {
+          const parsed = JSON.parse(u);
+          if (parsed.fullName) student.fullName = parsed.fullName;
+          if (parsed.className) student.className = parsed.className;
+          if (parsed.school) student.school = parsed.school;
+          if (parsed.email) student.email = parsed.email;
+        }
+      } catch (err) {}
+
+      const entry = {
+        ...result,
+        id: result.id || (genId('exam', 4)),
+        date: result.date || result.completedAt || new Date().toISOString(),
+        title: result.title || result.examTitle || 'Đề thi thử Tin học',
+        grade: result.grade,
+        score: result.score, // 0 - 10
+        totalQuestions: result.totalQuestions,
+        correctCount: result.correctCount,
+        timeSpentSeconds: result.timeSpentSeconds,
+        studentName: result.studentName || student.fullName,
+        studentClass: result.studentClass || result.className || student.className,
+        studentSchool: result.studentSchool || result.school || student.school,
+        school: result.school || result.studentSchool || student.school,
+        className: result.className || result.studentClass || student.className,
+        studentEmail: result.studentEmail || student.email,
+        roomId: result.roomId || null,
+        roomTitle: result.roomTitle || null,
+        examCode: result.examCode || null,
+        examType: result.examType || result.type || null,
+        topic: result.topic || null,
+        lesson: result.lesson || null,
+        isProctored: !!result.isProctored,
+        violationCount: result.violationCount || 0,
+        violationLogs: result.violationLogs || [],
+        isDisqualified: !!result.isDisqualified,
+        disqualifiedReason: result.disqualifiedReason || '',
+        status: result.status || 'completed',
+        details: result.details || [], // danh sách câu hỏi và câu trả lời
+        isArenaGame: !!result.isArenaGame,
+        arenaPin: result.arenaPin || null,
+        gameMode: result.gameMode || null,
+        blookName: result.blookName || null
+      };
+      const existingIdx = result.id ? history.findIndex(h => h.id === result.id) : -1;
+      if (existingIdx !== -1) {
+        history[existingIdx] = entry;
+      } else {
+        history.unshift(entry);
+      }
+      // Giữ tối đa 2000 bài thi trên thiết bị để Sổ điểm của Giáo viên luôn đầy đủ
+      if (history.length > 2000) history.pop();
+      localStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(history));
+      const cs = this.getCloudSync();
+      if (cs && typeof cs.pushExamResultToCloud === 'function' && !entry.isSyncedByWorker) {
+        cs.pushExamResultToCloud(entry).catch(() => {});
+      }
+
+      // Tự động xóa phiên làm bài nháp sau khi đã nộp bài
+      this.clearActiveExamSession();
+
+      // Tự động ghi nhận chuỗi ngày học tập
+      this.recordDailyActivity();
+
+      // Tự động lưu các câu trả lời sai vào Ngân hàng câu hay sai theo lô tối ưu
+      if (Array.isArray(result.details) && !result._batchRecorded) {
+        const correctList = [];
+        const wrongList = [];
+        result.details.forEach(d => {
+          if (!d.isCorrect && d.question) {
+            wrongList.push(d.question);
+          } else if (d.isCorrect && (d.question || d.questionId)) {
+            correctList.push(d.question || { id: d.questionId });
+          }
+        });
+        if (correctList.length > 0 || wrongList.length > 0) {
+          this.recordMasteredAndWrongBatch(correctList, wrongList);
+        }
+      }
+
+      this.notifyUserProgressChanged();
+      return entry;
+    } catch (e) {
+      console.error('Error saving exam result', e);
+      return null;
+    }
+  },
+
+  clearExamHistory() {
+    const authObj = (typeof window !== 'undefined' && window.Auth) ? window.Auth : (typeof Auth !== 'undefined' ? Auth : null);
+    const isAllowed = authObj && (
+      (typeof authObj.isAdmin === 'function' && authObj.isAdmin()) ||
+      (typeof authObj.isTeacher === 'function' && authObj.isTeacher())
+    );
+    if (!isAllowed) {
+      console.warn('Học sinh không có quyền xóa toàn bộ lịch sử thi.');
+      return false;
+    }
+    localStorage.removeItem(STORAGE_KEYS.EXAM_HISTORY);
+    return true;
+  },
+
+  deleteExamResult(id) {
+    if (!id) return { success: false, message: 'Thiếu ID bài thi!' };
+    const authObj = (typeof window !== 'undefined' && window.Auth) ? window.Auth : (typeof Auth !== 'undefined' ? Auth : null);
+    const isAllowed = authObj && (
+      (typeof authObj.isAdmin === 'function' && authObj.isAdmin()) ||
+      (typeof authObj.isTeacher === 'function' && authObj.isTeacher())
+    );
+    if (!isAllowed) {
+      console.warn('Học sinh không có quyền xóa bài thi trong lịch sử.');
+      return { success: false, message: 'Học sinh không có quyền xóa bài thi!' };
+    }
+    try {
+      let history = this.getExamHistory();
+      const targetItem = history.find(item => item.id === id);
+      if (!targetItem) return { success: false, message: 'Không tìm thấy bài thi!' };
+
+      history = history.filter(item => item.id !== id);
+      localStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(history));
+
+      const cs = this.getCloudSync();
+      if (cs && typeof cs.deleteExamResultFromCloud === 'function') {
+        cs.deleteExamResultFromCloud(targetItem).catch(() => {});
+      }
+      this.notifyUserProgressChanged();
+      return { success: true, message: 'Đã xóa bài thi thành công!' };
+    } catch (e) {
+      console.error('Error deleting exam result', e);
+      return { success: false, message: 'Lỗi khi xóa bài thi: ' + e.message };
+    }
+  },
+
+  updateExamResult(id, updatedData) {
+    if (!id || !updatedData) return { success: false, message: 'Thiếu dữ liệu cập nhật!' };
+    try {
+      const history = this.getExamHistory();
+      const idx = history.findIndex(item => item.id === id);
+      if (idx < 0) return { success: false, message: 'Không tìm thấy bài thi!' };
+
+      const item = history[idx];
+      if (updatedData.score !== undefined) {
+        item.score = Number(Number(updatedData.score).toFixed(2));
+      }
+      if (updatedData.correctCount !== undefined) {
+        item.correctCount = parseInt(updatedData.correctCount, 10);
+      }
+      if (updatedData.totalQuestions !== undefined) {
+        item.totalQuestions = parseInt(updatedData.totalQuestions, 10);
+      }
+      if (updatedData.studentName !== undefined) {
+        item.studentName = String(updatedData.studentName).trim();
+      }
+      if (updatedData.studentClass !== undefined || updatedData.className !== undefined) {
+        const c = String(updatedData.studentClass || updatedData.className || '').trim();
+        item.studentClass = c;
+        item.className = c;
+      }
+      if (updatedData.studentSchool !== undefined || updatedData.school !== undefined) {
+        const s = String(updatedData.studentSchool || updatedData.school || '').trim();
+        item.studentSchool = s;
+        item.school = s;
+      }
+      if (updatedData.grade !== undefined) {
+        item.grade = String(updatedData.grade).trim();
+      }
+      if (updatedData.title !== undefined) {
+        item.title = String(updatedData.title).trim();
+      }
+      if (updatedData.examCode !== undefined) {
+        item.examCode = String(updatedData.examCode).trim();
+      }
+      if (updatedData.roomId !== undefined) {
+        item.roomId = String(updatedData.roomId).trim() || null;
+      }
+      if (updatedData.violationCount !== undefined) {
+        item.violationCount = parseInt(updatedData.violationCount, 10) || 0;
+      }
+      if (updatedData.isDisqualified !== undefined) {
+        item.isDisqualified = Boolean(updatedData.isDisqualified);
+      }
+      if (updatedData.disqualifiedReason !== undefined) {
+        item.disqualifiedReason = String(updatedData.disqualifiedReason).trim();
+      }
+      item.updatedAt = new Date().toISOString();
+
+      localStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(history));
+
+      const cs = this.getCloudSync();
+      if (cs && typeof cs.pushExamResultToCloud === 'function') {
+        cs.pushExamResultToCloud(item).catch(() => {});
+      }
+      this.notifyUserProgressChanged();
+      return { success: true, message: 'Đã cập nhật kết quả bài thi thành công!', item };
+    } catch (e) {
+      console.error('Error updating exam result', e);
+      return { success: false, message: 'Lỗi khi cập nhật bài thi: ' + e.message };
+    }
+  },
+
+  deleteExamResultsBulk(idsOrFilterFn) {
+    const authObj = (typeof window !== 'undefined' && window.Auth) ? window.Auth : (typeof Auth !== 'undefined' ? Auth : null);
+    const isAllowed = authObj && (
+      (typeof authObj.isAdmin === 'function' && authObj.isAdmin()) ||
+      (typeof authObj.isTeacher === 'function' && authObj.isTeacher())
+    );
+    if (!isAllowed) {
+      console.warn('Học sinh không có quyền xóa hàng loạt kết quả thi.');
+      return { success: false, message: 'Học sinh không có quyền xóa hàng loạt kết quả thi!' };
+    }
+    try {
+      let history = this.getExamHistory();
+      let toDelete = [];
+      if (Array.isArray(idsOrFilterFn)) {
+        const idSet = new Set(idsOrFilterFn);
+        toDelete = history.filter(item => idSet.has(item.id));
+        history = history.filter(item => !idSet.has(item.id));
+      } else if (typeof idsOrFilterFn === 'function') {
+        toDelete = history.filter(idsOrFilterFn);
+        history = history.filter(item => !idsOrFilterFn(item));
+      } else {
+        return { success: false, message: 'Tham số không hợp lệ!' };
+      }
+
+      localStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(history));
+
+      const cs = this.getCloudSync();
+      if (cs && typeof cs.deleteExamResultFromCloud === 'function') {
+        toDelete.forEach(item => {
+          cs.deleteExamResultFromCloud(item).catch(() => {});
+        });
+      }
+      this.notifyUserProgressChanged();
+      return { success: true, message: `Đã xóa ${toDelete.length} bài thi thành công!`, count: toDelete.length };
+    } catch (e) {
+      console.error('Error bulk deleting exam results', e);
+      return { success: false, message: 'Lỗi khi xóa hàng loạt: ' + e.message };
+    }
+  },
+
+  // --- LƯU NHÁP & KHÔI PHỤC BÀI THI ĐANG LÀM DỞ (AUTO-SAVE SESSION) ---
+  saveActiveExamSession(sessionData) {
+    try {
+      if (!sessionData || !sessionData.examQuestions || sessionData.examQuestions.length === 0) return;
+      const payload = {
+        ...sessionData,
+        savedAt: Date.now()
+      };
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_EXAM_SESSION, JSON.stringify(payload));
+    } catch (e) {
+      console.error('Error saving active exam session', e);
+    }
+  },
+
+  getActiveExamSession() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.ACTIVE_EXAM_SESSION);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      // Chỉ khôi phục các phiên làm bài trong vòng 3 giờ gần nhất và còn thời gian
+      if (!data.savedAt || (Date.now() - data.savedAt) > 3 * 3600 * 1000 || (data.remainingSeconds || 0) <= 5) {
+        this.clearActiveExamSession();
+        return null;
+      }
+      return data;
+    } catch (e) {
+      return null;
+    }
+  },
+
+  clearActiveExamSession() {
+    localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM_SESSION);
+  },
+
+  saveActiveVideoSession(videoFile, sessionData) {
+    if (!videoFile || !sessionData) return;
+    try {
+      const all = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACTIVE_VIDEO_SESSIONS) || '{}');
+      all[videoFile] = {
+        ...sessionData,
+        videoFile,
+        savedAt: Date.now()
+      };
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_VIDEO_SESSIONS, JSON.stringify(all));
+    } catch (e) {
+      console.error('Error saving active video session', e);
+    }
+  },
+
+  getActiveVideoSession(videoFile) {
+    if (!videoFile) return null;
+    try {
+      const all = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACTIVE_VIDEO_SESSIONS) || '{}');
+      const sess = all[videoFile];
+      if (!sess) return null;
+      if (Date.now() - (sess.savedAt || 0) > 7 * 24 * 3600 * 1000) {
+        delete all[videoFile];
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_VIDEO_SESSIONS, JSON.stringify(all));
+        return null;
+      }
+      return sess;
+    } catch (e) {
+      return null;
+    }
+  },
+
+  clearActiveVideoSession(videoFile) {
+    if (!videoFile) return;
+    try {
+      const all = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACTIVE_VIDEO_SESSIONS) || '{}');
+      delete all[videoFile];
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_VIDEO_SESSIONS, JSON.stringify(all));
+    } catch (e) {}
+  },
+};
