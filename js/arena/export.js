@@ -1,0 +1,103 @@
+/**
+ * js/arena/export.js — phần `ArenaExport` của Arena (ghép tại js/arena.js).
+ * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
+ */
+import { Storage } from '../storage.js?v=20261126_311';
+import { CloudSync } from '../cloud-sync.js?v=20261126_311';
+import { alertDialog } from '../ui/dialog.js?v=20261126_311';
+
+export const ArenaExport = {
+  // ==========================================
+  // 8. LMS GRADEBOOK & EXCEL EXPORT HELPERS
+  // ==========================================
+  saveMatchToLmsGradebook(room, sortedPlayers) {
+    if (!sortedPlayers || sortedPlayers.length === 0) {
+      alertDialog('Không có học sinh nào trong trận đấu để lưu sổ điểm!');
+      return;
+    }
+
+    // Phân tích targetClass (ví dụ: 'EMASI|10E')
+    let school = 'TinHocHub';
+    let className = 'Toàn Trường';
+    const targetCls = room.targetClass || room.settings?.targetClass || '';
+    if (targetCls && targetCls.includes('|')) {
+      const parts = targetCls.split('|');
+      school = parts[0];
+      className = parts[1];
+    }
+
+    let savedCount = 0;
+    sortedPlayers.forEach(p => {
+      const score10 = Number((( (p.correctCount || 0) / room.totalQuestions ) * 10).toFixed(2));
+      const examResult = {
+        id: `arena_${room.pin}_${p.uid || Date.now()}`,
+        examTitle: `[Đấu Trường ${this.getModeTitle(room.gameMode)}] ${room.title}`,
+        grade: '12',
+        score: score10,
+        maxScore: 10.0,
+        correctCount: p.correctCount || 0,
+        totalQuestions: room.totalQuestions,
+        completedAt: new Date().toISOString(),
+        studentName: p.name,
+        studentEmail: p.email || `${p.name.toLowerCase().replace(/\s+/g, '')}@student.edu.vn`,
+        school: p.school || school,
+        className: p.className || className,
+        isArenaGame: true,
+        gameMode: room.gameMode,
+        arenaPin: room.pin,
+        blookName: (this.BLOOKS.find(b => b.id === p.blookId) || {}).name || 'Blook'
+      };
+
+      Storage.saveExamResult(examResult);
+      if (typeof CloudSync !== 'undefined' && CloudSync.pushExamResultToCloud) {
+        CloudSync.pushExamResultToCloud(examResult);
+      }
+      savedCount++;
+    });
+
+    alertDialog(`🎉 ĐÃ LƯU THÀNH CÔNG VÀO SỔ ĐIỂM!
+Đã ghi nhận điểm số của ${savedCount} học sinh vào hệ thống LMS Sổ Điểm Lớp.`);
+  },
+
+  exportMatchToExcel(room, sortedPlayers) {
+    const rows = [
+      ['BÁO CÁO KẾT QUẢ ĐẤU TRƯỜNG GAME TRÍ TUỆ - TINHOCHUB ARENA'],
+      ['Tên trận đấu:', room.title],
+      ['Chế độ game:', this.getModeTitle(room.gameMode)],
+      ['Mã PIN:', room.pin],
+      ['Ngày thi đấu:', new Date(room.createdAt).toLocaleString('vi-VN')],
+      ['Tổng số câu hỏi:', room.totalQuestions],
+      ['Tổng số học sinh:', sortedPlayers.length],
+      [],
+      ['Hạng', 'Họ và Tên Học Sinh', 'Linh Thú Blook', 'Số Câu Đúng', 'Tổng Số Câu', 'Độ Chính Xác (%)', 'Điểm Hệ Số 10', 'Tổng Vàng / Điểm Game']
+    ];
+
+    sortedPlayers.forEach((p, idx) => {
+      const blook = this.BLOOKS.find(b => b.id === p.blookId) || this.BLOOKS[0];
+      const cCount = p.correctCount || 0;
+      const pct = Math.round((cCount / room.totalQuestions) * 100);
+      const score10 = ((cCount / room.totalQuestions) * 10).toFixed(2);
+      const val = this.isGoldMode(room.gameMode) ? (p.metadata?.gold ?? p.gold ?? 0) : (p.score || 0);
+
+      rows.push([
+        idx + 1,
+        p.name,
+        blook.name,
+        cCount,
+        room.totalQuestions,
+        `${pct}%`,
+        score10,
+        val
+      ]);
+    });
+
+    const csvContent = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `Bao_Cao_Dau_Truong_${room.pin}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  },
+};
