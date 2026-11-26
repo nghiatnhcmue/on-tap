@@ -3,8 +3,8 @@
  * Tra cứu nhanh từ khóa trong toàn bộ 4.400+ câu hỏi ngân hàng đề Tin học
  */
 
-import { Storage } from './storage.js?v=20261126_313';
-import { escapeHtml } from './utils.js?v=20261126_313';
+import { Storage } from './storage.js?v=20261126_314';
+import { escapeHtml } from './utils.js?v=20261126_314';
 
 export const Search = {
   allQuestions: [],

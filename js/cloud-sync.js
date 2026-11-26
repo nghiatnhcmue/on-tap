@@ -10,20 +10,21 @@
  * 5. Cơ chế Local-First an toàn: Mất mạng vẫn làm bài bình thường, khi có mạng tự động đẩy dữ liệu lên đám mây.
  */
 
-import { Storage } from './storage.js?v=20261126_313';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_313';
-import { normalizeVideoBaseUrl } from './core/video-url.js?v=20261126_313';
+import { Storage } from './storage.js?v=20261126_314';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_314';
+import { normalizeVideoBaseUrl } from './core/video-url.js?v=20261126_314';
+import { getFirebaseUser } from './api.js?v=20261126_314';
 import {
   CLOUD_CONFIG_KEY, getDbBaseUrl, normalizeDbBaseUrl, firebaseKey,
   dbGet, dbPut, dbPatch, dbDelete, dbSoftDelete
-} from './core/db.js?v=20261126_313';
+} from './core/db.js?v=20261126_314';
 import {
   FIREBASE_DB_URL as DEFAULT_FIREBASE_DB_URL,
   FIREBASE_PROJECT_ID as DEFAULT_FIREBASE_PROJECT_ID,
   FIREBASE_AUTH_DOMAIN as DEFAULT_FIREBASE_AUTH_DOMAIN,
   FIREBASE_API_KEY as DEFAULT_FIREBASE_API_KEY,
   cleanFirebaseApiKey, isFirebaseApiKey
-} from './core/firebase-config.js?v=20261126_313';
+} from './core/firebase-config.js?v=20261126_314';
 
 // Giữ các tên export cũ để không vỡ module đang import từ cloud-sync.js
 export { DEFAULT_FIREBASE_DB_URL, DEFAULT_FIREBASE_PROJECT_ID, DEFAULT_FIREBASE_AUTH_DOMAIN, DEFAULT_FIREBASE_API_KEY };
@@ -583,7 +584,11 @@ export const CloudSync = {
     const url = baseUrl || this.getBaseUrl();
     try {
       const remoteDataRaw = await dbGet(`exam_history`, { base: url });
-      if (remoteDataRaw === undefined) return;
+      if (remoteDataRaw === undefined) {
+        // Học sinh không có quyền đọc toàn bộ exam_history -> vẫn đẩy bù kết quả của chính mình
+        await this.pushUnsyncedOwnResults();
+        return;
+      }
       const remoteData = remoteDataRaw || {};
 
       const localHistory = Storage.getExamHistory();
@@ -649,15 +654,53 @@ export const CloudSync = {
     return `${email}__${room}__${date}`.replace(/[.#$/[\]]/g, '_');
   },
 
+  /**
+   * Đẩy một kết quả (thi thử, tự luyện, video tương tác, live) lên /exam_history.
+   * Security Rules chỉ cho học sinh ghi khi bản ghi có `uid` = auth.uid của chính mình —
+   * trước đây bản ghi không có `uid` nên mọi kết quả tự luyện/video bị từ chối âm thầm,
+   * giáo viên và bảng vinh danh không thấy. Trả về true nếu máy chủ chấp nhận.
+   */
   async pushExamResultToCloud(result) {
-    if (!result) return;
+    if (!result) return false;
     const key = this.getCleanKey(this.getResultUniqueKey(result));
     const url = this.getBaseUrl();
+    const fbUser = getFirebaseUser();
+    const payload = { ...result };
+    delete payload.cloudSyncedAt;
+    const ownerEmail = String(result.studentEmail || '').toLowerCase();
+    // Chỉ gắn uid khi bản ghi thuộc đúng người đang đăng nhập (máy dùng chung có thể chứa bài của người khác)
+    if (fbUser && !payload.uid && (!ownerEmail || ownerEmail === fbUser.email)) {
+      payload.uid = fbUser.uid;
+    }
     try {
-      await dbPut(`exam_history/${key}`, result, { base: url });
+      const res = await dbPut(`exam_history/${key}`, payload, { base: url });
+      if (!res.ok) {
+        console.warn(`Máy chủ từ chối lưu kết quả "${result.title || key}" (HTTP ${res.status}).`);
+        return false;
+      }
+      if (result.id && typeof Storage.markExamResultCloudSynced === 'function') {
+        Storage.markExamResultCloudSynced(result.id, payload.uid || null);
+      }
+      return true;
     } catch (e) {
       console.warn('Lỗi push điểm thi lên cloud:', e);
+      return false;
     }
+  },
+
+  /** Đẩy bù các kết quả của chính người dùng chưa lên được Cloud (dùng khi không đọc được toàn bộ exam_history). */
+  async pushUnsyncedOwnResults(limit = 30) {
+    const fbUser = getFirebaseUser();
+    if (!fbUser) return 0;
+    const pending = Storage.getExamHistory()
+      .filter(h => h && !h.cloudSyncedAt && !h.isSyncedByWorker && !h.isDeleted)
+      .filter(h => !h.studentEmail || String(h.studentEmail).toLowerCase() === fbUser.email)
+      .slice(0, limit);
+    let ok = 0;
+    for (const item of pending) {
+      if (await this.pushExamResultToCloud(item)) ok++;
+    }
+    return ok;
   },
 
   async deleteExamResultFromCloud(resultOrId) {

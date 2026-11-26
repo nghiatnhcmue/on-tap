@@ -161,8 +161,8 @@
                 "1": 7,
                 "2": 14,
                 "3": 8,
-                "4": 1,
-                "DS": 10
+                "DS": 10,
+                "4": 1
               }
             },
             "Bài 13: Bổ sung các đối tượng đồ họa": {
@@ -240,9 +240,9 @@
               "levels": {
                 "1": 11,
                 "2": 12,
+                "DS": 10,
                 "3": 6,
-                "4": 1,
-                "DS": 10
+                "4": 1
               }
             },
             "Bài 20: Câu lệnh lặp for": {
@@ -283,8 +283,8 @@
                 "1": 5,
                 "2": 10,
                 "3": 10,
-                "4": 3,
-                "DS": 10
+                "DS": 10,
+                "4": 3
               }
             },
             "Bài 24: Xâu kí tự": {
@@ -353,8 +353,8 @@
               "name": "Bài 30: Kiểm thử và gỡ lỗi chương trình",
               "total": 40,
               "levels": {
-                "1": 7,
                 "2": 18,
+                "1": 7,
                 "3": 5,
                 "DS": 10
               }
@@ -1697,24 +1697,14 @@
                 "4": 12
               }
             },
-            "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web": {
-              "name": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
-              "total": 16,
-              "levels": {
-                "1": 4,
-                "2": 4,
-                "3": 4,
-                "4": 4
-              }
-            },
             "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web": {
               "name": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
-              "total": 32,
+              "total": 48,
               "levels": {
-                "1": 8,
-                "2": 8,
-                "3": 8,
-                "4": 8
+                "1": 12,
+                "2": 12,
+                "3": 12,
+                "4": 12
               }
             },
             "Bài 12. Tạo biểu mẫu": {
@@ -1813,24 +1803,14 @@
                 "4": 12
               }
             },
-            "Bài 21 Hội thảo hướng nghiệp": {
-              "name": "Bài 21 Hội thảo hướng nghiệp",
-              "total": 16,
+            "Bài 21. Hội thảo hướng nghiệp": {
+              "name": "Bài 21. Hội thảo hướng nghiệp",
+              "total": 48,
               "levels": {
-                "1": 4,
-                "2": 4,
-                "3": 4,
-                "4": 4
-              }
-            },
-            "Bài 21: Hội thảo hướng nghiệp": {
-              "name": "Bài 21: Hội thảo hướng nghiệp",
-              "total": 32,
-              "levels": {
-                "1": 8,
-                "2": 8,
-                "3": 8,
-                "4": 8
+                "1": 12,
+                "2": 12,
+                "3": 12,
+                "4": 12
               }
             }
           }
@@ -1875,89 +1855,48 @@
                 "4": 12
               }
             },
-            "Bài 25 Xây dựng phần thân và chân trang web": {
-              "name": "Bài 25 Xây dựng phần thân và chân trang web",
-              "total": 16,
-              "levels": {
-                "1": 4,
-                "2": 4,
-                "3": 4,
-                "4": 4
-              }
-            },
             "Bài 25. Xây dựng phần thân và chân trang web": {
               "name": "Bài 25. Xây dựng phần thân và chân trang web",
-              "total": 34,
+              "total": 50,
               "levels": {
-                "1": 5,
-                "2": 10,
-                "3": 8,
-                "4": 7,
+                "1": 9,
+                "2": 14,
+                "3": 12,
+                "4": 11,
                 "DS": 4
-              }
-            },
-            "Bài 26: Liên kết và thanh điều hướng.": {
-              "name": "Bài 26: Liên kết và thanh điều hướng.",
-              "total": 16,
-              "levels": {
-                "1": 4,
-                "2": 4,
-                "3": 4,
-                "4": 4
               }
             },
             "Bài 26. Liên kết và thanh điều hướng": {
               "name": "Bài 26. Liên kết và thanh điều hướng",
-              "total": 34,
+              "total": 50,
               "levels": {
-                "1": 10,
-                "2": 10,
-                "3": 5,
-                "4": 6,
+                "1": 14,
+                "2": 14,
+                "3": 9,
+                "4": 10,
                 "DS": 3
-              }
-            },
-            "Bài 27: Biểu mẫu trên trang web.": {
-              "name": "Bài 27: Biểu mẫu trên trang web.",
-              "total": 16,
-              "levels": {
-                "1": 4,
-                "2": 4,
-                "3": 4,
-                "4": 4
               }
             },
             "Bài 27. Biểu mẫu trên trang web": {
               "name": "Bài 27. Biểu mẫu trên trang web",
-              "total": 35,
+              "total": 51,
               "levels": {
-                "1": 10,
-                "2": 10,
-                "3": 6,
-                "4": 5,
+                "1": 14,
+                "2": 14,
+                "3": 10,
+                "4": 9,
                 "DS": 4
               }
             },
             "Bài 28. Thực hành tổng hợp": {
               "name": "Bài 28. Thực hành tổng hợp",
-              "total": 53,
+              "total": 97,
               "levels": {
-                "1": 14,
-                "2": 10,
-                "3": 12,
-                "4": 13,
-                "DS": 4
-              }
-            },
-            "Bài 28: Thực hành tổng hợp": {
-              "name": "Bài 28: Thực hành tổng hợp",
-              "total": 44,
-              "levels": {
-                "1": 10,
-                "2": 10,
-                "3": 10,
-                "4": 10,
-                "DS": 4
+                "1": 24,
+                "2": 20,
+                "3": 22,
+                "4": 23,
+                "DS": 8
               }
             }
           }

@@ -10,18 +10,18 @@
  * - HỖ TRỢ THIẾT LẬP CÂU HỎI & MỐC DỪNG (Question & Checkpoint Editor): Cho phép Giáo viên & Admin tạo, sửa, xóa mốc dừng và câu hỏi trực tiếp trên web, tự động đồng bộ đám mây realtime!
  */
 
-import { Storage } from './storage.js?v=20261126_313';
-import { Auth } from './auth.js?v=20261126_313';
-import { escapeHtml, genId, formatMMSS } from './utils.js?v=20261126_313';
-import { Proctor } from './proctor.js?v=20261126_313';
-import { loadGrade, loadManifest } from './core/grade-data.js?v=20261126_313';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261126_313';
-import { resolveVideoUrl, normalizeStreamingUrl } from './core/video-url.js?v=20261126_313';
+import { Storage } from './storage.js?v=20261126_314';
+import { Auth } from './auth.js?v=20261126_314';
+import { escapeHtml, genId, formatMMSS } from './utils.js?v=20261126_314';
+import { Proctor } from './proctor.js?v=20261126_314';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261126_314';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261126_314';
+import { resolveVideoUrl, normalizeStreamingUrl } from './core/video-url.js?v=20261126_314';
 
 async function getLiveVideo() {
   if (typeof window !== 'undefined' && window.LiveVideo) return window.LiveVideo;
   try {
-    const mod = await import('./live-video.js?v=20261126_313');
+    const mod = await import('./live-video.js?v=20261126_314');
     if (typeof window !== 'undefined') window.LiveVideo = mod.LiveVideo;
     return mod.LiveVideo;
   } catch (err) {
@@ -1489,28 +1489,51 @@ export const InteractiveVideo = {
         }
       };
 
-      // 0. Quản lý trạng thái đang đệm / tải video (Buffer Spinner & Indicator)
+      // 0. Lớp phủ "Đang tải luồng video": CHỈ hiện khi học sinh đang muốn xem (không tạm dừng)
+      //    mà video thật sự thiếu dữ liệu (readyState < HAVE_FUTURE_DATA).
+      //    Trước đây lớp phủ bật theo loadstart/stalled — các sự kiện này xảy ra cả khi video vẫn
+      //    chạy bình thường và không có sự kiện nào tắt lại -> vòng xoay treo mãi cho tới khi học
+      //    sinh bấm tạm dừng rồi phát lại.
       const bufferIndicator = document.getElementById('player-buffering-indicator');
-      const showBuffering = () => {
-        if (bufferIndicator && !video.paused) bufferIndicator.classList.remove('hidden');
-      };
+      let bufferWatch = null;
+      let stuckSince = 0;
+      const isStarved = () => !video.paused && !video.ended && video.readyState < 3;
       const hideBuffering = () => {
         if (bufferIndicator) bufferIndicator.classList.add('hidden');
+        if (bufferWatch) {
+          clearInterval(bufferWatch);
+          bufferWatch = null;
+        }
+      };
+      const showBuffering = () => {
+        if (!bufferIndicator || !isStarved()) return;
+        bufferIndicator.classList.remove('hidden');
+        if (bufferWatch) return;
+        let lastTime = video.currentTime;
+        stuckSince = Date.now();
+        bufferWatch = setInterval(() => {
+          if (!isStarved() || video.currentTime !== lastTime) {
+            hideBuffering();
+            return;
+          }
+          // Treo quá 8 giây: tự "tạm dừng rồi phát lại" để trình duyệt mở lại luồng dữ liệu
+          if (Date.now() - stuckSince > 8000) {
+            stuckSince = Date.now();
+            const resumeAt = video.currentTime;
+            video.pause();
+            try { video.currentTime = resumeAt; } catch (e) { /* bỏ qua */ }
+            video.play().catch(() => {});
+          }
+        }, 500);
       };
 
-      video.onwaiting = showBuffering;
-      video.onstalled = showBuffering;
-      video.onloadstart = () => {
-        if (bufferIndicator) bufferIndicator.classList.remove('hidden');
-      };
-      video.oncanplay = () => {
-        hideBuffering();
-        restorePlaybackPos();
-      };
-      video.onplaying = hideBuffering;
-      video.onpause = hideBuffering;
-      video.onseeking = showBuffering;
-      video.onseeked = hideBuffering;
+      video.addEventListener('waiting', showBuffering);
+      ['playing', 'canplay', 'canplaythrough', 'loadeddata', 'pause', 'seeked', 'ended', 'error', 'emptied']
+        .forEach(ev => video.addEventListener(ev, hideBuffering));
+      video.addEventListener('timeupdate', () => {
+        if (bufferWatch && !isStarved()) hideBuffering();
+      });
+      video.addEventListener('canplay', restorePlaybackPos);
       video.onprogress = () => {
         this.updatePlayerTimeUI(video.currentTime, video.duration);
       };

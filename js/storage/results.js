@@ -2,8 +2,8 @@
  * js/storage/results.js — phần `ResultsStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261126_313';
-import { genId } from '../utils.js?v=20261126_313';
+import { STORAGE_KEYS } from './constants.js?v=20261126_314';
+import { genId } from '../utils.js?v=20261126_314';
 
 export const ResultsStore = {
   // --- LỊCH SỬ THI THỬ ---
@@ -323,6 +323,20 @@ export const ResultsStore = {
       return data;
     } catch (e) {
       return null;
+    }
+  },
+
+  /** Đánh dấu kết quả đã lưu lên Cloud (để không đẩy lại và để đẩy bù những bản chưa lên). */
+  markExamResultCloudSynced(resultId, uid = null) {
+    try {
+      const history = this.getExamHistory();
+      const item = history.find(h => h && h.id === resultId);
+      if (!item || item.cloudSyncedAt) return;
+      item.cloudSyncedAt = new Date().toISOString();
+      if (uid && !item.uid) item.uid = uid;
+      localStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(history));
+    } catch (e) {
+      console.warn('markExamResultCloudSynced error', e);
     }
   },
 

@@ -4,6 +4,17 @@
  * Tuân thủ chuẩn ES Modules thuần.
  */
 
+/** Người dùng Firebase đang đăng nhập ({uid, email}) hoặc null (tài khoản cục bộ / chưa đăng nhập). */
+export function getFirebaseUser() {
+  try {
+    if (typeof firebase !== 'undefined' && typeof firebase.auth === 'function') {
+      const u = firebase.auth().currentUser;
+      if (u && u.uid) return { uid: u.uid, email: String(u.email || '').toLowerCase() };
+    }
+  } catch (e) { /* SDK chưa sẵn sàng */ }
+  return null;
+}
+
 export async function getIdToken(forceRefresh = false) {
   try {
     if (typeof firebase !== 'undefined' && typeof firebase.auth === 'function') {

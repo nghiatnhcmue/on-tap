@@ -1,5 +1,5 @@
-import { shuffle } from './utils.js?v=20261126_313';
-import { answerToIndex } from './core/question.js?v=20261126_313';
+import { shuffle } from './utils.js?v=20261126_314';
+import { answerToIndex } from './core/question.js?v=20261126_314';
 ﻿/**
  * TinHocHub - Decoupled Game Engine & Strategy Adapters
  * Architecture: Pluggable Game Modes over Decoupled Question Sets

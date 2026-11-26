@@ -4,10 +4,10 @@
  * đánh giá xu hướng tiến độ (Đang tiến bộ 🚀 / Cần cố gắng ⚠️ / Xuất sắc 🏆), và xuất file Excel chuẩn.
  */
 
-import { Storage } from './storage.js?v=20261126_313';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_313';
-import { escapeHtml } from './utils.js?v=20261126_313';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_313';
+import { Storage } from './storage.js?v=20261126_314';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_314';
+import { escapeHtml } from './utils.js?v=20261126_314';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_314';
 
 export const Gradebook = {
   container: null,
@@ -284,6 +284,8 @@ export const Gradebook = {
       classes = Storage.getTeacherAssignedClasses(currentUser?.email, this.filterSchool, this.filterGrade);
     }
     const roomsList = [...new Set(scopedHistory.map(item => item.roomId).filter(Boolean))];
+    // Kỳ thi đang lọc chưa có bài nộp vẫn phải hiện trong ô chọn (để giáo viên biết đang xem phòng nào)
+    if (this.filterRoom !== 'all' && !roomsList.includes(this.filterRoom)) roomsList.unshift(this.filterRoom);
 
     // Lọc theo bộ lọc
     const filteredHistory = scopedHistory.filter(item => {

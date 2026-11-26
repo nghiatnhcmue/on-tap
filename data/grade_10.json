@@ -2606,14 +2606,14 @@
     "topic": "1: Máy tính và xã hội tri thức",
     "lesson": "Bài 4: Hệ nhị phân và số nguyên",
     "level": "2",
-    "question": "Số 19 trong hệ thập phân được đặt ra ở phần đầu bài học để làm gì?",
+    "question": "Số 19 trong hệ thập phân khi chuyển sang hệ nhị phân có kết quả là gì?",
     "options": [
-      "Để tính tổng các chữ số của nó.",
-      "Để làm ví dụ cho hệ thập lục phân.",
-      "Để giới thiệu về số đo thập phân.",
-      "Để đặt vấn đề về cách máy tính hiểu số."
+      "10011",
+      "10101",
+      "11001",
+      "10111"
     ],
-    "answer": "D",
+    "answer": "A",
     "video": "TIN10-BAI4.mp4",
     "video_stop": 115,
     "video_quiz": "1",
@@ -2626,12 +2626,12 @@
     "topic": "1: Máy tính và xã hội tri thức",
     "lesson": "Bài 4: Hệ nhị phân và số nguyên",
     "level": "1",
-    "question": "Bài học về hệ nhị phân và số nguyên bao gồm tổng cộng bao nhiêu nội dung chính?",
+    "question": "Hệ đếm nhị phân sử dụng những chữ số nào để biểu diễn số?",
     "options": [
-      "Bao gồm 6 phần nội dung chính.",
-      "Bao gồm 7 phần nội dung chính.",
-      "Bao gồm 4 phần nội dung chính.",
-      "Bao gồm 5 phần nội dung chính."
+      "Chỉ hai chữ số 0 và 1.",
+      "Các chữ số từ 0 đến 9.",
+      "Các chữ số từ 0 đến 7.",
+      "Các chữ số từ 0 đến 9 và chữ cái từ A đến F."
     ],
     "answer": "A",
     "video": "TIN10-BAI4.mp4",
@@ -2850,7 +2850,7 @@
     "options": [
       "Dùng màu sắc để phân biệt số âm dương.",
       "Dùng một bit riêng để biểu diễn dấu của số.",
-      "Đặt thêm ký tự trừ () vào phía trước.",
+      "Đặt thêm ký tự trừ (-) vào phía trước.",
       "Không thể lưu trữ được các số âm."
     ],
     "answer": "B",
@@ -3390,7 +3390,7 @@
     "options": [
       "Một đơn vị byte luôn luôn chứa trọn vẹn 8 bit.",
       "Số nguyên dương lớn nhất biểu diễn được bằng 1 byte không dấu là 255.",
-      "Nếu dùng phương pháp Dấu và Độ lớn, 1 byte biểu diễn số từ 127 đến +127.",
+      "Nếu dùng phương pháp Dấu và Độ lớn, 1 byte biểu diễn số từ -127 đến +127.",
       "Tập hợp 4 bit có thể biểu diễn tối đa 15 giá trị trạng thái khác nhau."
     ],
     "answer": "Đ,Đ,Đ,S",
@@ -4506,12 +4506,12 @@
     "topic": "1: Máy tính và xã hội tri thức",
     "lesson": "Bài 6: Dữ liệu âm thanh và hình ảnh",
     "level": "DS",
-    "question": "Đánh giá tính Đúng/Sai của các phát biểu về quá trình số hoá âm thanh: Tín hiệu âm thanh tương tự là liên tục, Số hoá là quá trình chuyển đổi tín hiệu liên tục thành rời rạc, Bước lấy mẫu chỉ ghi lại giá trị thời gian, Độ sâu bit quyết định số mức biên độ biểu diễn.",
+    "question": "Đánh giá tính Đúng/Sai của các phát biểu sau về quá trình số hoá âm thanh:",
     "options": [
-      "Đ, Đ, S, Đ",
-      "S, S, Đ, S",
-      "Đ, S, Đ, S",
-      "S, Đ, S, Đ"
+      "Tín hiệu âm thanh tương tự (analog) là tín hiệu liên tục.",
+      "Số hoá là quá trình chuyển đổi tín hiệu liên tục thành tín hiệu rời rạc.",
+      "Bước lấy mẫu chỉ ghi lại các mốc thời gian, không ghi lại biên độ.",
+      "Độ sâu bit quyết định số mức biên độ có thể biểu diễn."
     ],
     "answer": "Đ,Đ,S,Đ",
     "video": "TIN10-BAI6.mp4",
@@ -4526,12 +4526,12 @@
     "topic": "1: Máy tính và xã hội tri thức",
     "lesson": "Bài 6: Dữ liệu âm thanh và hình ảnh",
     "level": "DS",
-    "question": "Đánh giá tính Đúng/Sai của các phát biểu về định dạng âm thanh: Tập tin .wav lưu trữ âm thanh không nén, Định dạng .mp3 giữ nguyên vẹn 100% dữ liệu gốc, Nén mất mát giúp giảm dung lượng tệp đáng kể, Điện thoại di động hiện nay không thể phát tệp .wav.",
+    "question": "Đánh giá tính Đúng/Sai của các phát biểu sau về định dạng tệp âm thanh:",
     "options": [
-      "Đ, S, Đ, S",
-      "S, Đ, S, Đ",
-      "Đ, Đ, S, S",
-      "S, S, Đ, Đ"
+      "Tệp .wav thường lưu trữ âm thanh ở dạng không nén.",
+      "Định dạng .mp3 giữ nguyên vẹn 100% dữ liệu âm thanh gốc.",
+      "Nén mất dữ liệu giúp giảm đáng kể dung lượng tệp âm thanh.",
+      "Điện thoại di động hiện nay không thể phát được tệp .wav."
     ],
     "answer": "Đ,S,Đ,S",
     "video": "TIN10-BAI6.mp4",
@@ -4946,12 +4946,12 @@
     "topic": "1: Máy tính và xã hội tri thức",
     "lesson": "Bài 6: Dữ liệu âm thanh và hình ảnh",
     "level": "DS",
-    "question": "Đánh giá tính Đúng/Sai của các phát biểu về hình ảnh số: Hình ảnh bitmap được tạo từ các pixel, Khi thu nhỏ ảnh bitmap chất lượng luôn tăng lên, Hệ màu RGB gồm Red Green Black, Màn hình máy tính hiển thị ảnh theo điểm ảnh.",
+    "question": "Đánh giá tính Đúng/Sai của các phát biểu sau về hình ảnh số:",
     "options": [
-      "Đ, S, S, Đ",
-      "S, Đ, S, S",
-      "Đ, Đ, S, Đ",
-      "S, S, Đ, S"
+      "Hình ảnh bitmap được tạo thành từ các điểm ảnh (pixel).",
+      "Khi thu nhỏ ảnh bitmap, chất lượng ảnh luôn tăng lên.",
+      "Hệ màu RGB gồm ba màu Red, Green, Black.",
+      "Màn hình máy tính hiển thị hình ảnh theo các điểm ảnh."
     ],
     "answer": "Đ,S,S,Đ",
     "video": "TIN10-BAI6.mp4",
@@ -4966,12 +4966,12 @@
     "topic": "1: Máy tính và xã hội tri thức",
     "lesson": "Bài 6: Dữ liệu âm thanh và hình ảnh",
     "level": "DS",
-    "question": "Đánh giá tính Đúng/Sai của các phát biểu về hệ màu RGB: Mỗi màu cơ bản dùng 1 byte để biểu diễn sắc độ, Trộn tối đa cường độ của 3 màu thu được màu đen, Màu RGB (0,255,0) là màu xanh lá cây thuần, Mọi màu sắc màn hình đều do hệ RGB tạo ra.",
+    "question": "Đánh giá tính Đúng/Sai của các phát biểu sau về hệ màu RGB:",
     "options": [
-      "Đ, S, Đ, Đ",
-      "S, Đ, S, S",
-      "Đ, Đ, S, S",
-      "S, S, Đ, Đ"
+      "Trong ảnh màu 24 bit, mỗi màu cơ bản dùng 1 byte để biểu diễn cường độ.",
+      "Trộn cường độ tối đa của cả 3 màu cơ bản thu được màu đen.",
+      "Mã màu RGB (0, 255, 0) là màu xanh lá cây thuần.",
+      "Màn hình máy tính tạo ra các màu sắc bằng cách pha trộn ánh sáng đỏ, xanh lá và xanh dương."
     ],
     "answer": "Đ,S,Đ,Đ",
     "video": "TIN10-BAI6.mp4",
@@ -5669,7 +5669,7 @@
     "question": "Đánh giá tính Đúng/Sai của các chức năng phần cứng trên điện thoại:",
     "options": [
       "Camera trước chủ yếu dùng để chụp ảnh phong cảnh từ xa.",
-      "Cổng sạc typeC hiện nay rất phổ biến trên các thiết bị Android.",
+      "Cổng sạc Type-C hiện nay rất phổ biến trên các thiết bị Android.",
       "Nút âm lượng có thể được thiết lập để làm nút chụp ảnh.",
       "Khe cắm thẻ nhớ có mặt trên tất cả các điện thoại thông minh hiện nay."
     ],
@@ -5749,7 +5749,7 @@
     "question": "Đánh giá tính Đúng/Sai về các loại cáp và cổng kết nối:",
     "options": [
       "Cáp Lightning được sử dụng chủ yếu trên các thiết bị của Apple.",
-      "Cổng USB TypeA thường được dùng để sạc trực tiếp trên điện thoại nhỏ mỏng.",
+      "Cổng USB Type-A thường được dùng để sạc trực tiếp trên điện thoại nhỏ mỏng.",
       "Giắc cắm tai nghe 3.5mm đang dần bị loại bỏ trên nhiều dòng điện thoại mới.",
       "Cổng HDMI được tích hợp trực tiếp trên hầu hết các điện thoại thông minh."
     ],
@@ -8131,7 +8131,7 @@
       "Sử dụng từ khóa chung chung sẽ mang lại kết quả tìm kiếm chính xác nhất.",
       "Từ khóa bằng tiếng Anh thường trả về nhiều kết quả tìm kiếm hơn.",
       "Có thể kết hợp nhiều từ khóa để thu hẹp phạm vi tìm kiếm.",
-      "Dấu trừ () đặt trước từ khóa giúp loại bỏ các kết quả chứa từ đó."
+      "Dấu trừ (-) đặt trước từ khóa giúp loại bỏ các kết quả chứa từ đó."
     ],
     "answer": "S,Đ,Đ,Đ",
     "video": "TIN10-BAI10.mp4",
@@ -9246,7 +9246,7 @@
     "topic": "4: Ứng dụng tin học",
     "lesson": "Bài 12: Phần mềm thiết kế đồ hoạ",
     "level": "2",
-    "question": "Khi có nhiều đối tượng đồ họa xếp chồng lên nhau tại một vị trí, thứ tự lớp (zorder) quyết định điều gì?",
+    "question": "Khi có nhiều đối tượng đồ họa xếp chồng lên nhau tại một vị trí, thứ tự lớp (z-order) quyết định điều gì?",
     "options": [
       "Đối tượng ở lớp trên sẽ tự động có màu sắc đậm và nét hơn.",
       "Đối tượng ở lớp dưới sẽ bị khóa và không thể bị di chuyển nữa.",
@@ -10386,7 +10386,7 @@
     "topic": "4: Ứng dụng tin học",
     "lesson": "Bài 13: Bổ sung các đối tượng đồ họa",
     "level": "DS",
-    "question": "Đánh giá tính đúng/sai của các phát biểu về thuộc tính tùy chỉnh hình khối cơ bản: Khối elip có thể chuyển thành hình quạt, Tham số W thay đổi bán kính góc bo, Hình ngôi sao có thể thay đổi số cánh, Hình chữ nhật không thể bo tròn góc.",
+    "question": "Đánh giá tính đúng/sai của các phát biểu về thuộc tính tùy chỉnh hình khối cơ bản:",
     "options": [
       "Khối elip có thể chuyển thành hình quạt.",
       "Tham số W thay đổi bán kính góc bo.",
@@ -10406,7 +10406,7 @@
     "topic": "4: Ứng dụng tin học",
     "lesson": "Bài 13: Bổ sung các đối tượng đồ họa",
     "level": "DS",
-    "question": "Đánh giá tính đúng/sai của các phát biểu xoay quanh kiến thức về việc tô màu (Fill và Stroke): Stroke là thuộc tính đường viền, Fill dùng để tô màu nền, Có thể tắt hoàn toàn phần hiển thị đường viền, Không thể thay đổi được độ dày của đường viền.",
+    "question": "Đánh giá tính đúng/sai của các phát biểu xoay quanh kiến thức về việc tô màu (Fill và Stroke):",
     "options": [
       "Stroke là thuộc tính đường viền.",
       "Fill dùng để tô màu nền.",
@@ -10426,7 +10426,7 @@
     "topic": "4: Ứng dụng tin học",
     "lesson": "Bài 13: Bổ sung các đối tượng đồ họa",
     "level": "DS",
-    "question": "Xác định các mệnh đề đúng/sai liên quan đến nền tảng đồ hoạ vector: Đồ họa vector bị vỡ hạt khi phóng to, Vector được thiết lập từ các phương trình toán học, SVG là chuẩn định dạng của vector, Thiết kế vector thường chiếm dung lượng lưu trữ cực kỳ đồ sộ.",
+    "question": "Xác định các mệnh đề đúng/sai liên quan đến nền tảng đồ hoạ vector:",
     "options": [
       "Đồ họa vector bị vỡ hạt khi phóng to.",
       "Vector được thiết lập từ các phương trình toán học.",
@@ -10446,7 +10446,7 @@
     "topic": "4: Ứng dụng tin học",
     "lesson": "Bài 13: Bổ sung các đối tượng đồ họa",
     "level": "DS",
-    "question": "Hãy thẩm định tính đúng/sai đối với các mệnh đề về sử dụng công cụ nhóm (Group): Nhóm giúp di chuyển nhiều hình đồng thời cùng lúc, Đối tượng đã nằm trong nhóm thì không thể chỉnh sửa màu sắc, Lệnh Ungroup dùng để phá bỏ tách nhóm, Có thể thiết lập tạo ra các nhóm nhỏ lồng bên trong một nhóm lớn.",
+    "question": "Hãy thẩm định tính đúng/sai đối với các mệnh đề về sử dụng công cụ nhóm (Group):",
     "options": [
       "Nhóm giúp di chuyển nhiều hình đồng thời cùng lúc.",
       "Đối tượng đã nằm trong nhóm thì không thể chỉnh sửa màu sắc.",
@@ -10466,7 +10466,7 @@
     "topic": "4: Ứng dụng tin học",
     "lesson": "Bài 13: Bổ sung các đối tượng đồ họa",
     "level": "DS",
-    "question": "Đánh giá đúng/sai các mệnh đề giải thích về tham số của hình ngôi sao/đa giác: Corners là chỉ số quy định số lượng đỉnh, Rounded dùng làm bo tròn các vị trí đỉnh nhọn, Tham số Randomized giúp các đỉnh trở nên thẳng tắp đều đặn hơn, Spoke ratio là tham số hoàn toàn vô tác dụng với vẽ đa giác đều.",
+    "question": "Đánh giá đúng/sai các mệnh đề giải thích về tham số của hình ngôi sao/đa giác:",
     "options": [
       "Corners là chỉ số quy định số lượng đỉnh.",
       "Rounded dùng làm bo tròn các vị trí đỉnh nhọn.",
@@ -10486,7 +10486,7 @@
     "topic": "4: Ứng dụng tin học",
     "lesson": "Bài 13: Bổ sung các đối tượng đồ họa",
     "level": "DS",
-    "question": "Kiểm tra tính đúng/sai của các phát biểu về hệ thống phím tắt phần mềm Inkscape: Phím Ctrl + C dùng để ra lệnh sao chép, Phím Ctrl + G dùng để thực hiện lệnh tách rã nhóm, Nhấn nút Delete để xóa đi đối tượng không cần thiết, Việc giữ đè phím Ctrl khi vẽ khối elip sẽ ép khung tạo thành vòng tròn.",
+    "question": "Kiểm tra tính đúng/sai của các phát biểu về hệ thống phím tắt phần mềm Inkscape:",
     "options": [
       "Phím Ctrl + C dùng để ra lệnh sao chép.",
       "Phím Ctrl + G dùng để thực hiện lệnh tách rã nhóm.",
@@ -10506,7 +10506,7 @@
     "topic": "4: Ứng dụng tin học",
     "lesson": "Bài 13: Bổ sung các đối tượng đồ họa",
     "level": "DS",
-    "question": "Nhận định về đặc điểm của phần mềm thiết kế Inkscape: Inkscape thuộc nhóm phần mềm mã nguồn mở được phát hành miễn phí, Inkscape là công cụ thiết kế chuyên sâu về xử lý điểm ảnh (bitmap), Inkscape cung cấp sẵn bộ tính năng vẽ khối cơ bản, Inkscape hoàn toàn không cho phép người dùng gõ chèn chữ (Text) vào khung vẽ.",
+    "question": "Nhận định về đặc điểm của phần mềm thiết kế Inkscape:",
     "options": [
       "Inkscape thuộc nhóm phần mềm mã nguồn mở được phát hành miễn phí.",
       "Inkscape là công cụ thiết kế chuyên sâu về xử lý điểm ảnh (bitmap).",
@@ -10526,7 +10526,7 @@
     "topic": "4: Ứng dụng tin học",
     "lesson": "Bài 13: Bổ sung các đối tượng đồ họa",
     "level": "DS",
-    "question": "Đánh giá tính đúng/sai của việc tùy biến đường nét Stroke: Hoàn toàn có thể chuyển đổi Stroke thành dạng đường nét đứt, Hộp Stroke paint dùng để cài đặt thiết lập mã màu của viền ngoài, Mức độ trong suốt mờ đục của Stroke là một thông số bất biến không thể thay đổi, Người dùng không thể nào gỡ bỏ hiển thị Stroke ra khỏi bề mặt một hình khối.",
+    "question": "Đánh giá tính đúng/sai của việc tùy biến đường nét Stroke:",
     "options": [
       "Hoàn toàn có thể chuyển đổi Stroke thành dạng đường nét đứt.",
       "Hộp Stroke paint dùng để cài đặt thiết lập mã màu của viền ngoài.",
@@ -10546,10 +10546,10 @@
     "topic": "4: Ứng dụng tin học",
     "lesson": "Bài 13: Bổ sung các đối tượng đồ họa",
     "level": "DS",
-    "question": "Đánh giá những quy tắc tổ chức không gian sắp xếp thiết kế: Người thao tác được phép kéo các đối tượng đặt lồng chéo hoặc nằm chồng lên nhau, Thứ bậc vị trí theo chiều dọc (zorder) là yếu tố dư thừa không mang lại tác dụng thực tế, Công cụ Layer là chìa khóa then chốt giúp quản lý dàn dựng mớ thiết kế phức tạp, Chức năng phần mềm không hỗ trợ việc giấu đi (hide) tàng hình đối tượng tạm thời.",
+    "question": "Đánh giá những quy tắc tổ chức không gian sắp xếp thiết kế:",
     "options": [
       "Người thao tác được phép kéo các đối tượng đặt lồng chéo hoặc nằm chồng lên nhau.",
-      "Thứ bậc vị trí theo chiều dọc (zorder) là yếu tố dư thừa không mang lại tác dụng thực tế.",
+      "Thứ bậc vị trí theo chiều dọc (z-order) là yếu tố dư thừa không mang lại tác dụng thực tế.",
       "Công cụ Layer là chìa khóa then chốt giúp quản lý dàn dựng mớ thiết kế phức tạp.",
       "Chức năng phần mềm không hỗ trợ việc giấu đi (hide) tàng hình đối tượng tạm thời."
     ],
@@ -10566,10 +10566,10 @@
     "topic": "4: Ứng dụng tin học",
     "lesson": "Bài 13: Bổ sung các đối tượng đồ họa",
     "level": "DS",
-    "question": "Đánh giá tính đúng/sai về các thông số liên quan màu sắc thiết kế Vector: Cú pháp mã màu Hex (VD: #FF0000) thường xuyên được tận dụng để chỉ định hiển thị màu sắc xác thực, Kiến trúc hệ màu RGB ra đời nhờ phương thức pha trộn ánh sáng của ĐỏXanh láXanh dương, Phần mềm đồ họa vector vốn dĩ chỉ hỗ trợ phương pháp tô màu đơn sắc (Flat color) cổ điển, Khái niệm Alpha hoàn toàn không dính dáng gì đến việc cấp phép tạo độ màu trong suốt.",
+    "question": "Đánh giá tính đúng/sai về các thông số liên quan màu sắc thiết kế Vector:",
     "options": [
       "Cú pháp mã màu Hex thường xuyên được tận dụng để chỉ định hiển thị màu sắc xác thực.",
-      "Kiến trúc hệ màu RGB ra đời nhờ phương thức pha trộn ánh sáng của ĐỏXanh láXanh dương.",
+      "Kiến trúc hệ màu RGB ra đời nhờ phương thức pha trộn ánh sáng của Đỏ - Xanh lá - Xanh dương.",
       "Phần mềm đồ họa vector vốn dĩ chỉ hỗ trợ phương pháp tô màu đơn sắc (Flat color) cổ điển.",
       "Khái niệm Alpha hoàn toàn không dính dáng gì đến việc cấp phép tạo độ màu trong suốt."
     ],
@@ -11411,7 +11411,7 @@
       "Nút \"Insert new nodes\" thêm điểm neo vào giữa hai điểm neo được chọn.",
       "Không thể xóa hai điểm neo cùng lúc trong công cụ Node tool.",
       "Break path at selected nodes dùng để cắt đứt đường tại điểm neo.",
-      "Hai điểm neo đầu mút có thể được nối lại bằng lệnh \"Join selected endnotes\"."
+      "Hai điểm neo đầu mút có thể được nối lại bằng lệnh \"Join selected endnodes\"."
     ],
     "answer": "Đ,S,Đ,Đ",
     "video": "TIN10-BAI14.mp4",
@@ -11866,7 +11866,7 @@
     "topic": "4: Ứng dụng tin học",
     "lesson": "Bài 15: Hoàn thiện hình ảnh đồ hoạ",
     "level": "2",
-    "question": "Để thay đổi thứ tự sắp xếp theo chiều sâu (zorder) của một đối tượng bằng bàn phím, ta thường có thể dùng phím nào?",
+    "question": "Để thay đổi thứ tự sắp xếp theo chiều sâu (z-order) của một đối tượng bằng bàn phím, ta thường có thể dùng phím nào?",
     "options": [
       "Phím Page Up / Page Down",
       "Phím mũi tên (Arrow keys)",
@@ -13411,7 +13411,7 @@
       "5 ** 2 trả về kết quả là 25.",
       "10 // 3 trả về kết quả là 3.",
       "10 % 3 trả về kết quả là 0.",
-      "A + \"B\" trả về kết quả là \"AB\"."
+      "\"A\" + \"B\" trả về kết quả là \"AB\"."
     ],
     "answer": "Đ,Đ,S,Đ",
     "video": "TIN10-BAI17.mp4",
@@ -14128,10 +14128,10 @@
     "level": "1",
     "question": "Lệnh print(1, 2, 3) sẽ kết xuất ra màn hình chuỗi hiển thị có định dạng như thế nào?",
     "options": [
-      "1 2 2003",
+      "1 2 3",
       "123",
-      "1, 2, 2003",
-      "122003"
+      "1, 2, 3",
+      "(1, 2, 3)"
     ],
     "answer": "A",
     "video": "TIN10-BAI18.mp4",
@@ -14926,7 +14926,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 19: Lệnh rẽ nhánh if",
     "level": "1",
-    "question": "Lệnh ifelse được gọi là cấu trúc rẽ nhánh gì?",
+    "question": "Lệnh if-else được gọi là cấu trúc rẽ nhánh gì?",
     "options": [
       "Cấu trúc lặp có điều kiện.",
       "Cấu trúc rẽ nhánh khuyết.",
@@ -14966,7 +14966,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 19: Lệnh rẽ nhánh if",
     "level": "2",
-    "question": "Từ khóa \"else\" trong cấu trúc ifelse phải được đặt ở đâu?",
+    "question": "Từ khóa \"else\" trong cấu trúc if-else phải được đặt ở đâu?",
     "options": [
       "Ở cuối chương trình chính của Python.",
       "Thẳng hàng lề với từ khóa if tương ứng.",
@@ -15066,7 +15066,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 19: Lệnh rẽ nhánh if",
     "level": "DS",
-    "question": "Đánh giá tính Đúng/Sai về cấu trúc lệnh ifelse:",
+    "question": "Đánh giá tính Đúng/Sai về cấu trúc lệnh if-else:",
     "options": [
       "Từ khóa else đi kèm ngay phía sau nó là một điều kiện.",
       "else và if phải nằm cùng mức lùi lề.",
@@ -15166,7 +15166,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 19: Lệnh rẽ nhánh if",
     "level": "DS",
-    "question": "Đánh giá về cách hoạt động của khối lệnh ifelse:",
+    "question": "Đánh giá về cách hoạt động của khối lệnh if-else:",
     "options": [
       "Một lệnh if có thể có nhiều nhánh else theo sau.",
       "Phần else bắt buộc phải có để chương trình không báo lỗi.",
@@ -15226,11 +15226,11 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 19: Lệnh rẽ nhánh if",
     "level": "2",
-    "question": "Khẳng định nào sau đây là sai khi nói về cấu trúc ifelse trong ngôn ngữ lập trình Python?",
+    "question": "Khẳng định nào sau đây là sai khi nói về cấu trúc if-else trong ngôn ngữ lập trình Python?",
     "options": [
       "Từ khóa else phải đi kèm với một biểu thức điều kiện lôgic cụ thể.",
       "Từ khóa else được đặt thẳng lề với từ khóa if tương ứng của nó.",
-      "Lệnh ifelse là cấu trúc rẽ nhánh đầy đủ cung cấp hai lựa chọn thực thi.",
+      "Lệnh if-else là cấu trúc rẽ nhánh đầy đủ cung cấp hai lựa chọn thực thi.",
       "Khối lệnh con sau else sẽ được thực thi khi điều kiện của if là sai."
     ],
     "answer": "A",
@@ -17549,7 +17549,7 @@
     "question": "Về vòng lặp duyệt danh sách for i in range(len(A)):",
     "options": [
       "Biến i đại diện cho giá trị của phần tử.",
-      "Biến i nhận các giá trị từ 0 đến len(A) 1.",
+      "Biến i nhận các giá trị từ 0 đến len(A) - 1.",
       "Vòng lặp này duyệt qua mọi vị trí hợp lệ trong A.",
       "Không thể dùng vòng lặp này để thay đổi giá trị A[i]."
     ],
@@ -17566,12 +17566,12 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 22: Kiểu dữ liệu danh sách",
     "level": "DS",
-    "question": "Xem xét các cách khởi tạo danh sách sau có hợp lệ không:",
+    "question": "Đánh giá tính Đúng/Sai của các lệnh khởi tạo danh sách sau trong Python:",
     "options": [
-      "A = []",
-      "B = [1, 'hai', 3.0]",
-      "C = list(1, 2, 3)",
-      "D = [1; 2; 3]"
+      "Lệnh A = [] khởi tạo một danh sách rỗng hợp lệ.",
+      "Lệnh B = [1, 'hai', 3.0] khởi tạo danh sách hợp lệ dù các phần tử khác kiểu dữ liệu.",
+      "Lệnh C = list(1, 2, 3) khởi tạo hợp lệ danh sách [1, 2, 3].",
+      "Lệnh D = [1; 2; 3] khởi tạo hợp lệ danh sách [1, 2, 3]."
     ],
     "answer": "Đ,Đ,S,S",
     "video": "TIN10-BAI22.mp4",
@@ -17633,7 +17633,7 @@
       "ds.append(40) sẽ làm len(ds) thành 4.",
       "del ds[1] làm cho ds trở thành [10, 30]."
     ],
-    "answer": "Đ,Đ,Đ,Đ",
+    "answer": "S,Đ,Đ,Đ",
     "video": "TIN10-BAI22.mp4",
     "video_stop": null,
     "video_quiz": null,
@@ -18366,7 +18366,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 23: Một số lệnh làm việc với dữ liệu danh sách",
     "level": "DS",
-    "question": "Xét tính Đúng/Sai về kết quả của các lệnh sau với mảng X = [7, 8, 9]:",
+    "question": "Xét tính Đúng/Sai về kết quả của các lệnh sau với danh sách X = [7, 8, 9] (mỗi lệnh thực hiện độc lập trên X ban đầu):",
     "options": [
       "X.clear() tạo ra X = [].",
       "X.insert(0, 6) làm X trở thành [6, 7, 8, 9].",
@@ -18450,7 +18450,7 @@
     "options": [
       "Sử dụng remove khi không kiểm tra in trước dễ sinh ra ValueError.",
       "Truyền thiếu tham số vào insert sẽ bị báo lỗi TypeError.",
-      "insert(1, x) sẽ báo lỗi vì không có chỉ số âm.",
+      "insert(-1, x) sẽ báo lỗi vì không có chỉ số âm.",
       "Biểu thức x in A luôn trả về True nếu A là danh sách số thực."
     ],
     "answer": "Đ,Đ,S,S",
@@ -19089,7 +19089,7 @@
     "question": "Đánh giá về chỉ số (index) của xâu kí tự trong Python:",
     "options": [
       "Chỉ số âm cho phép truy cập kí tự từ cuối xâu ngược lên.",
-      "s[1] luôn là kí tự cuối cùng của mọi xâu có dữ liệu.",
+      "s[-1] luôn là kí tự cuối cùng của mọi xâu có dữ liệu.",
       "Chỉ số hợp lệ của xâu s nằm trong khoảng từ 0 đến len(s).",
       "Vượt quá phạm vi chỉ số sẽ gây ra lỗi IndexError."
     ],
@@ -20386,14 +20386,14 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 26: Hàm trong Python",
     "level": "1",
-    "question": "Nội dung \"Hàm thiết kế sẵn\" được xếp ở vị trí thứ mấy trong menu bài học?",
+    "question": "Hàm nào sau đây là hàm thiết kế sẵn (built-in) của Python?",
     "options": [
-      "Vị trí số 04.",
-      "Vị trí số 01.",
-      "Vị trí số 03.",
-      "Vị trí số 02."
+      "len()",
+      "tinh_tong()",
+      "hien_thi()",
+      "chao_mung()"
     ],
-    "answer": "D",
+    "answer": "A",
     "video": "TIN10-BAI26.mp4",
     "video_stop": 233,
     "video_quiz": "1",
@@ -20406,12 +20406,12 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 26: Hàm trong Python",
     "level": "2",
-    "question": "Menu các nội dung chính của bài học về Hàm bao gồm tổng cộng bao nhiêu mục?",
+    "question": "Từ khóa nào dùng để kết thúc hàm và trả kết quả về nơi gọi hàm?",
     "options": [
-      "Bao gồm 06 mục.",
-      "Bao gồm 05 mục.",
-      "Bao gồm 07 mục.",
-      "Bao gồm 04 mục."
+      "return",
+      "print",
+      "def",
+      "break"
     ],
     "answer": "A",
     "video": "TIN10-BAI26.mp4",
@@ -20426,14 +20426,14 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 26: Hàm trong Python",
     "level": "3",
-    "question": "Mục \"Giá trị trả về\" thuộc phần thứ mấy trong quy trình bài học theo giới thiệu?",
+    "question": "Cho hàm def binh_phuong(x): return x * x. Lệnh print(binh_phuong(3) + 1) in ra kết quả nào?",
     "options": [
-      "Thuộc mục số 06.",
-      "Thuộc mục số 03.",
-      "Thuộc mục số 04.",
-      "Thuộc mục số 05."
+      "10",
+      "9",
+      "7",
+      "16"
     ],
-    "answer": "C",
+    "answer": "A",
     "video": "TIN10-BAI26.mp4",
     "video_stop": 233,
     "video_quiz": "1",
@@ -20446,14 +20446,14 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 26: Hàm trong Python",
     "level": "4",
-    "question": "Bước nào sau đây KHÔNG xuất hiện trong menu nội dung của bài học?",
+    "question": "Hàm kiem_tra(n) trả về 'Chẵn' nếu n % 2 == 0, ngược lại trả về 'Lẻ'. Lệnh print(kiem_tra(7), kiem_tra(10)) in ra kết quả nào?",
     "options": [
-      "Thực hành và tổng kết.",
-      "Sử dụng hàm thiết kế sẵn.",
-      "Vẽ sơ đồ khối thuật toán.",
-      "Tự thiết lập hàm mới."
+      "Lẻ Chẵn",
+      "Chẵn Lẻ",
+      "Lẻ Lẻ",
+      "Chẵn Chẵn"
     ],
-    "answer": "C",
+    "answer": "A",
     "video": "TIN10-BAI26.mp4",
     "video_stop": 233,
     "video_quiz": "1",
@@ -20948,9 +20948,9 @@
     "level": "DS",
     "question": "Đánh giá tính đúng/sai về các tham số và đối số truyền vào hàm:",
     "options": [
-      "Khi gọi hàm, số lượng đối số truyền vào phải khớp với số lượng tham số khai báo.",
+      "Khi gọi một hàm không có tham số mặc định, số lượng đối số truyền vào phải khớp với số lượng tham số khai báo.",
       "Tham số có gán giá trị mặc định bắt buộc phải được đặt ở cuối danh sách tham số.",
-      "Tên của một tham số có quyền đặt trùng lặp với tên của chính hàm đó mà không bị lỗi.",
+      "Hai tham số trong cùng một hàm có thể đặt trùng tên nhau mà không bị lỗi.",
       "Dù hàm không định nghĩa bất kì tham số nào, khi gọi vẫn phải có cặp dấu ngoặc tròn."
     ],
     "answer": "Đ,Đ,S,Đ",
@@ -21011,7 +21011,7 @@
       "Trong lập trình, hàm thường được ví như một chương trình con độc lập đảm nhiệm chức năng riêng.",
       "Bộ biên dịch Python quy định giới hạn chặt chẽ số lượng hàm tối đa được viết trong một tệp.",
       "Thân của một hàm hợp lệ chỉ được phép chứa duy nhất một dòng lệnh thực thi.",
-      "Các hàm có sẵn (builtin) được hệ thống cung cấp mà người dùng không cần dùng từ khóa def để tạo lại."
+      "Các hàm có sẵn (built-in) được hệ thống cung cấp mà người dùng không cần dùng từ khóa def để tạo lại."
     ],
     "answer": "Đ,S,S,Đ",
     "video": "TIN10-BAI26.mp4",
@@ -21726,7 +21726,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 27: Tham số của hàm",
     "level": "DS",
-    "question": "Cho hàm def nhan(a, b=2):. Đánh giá kết quả các lệnh gọi hàm sau:",
+    "question": "Cho hàm def nhan(a, b=2): return a * b. Đánh giá kết quả các lệnh gọi hàm sau:",
     "options": [
       "nhan(5) trả về 10.",
       "nhan(5, 3) trả về 15.",
@@ -23028,8 +23028,8 @@
     "level": "2",
     "question": "Hàm range(3) tạo ra chuỗi giá trị nào?",
     "options": [
-      "1, 2, 2003.",
-      "2000, 1, 2.",
+      "1, 2, 3.",
+      "0, 1, 2.",
       "0, 1, 2, 3.",
       "1, 2."
     ],
@@ -24230,7 +24230,7 @@
     "options": [
       "Kiểm tra với a = 10, b = 15.",
       "Kiểm tra với a = 0, b = 0.",
-      "Kiểm tra với a = 5, b = 20.",
+      "Kiểm tra với a = -5, b = 20.",
       "Kiểm tra với a = 1, b = 1."
     ],
     "answer": "Đ,S,S,Đ",
@@ -24406,14 +24406,14 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 31: Thực hành Python",
     "level": "1",
-    "question": "Mục tiêu chính của \"Nhiệm vụ 1\" được đề cập trong bài thực hành là gì?",
+    "question": "Số nguyên n > 1 được gọi là số nguyên tố khi nào?",
     "options": [
-      "Tính tổng các số tự nhiên.",
-      "Kiểm tra tính nguyên tố của n.",
-      "Giải phương trình bậc hai.",
-      "Tìm ước chung lớn nhất."
+      "Khi n chỉ có đúng hai ước là 1 và chính nó.",
+      "Khi n là số lẻ.",
+      "Khi n không chia hết cho 2.",
+      "Khi n có nhiều hơn hai ước."
     ],
-    "answer": "B",
+    "answer": "A",
     "video": "TIN10-BAI31.mp4",
     "video_stop": 80,
     "video_quiz": "1",
@@ -24626,12 +24626,12 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 31: Thực hành Python",
     "level": "1",
-    "question": "Phương trình bậc hai có dạng tổng quát là ax2+bx+c=0. Biểu thức Delta (Δ) được tính như thế nào?",
+    "question": "Phương trình bậc hai có dạng tổng quát là ax² + bx + c = 0. Biểu thức Delta (Δ) được tính như thế nào?",
     "options": [
-      "b2−4ac",
-      "b2+4ac",
-      "c2−4ab",
-      "a2−4bc"
+      "b² − 4ac",
+      "b² + 4ac",
+      "c² − 4ab",
+      "a² − 4bc"
     ],
     "answer": "A",
     "video": "TIN10-BAI31.mp4",
@@ -24766,14 +24766,14 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 31: Thực hành Python",
     "level": "2",
-    "question": "Nếu phương trình ax2+bx+c=0 có a=0,b=0,c=0, chương trình cần đưa ra kết luận gì?",
+    "question": "Nếu phương trình ax² + bx + c = 0 có a=0,b=0,c=0, chương trình cần đưa ra kết luận gì?",
     "options": [
       "Phương trình vô nghiệm.",
       "Phương trình vô số nghiệm.",
       "Có một nghiệm là −c/a.",
       "Có một nghiệm là −c/b."
     ],
-    "answer": "A",
+    "answer": "B",
     "video": "TIN10-BAI31.mp4",
     "video_stop": null,
     "video_quiz": null,
@@ -25006,7 +25006,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 31: Thực hành Python",
     "level": "DS",
-    "question": "Cho các mệnh đề về phương trình bậc hai ax2+bx+c=0 trong Python:",
+    "question": "Cho các mệnh đề về phương trình bậc hai ax² + bx + c = 0 trong Python:",
     "options": [
       "Phải import thư viện math để sử dụng hàm sqrt tính căn bậc hai.",
       "Cần xét riêng trường hợp a=0 vì công thức nghiệm có phép chia cho 2a.",
@@ -25270,8 +25270,8 @@
     "options": [
       "['H', 'e', 'l', 'l', 'o']",
       "['Hello', 'World']",
-      "HelloWorld'",
-      "Hello World'"
+      "'HelloWorld'",
+      "'Hello World'"
     ],
     "answer": "B",
     "video": "TIN10-BAI32.mp4",
@@ -25288,9 +25288,9 @@
     "level": "2",
     "question": "Kỹ thuật cắt lát (slicing) xâu s[1:4] sẽ lấy các ký tự ở những chỉ số nào?",
     "options": [
-      "1, 2, 2003",
+      "1, 2, 3",
       "0, 1, 2, 3",
-      "2, 3, 2004",
+      "2, 3, 4",
       "1, 2, 3, 4"
     ],
     "answer": "A",
@@ -25513,7 +25513,7 @@
       "Toán tử + có thể được sử dụng để nối hai xâu ký tự với nhau.",
       "Có thể sử dụng toán tử * để nhân hai xâu ký tự với nhau."
     ],
-    "answer": "S,Đ,Đ,Đ",
+    "answer": "S,Đ,Đ,S",
     "video": "TIN10-BAI32.mp4",
     "video_stop": null,
     "video_quiz": null,
@@ -26726,7 +26726,7 @@
     "topic": "6: Hướng nghiệp với Tin học",
     "lesson": "Bài 33: Nghề thiết kế đồ hoạ máy tính",
     "level": "2",
-    "question": "Theo bài học, kết quả mong đợi cuối cùng của một sản phẩm thiết kế đồ hoạ là gì?",
+    "question": "Kết quả mong đợi cuối cùng của một sản phẩm thiết kế đồ hoạ là gì?",
     "options": [
       "Sự truyền đạt thông tin hấp dẫn và mang lại hiệu quả cao.",
       "Tạo ra một tập tin có dung lượng vô cùng nhỏ gọn.",
@@ -27209,7 +27209,7 @@
     "question": "Nhận định về phần mềm ứng dụng:",
     "options": [
       "Có thể chứa lên tới hàng triệu dòng lệnh lập trình.",
-      "Luôn do một người duy nhất thực hiện độc lập từ AZ.",
+      "Luôn do một người duy nhất thực hiện độc lập từ A đến Z.",
       "Yêu cầu sự phối hợp của nhiều bộ phận chuyên môn khác nhau.",
       "Không bao giờ cần phải bảo trì hay nâng cấp sau khi bán."
     ],

@@ -3,26 +3,26 @@
  * Hệ thống Ôn tập & Thi thử Tin học THPT - Chuẩn GDPT 2018
  */
 
-import { Storage, CURRENT_BUILD } from './storage.js?v=20261126_313';
-import { Practice } from './practice.js?v=20261126_313';
-import { Exam } from './exam.js?v=20261126_313';
-import { Search } from './search.js?v=20261126_313';
-import { PrintManager } from './print.js?v=20261126_313';
-import { Auth } from './auth.js?v=20261126_313';
-import { Leaderboard } from './leaderboard.js?v=20261126_313';
-import { QuestionsManager } from './questions-manager.js?v=20261126_313';
-import { ExamRooms } from './exam-rooms.js?v=20261126_313';
-import { Proctor } from './proctor.js?v=20261126_313';
-import { Gradebook } from './gradebook.js?v=20261126_313';
-import { CloudSync } from './cloud-sync.js?v=20261126_313';
-import { fetchRawGrade, cleanGradeKey, loadManifest as loadManifestData } from './core/grade-data.js?v=20261126_313';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_313';
-import { getAdminManager, getInteractiveVideo, getLiveVideo, getArena, getRandomPicker } from './app/lazy-modules.js?v=20261126_313';
-import { AppHome } from './app/home.js?v=20261126_313';
-import { AppPracticeSetup } from './app/practice-setup.js?v=20261126_313';
-import { AppExamSetup } from './app/exam-setup.js?v=20261126_313';
-import { AppLibrary } from './app/library.js?v=20261126_313';
-import { AppAuthUi } from './app/auth-ui.js?v=20261126_313';
+import { Storage, CURRENT_BUILD } from './storage.js?v=20261126_314';
+import { Practice } from './practice.js?v=20261126_314';
+import { Exam } from './exam.js?v=20261126_314';
+import { Search } from './search.js?v=20261126_314';
+import { PrintManager } from './print.js?v=20261126_314';
+import { Auth } from './auth.js?v=20261126_314';
+import { Leaderboard } from './leaderboard.js?v=20261126_314';
+import { QuestionsManager } from './questions-manager.js?v=20261126_314';
+import { ExamRooms } from './exam-rooms.js?v=20261126_314';
+import { Proctor } from './proctor.js?v=20261126_314';
+import { Gradebook } from './gradebook.js?v=20261126_314';
+import { CloudSync } from './cloud-sync.js?v=20261126_314';
+import { fetchRawGrade, cleanGradeKey, loadManifest as loadManifestData } from './core/grade-data.js?v=20261126_314';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_314';
+import { getAdminManager, getInteractiveVideo, getLiveVideo, getArena, getRandomPicker } from './app/lazy-modules.js?v=20261126_314';
+import { AppHome } from './app/home.js?v=20261126_314';
+import { AppPracticeSetup } from './app/practice-setup.js?v=20261126_314';
+import { AppExamSetup } from './app/exam-setup.js?v=20261126_314';
+import { AppLibrary } from './app/library.js?v=20261126_314';
+import { AppAuthUi } from './app/auth-ui.js?v=20261126_314';
 
 if (typeof window !== 'undefined') {
   window.CURRENT_BUILD = CURRENT_BUILD;
@@ -126,10 +126,10 @@ class App {
     window.addEventListener('filter-gradebook-by-room', async (e) => {
       const roomId = e.detail?.roomId;
       await this.switchTab('gradebook');
-      const roomSelect = document.getElementById('gb-filter-room');
-      if (roomSelect && roomId) {
-        roomSelect.value = roomId;
-        roomSelect.dispatchEvent(new Event('change'));
+      // Chỉ hiện điểm của đúng kỳ thi (trước đây tìm #gb-filter-room — id không tồn tại -> hiện toàn bộ điểm)
+      if (roomId && this.currentTab === 'gradebook') {
+        Gradebook.filterRoom = roomId;
+        Gradebook.render();
       }
     });
   }

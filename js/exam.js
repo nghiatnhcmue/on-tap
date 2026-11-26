@@ -3,13 +3,13 @@
  * Hỗ trợ đề chuẩn Bộ GD&ĐT 2025, kiểm tra định kỳ 15p, 45p và tùy biến đề thi
  */
 
-import { Storage } from './storage.js?v=20261126_313';
-import { Auth } from './auth.js?v=20261126_313';
-import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261126_313';
-import { Proctor } from './proctor.js?v=20261126_313';
-import { apiJson } from './api.js?v=20261126_313';
-import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer } from './core/question.js?v=20261126_313';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_313';
+import { Storage } from './storage.js?v=20261126_314';
+import { Auth } from './auth.js?v=20261126_314';
+import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261126_314';
+import { Proctor } from './proctor.js?v=20261126_314';
+import { apiJson } from './api.js?v=20261126_314';
+import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer } from './core/question.js?v=20261126_314';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_314';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };
@@ -1858,9 +1858,15 @@ export const Exam = {
             <button id="btn-retake-exam" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition shadow-lg shadow-blue-500/20 flex items-center gap-2">
               <i class="fa-solid fa-arrows-rotate"></i> Làm lại đề này
             </button>
-            <button id="btn-view-leaderboard" class="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm transition shadow-lg shadow-amber-500/25 flex items-center gap-2">
-              <i class="fa-solid fa-crown text-yellow-300"></i> Xem Bảng Vinh Danh
-            </button>
+            ${res.roomId ? (isPrivileged ? `
+              <button id="btn-view-room-scores" data-room-id="${escapeHtml(res.roomId)}" class="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm transition shadow-lg shadow-amber-500/25 flex items-center gap-2">
+                <i class="fa-solid fa-table-list"></i> Xem điểm kỳ thi này
+              </button>
+            ` : '') : `
+              <button id="btn-view-leaderboard" class="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm transition shadow-lg shadow-amber-500/25 flex items-center gap-2">
+                <i class="fa-solid fa-crown text-yellow-300"></i> Xem Bảng Vinh Danh
+              </button>
+            `}
             <button id="btn-new-exam" class="px-6 py-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-sm transition flex items-center gap-2">
               <i class="fa-solid fa-plus"></i> Tạo đề thi mới
             </button>
@@ -2019,6 +2025,15 @@ export const Exam = {
     if (lbBtn) {
       lbBtn.addEventListener('click', () => {
         window.dispatchEvent(new CustomEvent('nav-to-tab', { detail: 'leaderboard' }));
+      });
+    }
+
+    // Bài thi trong kỳ thi: chỉ xem điểm của đúng kỳ thi đó (Sổ điểm lọc theo phòng)
+    const roomScoresBtn = this.container.querySelector('#btn-view-room-scores');
+    if (roomScoresBtn) {
+      roomScoresBtn.addEventListener('click', () => {
+        const roomId = roomScoresBtn.getAttribute('data-room-id');
+        window.dispatchEvent(new CustomEvent('filter-gradebook-by-room', { detail: { roomId } }));
       });
     }
 

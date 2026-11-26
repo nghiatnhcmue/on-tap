@@ -66,7 +66,7 @@
     "topic": "1. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
     "lesson": "Bài 01. Làm quen với trí tuệ nhân tạo",
     "level": "1",
-    "question": "Đâu là một trong 5 đặc trưng cơ bản của AI được mô tả trong bài học?",
+    "question": "Đâu là một đặc trưng cơ bản của trí tuệ nhân tạo (AI)?",
     "options": [
       "Khả năng học từ dữ liệu",
       "Khả năng tự sửa chữa phần cứng",
@@ -86,7 +86,7 @@
     "topic": "1. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
     "lesson": "Bài 01. Làm quen với trí tuệ nhân tạo",
     "level": "1",
-    "question": "Hệ chuyên gia MYCIN được nhắc đến trong bài học có chức năng chính là gì?",
+    "question": "Hệ chuyên gia MYCIN có chức năng chính là gì?",
     "options": [
       "Hỗ trợ chẩn đoán bệnh nhiễm trùng máu",
       "Dự báo thời tiết toàn cầu",
@@ -126,7 +126,7 @@
     "topic": "1. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
     "lesson": "Bài 01. Làm quen với trí tuệ nhân tạo",
     "level": "1",
-    "question": "Robot Asimo của Honda được minh họa trong bài học có khả năng đặc biệt nào?",
+    "question": "Robot Asimo của hãng Honda nổi tiếng với khả năng đặc biệt nào?",
     "options": [
       "Di chuyển bằng hai chân",
       "Bay lượn trên không trung",
@@ -666,7 +666,7 @@
     "topic": "1. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
     "lesson": "Bài 01. Làm quen với trí tuệ nhân tạo",
     "level": "2",
-    "question": "Mục tiêu cốt lõi của Trí tuệ nhân tạo (AI) được nhắc đến trong video là gì?",
+    "question": "Mục tiêu cốt lõi của trí tuệ nhân tạo (AI) là gì?",
     "options": [
       "Thay thế hoàn toàn con người làm việc",
       "Giúp máy móc suy nghĩ và học hỏi như con người",
@@ -706,7 +706,7 @@
     "topic": "1. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
     "lesson": "Bài 01. Làm quen với trí tuệ nhân tạo",
     "level": "4",
-    "question": "Dựa trên định nghĩa trong video, yếu tố nào sau đây KHÔNG phải là đặc điểm của một AI thực thụ?",
+    "question": "Theo định nghĩa về trí tuệ nhân tạo, yếu tố nào sau đây KHÔNG phải là đặc điểm của một hệ thống AI?",
     "options": [
       "Chỉ làm theo mệnh lệnh đã lập trình sẵn",
       "Tự hoàn thành nhiệm vụ được giao",
@@ -986,7 +986,7 @@
     "topic": "1. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
     "lesson": "Bài 02. Trí tuệ nhân tạo trong khoa học và đời sống",
     "level": "1",
-    "question": "Phần mềm IBM Watson for Oncology được nhắc đến trong bài là ví dụ cho ứng dụng AI trong lĩnh vực nào?",
+    "question": "Phần mềm IBM Watson for Oncology là ví dụ cho ứng dụng AI trong lĩnh vực nào?",
     "options": [
       "Y học và chăm sóc sức khỏe",
       "Tài chính và ngân hàng số",
@@ -1026,7 +1026,7 @@
     "topic": "1. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
     "lesson": "Bài 02. Trí tuệ nhân tạo trong khoa học và đời sống",
     "level": "1",
-    "question": "Đâu là một ứng dụng của AI trong lĩnh vực Tài chính - Ngân hàng được đề cập trong bài?",
+    "question": "Đâu là một ứng dụng của AI trong lĩnh vực Tài chính - Ngân hàng?",
     "options": [
       "Phát hiện gian lận và hỗ trợ đầu tư",
       "Thiết kế bản vẽ kỹ thuật xây dựng",
@@ -1726,7 +1726,7 @@
     "topic": "1. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
     "lesson": "Bài 02. Trí tuệ nhân tạo trong khoa học và đời sống",
     "level": "3",
-    "question": "Một lập trình viên đang gặp khó khăn với đoạn mã lỗi. Anh ta có thể dùng ChatGPT để thực hiện tác vụ nào được nhắc đến trong video?",
+    "question": "Một lập trình viên đang gặp khó khăn với đoạn mã lỗi. Anh ta có thể dùng ChatGPT để hỗ trợ tác vụ nào sau đây?",
     "options": [
       "Thiết kế giao diện đồ họa",
       "Tìm và sửa lỗi trong code",
@@ -1786,7 +1786,7 @@
     "topic": "1. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
     "lesson": "Bài 02. Trí tuệ nhân tạo trong khoa học và đời sống",
     "level": "2",
-    "question": "Video đề cập đến \"áp lực thất nghiệp\" là hệ quả của yếu tố nào từ AI?",
+    "question": "\"Áp lực thất nghiệp\" khi ứng dụng AI là hệ quả chủ yếu của yếu tố nào?",
     "options": [
       "AI đòi hỏi nhân sự trình độ quá cao",
       "Khả năng tự động hóa công việc",
@@ -1906,14 +1906,14 @@
     "topic": "1. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
     "lesson": "Bài 02. Trí tuệ nhân tạo trong khoa học và đời sống",
     "level": "4",
-    "question": "Câu hỏi lớn nhất (Key Message) mà video muốn gửi gắm ở phần kết là gì?",
+    "question": "Khi ứng dụng AI vào đời sống, điều nào cần được ưu tiên để AI phục vụ con người một cách an toàn?",
     "options": [
-      "AI có thể kiếm được bao nhiêu tiền?",
-      "Khi nào AI sẽ thay thế hoàn toàn con người?",
-      "Ai là người phát minh ra AI đầu tiên?",
-      "Làm sao dùng AI phục vụ nhân loại an toàn?"
+      "Bảo đảm tính minh bạch, an toàn dữ liệu và tuân thủ đạo đức, pháp luật.",
+      "Để AI tự đưa ra mọi quyết định thay con người.",
+      "Thu thập càng nhiều dữ liệu cá nhân càng tốt mà không cần xin phép.",
+      "Chỉ quan tâm tới lợi nhuận thu được từ AI."
     ],
-    "answer": "D",
+    "answer": "A",
     "video": "K12Bai02.mp4",
     "video_stop": 255,
     "video_quiz": "1",
@@ -3046,7 +3046,7 @@
     "topic": "2. MẠNG MÁY TÍNH VÀ INTERNET",
     "lesson": "Bài 04. Giao thức mạng",
     "level": "2",
-    "question": "Sự khác biệt chính giữa địa chỉ IP và địa chỉ MAC là gì theo nội dung bài học?",
+    "question": "Sự khác biệt chính giữa địa chỉ IP và địa chỉ MAC là gì?",
     "options": [
       "IP thay đổi theo mạng, MAC thường cố định",
       "IP luôn cố định, MAC thay đổi theo mạng",
@@ -3506,7 +3506,7 @@
     "topic": "2. MẠNG MÁY TÍNH VÀ INTERNET",
     "lesson": "Bài 04. Giao thức mạng",
     "level": "1",
-    "question": "Giao thức mạng được định nghĩa là gì trong video?",
+    "question": "Giao thức mạng được định nghĩa là gì?",
     "options": [
       "Tên của một thiết bị phát wifi",
       "Tập hợp các quy tắc giao tiếp chung",
@@ -5506,14 +5506,14 @@
     "topic": "3. ĐẠO ĐỨC PHÁP LUẬT VÀ VĂN HÓA TRONG MÔI TRƯỜNG SỐ",
     "lesson": "Bài 06. Giao tiếp và ứng xử trong không gian mạng",
     "level": "1",
-    "question": "Trong video, không gian mạng được ví von với hình ảnh nào?",
+    "question": "Hành vi nào sau đây thể hiện ứng xử văn minh trên không gian mạng?",
     "options": [
-      "Một cuốn sách lịch sử dày",
-      "Một khu rừng rậm rạp",
-      "Tấm gương khổng lồ",
-      "Tòa lâu đài nguy nga"
+      "Tôn trọng ý kiến khác biệt, dùng ngôn từ lịch sự khi bình luận.",
+      "Chia sẻ ngay tin chưa kiểm chứng để mọi người cùng biết.",
+      "Dùng tài khoản ảo để công kích người khác.",
+      "Đăng ảnh của người khác khi chưa được phép."
     ],
-    "answer": "C",
+    "answer": "A",
     "video": "K12Bai06.mp4",
     "video_stop": 52,
     "video_quiz": "1",
@@ -5526,7 +5526,7 @@
     "topic": "3. ĐẠO ĐỨC PHÁP LUẬT VÀ VĂN HÓA TRONG MÔI TRƯỜNG SỐ",
     "lesson": "Bài 06. Giao tiếp và ứng xử trong không gian mạng",
     "level": "2",
-    "question": "Theo video, \"không gian mạng\" bao gồm những phạm vi nào?",
+    "question": "\"Không gian mạng\" bao gồm những phạm vi nào?",
     "options": [
       "Chỉ các trang mạng xã hội",
       "Chỉ bao gồm thư điện tử",
@@ -5646,7 +5646,7 @@
     "topic": "3. ĐẠO ĐỨC PHÁP LUẬT VÀ VĂN HÓA TRONG MÔI TRƯỜNG SỐ",
     "lesson": "Bài 06. Giao tiếp và ứng xử trong không gian mạng",
     "level": "4",
-    "question": "Nghịch lý của thế giới ảo được video đề cập là gì?",
+    "question": "Đâu là một nghịch lý (mặt trái) của thế giới ảo trên không gian mạng?",
     "options": [
       "Mạng nhanh nhưng người dùng chậm",
       "Kết nối nhiều nhưng rủi ro cao",
@@ -6566,7 +6566,7 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 07. HTML và cấu trúc trang web",
     "level": "2",
-    "question": "Tại sao trong video lại ví HTML như \"bộ khung xương\" của một ngôi nhà?",
+    "question": "Vì sao HTML thường được ví như \"bộ khung xương\" của một ngôi nhà?",
     "options": [
       "Vì nó định hình cấu trúc và hình dáng cơ bản.",
       "Vì nó là phần nội thất bên trong nhà.",
@@ -7806,7 +7806,7 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 08. Định dạng văn bản",
     "level": "4",
-    "question": "Từ bài học này, ta rút ra nguyên lý nào khi xây dựng trang web?",
+    "question": "Khi xây dựng trang web, nên tuân theo nguyên tắc nào?",
     "options": [
       "Trang trí màu sắc trước rồi mới viết nội dung.",
       "Nội dung và hình thức không liên quan đến nhau.",
@@ -8706,7 +8706,7 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 09. Tạo danh sách, bảng",
     "level": "1",
-    "question": "Theo video, khi nào chúng ta nên ưu tiên sử dụng Bảng (Table)?",
+    "question": "Khi nào nên ưu tiên sử dụng bảng (table) trong trang web?",
     "options": [
       "Khi viết một đoạn văn bản dài.",
       "Khi dữ liệu dạng lưới, có hàng và cột rõ ràng.",
@@ -9744,7 +9744,7 @@
     "stt": "488",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
+    "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "1",
     "question": "Thẻ HTML nào chèn hình ảnh?",
     "options": [
@@ -9764,7 +9764,7 @@
     "stt": "489",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
+    "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "2",
     "question": "Vai trò của thuộc tính alt?",
     "options": [
@@ -9784,7 +9784,7 @@
     "stt": "490",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
+    "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "3",
     "question": "Mã đúng chèn ảnh rộng 200px?",
     "options": [
@@ -9804,7 +9804,7 @@
     "stt": "491",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
+    "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "4",
     "question": "Tại sao chọn PNG cho logo?",
     "options": [
@@ -9824,7 +9824,7 @@
     "stt": "492",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
+    "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "1",
     "question": "Thuộc tính hiện nút play/pause?",
     "options": [
@@ -9844,7 +9844,7 @@
     "stt": "493",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
+    "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "2",
     "question": "Điểm giống giữa audio và video?",
     "options": [
@@ -9864,7 +9864,7 @@
     "stt": "494",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
+    "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "3",
     "question": "Mã hiển thị ảnh thumbnail video?",
     "options": [
@@ -9884,7 +9884,7 @@
     "stt": "495",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
+    "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "4",
     "question": "Audio thiếu controls sẽ thế nào?",
     "options": [
@@ -9904,7 +9904,7 @@
     "stt": "496",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
+    "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "1",
     "question": "Mục đích chính của <iframe>?",
     "options": [
@@ -9924,7 +9924,7 @@
     "stt": "497",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
+    "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "2",
     "question": "Liên kết với iframe cần khớp gì?",
     "options": [
@@ -9944,7 +9944,7 @@
     "stt": "498",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
+    "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "3",
     "question": "Mã link mở vào iframe \"khung\"?",
     "options": [
@@ -9964,7 +9964,7 @@
     "stt": "499",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
+    "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "4",
     "question": "Hiện tượng khi sai target?",
     "options": [
@@ -9984,7 +9984,7 @@
     "stt": "500",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
+    "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "1",
     "question": "Khu vực hiển thị chính ở ví dụ?",
     "options": [
@@ -10004,7 +10004,7 @@
     "stt": "501",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
+    "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "2",
     "question": "Bố cục trang web ví dụ?",
     "options": [
@@ -10024,7 +10024,7 @@
     "stt": "502",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
+    "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "3",
     "question": "Thuộc tính lặp lại âm thanh?",
     "options": [
@@ -10044,7 +10044,7 @@
     "stt": "503",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 11. Chèn tệp đa phương tiên và khung nội tuyến vào trang web",
+    "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "4",
     "question": "Lợi ích dùng iframe + menu?",
     "options": [
@@ -11946,7 +11946,7 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 13. Khái niệm, vai trò của CSS",
     "level": "2",
-    "question": "Mối quan hệ giữa HTML và CSS được mô tả như thế nào trong bài học?",
+    "question": "Mối quan hệ giữa HTML và CSS được mô tả như thế nào?",
     "options": [
       "CSS là ngôn ngữ độc lập dùng để định dạng cho các phần tử HTML",
       "CSS là một phần nằm bắt buộc bên trong mọi thẻ HTML",
@@ -12306,7 +12306,7 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 13. Khái niệm, vai trò của CSS",
     "level": "1",
-    "question": "Ý tưởng cốt lõi trong thiết kế web được nhắc đến ở đầu video là gì?",
+    "question": "Ý tưởng cốt lõi khi sử dụng CSS trong thiết kế web là gì?",
     "options": [
       "Tách biệt rạch ròi giữa cấu trúc nền tảng và vẻ bề ngoài.",
       "Sử dụng càng nhiều hình ảnh động càng tốt.",
@@ -12386,14 +12386,14 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 13. Khái niệm, vai trò của CSS",
     "level": "1",
-    "question": "Trong video, HTML được ví như nhân vật nào?",
+    "question": "Trong xây dựng trang web, HTML đảm nhận vai trò chính nào?",
     "options": [
-      "Nhà thiết kế nội thất.",
-      "Thợ sơn nhà.",
-      "Người quản lý dự án.",
-      "Kiến trúc sư xây dựng bộ khung."
+      "Tạo cấu trúc và nội dung cho trang web.",
+      "Định dạng màu sắc, phông chữ cho trang web.",
+      "Lưu trữ cơ sở dữ liệu của trang web.",
+      "Tăng tốc độ đường truyền Internet."
     ],
-    "answer": "D",
+    "answer": "A",
     "video": "K12Bai13.mp4",
     "video_stop": 78,
     "video_quiz": "1",
@@ -12766,12 +12766,12 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 13. Khái niệm, vai trò của CSS",
     "level": "4",
-    "question": "Theo video, CSS còn là công cụ để làm gì?",
+    "question": "Vì sao nên đặt phần định dạng vào tệp CSS riêng thay vì viết thuộc tính style trong từng thẻ HTML?",
     "options": [
-      "Định hình thế giới số xung quanh.",
-      "Tăng tốc độ internet.",
-      "Xóa bỏ vai trò kiến trúc sư.",
-      "Thay thế ngôn ngữ lập trình."
+      "Một tệp CSS dùng chung cho nhiều trang, sửa giao diện ở một chỗ là cập nhật toàn bộ website.",
+      "Vì trình duyệt không đọc được thuộc tính style.",
+      "Để trang web không cần dùng HTML nữa.",
+      "Vì tệp CSS riêng làm tăng dung lượng trang web."
     ],
     "answer": "A",
     "video": "K12Bai13.mp4",
@@ -13446,12 +13446,12 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 14. Định dạng văn bản bằng CSS",
     "level": "2",
-    "question": "Hình ảnh so sánh 2 trang web đầu video nhằm mục đích gì?",
+    "question": "Thuộc tính CSS nào dùng để thay đổi phông chữ của văn bản?",
     "options": [
-      "Minh chứng sức mạnh thị giác CSS",
-      "So sánh tốc độ tải",
-      "Kiểm tra lỗi HTML",
-      "Giới thiệu 2 web khác nhau"
+      "font-family",
+      "text-align",
+      "color",
+      "line-height"
     ],
     "answer": "A",
     "video": "K12Bai14.mp4",
@@ -14806,12 +14806,12 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 15. Tạo màu cho chữ và nền",
     "level": "2",
-    "question": "Theo video, thuộc tính nào KHÔNG tự động kế thừa?",
+    "question": "Thuộc tính CSS nào sau đây KHÔNG được phần tử con tự động kế thừa từ phần tử cha?",
     "options": [
-      "Màu đường viền (border).",
+      "Màu đường viền (border-color).",
       "Màu chữ (color).",
-      "Màu nền (background-color).",
-      "Cả màu chữ và màu nền."
+      "Kiểu chữ (font-family).",
+      "Cỡ chữ (font-size)."
     ],
     "answer": "A",
     "video": "K12Bai15.mp4",
@@ -15086,14 +15086,14 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 15. Tạo màu cho chữ và nền",
     "level": "4",
-    "question": "Ứng dụng thực tế của h1 + p trong video?",
+    "question": "Bộ chọn CSS h1 + p có tác dụng gì?",
     "options": [
-      "Xóa đoạn văn thừa.",
-      "Đổi màu toàn bộ web.",
-      "Tạo kiểu riêng cho đoạn sau tiêu đề.",
-      "Tự động thêm nội dung."
+      "Chọn thẻ <p> đứng ngay sau thẻ <h1> (cùng cấp).",
+      "Chọn mọi thẻ <p> nằm bên trong thẻ <h1>.",
+      "Chọn đồng thời thẻ <h1> và mọi thẻ <p>.",
+      "Chọn thẻ <h1> đứng ngay sau thẻ <p>."
     ],
-    "answer": "C",
+    "answer": "A",
     "video": "K12Bai15.mp4",
     "video_stop": 281,
     "video_quiz": "1",
@@ -16146,7 +16146,7 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 16. Định dạng khung",
     "level": "1",
-    "question": "Theo video, một ID có giá trị bao nhiêu điểm?",
+    "question": "Theo cách tính điểm trọng số thường dùng khi xác định độ ưu tiên của bộ chọn CSS, bộ chọn ID có trọng số bao nhiêu?",
     "options": [
       "10 điểm.",
       "1000 điểm.",
@@ -17986,14 +17986,14 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 18. Thực hành tổng hợp thiết kế trang Web",
     "level": "1",
-    "question": "Trong video, vai trò của HTML được ví von là gì?",
+    "question": "Trong một trang web, thành phần nào đảm nhận việc định dạng giao diện (màu sắc, bố cục, phông chữ)?",
     "options": [
-      "Xi măng kết dính",
-      "Bản vẽ kỹ thuật",
-      "Mái nhà che mưa nắng",
-      "Những viên gạch nội dung"
+      "CSS",
+      "HTML",
+      "Trình duyệt web",
+      "Máy chủ web"
     ],
-    "answer": "D",
+    "answer": "A",
     "video": "K12Bai18.mp4",
     "video_stop": 259,
     "video_quiz": "1",
@@ -19986,12 +19986,12 @@
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
     "lesson": "Bài 20. Nhóm nghề Quản trị thuộc ngành Công nghệ thông tin",
     "level": "1",
-    "question": "Xu hướng nào KHÔNG được nhắc đến trong video?",
+    "question": "Công việc nào sau đây thuộc nhóm nghề quản trị trong ngành Công nghệ thông tin?",
     "options": [
-      "Giá máy tính giảm sâu",
-      "Điện toán đám mây",
-      "Internet vạn vật (IoT)",
-      "Làm việc từ xa"
+      "Quản trị mạng và hệ thống máy tính của doanh nghiệp.",
+      "Thiết kế trang phục thời trang.",
+      "Lắp ráp ô tô trong nhà máy.",
+      "Biên tập tin tức truyền hình."
     ],
     "answer": "A",
     "video": "K12Bai20.mp4",
@@ -20064,16 +20064,16 @@
     "stt": "1004",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21 Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "1",
-    "question": "Theo video, nội dung hướng nghiệp này nằm trong chương trình sách giáo khoa nào?",
+    "question": "Tham gia hội thảo hướng nghiệp về ngành Công nghệ thông tin giúp học sinh điều gì?",
     "options": [
-      "Giáo dục công dân 12",
-      "Tin học lớp 12",
-      "Công nghệ lớp 11",
-      "Tin học lớp 10"
+      "Hiểu rõ đặc điểm, yêu cầu và cơ hội việc làm của các nghề trong ngành.",
+      "Được cấp chứng chỉ hành nghề lập trình viên.",
+      "Không cần học thêm kiến thức tin học.",
+      "Chắc chắn trúng tuyển vào ngành học mong muốn."
     ],
-    "answer": "B",
+    "answer": "A",
     "video": "K12Bai21.mp4",
     "video_stop": 93,
     "video_quiz": "1",
@@ -20084,7 +20084,7 @@
     "stt": "1005",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21 Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "2",
     "question": "Tại sao hiểu biết về CNTT hiện nay được coi là yêu cầu bắt buộc chứ không còn là lựa chọn?",
     "options": [
@@ -20104,9 +20104,9 @@
     "stt": "1006",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21 Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "3",
-    "question": "Đâu là ví dụ cụ thể về ứng dụng CNTT trong ngành Y tế được nhắc đến trong video?",
+    "question": "Đâu là ví dụ cụ thể về ứng dụng công nghệ thông tin trong ngành Y tế?",
     "options": [
       "Dạy học trực tuyến",
       "Robot lắp ráp ô tô",
@@ -20124,9 +20124,9 @@
     "stt": "1007",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21 Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "4",
-    "question": "Video nhận định thách thức lớn nhất của giáo dục truyền thống (thầy đọc trò chép) trước tương lai bất định là gì?",
+    "question": "Trước một tương lai nhiều biến động, thách thức lớn nhất của phương pháp giáo dục truyền thống \"thầy đọc trò chép\" là gì?",
     "options": [
       "Sách giáo khoa in ấn quá đắt đỏ",
       "Thiếu giáo viên có trình độ cao",
@@ -20144,14 +20144,14 @@
     "stt": "1008",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21 Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "1",
-    "question": "Phương pháp học tập chủ đạo được giới thiệu trong bài học này có tên là gì?",
+    "question": "Phương pháp 'học qua dự án' (học qua hành động) mang lại lợi ích chính nào cho học sinh?",
     "options": [
-      "Học qua hành động",
-      "Học thuộc lòng lý thuyết",
-      "Quan sát và ghi chép",
-      "Thuyết trình cá nhân"
+      "Rèn luyện kỹ năng thực hành và giải quyết vấn đề thực tế.",
+      "Giảm hoàn toàn thời gian học lý thuyết.",
+      "Không cần làm việc nhóm.",
+      "Chỉ cần học thuộc lòng kiến thức."
     ],
     "answer": "A",
     "video": "K12Bai21.mp4",
@@ -20164,7 +20164,7 @@
     "stt": "1009",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21 Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "2",
     "question": "Nhiệm vụ trọng tâm mà học sinh cần thực hiện trong dự án này là gì?",
     "options": [
@@ -20184,7 +20184,7 @@
     "stt": "1010",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21 Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "3",
     "question": "Sắp xếp đúng thứ tự 3 giai đoạn của hành trình dự án được nhắc đến?",
     "options": [
@@ -20204,7 +20204,7 @@
     "stt": "1011",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21 Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "4",
     "question": "Việc yêu cầu học sinh làm dự án \"từ A đến Z\" thay vì chỉ làm bài tập nhỏ nhằm mục đích chính là gì?",
     "options": [
@@ -20224,7 +20224,7 @@
     "stt": "1012",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21 Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "1",
     "question": "Trong bước \"Lập kế hoạch\", yếu tố nào sau đây được video gợi ý cân nhắc về thời lượng hội thảo?",
     "options": [
@@ -20244,7 +20244,7 @@
     "stt": "1013",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21 Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "2",
     "question": "Mục đích của việc \"đánh giá chéo\" giữa các nhóm sau khi hội thảo kết thúc là gì?",
     "options": [
@@ -20264,7 +20264,7 @@
     "stt": "1014",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21 Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "3",
     "question": "Khi xây dựng nội dung về một nghề, thông tin nào sau đây không nằm trong cấu trúc gợi ý chuẩn?",
     "options": [
@@ -20284,7 +20284,7 @@
     "stt": "1015",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21 Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "4",
     "question": "Video đánh giá thế nào về việc học sinh sử dụng công cụ AI để tìm kiếm thông tin cho dự án?",
     "options": [
@@ -20304,9 +20304,9 @@
     "stt": "1016",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21 Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "1",
-    "question": "Theo video, giá trị lớn nhất của dự án này nằm ở đâu?",
+    "question": "Khi thực hiện các dự án học tập trải nghiệm, giá trị lớn nhất học sinh nhận được thường là gì?",
     "options": [
       "Các kỹ năng thực tiễn",
       "Sự khen ngợi của thầy cô",
@@ -20324,7 +20324,7 @@
     "stt": "1017",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21 Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "2",
     "question": "\"Kiến tạo tri thức\" trong bối cảnh video này có nghĩa là gì?",
     "options": [
@@ -20344,7 +20344,7 @@
     "stt": "1018",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21 Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "3",
     "question": "Kỹ năng nào sau đây được xếp vào nhóm \"Kỹ năng thực tiễn\" thay vì \"Kiến thức sách vở\"?",
     "options": [
@@ -20364,7 +20364,7 @@
     "stt": "1019",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21 Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "4",
     "question": "Thông điệp cuối cùng của video về mối quan hệ giữa \"thế giới thay đổi\" và \"cách học\" là gì?",
     "options": [
@@ -20384,7 +20384,7 @@
     "stt": "1020",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "1",
     "question": "Mục tiêu chính về kiến thức của bài học \"Hội thảo hướng nghiệp\" là gì?",
     "options": [
@@ -20404,7 +20404,7 @@
     "stt": "1021",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "1",
     "question": "Chủ đề gợi ý cho dự án hội thảo trong bài học là gì?",
     "options": [
@@ -20424,7 +20424,7 @@
     "stt": "1022",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "1",
     "question": "Trong lĩnh vực Y tế, vai trò của CNTT được thể hiện qua ứng dụng nào?",
     "options": [
@@ -20444,7 +20444,7 @@
     "stt": "1023",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "1",
     "question": "Thời lượng dự kiến được gợi ý cho buổi hội thảo là bao lâu?",
     "options": [
@@ -20464,7 +20464,7 @@
     "stt": "1024",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "1",
     "question": "Bước đầu tiên trong quy trình tổ chức hội thảo hướng nghiệp là gì?",
     "options": [
@@ -20484,7 +20484,7 @@
     "stt": "1025",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "1",
     "question": "Nội dung nào sau đây KHÔNG nằm trong phần \"Nội dung chính\" của hội thảo?",
     "options": [
@@ -20504,7 +20504,7 @@
     "stt": "1026",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "1",
     "question": "Trong lĩnh vực Sản xuất, CNTT đóng vai trò quan trọng thông qua công nghệ nào?",
     "options": [
@@ -20524,7 +20524,7 @@
     "stt": "1027",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "1",
     "question": "Khi xây dựng bài trình bày, học sinh cần tìm kiếm nguồn thông tin từ đâu?",
     "options": [
@@ -20544,7 +20544,7 @@
     "stt": "1028",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "2",
     "question": "Tại sao bài học lại yêu cầu học sinh tổ chức hội thảo thay vì chỉ nghe giảng?",
     "options": [
@@ -20564,7 +20564,7 @@
     "stt": "1029",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "2",
     "question": "Cụm từ \"Cơ hội và thách thức\" trong chủ đề hội thảo nhằm mục đích gì?",
     "options": [
@@ -20584,7 +20584,7 @@
     "stt": "1030",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "2",
     "question": "Vai trò của CNTT trong lĩnh vực \"Tài chính, ngân hàng\" được hiểu là gì?",
     "options": [
@@ -20604,7 +20604,7 @@
     "stt": "1031",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "2",
     "question": "Việc \"Xác định thành phần tham dự\" trong bước Lập kế hoạch có ý nghĩa gì?",
     "options": [
@@ -20624,7 +20624,7 @@
     "stt": "1032",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "2",
     "question": "Tại sao cần phải \"Chia sẻ thông tin về các cơ sở đào tạo CNTT\" trong hội thảo?",
     "options": [
@@ -20644,7 +20644,7 @@
     "stt": "1033",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "2",
     "question": "Kỹ năng \"Giao tiếp\" trong mục tiêu bài học được rèn luyện qua hoạt động nào?",
     "options": [
@@ -20664,7 +20664,7 @@
     "stt": "1034",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "2",
     "question": "Mối quan hệ giữa \"Bảo trì phần cứng\" và \"Duy trì phần mềm\" được hiểu như thế nào?",
     "options": [
@@ -20684,7 +20684,7 @@
     "stt": "1035",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "2",
     "question": "Tiêu chí \"Tính chuyên nghiệp\" khi đánh giá buổi hội thảo phản ánh điều gì?",
     "options": [
@@ -20704,7 +20704,7 @@
     "stt": "1036",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "3",
     "question": "Khi lập dàn ý cho phần \"Yêu cầu kỹ năng\" của nghề Quản trị mạng, bạn nên đưa vào ý nào?",
     "options": [
@@ -20724,7 +20724,7 @@
     "stt": "1037",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "3",
     "question": "Nhóm bạn được giao tìm hiểu về \"CNTT trong Giáo dục\". Nguồn tin nào là đáng tin cậy nhất?",
     "options": [
@@ -20744,7 +20744,7 @@
     "stt": "1038",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "3",
     "question": "Trong quá trình lập kế hoạch, nếu thời lượng bị giới hạn, bạn nên ưu tiên phần nào?",
     "options": [
@@ -20764,7 +20764,7 @@
     "stt": "1039",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "3",
     "question": "Để bài trình bày về \"Thách thức của nghề CNTT\" thêm thuyết phục, bạn nên làm gì?",
     "options": [
@@ -20784,7 +20784,7 @@
     "stt": "1040",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "3",
     "question": "Khi phân công nhiệm vụ, thành viên có thế mạnh về thiết kế nên đảm nhận việc gì?",
     "options": [
@@ -20804,7 +20804,7 @@
     "stt": "1041",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "3",
     "question": "Nếu muốn tổ chức hội thảo theo hình thức \"kết hợp trực tuyến\", nhóm cần chuẩn bị thêm gì?",
     "options": [
@@ -20824,7 +20824,7 @@
     "stt": "1042",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "3",
     "question": "Câu hỏi nào phù hợp nhất để khảo sát nhu cầu của các bạn học sinh trước hội thảo?",
     "options": [
@@ -20844,7 +20844,7 @@
     "stt": "1043",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "3",
     "question": "Khi trình bày về các cơ sở đào tạo, thông tin nào quan trọng nhất cần cung cấp?",
     "options": [
@@ -20864,7 +20864,7 @@
     "stt": "1044",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "4",
     "question": "Trong buổi hội thảo, một học sinh hỏi: \"Học CNTT có sợ bị AI thay thế không?\". Bạn sẽ trả lời thế nào để thể hiện tư duy phản biện?",
     "options": [
@@ -20884,7 +20884,7 @@
     "stt": "1045",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "4",
     "question": "Nhóm bạn phát hiện hai nguồn tin uy tín đưa ra số liệu khác nhau về nhu cầu nhân lực. Bạn xử lý thế nào?",
     "options": [
@@ -20904,7 +20904,7 @@
     "stt": "1046",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "4",
     "question": "Để buổi hội thảo không bị nhàm chán, giải pháp nào sau đây mang tính tương tác cao nhất?",
     "options": [
@@ -20924,7 +20924,7 @@
     "stt": "1047",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "4",
     "question": "Một thành viên trong nhóm bị ốm đột xuất ngay trước giờ thuyết trình. Kỹ năng làm việc nhóm nào cần được phát huy?",
     "options": [
@@ -20944,7 +20944,7 @@
     "stt": "1048",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "4",
     "question": "Làm thế nào để đánh giá xem buổi hội thảo có thực sự hiệu quả với người tham dự hay không?",
     "options": [
@@ -20964,7 +20964,7 @@
     "stt": "1049",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "4",
     "question": "Khi xây dựng kịch bản cho phần \"Giao lưu khách mời\", câu hỏi nào thể hiện sự tìm hiểu sâu sắc?",
     "options": [
@@ -20984,7 +20984,7 @@
     "stt": "1050",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "4",
     "question": "Nếu muốn mở rộng chủ đề hội thảo sang xu hướng \"Làm việc từ xa\" (Remote work), bạn cần phân tích khía cạnh nào?",
     "options": [
@@ -21004,7 +21004,7 @@
     "stt": "1051",
     "grade": "12",
     "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21: Hội thảo hướng nghiệp",
+    "lesson": "Bài 21. Hội thảo hướng nghiệp",
     "level": "4",
     "question": "Bạn muốn chứng minh rằng \"CNTT dành cho cả nam và nữ\". Dẫn chứng nào thuyết phục nhất?",
     "options": [
@@ -21106,7 +21106,7 @@
     "topic": "6. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
     "lesson": "Bài 22. Thực hành kết nối các thiết bị số",
     "level": "1",
-    "question": "Ứng dụng nào sau đây là ví dụ về phần mềm quản lý thiết bị nhà thông minh được nhắc đến trong bài học?",
+    "question": "Ứng dụng nào sau đây là ví dụ về phần mềm quản lý thiết bị nhà thông minh?",
     "options": [
       "Vhome, FPT life, Mi Home",
       "Microsoft Word, Excel, PowerPoint",
@@ -21906,7 +21906,7 @@
     "topic": "6. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
     "lesson": "Bài 22. Thực hành kết nối các thiết bị số",
     "level": "1",
-    "question": "Ngoài chức năng xem giờ, đồng hồ thông minh trong video được nhấn mạnh với vai trò gì?",
+    "question": "Ngoài chức năng xem giờ, đồng hồ thông minh còn có vai trò nổi bật nào?",
     "options": [
       "Thiết bị phát wifi di động",
       "Trợ lý theo dõi sức khỏe",
@@ -22646,7 +22646,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 23. Chuẩn bị xây dựng trang web",
     "level": "2",
-    "question": "Trong video, phần Header (Đầu trang) được ví von giống với vật gì?",
+    "question": "Phần đầu trang (Header) của một website thường có vai trò tương tự bộ phận nào của một cuốn sách?",
     "options": [
       "Cái danh thiếp",
       "Cái bìa sách",
@@ -22786,7 +22786,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 23. Chuẩn bị xây dựng trang web",
     "level": "1",
-    "question": "Công cụ tạo trang web nào được đề xuất cho người mới bắt đầu trong video?",
+    "question": "Công cụ tạo trang web miễn phí nào của Google cho phép xây dựng website không cần viết mã, phù hợp cho người mới bắt đầu?",
     "options": [
       "Wix",
       "Google Sites",
@@ -22926,14 +22926,14 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 23. Chuẩn bị xây dựng trang web",
     "level": "4",
-    "question": "Thông điệp cốt lõi nhất mà video muốn gửi gắm qua bài học này là gì?",
+    "question": "Vì sao cần lập kế hoạch (mục tiêu, đối tượng, cấu trúc, tư liệu) trước khi xây dựng trang web?",
     "options": [
-      "Cần chi nhiều tiền mới có web",
-      "Kế hoạch tốt biến khó thành dễ",
-      "Phải biết lập trình mới làm web",
-      "Thiết kế đẹp quan trọng hơn hết"
+      "Giúp quá trình xây dựng có định hướng, tránh phải làm lại và tiết kiệm thời gian.",
+      "Vì không có kế hoạch thì không đăng ký được tên miền.",
+      "Để trang web chắc chắn có nhiều lượt truy cập.",
+      "Vì công cụ tạo web bắt buộc phải nhập kế hoạch trước."
     ],
-    "answer": "B",
+    "answer": "A",
     "video": "K12Bai23.mp4",
     "video_stop": 282,
     "video_quiz": "1",
@@ -23686,14 +23686,14 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 24. Xây dựng phần đầu trang web",
     "level": "2",
-    "question": "Trong video, Header được ví von là gì của cuốn sách?",
+    "question": "Thẻ HTML5 nào thường dùng để bao phần đầu trang (chứa logo, tên website, thanh điều hướng)?",
     "options": [
-      "Lời kết",
-      "Mã vạch",
-      "Trang bìa",
-      "Mục lục"
+      "<header>",
+      "<footer>",
+      "<aside>",
+      "<section>"
     ],
-    "answer": "C",
+    "answer": "A",
     "video": "K12Bai24.mp4",
     "video_stop": 116,
     "video_quiz": "1",
@@ -23904,7 +23904,7 @@
     "stt": "1196",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 25 Xây dựng phần thân và chân trang web",
+    "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "1",
     "question": "Công cụ nào chứa các lệnh chính để thêm nội dung vào trang web?",
     "options": [
@@ -23924,7 +23924,7 @@
     "stt": "1197",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 25 Xây dựng phần thân và chân trang web",
+    "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "2",
     "question": "Mục đích chính của nhóm lệnh \"khối nội dung\" (bố cục) là gì?",
     "options": [
@@ -23944,7 +23944,7 @@
     "stt": "1198",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 25 Xây dựng phần thân và chân trang web",
+    "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "3",
     "question": "Để thêm một bản đồ vào trang web, bạn cần tìm ở nhóm lệnh nào?",
     "options": [
@@ -23964,7 +23964,7 @@
     "stt": "1199",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 25 Xây dựng phần thân và chân trang web",
+    "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "4",
     "question": "Bạn muốn thiết kế một trang giới thiệu sản phẩm có ảnh và chữ xen kẽ, cách làm nào tối ưu nhất?",
     "options": [
@@ -23984,7 +23984,7 @@
     "stt": "1200",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 25 Xây dựng phần thân và chân trang web",
+    "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "1",
     "question": "Nút nào dùng để thêm hình ảnh vào một khối nội dung có sẵn?",
     "options": [
@@ -24004,7 +24004,7 @@
     "stt": "1201",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 25 Xây dựng phần thân và chân trang web",
+    "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "2",
     "question": "Vì sao nên chèn thêm video hoặc bản đồ tương tác vào phần thân trang web?",
     "options": [
@@ -24024,7 +24024,7 @@
     "stt": "1202",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 25 Xây dựng phần thân và chân trang web",
+    "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "3",
     "question": "Khi thêm bản đồ, bạn cần nhập thông tin gì để đánh dấu vị trí?",
     "options": [
@@ -24044,7 +24044,7 @@
     "stt": "1203",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 25 Xây dựng phần thân và chân trang web",
+    "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "4",
     "question": "Làm thế nào để phần thân trang web đẹp mắt và chuyên nghiệp?",
     "options": [
@@ -24064,7 +24064,7 @@
     "stt": "1204",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 25 Xây dựng phần thân và chân trang web",
+    "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "1",
     "question": "Để thay đổi kích thước đối tượng, bạn thao tác vào đâu?",
     "options": [
@@ -24084,7 +24084,7 @@
     "stt": "1205",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 25 Xây dựng phần thân và chân trang web",
+    "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "2",
     "question": "Chức năng Hoàn tác (Undo) có tác dụng gì?",
     "options": [
@@ -24104,7 +24104,7 @@
     "stt": "1206",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 25 Xây dựng phần thân và chân trang web",
+    "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "3",
     "question": "Nếu lỡ tay xóa mất một đoạn văn bản quan trọng, bạn nên làm gì?",
     "options": [
@@ -24124,7 +24124,7 @@
     "stt": "1207",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 25 Xây dựng phần thân và chân trang web",
+    "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "4",
     "question": "Để di chuyển đối tượng đến vị trí mới một cách nhanh nhất, bạn làm thế nào?",
     "options": [
@@ -24144,7 +24144,7 @@
     "stt": "1208",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 25 Xây dựng phần thân và chân trang web",
+    "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "1",
     "question": "Phần chân trang (Footer) thường nằm ở vị trí nào?",
     "options": [
@@ -24164,7 +24164,7 @@
     "stt": "1209",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 25 Xây dựng phần thân và chân trang web",
+    "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "2",
     "question": "Loại thông tin nào phù hợp nhất để đặt ở phần chân trang?",
     "options": [
@@ -24184,7 +24184,7 @@
     "stt": "1210",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 25 Xây dựng phần thân và chân trang web",
+    "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "3",
     "question": "Khi muốn số điện thoại hỗ trợ hiển thị trên mọi trang con, bạn nên đặt ở đâu?",
     "options": [
@@ -24204,7 +24204,7 @@
     "stt": "1211",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 25 Xây dựng phần thân và chân trang web",
+    "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "4",
     "question": "Vì sao người ta ví phần chân trang như \"danh thiếp\" của một website?",
     "options": [
@@ -24831,7 +24831,7 @@
       "Phần thân trang web thường chứa nội dung chính của trang",
       "Phần chân trang web không thể chứa liên kết đến các trang khác",
       "CSS được sử dụng để định dạng phần thân và chân trang web",
-      "JavaScript không cần thiết cho việc xây dựng phần thân và chân trang web"
+      "Phần chân trang web bắt buộc phải viết bằng JavaScript, không thể chỉ dùng HTML và CSS."
     ],
     "answer": "Đ,S,Đ,S",
     "video": "",
@@ -24904,7 +24904,7 @@
     "stt": "1262",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 26: Liên kết và thanh điều hướng.",
+    "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "1",
     "question": "Mô hình tổ chức nội dung nào giúp giải quyết vấn đề quá tải của một trang web đơn lẻ?",
     "options": [
@@ -24924,7 +24924,7 @@
     "stt": "1263",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 26: Liên kết và thanh điều hướng.",
+    "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "2",
     "question": "Vì sao việc để tất cả nội dung trên một trang duy nhất lại gây ra khó khăn cho người xem?",
     "options": [
@@ -24944,7 +24944,7 @@
     "stt": "1264",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 26: Liên kết và thanh điều hướng.",
+    "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "3",
     "question": "Nếu bạn thiết kế website du lịch, trang \"Tây Bắc\" nên nằm ở đâu so với trang chủ?",
     "options": [
@@ -24964,7 +24964,7 @@
     "stt": "1265",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 26: Liên kết và thanh điều hướng.",
+    "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "4",
     "question": "Để giới thiệu chi tiết về \"Mù Cang Chải\" trong tuyến \"Trang chủ -> Tây Bắc\", bạn nên làm gì?",
     "options": [
@@ -24984,7 +24984,7 @@
     "stt": "1266",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 26: Liên kết và thanh điều hướng.",
+    "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "1",
     "question": "Để tạo một trang con mới trên Google Sites, bạn thao tác ở bảng điều khiển nào?",
     "options": [
@@ -25004,7 +25004,7 @@
     "stt": "1267",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 26: Liên kết và thanh điều hướng.",
+    "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "2",
     "question": "Tính năng kéo thả trong khu vực quản lý trang mang lại lợi ích thực tế nào?",
     "options": [
@@ -25024,7 +25024,7 @@
     "stt": "1268",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 26: Liên kết và thanh điều hướng.",
+    "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "3",
     "question": "Bạn muốn chuyển một trang đang đứng ngang hàng thành \"trang con\" của trang khác, bạn làm gì?",
     "options": [
@@ -25044,7 +25044,7 @@
     "stt": "1269",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 26: Liên kết và thanh điều hướng.",
+    "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "4",
     "question": "Khi cần quy hoạch lại cấu trúc cả website mà không muốn làm mất nội dung, cách tối ưu nhất là?",
     "options": [
@@ -25064,7 +25064,7 @@
     "stt": "1270",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 26: Liên kết và thanh điều hướng.",
+    "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "1",
     "question": "Trên màn hình điện thoại, menu điều hướng thường được thu gọn thành biểu tượng gì?",
     "options": [
@@ -25084,7 +25084,7 @@
     "stt": "1271",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 26: Liên kết và thanh điều hướng.",
+    "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "2",
     "question": "Mục đích của việc tùy chỉnh vị trí thanh điều hướng (Trên cùng / Bên) là gì?",
     "options": [
@@ -25104,7 +25104,7 @@
     "stt": "1272",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 26: Liên kết và thanh điều hướng.",
+    "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "3",
     "question": "Nếu menu \"Trên cùng\" quá dài và che khuất banner chính, bạn xử lý thế nào?",
     "options": [
@@ -25124,7 +25124,7 @@
     "stt": "1273",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 26: Liên kết và thanh điều hướng.",
+    "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "4",
     "question": "Website có quá nhiều chủ đề ngang hàng làm rối menu chính, phương án tái cấu trúc hiệu quả là?",
     "options": [
@@ -25144,7 +25144,7 @@
     "stt": "1274",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 26: Liên kết và thanh điều hướng.",
+    "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "1",
     "question": "Biểu tượng nào được dùng để chèn liên kết vào một đoạn văn bản hoặc hình ảnh?",
     "options": [
@@ -25164,7 +25164,7 @@
     "stt": "1275",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 26: Liên kết và thanh điều hướng.",
+    "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "2",
     "question": "Liên kết nối các bài viết trong website mang lại tác dụng chính nào cho người dùng?",
     "options": [
@@ -25184,7 +25184,7 @@
     "stt": "1276",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 26: Liên kết và thanh điều hướng.",
+    "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "3",
     "question": "Bạn viết xong phần tóm tắt ở trang chủ và muốn khách đọc chi tiết, bạn sẽ làm gì?",
     "options": [
@@ -25204,7 +25204,7 @@
     "stt": "1277",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 26: Liên kết và thanh điều hướng.",
+    "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "4",
     "question": "Để dẫn dắt khách hàng qua từng giai đoạn tìm hiểu đến chốt đơn, chiến thuật liên kết nào là tốt nhất?",
     "options": [
@@ -25851,7 +25851,7 @@
       "Thanh điều hướng giúp người dùng dễ dàng tìm kiếm thông tin trên website",
       "Liên kết trong trang (internal link) chỉ có thể được tạo ra giữa các trang web khác nhau",
       "Liên kết ngoài (external link) là liên kết đến một nguồn tài nguyên nằm bên ngoài trang web hiện tại",
-      "Thanh điều hướng không cần thiết phải xuất hiện trên tất cả các trang của website"
+      "Thanh điều hướng nên được đặt ở vị trí nhất quán trên các trang để người dùng dễ định hướng."
     ],
     "answer": "Đ,S,Đ,Đ",
     "video": "",
@@ -25871,7 +25871,7 @@
       "Thanh điều hướng giúp người dùng dễ dàng truy cập vào các phần khác nhau của website",
       "Liên kết trong (internal link) chỉ có thể được tạo ra giữa các file HTML nằm trên cùng một máy chủ",
       "Liên kết ngoài (external link) là liên kết đến một nguồn tài nguyên nằm bên ngoài trang web hiện tại",
-      "Thanh điều hướng không cần thiết phải xuất hiện trên tất cả các trang của website"
+      "Thanh điều hướng nên được đặt ở vị trí nhất quán trên các trang để người dùng dễ định hướng."
     ],
     "answer": "Đ,S,Đ,Đ",
     "video": "",
@@ -25886,12 +25886,12 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "DS",
-    "question": "Khi xây dựng một hệ thống liên kết và thanh điều hướng cho trang web, các phát biểu sau đây là đúng hay sai:",
+    "question": "Khi xây dựng hệ thống liên kết và thanh điều hướng cho trang web, các phát biểu sau đây là đúng hay sai:",
     "options": [
-      "Thanh điều hướng giúp người dùng dễ dàng tìm kiếm thông tin trên website",
-      "Liên kết trong (internal link) chỉ có thể được tạo ra giữa các file HTML nằm trên cùng một máy chủ",
-      "Liên kết ngoài (external link) là liên kết đến một nguồn tài nguyên nằm bên ngoài trang web hiện tại",
-      "Thanh điều hướng không cần thiết phải xuất hiện trên tất cả các trang của website"
+      "Thuộc tính href của thẻ <a> xác định địa chỉ đích của liên kết.",
+      "Liên kết chỉ có thể dẫn tới một trang web khác, không thể dẫn tới một vị trí trong cùng trang.",
+      "Thuộc tính target=\"_blank\" giúp mở liên kết trong một thẻ (tab) mới của trình duyệt.",
+      "Thanh điều hướng nên được đặt ở vị trí nhất quán trên các trang để người dùng dễ định hướng."
     ],
     "answer": "Đ,S,Đ,Đ",
     "video": "",
@@ -25904,7 +25904,7 @@
     "stt": "1328",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 27: Biểu mẫu trên trang web.",
+    "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "1",
     "question": "Biểu mẫu web chủ yếu được dùng để làm công việc gì?",
     "options": [
@@ -25924,7 +25924,7 @@
     "stt": "1329",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 27: Biểu mẫu trên trang web.",
+    "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "2",
     "question": "Vì sao Google Sites và Google Forms lại kết hợp tốt với nhau?",
     "options": [
@@ -25944,7 +25944,7 @@
     "stt": "1330",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 27: Biểu mẫu trên trang web.",
+    "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "3",
     "question": "Bạn muốn làm một khảo sát sở thích của lớp, công cụ nào sau đây là phù hợp nhất?",
     "options": [
@@ -25964,7 +25964,7 @@
     "stt": "1331",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 27: Biểu mẫu trên trang web.",
+    "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "4",
     "question": "Một doanh nghiệp nhỏ nên tận dụng biểu mẫu web như thế nào để tối ưu chi phí?",
     "options": [
@@ -25984,7 +25984,7 @@
     "stt": "1332",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 27: Biểu mẫu trên trang web.",
+    "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "1",
     "question": "Bước nào sau đây KHÔNG nằm trong quy trình 4 bước tạo biểu mẫu?",
     "options": [
@@ -26004,7 +26004,7 @@
     "stt": "1333",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 27: Biểu mẫu trên trang web.",
+    "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "2",
     "question": "Mục đích của việc bật tùy chọn \"Bắt buộc\" cho một câu hỏi là gì?",
     "options": [
@@ -26024,7 +26024,7 @@
     "stt": "1334",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 27: Biểu mẫu trên trang web.",
+    "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "3",
     "question": "Khi cần thu thập họ tên của người đăng ký, bạn nên chọn loại câu hỏi nào?",
     "options": [
@@ -26044,7 +26044,7 @@
     "stt": "1335",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 27: Biểu mẫu trên trang web.",
+    "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "4",
     "question": "Nếu khảo sát của bạn có quá nhiều người nộp thiếu số điện thoại, bạn cần điều chỉnh gì?",
     "options": [
@@ -26064,7 +26064,7 @@
     "stt": "1336",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 27: Biểu mẫu trên trang web.",
+    "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "1",
     "question": "Để chèn biểu mẫu vào Google Sites, bạn cần truy cập vào menu nào?",
     "options": [
@@ -26084,7 +26084,7 @@
     "stt": "1337",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 27: Biểu mẫu trên trang web.",
+    "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "2",
     "question": "Thao tác chèn Google Forms vào Google Sites được mô tả như thế nào?",
     "options": [
@@ -26104,7 +26104,7 @@
     "stt": "1338",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 27: Biểu mẫu trên trang web.",
+    "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "3",
     "question": "Bạn đã tạo xong form nhưng chưa thấy trên web, bước cuối cùng bạn cần nhấn là gì?",
     "options": [
@@ -26124,7 +26124,7 @@
     "stt": "1339",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 27: Biểu mẫu trên trang web.",
+    "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "4",
     "question": "Bạn muốn khách hàng có thể điền ngay form liên hệ mà không cần chuyển trang, bạn nên làm gì?",
     "options": [
@@ -26144,7 +26144,7 @@
     "stt": "1340",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 27: Biểu mẫu trên trang web.",
+    "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "1",
     "question": "Trong Google Forms có bao nhiêu chế độ xem phản hồi chính?",
     "options": [
@@ -26164,7 +26164,7 @@
     "stt": "1341",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 27: Biểu mẫu trên trang web.",
+    "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "2",
     "question": "Chế độ xem \"Tóm tắt\" (Summary) có ưu điểm gì nổi bật?",
     "options": [
@@ -26184,7 +26184,7 @@
     "stt": "1342",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 27: Biểu mẫu trên trang web.",
+    "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "3",
     "question": "Để tiện cho việc sắp xếp và lọc dữ liệu phản hồi phức tạp, bạn nên làm gì?",
     "options": [
@@ -26204,7 +26204,7 @@
     "stt": "1343",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 27: Biểu mẫu trên trang web.",
+    "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "4",
     "question": "Muốn biết nhanh xu hướng chọn món ăn của 500 khách dự tiệc, quản lý nên dùng tính năng nào?",
     "options": [
@@ -26869,7 +26869,7 @@
     "question": "Khi làm việc với biểu mẫu trên trang web, các phát biểu sau đây là đúng hay sai:",
     "options": [
       "Biểu mẫu có thể được sử dụng để gửi dữ liệu đến máy chủ",
-      "JavaScript không cần thiết cho việc xử lý biểu mẫu",
+      "Dữ liệu biểu mẫu chỉ có thể được xử lý bằng JavaScript, không thể gửi trực tiếp tới máy chủ.",
       "CSS chỉ dùng để định dạng văn bản, không liên quan đến biểu mẫu",
       "HTML cung cấp các thẻ đặc biệt để tạo và quản lý biểu mẫu"
     ],
@@ -26911,7 +26911,7 @@
       "JavaScript không thể sử dụng để xử lý dữ liệu từ biểu mẫu",
       "CSS có thể dùng để định dạng trường nhập liệu trong biểu mẫu",
       "HTML không cung cấp thẻ nào đặc biệt cho việc tạo biểu mẫu",
-      "Biểu mẫu cần phải chứa ít nhất một trường nhập liệu"
+      "Biểu mẫu thường gồm các trường nhập liệu và nút gửi dữ liệu."
     ],
     "answer": "S,Đ,S,Đ",
     "video": "",
@@ -26946,7 +26946,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
-    "question": "Theo video, \"sự nhất quán\" trong thiết kế (màu sắc, phông chữ) có tác dụng gì đối với người dùng?",
+    "question": "\"Sự nhất quán\" trong thiết kế web (màu sắc, phông chữ) có tác dụng gì đối với người dùng?",
     "options": [
       "Giảm bớt dung lượng ảnh.",
       "Tiết kiệm thời gian tải trang.",
@@ -27244,7 +27244,7 @@
     "stt": "1410",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "1",
     "question": "Mục tiêu chính của Bài thực hành 28 là gì?",
     "options": [
@@ -27264,7 +27264,7 @@
     "stt": "1411",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "1",
     "question": "Công cụ nào được sử dụng để xây dựng website trong bài học?",
     "options": [
@@ -27284,7 +27284,7 @@
     "stt": "1412",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "1",
     "question": "Yêu cầu về nội dung của sản phẩm website cần có ít nhất bao nhiêu bài viết?",
     "options": [
@@ -27304,7 +27304,7 @@
     "stt": "1413",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "1",
     "question": "Tính tương tác của trang web được thể hiện qua việc tích hợp yếu tố nào?",
     "options": [
@@ -27324,7 +27324,7 @@
     "stt": "1414",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "1",
     "question": "Bài thuyết minh trong dự án trang web nhằm mục đích gì?",
     "options": [
@@ -27344,7 +27344,7 @@
     "stt": "1415",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "1",
     "question": "Quy trình thực hiện dự án website được chia thành bao nhiêu nhiệm vụ chính?",
     "options": [
@@ -27364,7 +27364,7 @@
     "stt": "1416",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "1",
     "question": "Số lượng thành viên tối đa trong một nhóm để thực hiện Nhiệm vụ 1 là bao nhiêu?",
     "options": [
@@ -27384,7 +27384,7 @@
     "stt": "1417",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "1",
     "question": "Chủ đề nào sau đây KHÔNG được đề xuất trong Nhiệm vụ 1?",
     "options": [
@@ -27404,7 +27404,7 @@
     "stt": "1418",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "1",
     "question": "Phông chữ nào sau đây thuộc nhóm Sans Serif được ưu tiên sử dụng?",
     "options": [
@@ -27424,7 +27424,7 @@
     "stt": "1419",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "1",
     "question": "Việc lập dàn ý cho trang web bao gồm những nội dung nào?",
     "options": [
@@ -27444,7 +27444,7 @@
     "stt": "1420",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
     "question": "Tính kết nối của website KHÔNG bao gồm yếu tố nào dưới đây?",
     "options": [
@@ -27464,7 +27464,7 @@
     "stt": "1421",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
     "question": "Tại sao cần xác định đối tượng sử dụng ở bước Phân tích?",
     "options": [
@@ -27484,7 +27484,7 @@
     "stt": "1422",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
     "question": "Các tư liệu cần thu thập trong bước \"Chuẩn bị tư liệu\" bao gồm những gì?",
     "options": [
@@ -27504,7 +27504,7 @@
     "stt": "1423",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
     "question": "Mục đích của việc thiết lập thanh điều hướng trong Nhiệm vụ 3 là gì?",
     "options": [
@@ -27524,7 +27524,7 @@
     "stt": "1424",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
     "question": "Nhóm phông chữ Sans Serif có ưu điểm gì khi hiển thị trên màn hình?",
     "options": [
@@ -27544,7 +27544,7 @@
     "stt": "1425",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
     "question": "Mẫu giao diện (Themes) nào sau đây CÓ SẴN trên Google Sites?",
     "options": [
@@ -27564,7 +27564,7 @@
     "stt": "1426",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
     "question": "Khi tùy chỉnh màu sắc trên Google Sites, người dùng có thể làm gì?",
     "options": [
@@ -27584,7 +27584,7 @@
     "stt": "1427",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
     "question": "Yêu cầu về hình thức của một website đạt chuẩn là gì?",
     "options": [
@@ -27604,7 +27604,7 @@
     "stt": "1428",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
     "question": "Favicon được nhắc đến trong bước nào của quá trình thực hiện dự án?",
     "options": [
@@ -27624,7 +27624,7 @@
     "stt": "1429",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
     "question": "Điều nào sau đây là ĐÚNG khi nói về việc xây dựng website bằng Google Sites?",
     "options": [
@@ -27644,7 +27644,7 @@
     "stt": "1430",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "3",
     "question": "Nếu bạn muốn trang web của mình có màu sắc đồng bộ, thao tác nào trong Google Sites là tối ưu nhất?",
     "options": [
@@ -27664,7 +27664,7 @@
     "stt": "1431",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "3",
     "question": "Để người dùng dễ dàng chuyển qua lại giữa \"Trang chủ\" và \"Mục trắc nghiệm kiến thức\", bạn cần thiết lập tính năng nào?",
     "options": [
@@ -27684,7 +27684,7 @@
     "stt": "1432",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "3",
     "question": "Khi xây dựng trang web về \"Kỉ niệm lớp học\", tư liệu nào sau đây là quan trọng nhất cần chuẩn bị?",
     "options": [
@@ -27704,7 +27704,7 @@
     "stt": "1433",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "3",
     "question": "Nhóm học sinh 4 người muốn thực hiện chung một dự án website theo yêu cầu của bài học. Quyết định này là đúng hay sai?",
     "options": [
@@ -27724,7 +27724,7 @@
     "stt": "1434",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "3",
     "question": "Việc thêm liên kết tới một trang Wikipedia để giải thích thuật ngữ trong bài viết thuộc tiêu chí đánh giá nào?",
     "options": [
@@ -27744,7 +27744,7 @@
     "stt": "1435",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "3",
     "question": "Bạn A thiết kế trang web dùng phông Arial cho tiêu đề, Times New Roman cho đoạn văn 1, và Courier cho đoạn văn 2. Điều này vi phạm tiêu chí nào?",
     "options": [
@@ -27764,7 +27764,7 @@
     "stt": "1436",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "3",
     "question": "Để tạo một cây thư mục gồm \"Môn học > Toán > Đại số\" trên web, bạn sẽ sử dụng chức năng nào?",
     "options": [
@@ -27784,7 +27784,7 @@
     "stt": "1437",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "3",
     "question": "Khẳng định nào phản ánh đúng nhất vai trò của bài thực hành 28?",
     "options": [
@@ -27804,7 +27804,7 @@
     "stt": "1438",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "3",
     "question": "Mẫu \"Aristotle\" trong Google Sites có tác dụng gì?",
     "options": [
@@ -27824,7 +27824,7 @@
     "stt": "1439",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "3",
     "question": "Theo tài liệu, bạn nên dùng phông chữ nào cho nội dung dài đọc trên màn hình máy tính?",
     "options": [
@@ -27844,7 +27844,7 @@
     "stt": "1440",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "4",
     "question": "Giả sử bạn đang thiết kế mục \"Liên hệ\" cho trang web giới thiệu gia đình. Chức năng nào của Google Sites sẽ được ưu tiên sử dụng để thu thập lời chúc từ khách truy cập?",
     "options": [
@@ -27864,7 +27864,7 @@
     "stt": "1441",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "4",
     "question": "Trong quá trình thiết kế, nếu trang web trông rời rạc, các bài viết không liên quan đến nhau, bạn cần cải thiện khâu nào nhất trong Nhiệm vụ 2?",
     "options": [
@@ -27884,7 +27884,7 @@
     "stt": "1442",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "4",
     "question": "Một trang web có bài viết rất hay nhưng lại không có bất kì ảnh hay video nào. Trang web này chưa đạt yêu cầu nào?",
     "options": [
@@ -27904,7 +27904,7 @@
     "stt": "1443",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "4",
     "question": "Tại sao nói Google Sites là công cụ lý tưởng cho những người không chuyên về CNTT?",
     "options": [
@@ -27924,9 +27924,9 @@
     "stt": "1444",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "4",
-    "question": "Nếu bạn được giao nhiệm vụ tạo một menu ngang phía trên cùng gồm \"Trang chủ\", \"Tin tức\", \"Giới thiệu\", bạn đang thực hiện công việc gì trong Nhiệm vụ 3?",
+    "question": "Khi tạo menu ngang phía trên cùng gồm \"Trang chủ\", \"Tin tức\", \"Giới thiệu\" trên Google Sites, bạn đang thực hiện công việc gì?",
     "options": [
       "Thiết lập thanh điều hướng (trang cùng cấp)",
       "Thiết lập biểu mẫu",
@@ -27944,7 +27944,7 @@
     "stt": "1445",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "4",
     "question": "Việc tự điều chỉnh mã màu cụ thể thay vì dùng các tông màu nhẹ/đậm có sẵn mang lại lợi ích gì lớn nhất?",
     "options": [
@@ -27964,7 +27964,7 @@
     "stt": "1446",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "4",
     "question": "Để đánh giá mức độ hiểu bài của người xem sau khi đọc bài viết, thao tác phù hợp nhất theo hướng dẫn của Bài 28 là gì?",
     "options": [
@@ -27984,7 +27984,7 @@
     "stt": "1447",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "4",
     "question": "Một nhóm chọn chủ đề \"Môn học yêu thích\". Trong bước phân tích, họ xác định \"Đối tượng sử dụng là các bạn học sinh mất gốc môn Toán\". Nhờ đó, họ nên thiết kế hình thức trang web như thế nào?",
     "options": [
@@ -28004,7 +28004,7 @@
     "stt": "1448",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "4",
     "question": "Khi trang web của bạn có các mục lớn, và trong mỗi mục lớn lại có nhiều bài viết nhỏ, bạn nên tổ chức thanh điều hướng theo cấu trúc nào?",
     "options": [
@@ -28024,7 +28024,7 @@
     "stt": "1449",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "4",
     "question": "Đâu là thứ tự logic, hợp lí nhất khi thực hiện một dự án thiết kế website trên Google Sites?",
     "options": [
@@ -28044,7 +28044,7 @@
     "stt": "1450",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "DS",
     "question": "Đánh giá các phát biểu sau đây về yêu cầu sản phẩm của trang web.",
     "options": [
@@ -28064,16 +28064,16 @@
     "stt": "1451",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "DS",
     "question": "Xét về các nhiệm vụ thực hiện dự án thiết kế trang web.",
     "options": [
-      "Nhóm học sinh thực hiện có thể gồm 5 người.",
+      "Công việc của dự án nên được phân công cụ thể cho từng thành viên trong nhóm.",
       "Bước lập dàn ý giúp chia cấu trúc trang web thành các phần rõ rệt.",
       "Quá trình thiết kế mĩ thuật ưu tiên sử dụng phông chữ có chân (Serif) trên màn hình.",
       "Chuẩn bị tư liệu bao gồm việc thu thập hình ảnh, video, logo và favicon."
     ],
-    "answer": "S,Đ,S,Đ",
+    "answer": "Đ,Đ,S,Đ",
     "video": "",
     "video_stop": null,
     "video_quiz": null,
@@ -28084,9 +28084,9 @@
     "stt": "1452",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "DS",
-    "question": "Khi xây dựng trang web trên Google Sites (Nhiệm vụ 3).",
+    "question": "Đánh giá các phát biểu sau khi xây dựng trang web trên Google Sites:",
     "options": [
       "Người dùng bắt buộc phải thành thạo ngôn ngữ HTML và CSS.",
       "Có thể sử dụng các mẫu giao diện (Themes) có sẵn như Đơn giản (Simple), Aristotle.",
@@ -28104,9 +28104,9 @@
     "stt": "1453",
     "grade": "12",
     "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28: Thực hành tổng hợp",
+    "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "DS",
-    "question": "Phân tích các bước chuẩn bị (Nhiệm vụ 2) khi làm website.",
+    "question": "Đánh giá các phát biểu về các bước chuẩn bị khi làm website:",
     "options": [
       "Phân tích yêu cầu giúp xác định đúng đối tượng sử dụng của website.",
       "Bộ câu hỏi trắc nghiệm kiến thức không được phép chèn vào Google Sites.",
@@ -28786,7 +28786,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "DS",
-    "question": "Cho các phát biểu sau đây dựa trên bài học về cấu trúc HTML và CSS:",
+    "question": "Đánh giá tính đúng/sai của các phát biểu sau về HTML và CSS:",
     "options": [
       "Thẻ <div> được sử dụng để tạo ra một vùng chứa nội dung có thể định dạng bằng CSS.",
       "CSS không thể thay đổi kiểu dáng của thẻ <input> trong biểu mẫu.",
@@ -28806,9 +28806,9 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "DS",
-    "question": "Dựa trên bài học về HTML và CSS:",
+    "question": "Đánh giá tính đúng/sai của các phát biểu sau về HTML và CSS:",
     "options": [
-      "CSS không thể thay đổi kích thước của một hình ảnh trong thẻ .",
+      "CSS không thể thay đổi kích thước của một hình ảnh trong thẻ <img>.",
       "Thẻ <span> được sử dụng để bao quanh một phần nhỏ nội dung cần định dạng riêng biệt.",
       "Mã CSS có thể áp dụng cho nhiều trang web khác nhau thông qua việc sử dụng file CSS chung.",
       "CSS không thể thay đổi kiểu chữ của thẻ <h1>."
@@ -28826,7 +28826,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "DS",
-    "question": "Dựa trên bài học về HTML và CSS:",
+    "question": "Đánh giá tính đúng/sai của các phát biểu sau về HTML và CSS:",
     "options": [
       "Thẻ <a> chỉ dùng để tạo liên kết đến các trang web khác.",
       "CSS có thể thay đổi màu nền của một phần tử HTML bằng thuộc tính background-color.",
@@ -28846,12 +28846,12 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "DS",
-    "question": "Dựa trên bài học về HTML và CSS:",
+    "question": "Đánh giá tính đúng/sai của các phát biểu sau về HTML và CSS:",
     "options": [
       "CSS không thể thay đổi màu chữ của một phần tử HTML.",
       "Thẻ <ul> được sử dụng để tạo ra danh sách không số thứ tự.",
       "Mã CSS có thể áp dụng cho nhiều trang web khác nhau thông qua việc sử dụng file CSS chung.",
-      "CSS không thể thay đổi kích thước của một hình ảnh trong thẻ ."
+      "CSS không thể thay đổi kích thước của một hình ảnh trong thẻ <img>."
     ],
     "answer": "S,Đ,Đ,S",
     "video": "",
