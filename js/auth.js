@@ -4,7 +4,9 @@
  * Hỗ trợ: Đăng nhập Google Popup, Đồng bộ Firebase Realtime Database, Hồ sơ học sinh.
  */
 
-import { Storage, DEFAULT_FIREBASE_API_KEY } from './storage.js?v=20261126_311';
+import { Storage } from './storage.js?v=20261126_311';
+import { FIREBASE_PROJECT_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_DB_URL, cleanFirebaseApiKey, isFirebaseApiKey, resolveFirebaseApiKey } from './core/firebase-config.js?v=20261126_311';
+import { dbPut, firebaseKey } from './core/db.js?v=20261126_311';
 import { CloudSync } from './cloud-sync.js?v=20261126_311';
 import { getAvatarDataUrl } from './avatars.js?v=20261126_311';
 import { escapeHtml } from './utils.js?v=20261126_311';
@@ -391,21 +393,21 @@ export const Auth = {
   async requestRoleUpgrade({ requestedRole, school, reason }) {
     if (!this.currentUser) return { success: false, message: 'Vui lòng đăng nhập trước khi gửi yêu cầu!' };
     try {
-      const dbUrl = (typeof CloudSync !== 'undefined' && CloudSync.getBaseUrl) ? CloudSync.getBaseUrl() : 'https://on-tap-d1a29-default-rtdb.asia-southeast1.firebasedatabase.app';
-      await fetch(`${dbUrl}/role_requests/${this.currentUser.uid}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          uid: this.currentUser.uid,
-          fullName: this.currentUser.fullName || '',
-          email: this.currentUser.email || '',
-          requestedRole: requestedRole || 'teacher',
-          school: school || '',
-          reason: reason || '',
-          createdAt: new Date().toISOString()
-        })
+      const res = await dbPut(`role_requests/${firebaseKey(this.currentUser.uid)}`, {
+        uid: this.currentUser.uid,
+        fullName: this.currentUser.fullName || '',
+        email: this.currentUser.email || '',
+        requestedRole: requestedRole || 'teacher',
+        school: school || '',
+        reason: reason || '',
+        createdAt: new Date().toISOString()
       });
-    } catch (e) {}
+      if (!res.ok) {
+        return { success: false, message: 'Chưa gửi được yêu cầu (máy chủ từ chối). Vui lòng đăng nhập lại rồi thử lần nữa.' };
+      }
+    } catch (e) {
+      return { success: false, message: 'Không gửi được yêu cầu do lỗi kết nối mạng. Vui lòng thử lại.' };
+    }
     return {
       success: true,
       message: `Yêu cầu kích hoạt vai trò [${requestedRole === 'admin' ? 'Quản trị viên' : 'Giáo viên'}] đã được ghi nhận!`
@@ -509,16 +511,11 @@ export const Auth = {
 
   // ==================== FIREBASE AUTHENTICATION (GOOGLE SIGN-IN) ====================
   cleanFirebaseApiKey(key) {
-    if (!key || typeof key !== 'string') return '';
-    let clean = key.trim().replace(/['";,\s]/g, '');
-    const m = clean.match(/AIza[A-Za-z0-9_-]{30,}/);
-    if (m) return m[0];
-    return clean;
+    return cleanFirebaseApiKey(key);
   },
 
   isFirebaseApiKey(key) {
-    const clean = this.cleanFirebaseApiKey(key);
-    return clean.startsWith('AIza') && clean.length >= 25;
+    return isFirebaseApiKey(key);
   },
 
   async testFirebaseApiKey(apiKey) {
@@ -584,18 +581,15 @@ export const Auth = {
     }
 
     const cfg = Storage.getFirebaseAuthConfig ? Storage.getFirebaseAuthConfig() : {};
-    let cleanKey = this.cleanFirebaseApiKey(cfg.apiKey);
-    if (!cleanKey || !this.isFirebaseApiKey(cleanKey)) {
-      cleanKey = DEFAULT_FIREBASE_API_KEY;
-    }
+    const cleanKey = resolveFirebaseApiKey(cfg.apiKey);
 
     try {
       if (!firebase.apps || firebase.apps.length === 0) {
         firebase.initializeApp({
           apiKey: cleanKey,
-          authDomain: cfg.authDomain || (cfg.projectId ? `${cfg.projectId}.firebaseapp.com` : 'on-tap-nghiaedu-tin-hoc.firebaseapp.com'),
-          projectId: cfg.projectId || 'on-tap-nghiaedu-tin-hoc',
-          databaseURL: cfg.databaseURL || 'https://on-tap-nghiaedu-tin-hoc-default-rtdb.asia-southeast1.firebasedatabase.app'
+          authDomain: cfg.authDomain || (cfg.projectId ? `${cfg.projectId}.firebaseapp.com` : FIREBASE_AUTH_DOMAIN),
+          projectId: cfg.projectId || FIREBASE_PROJECT_ID,
+          databaseURL: cfg.databaseURL || FIREBASE_DB_URL
         });
       }
 

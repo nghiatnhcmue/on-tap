@@ -5,7 +5,7 @@
 
 import { Storage, CURRENT_BUILD, getCachedJson, setCachedJson } from './storage.js?v=20261126_311';
 import { getAvatarDataUrl } from './avatars.js?v=20261126_311';
-import { authedFetch } from './api.js?v=20261126_311';
+import { dbGet } from './core/db.js?v=20261126_311';
 import { Practice } from './practice.js?v=20261126_311';
 import { Exam } from './exam.js?v=20261126_311';
 import { Search } from './search.js?v=20261126_311';
@@ -894,10 +894,8 @@ class App {
     // 3. Kiểm tra tiết học Live Video đang diễn ra trên Firebase RTDB
     let activeLiveRoom = null;
     try {
-      const dbUrl = CloudSync.getBaseUrl();
-      const res = await authedFetch(`${dbUrl}/live_video_rooms.json`, { cache: 'no-cache' });
-      if (res.ok) {
-        const liveData = await res.json();
+      const liveData = await dbGet(`live_video_rooms`);
+      if (liveData !== undefined) {
         if (liveData) {
           const list = Object.values(liveData);
           activeLiveRoom = list.find(r => {

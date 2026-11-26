@@ -13,7 +13,7 @@ import defaultGameEngine, {
   ClassicKahootHandler
 } from './game-engine.js?v=20261126_311';
 import { Storage } from './storage.js?v=20261126_311';
-import { authedFetch } from './api.js?v=20261126_311';
+import { getDbBaseUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261126_311';
 import { Auth } from './auth.js?v=20261126_311';
 import { CloudSync } from './cloud-sync.js?v=20261126_311';
 import { escapeHtml } from './utils.js?v=20261126_311';
@@ -242,13 +242,7 @@ const Arena = {
   },
 
   getBaseDbUrl() {
-    if (typeof Storage !== 'undefined' && typeof Storage.getFirebaseDbUrl === 'function') {
-      const url = Storage.getFirebaseDbUrl();
-      if (url && url.trim() && !url.includes('on-tap-tinhoc-default-rtdb') && !url.includes('firebaseio.com')) {
-        return url.trim().replace(/\/+$/, '');
-      }
-    }
-    return 'https://on-tap-nghiaedu-tin-hoc-default-rtdb.asia-southeast1.firebasedatabase.app';
+    return getDbBaseUrl();
   },
 
   renderMainView() {
@@ -2385,13 +2379,12 @@ const Arena = {
       alert('Mã PIN không hợp lệ! Em vui lòng kiểm tra lại.');
       return;
     }
-    const dbUrl = this.getBaseDbUrl();
 
     // Lấy thông tin phòng từ Firebase hoặc Storage
     let room = null;
     try {
-      const res = await authedFetch(`${dbUrl}/arena_rooms/${cleanPin}.json`, { cache: 'no-cache' });
-      if (res.ok) room = await res.json();
+      const fetched = await dbGet(`arena_rooms/${cleanPin}`);
+      if (fetched !== undefined) room = fetched;
     } catch (e) {
       console.warn('Lỗi kết nối máy chủ Firebase khi tìm phòng đấu trường:', e);
     }
@@ -2453,11 +2446,7 @@ const Arena = {
 
     // Đăng ký người chơi vào Firebase
     try {
-      await authedFetch(`${dbUrl}/arena_rooms/${pin}/players/${uid}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(this.playerInfo)
-      });
+      await dbPut(`arena_rooms/${pin}/players/${uid}`, this.playerInfo);
     } catch {}
 
     // Lắng nghe cập nhật phòng
@@ -2479,10 +2468,7 @@ const Arena = {
 
     if (room && !room.isSoloPractice && room.pin && uid) {
       try {
-        const dbUrl = this.getBaseDbUrl();
-        await authedFetch(`${dbUrl}/arena_rooms/${room.pin}/players/${uid}.json`, {
-          method: 'DELETE'
-        });
+        await dbDelete(`arena_rooms/${room.pin}/players/${uid}`);
       } catch (e) {
         console.warn('Lỗi khi xóa người chơi khỏi RTDB khi rời phòng:', e);
       }
@@ -2515,12 +2501,7 @@ const Arena = {
     const room = this.activeRoom;
     if (room && !room.isSoloPractice && room.pin && this.playerInfo.uid) {
       try {
-        const dbUrl = this.getBaseDbUrl();
-        await authedFetch(`${dbUrl}/arena_rooms/${room.pin}/players/${this.playerInfo.uid}.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ isReady: this.playerInfo.isReady })
-        });
+        await dbPatch(`arena_rooms/${room.pin}/players/${this.playerInfo.uid}`, { isReady: this.playerInfo.isReady });
       } catch (e) {}
     }
   },
@@ -2717,13 +2698,8 @@ const Arena = {
 
       // Đồng bộ tức thì lên Firebase để màn hình Máy chiếu của Giáo viên đổi nhân vật theo thời gian thực
       if (!room.isSoloPractice) {
-        const dbUrl = this.getBaseDbUrl();
         try {
-          await authedFetch(`${dbUrl}/arena_rooms/${room.pin}/players/${this.playerInfo.uid}.json`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ blookId: found.id })
-          });
+          await dbPatch(`arena_rooms/${room.pin}/players/${this.playerInfo.uid}`, { blookId: found.id });
         } catch {}
       }
     };
@@ -2913,7 +2889,6 @@ const Arena = {
     }
 
     const isCorrect = evalResult.isCorrect;
-    const dbUrl = this.getBaseDbUrl();
 
     // Đồng bộ lại local playerInfo từ room.players
     if (room.players[this.playerInfo.uid]) {
@@ -2928,25 +2903,17 @@ const Arena = {
 
       // Đẩy cập nhật lên Firebase
       try {
-        await authedFetch(`${dbUrl}/arena_rooms/${room.pin}/players/${this.playerInfo.uid}.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+        await dbPatch(`arena_rooms/${room.pin}/players/${this.playerInfo.uid}`, {
             score: this.playerInfo.score,
             streak: this.playerInfo.streak,
             correctCount: this.playerInfo.correctCount,
             currentAnswer: ansIdx,
             metadata: this.playerInfo.metadata,
             inventory: this.playerInfo.inventory
-          })
-        });
+          });
 
         if (room.gameMode === 'boss_raid' || room.gameMode === 'boss_hunt') {
-          await authedFetch(`${dbUrl}/arena_rooms/${room.pin}/metadata/bossCurrentHp.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(room.metadata?.bossCurrentHp || 0)
-          });
+          await dbPut(`arena_rooms/${room.pin}/metadata/bossCurrentHp`, room.metadata?.bossCurrentHp || 0);
         }
       } catch {}
 
@@ -2960,14 +2927,10 @@ const Arena = {
     } else {
       this.playWrong();
       try {
-        await authedFetch(`${dbUrl}/arena_rooms/${room.pin}/players/${this.playerInfo.uid}.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+        await dbPatch(`arena_rooms/${room.pin}/players/${this.playerInfo.uid}`, {
             streak: 0,
             currentAnswer: ansIdx
-          })
-        });
+          });
       } catch {}
 
       this.renderPlayerFeedback(false, 'Chưa chính xác rồi! Cố gắng ở câu tiếp theo nhé.');
@@ -3029,16 +2992,11 @@ const Arena = {
       Storage.saveArenaRoom(room);
     }
 
-    const dbUrl = this.getBaseDbUrl();
     try {
-      await authedFetch(`${dbUrl}/arena_rooms/${room.pin}/players/${this.playerInfo.uid}.json`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      await dbPatch(`arena_rooms/${room.pin}/players/${this.playerInfo.uid}`, {
           score: this.playerInfo.score,
           metadata: this.playerInfo.metadata
-        })
-      });
+        });
     } catch {}
 
     if (delta.reward?.type === 'steal') {
@@ -3099,20 +3057,11 @@ const Arena = {
           Storage.saveArenaRoom(room);
         }
 
-        const dbUrl = this.getBaseDbUrl();
         try {
           // Cập nhật cả 2 người chơi atomic lên Firebase
-          await authedFetch(`${dbUrl}/arena_rooms/${room.pin}/players/${this.playerInfo.uid}/metadata.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(this.playerInfo.metadata)
-          });
+          await dbPut(`arena_rooms/${room.pin}/players/${this.playerInfo.uid}/metadata`, this.playerInfo.metadata);
           if (room.players[targetId]) {
-            await authedFetch(`${dbUrl}/arena_rooms/${room.pin}/players/${targetId}/metadata.json`, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(room.players[targetId].metadata)
-            });
+            await dbPut(`arena_rooms/${room.pin}/players/${targetId}/metadata`, room.players[targetId].metadata);
           }
         } catch {}
 
@@ -3235,16 +3184,15 @@ const Arena = {
   // ==========================================
   listenToRoomUpdates(pin) {
     this.cleanupRoomListener();
-    const dbUrl = this.getBaseDbUrl();
-    const roomUrl = `${dbUrl}/arena_rooms/${pin}.json`;
+    const roomPath = `arena_rooms/${pin}`;
 
     // Polling định kỳ mỗi 1.2s đảm bảo cập nhật mượt mà
     this.pollingInterval = setInterval(async () => {
       try {
         let remote = null;
         try {
-          const res = await authedFetch(roomUrl, { cache: 'no-cache' });
-          if (res.ok) remote = await res.json();
+          const fetched = await dbGet(roomPath);
+          if (fetched !== undefined) remote = fetched;
         } catch {}
 
         if (!remote && typeof Storage !== 'undefined' && typeof Storage.getArenaRoom === 'function') {
@@ -3450,12 +3398,7 @@ const Arena = {
   syncRoomToCloud(room) {
     if (!room || !room.pin) return;
     Storage.saveArenaRoom(room);
-    const dbUrl = this.getBaseDbUrl();
-    authedFetch(`${dbUrl}/arena_rooms/${room.pin}.json`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(room)
-    }).catch(() => {});
+    dbPut(`arena_rooms/${room.pin}`, room).catch(() => {});
   },
 
   isGoldMode(mode) {

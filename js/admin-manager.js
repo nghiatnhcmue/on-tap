@@ -10,6 +10,7 @@ import { Storage } from './storage.js?v=20261126_311';
 import { Auth } from './auth.js?v=20261126_311';
 import { escapeHtml } from './utils.js?v=20261126_311';
 import { CloudSync, DEFAULT_FIREBASE_DB_URL } from './cloud-sync.js?v=20261126_311';
+import { dbGet, dbPut, dbDelete } from './core/db.js?v=20261126_311';
 
 export const AdminManager = {
   container: null,
@@ -2487,16 +2488,11 @@ export const AdminManager = {
         const targetUid = acc?.uid || email;
         if (targetUid) {
           try {
-            const dbUrl = CloudSync.getBaseUrl();
-            await authedFetch(`${dbUrl}/roles/${encodeURIComponent(targetUid)}.json`, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
+            await dbPut(`roles/${encodeURIComponent(targetUid)}`, {
                 role: newRole,
                 updatedAt: new Date().toISOString(),
                 approvedBy: Auth.currentUser?.uid || 'admin'
-              })
-            });
+              });
           } catch (err) {
             console.warn('Lỗi đồng bộ role lên RTDB:', err);
           }
@@ -2635,16 +2631,11 @@ export const AdminManager = {
             // Đồng bộ vai trò lên máy chủ /roles/$uid
             const targetUid = res.account?.uid || origId;
             if (targetUid) {
-              const dbUrl = CloudSync.getBaseUrl();
-              authedFetch(`${dbUrl}/roles/${encodeURIComponent(targetUid)}.json`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
+              dbPut(`roles/${encodeURIComponent(targetUid)}`, {
                   role,
                   updatedAt: new Date().toISOString(),
                   approvedBy: Auth.currentUser?.uid || 'admin'
-                })
-              }).catch(() => {});
+                }).catch(() => {});
             }
             document.getElementById('modal-admin-user-editor')?.classList.add('hidden');
             document.getElementById('modal-admin-user-editor')?.classList.remove('flex');
@@ -3402,10 +3393,8 @@ export const AdminManager = {
 
   async loadRoleRequests() {
     try {
-      const dbUrl = CloudSync.getBaseUrl();
-      const res = await authedFetch(`${dbUrl}/role_requests.json`, { cache: 'no-cache' });
-      if (res && res.ok) {
-        const data = await res.json();
+      const data = await dbGet(`role_requests`);
+      if (data !== undefined) {
         this.roleRequests = data ? Object.entries(data).map(([uid, val]) => ({ uid, ...val })) : [];
       } else {
         this.roleRequests = [];
@@ -3418,25 +3407,18 @@ export const AdminManager = {
 
   async approveRoleRequest(reqUid, requestedRole, reqEmail = '') {
     if (!reqUid) return;
-    const dbUrl = CloudSync.getBaseUrl();
     try {
-      await authedFetch(`${dbUrl}/roles/${encodeURIComponent(reqUid)}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      await dbPut(`roles/${encodeURIComponent(reqUid)}`, {
           role: requestedRole,
           updatedAt: new Date().toISOString(),
           approvedBy: Auth.currentUser?.uid || 'admin'
-        })
-      });
+        });
 
       // Cập nhật cả ở storage local nếu có tài khoản này
       Storage.updateAccountRole(reqEmail || reqUid, requestedRole);
 
       // Xóa khỏi danh sách yêu cầu
-      await authedFetch(`${dbUrl}/role_requests/${encodeURIComponent(reqUid)}.json`, {
-        method: 'DELETE'
-      });
+      await dbDelete(`role_requests/${encodeURIComponent(reqUid)}`);
 
       alert(`✅ Đã phê duyệt cấp quyền [${requestedRole === 'admin' ? 'Quản trị viên' : 'Giáo viên'}] thành công cho tài khoản!`);
       await this.loadRoleRequests();
@@ -3448,11 +3430,8 @@ export const AdminManager = {
 
   async rejectRoleRequest(reqUid) {
     if (!confirm('Bạn có chắc chắn muốn từ chối yêu cầu cấp quyền này không?')) return;
-    const dbUrl = CloudSync.getBaseUrl();
     try {
-      await authedFetch(`${dbUrl}/role_requests/${encodeURIComponent(reqUid)}.json`, {
-        method: 'DELETE'
-      });
+      await dbDelete(`role_requests/${encodeURIComponent(reqUid)}`);
       alert('Đã từ chối và xóa yêu cầu cấp quyền.');
       await this.loadRoleRequests();
       this.render();

@@ -11,13 +11,20 @@
  */
 
 import { Storage } from './storage.js?v=20261126_311';
-import { authedFetch } from './api.js?v=20261126_311';
+import {
+  CLOUD_CONFIG_KEY, getDbBaseUrl, normalizeDbBaseUrl, firebaseKey,
+  dbGet, dbPut, dbPatch, dbDelete, dbSoftDelete
+} from './core/db.js?v=20261126_311';
+import {
+  FIREBASE_DB_URL as DEFAULT_FIREBASE_DB_URL,
+  FIREBASE_PROJECT_ID as DEFAULT_FIREBASE_PROJECT_ID,
+  FIREBASE_AUTH_DOMAIN as DEFAULT_FIREBASE_AUTH_DOMAIN,
+  FIREBASE_API_KEY as DEFAULT_FIREBASE_API_KEY,
+  cleanFirebaseApiKey, isFirebaseApiKey
+} from './core/firebase-config.js?v=20261126_311';
 
-const CLOUD_CONFIG_KEY = 'tinhoc_cloud_config';
-export const DEFAULT_FIREBASE_DB_URL = 'https://on-tap-nghiaedu-tin-hoc-default-rtdb.asia-southeast1.firebasedatabase.app';
-export const DEFAULT_FIREBASE_PROJECT_ID = 'on-tap-nghiaedu-tin-hoc';
-export const DEFAULT_FIREBASE_AUTH_DOMAIN = 'on-tap-nghiaedu-tin-hoc.firebaseapp.com';
-export const DEFAULT_FIREBASE_API_KEY = 'AIzaSyBOn_vHOZXDhRPpeOhjuZOiECpCRfhXPA0';
+// Giữ các tên export cũ để không vỡ module đang import từ cloud-sync.js
+export { DEFAULT_FIREBASE_DB_URL, DEFAULT_FIREBASE_PROJECT_ID, DEFAULT_FIREBASE_AUTH_DOMAIN, DEFAULT_FIREBASE_API_KEY };
 
 export const CloudSync = {
   config: null,
@@ -40,11 +47,7 @@ export const CloudSync = {
   },
 
   getBaseUrl() {
-    let url = (this.config?.databaseUrl || DEFAULT_FIREBASE_DB_URL).trim().replace(/\/+$/, '');
-    if (!url || !url.startsWith('http') || url.includes('on-tap-nghiaedu-tin-hoc-default-rtdb.firebaseio.com') || url.includes('on-tap-tinhoc-default-rtdb.firebaseio.com')) {
-      url = DEFAULT_FIREBASE_DB_URL;
-    }
-    return url;
+    return getDbBaseUrl();
   },
 
   loadConfig() {
@@ -106,9 +109,7 @@ export const CloudSync = {
   },
 
   getCleanKey(key) {
-    if (!key) return 'unknown';
-    // Firebase key không cho phép '.', '#', '$', '/', '[', ']'
-    return String(key).replace(/[.#$/[\]]/g, '_');
+    return firebaseKey(key);
   },
 
   // 2. LẮNG NGHE SỰ KIỆN TRẠNG THÁI
@@ -160,23 +161,18 @@ export const CloudSync = {
 
   // 4. KIỂM TRA KẾT NỐI MÁY CHỦ (PING TEST)
   async testConnection(urlToCheck = null) {
-    const url = (urlToCheck || this.config?.databaseUrl || '').trim().replace(/\/+$/, '');
+    const url = normalizeDbBaseUrl(urlToCheck || this.config?.databaseUrl);
     if (!url || !url.startsWith('http')) {
       return { success: false, message: 'URL cơ sở dữ liệu không hợp lệ!' };
     }
 
     try {
-      const pingUrl = `${url}/system_ping.json`;
       const testData = {
         timestamp: new Date().toISOString(),
         client: 'TinHocHub-Web'
       };
 
-      const putRes = await authedFetch(pingUrl, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(testData)
-      });
+      const putRes = await dbPut('system_ping', testData, { base: url });
 
       if (!putRes.ok) {
         return {
@@ -185,8 +181,7 @@ export const CloudSync = {
         };
       }
 
-      const getRes = await authedFetch(pingUrl);
-      const data = await getRes.json();
+      const data = await dbGet('system_ping', { base: url });
 
       if (data && data.client === 'TinHocHub-Web') {
         return {
@@ -280,13 +275,12 @@ export const CloudSync = {
 
   // --- CHI TIẾT ĐỒNG BỘ CẤU HÌNH XÁC THỰC GOOGLE (FIREBASE AUTH API KEY) ---
   async syncAuthConfig(baseUrl = null) {
-    const url = (baseUrl || this.config?.databaseUrl || DEFAULT_FIREBASE_DB_URL).trim().replace(/\/+$/, '');
+    const url = normalizeDbBaseUrl(baseUrl) || this.getBaseUrl();
     if (!url || !url.startsWith('http')) return;
 
     try {
-      const res = await authedFetch(`${url}/config/auth.json`, { cache: 'no-cache' });
-      if (!res.ok) return;
-      const remoteAuth = await res.json();
+      const remoteAuth = await dbGet(`config/auth`, { base: url });
+      if (remoteAuth === undefined) return;
       const localAuth = Storage.getFirebaseAuthConfig ? Storage.getFirebaseAuthConfig() : {};
 
       if (remoteAuth && remoteAuth.apiKey && typeof remoteAuth.apiKey === 'string' && remoteAuth.apiKey.startsWith('AIza')) {
@@ -312,10 +306,10 @@ export const CloudSync = {
   },
 
   async pushAuthConfigToCloud(authConfig, baseUrl = null) {
-    const url = (baseUrl || this.config?.databaseUrl || DEFAULT_FIREBASE_DB_URL).trim().replace(/\/+$/, '');
+    const url = normalizeDbBaseUrl(baseUrl) || this.getBaseUrl();
     if (!url || !url.startsWith('http') || !authConfig || !authConfig.apiKey) return;
-    const cleanKey = String(authConfig.apiKey).trim().replace(/['";,\s]/g, '');
-    if (!cleanKey.startsWith('AIza') || cleanKey.length < 25) return;
+    const cleanKey = cleanFirebaseApiKey(String(authConfig.apiKey));
+    if (!isFirebaseApiKey(cleanKey)) return;
 
     const payload = {
       apiKey: cleanKey,
@@ -326,11 +320,7 @@ export const CloudSync = {
     };
 
     try {
-      const res = await authedFetch(`${url}/config/auth.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
+      const res = await dbPut(`config/auth`, payload, { base: url });
       if (res.ok) {
         console.log('✅ Đã lưu cấu hình Firebase Auth lên máy chủ thành công!');
       }
@@ -340,12 +330,11 @@ export const CloudSync = {
   },
 
   async fetchAuthConfigFromServer(baseUrl = null) {
-    const url = (baseUrl || this.config?.databaseUrl || DEFAULT_FIREBASE_DB_URL).trim().replace(/\/+$/, '');
+    const url = normalizeDbBaseUrl(baseUrl) || this.getBaseUrl();
     if (!url || !url.startsWith('http')) return null;
     try {
-      const res = await authedFetch(`${url}/config/auth.json`, { cache: 'no-cache' });
-      if (!res.ok) return null;
-      const remote = await res.json();
+      const remote = await dbGet(`config/auth`, { base: url });
+      if (remote === undefined) return null;
       if (remote && remote.apiKey && typeof remote.apiKey === 'string' && remote.apiKey.startsWith('AIza')) {
         Storage.saveFirebaseAuthConfig({
           apiKey: remote.apiKey,
@@ -368,9 +357,9 @@ export const CloudSync = {
   async syncAccounts(baseUrl) {
     const url = baseUrl || this.getBaseUrl();
     try {
-      const res = await authedFetch(`${url}/accounts.json`, { cache: 'no-cache' });
-      if (!res.ok) return;
-      const remoteData = await res.json() || {};
+      const remoteDataRaw = await dbGet(`accounts`, { base: url });
+      if (remoteDataRaw === undefined) return;
+      const remoteData = remoteDataRaw || {};
       
       const localList = Storage.getAccountsList();
       const localMap = new Map();
@@ -442,11 +431,7 @@ export const CloudSync = {
     const url = this.getBaseUrl();
     try {
       const sanitizedUser = { ...user };
-      await authedFetch(`${url}/accounts/${key}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(sanitizedUser)
-      });
+      await dbPut(`accounts/${key}`, sanitizedUser, { base: url });
     } catch (e) {
       console.warn('Lỗi push tài khoản lên cloud:', e);
     }
@@ -457,14 +442,7 @@ export const CloudSync = {
     const key = this.getCleanKey(emailOrUid);
     const url = this.getBaseUrl();
     try {
-      await authedFetch(`${url}/accounts/${key}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: emailOrUid, isDeleted: true, updatedAt: new Date().toISOString() })
-      });
-      setTimeout(() => {
-        authedFetch(`${url}/accounts/${key}.json`, { method: 'DELETE' }).catch(() => {});
-      }, 5000);
+      await dbSoftDelete(`accounts/${key}`, { email: emailOrUid, updatedAt: new Date().toISOString() }, { base: url });
     } catch (e) {
       console.warn('Lỗi xóa tài khoản trên cloud:', e);
     }
@@ -474,9 +452,9 @@ export const CloudSync = {
   async syncRooms(baseUrl) {
     const url = baseUrl || this.getBaseUrl();
     try {
-      const res = await authedFetch(`${url}/exam_rooms.json`, { cache: 'no-cache' });
-      if (!res.ok) return;
-      const remoteData = await res.json() || {};
+      const remoteDataRaw = await dbGet(`exam_rooms`, { base: url });
+      if (remoteDataRaw === undefined) return;
+      const remoteData = remoteDataRaw || {};
 
       const localRooms = Storage.getExamRooms();
       const localMap = new Map();
@@ -529,11 +507,7 @@ export const CloudSync = {
     const key = this.getCleanKey(room.id);
     const url = this.getBaseUrl();
     try {
-      await authedFetch(`${url}/exam_rooms/${key}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(room)
-      });
+      await dbPut(`exam_rooms/${key}`, room, { base: url });
     } catch (e) {
       console.warn('Lỗi push phòng thi lên cloud:', e);
     }
@@ -545,14 +519,7 @@ export const CloudSync = {
     const url = this.getBaseUrl();
     try {
       // Đánh dấu isDeleted trên Cloud và sau đó xóa
-      await authedFetch(`${url}/exam_rooms/${key}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: roomId, isDeleted: true, updatedAt: new Date().toISOString() })
-      });
-      setTimeout(() => {
-        authedFetch(`${url}/exam_rooms/${key}.json`, { method: 'DELETE' }).catch(() => {});
-      }, 5000);
+      await dbSoftDelete(`exam_rooms/${key}`, { id: roomId, updatedAt: new Date().toISOString() }, { base: url });
     } catch (e) {
       console.warn('Lỗi xóa phòng thi trên cloud:', e);
     }
@@ -575,9 +542,8 @@ export const CloudSync = {
 
     for (const cand of candidates) {
       try {
-        const res = await authedFetch(`${url}/exam_rooms/${cand}.json`, { cache: 'no-cache' });
-        if (res.ok) {
-          const room = await res.json();
+        const room = await dbGet(`exam_rooms/${cand}`, { base: url });
+        if (room !== undefined) {
           if (room && room.id && !room.isDeleted) {
             Storage.saveExamRoom(room, true); // Lưu vào cache local (skipCloud = true)
             return room;
@@ -588,9 +554,9 @@ export const CloudSync = {
 
     // Fallback: Tìm trong toàn bộ danh sách exam_rooms trên cloud nếu direct key chưa ra
     try {
-      const allRes = await authedFetch(`${url}/exam_rooms.json`, { cache: 'no-cache' });
-      if (allRes.ok) {
-        const allData = await allRes.json() || {};
+      const allDataRaw = await dbGet(`exam_rooms`, { base: url });
+      if (allDataRaw !== undefined) {
+        const allData = allDataRaw || {};
         for (const [k, r] of Object.entries(allData)) {
           if (!r || r.isDeleted) continue;
           const rId = String(r.id || k).trim().toUpperCase();
@@ -613,9 +579,9 @@ export const CloudSync = {
   async syncHistory(baseUrl) {
     const url = baseUrl || this.getBaseUrl();
     try {
-      const res = await authedFetch(`${url}/exam_history.json`, { cache: 'no-cache' });
-      if (!res.ok) return;
-      const remoteData = await res.json() || {};
+      const remoteDataRaw = await dbGet(`exam_history`, { base: url });
+      if (remoteDataRaw === undefined) return;
+      const remoteData = remoteDataRaw || {};
 
       const localHistory = Storage.getExamHistory();
       const localMap = new Map();
@@ -685,11 +651,7 @@ export const CloudSync = {
     const key = this.getCleanKey(this.getResultUniqueKey(result));
     const url = this.getBaseUrl();
     try {
-      await authedFetch(`${url}/exam_history/${key}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(result)
-      });
+      await dbPut(`exam_history/${key}`, result, { base: url });
     } catch (e) {
       console.warn('Lỗi push điểm thi lên cloud:', e);
     }
@@ -701,14 +663,7 @@ export const CloudSync = {
     const key = this.getCleanKey(typeof resultOrId === 'object' ? this.getResultUniqueKey(resultOrId) : String(resultOrId));
     const url = this.getBaseUrl();
     try {
-      await authedFetch(`${url}/exam_history/${key}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: idVal, isDeleted: true, updatedAt: new Date().toISOString() })
-      });
-      setTimeout(() => {
-        authedFetch(`${url}/exam_history/${key}.json`, { method: 'DELETE' }).catch(() => {});
-      }, 5000);
+      await dbSoftDelete(`exam_history/${key}`, { id: idVal, updatedAt: new Date().toISOString() }, { base: url });
     } catch (e) {
       console.warn('Lỗi xóa kết quả thi trên cloud:', e);
     }
@@ -734,9 +689,8 @@ export const CloudSync = {
     if (!userKey) return null;
     const url = baseUrl || this.getBaseUrl();
     try {
-      const res = await authedFetch(`${url}/user_progress/${userKey}.json`, { cache: 'no-cache' });
-      if (!res.ok) return null;
-      const remoteSnap = await res.json();
+      const remoteSnap = await dbGet(`user_progress/${userKey}`, { base: url });
+      if (remoteSnap === undefined) return null;
       const localSnap = Storage.getUserProgressSnapshot ? Storage.getUserProgressSnapshot() : null;
 
       if (!remoteSnap) {
@@ -792,11 +746,7 @@ export const CloudSync = {
         videoProgress: cleanVidProg,
         updatedAt: new Date().toISOString()
       };
-      const res = await authedFetch(`${url}/user_progress/${userKey}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
+      const res = await dbPut(`user_progress/${userKey}`, payload, { base: url });
       return res.ok;
     } catch (e) {
       console.warn('Lỗi đẩy tiến trình học tập cá nhân lên cloud:', e);
@@ -813,9 +763,7 @@ export const CloudSync = {
   async syncVideoConfig(baseUrl) {
     const url = baseUrl || this.getBaseUrl();
     try {
-      const resVideo = await authedFetch(`${url}/config/video.json`, { cache: 'no-cache' }).catch(() => null);
-
-      const remoteConfig = (resVideo && resVideo.ok) ? await resVideo.json() : null;
+      const remoteConfig = (await dbGet(`config/video`, { base: url }).catch(() => undefined)) ?? null;
       const localConfig = Storage.getVideoConfig();
 
       const finalIdentifier = String(remoteConfig?.archiveIdentifier || localConfig?.archiveIdentifier || 'tinhoc-hub-thpt').trim();
@@ -887,11 +835,7 @@ export const CloudSync = {
         updatedAt: new Date().toISOString()
       };
 
-      const res = await authedFetch(`${url}/config/video.json`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }).catch(err => {
+      const res = await dbPatch(`config/video`, payload, { base: url }).catch(err => {
         console.warn('Lỗi push /config/video.json:', err);
         return null;
       });
@@ -902,11 +846,7 @@ export const CloudSync = {
         Object.entries(config.uploadedVideos).forEach(([k, val]) => {
           cleanUploaded[this.getCleanKey(k)] = val;
         });
-        authedFetch(`${url}/config/video/uploadedVideos.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(cleanUploaded)
-        }).catch(() => null);
+        dbPatch(`config/video/uploadedVideos`, cleanUploaded, { base: url }).catch(() => null);
       }
 
       return Boolean(res && (res.ok || res.status === 200));
@@ -920,9 +860,8 @@ export const CloudSync = {
   async syncCustomVideoQuestions(baseUrl) {
     const url = baseUrl || this.getBaseUrl();
     try {
-      const res = await authedFetch(`${url}/custom_video_questions.json`, { cache: 'no-cache' });
-      if (!res.ok) return;
-      const remoteData = await res.json();
+      const remoteData = await dbGet(`custom_video_questions`, { base: url });
+      if (remoteData === undefined) return;
       if (!remoteData || typeof remoteData !== 'object') return;
 
       const localAll = Storage.getAllCustomVideoQuestions();
@@ -957,11 +896,7 @@ export const CloudSync = {
     const key = this.getCleanKey(videoFile);
     const url = this.getBaseUrl();
     try {
-      await authedFetch(`${url}/custom_video_questions/${grade}/${key}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(questionsList || [])
-      });
+      await dbPut(`custom_video_questions/${grade}/${key}`, questionsList || [], { base: url });
     } catch (e) {
       console.warn('Lỗi push câu hỏi video lên cloud:', e);
     }
@@ -973,9 +908,7 @@ export const CloudSync = {
     const key = this.getCleanKey(videoFile);
     const url = this.getBaseUrl();
     try {
-      await authedFetch(`${url}/custom_video_questions/${grade}/${key}.json`, {
-        method: 'DELETE'
-      });
+      await dbDelete(`custom_video_questions/${grade}/${key}`, { base: url });
     } catch (e) {
       console.warn('Lỗi xóa câu hỏi video trên cloud:', e);
     }
@@ -985,9 +918,8 @@ export const CloudSync = {
   async syncCustomVideoUrls(baseUrl) {
     const url = baseUrl || this.getBaseUrl();
     try {
-      const res = await authedFetch(`${url}/config/custom_video_urls.json`, { cache: 'no-cache' });
-      if (!res.ok) return;
-      const remoteData = await res.json();
+      const remoteData = await dbGet(`config/custom_video_urls`, { base: url });
+      if (remoteData === undefined) return;
       if (!remoteData || typeof remoteData !== 'object') return;
 
       const localUrls = Storage.getCustomVideoUrls();
@@ -1016,15 +948,9 @@ export const CloudSync = {
     const url = this.getBaseUrl();
     try {
       if (videoUrl && videoUrl.trim()) {
-        await authedFetch(`${url}/config/custom_video_urls/${key}.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(videoUrl.trim())
-        });
+        await dbPut(`config/custom_video_urls/${key}`, videoUrl.trim(), { base: url });
       } else {
-        await authedFetch(`${url}/config/custom_video_urls/${key}.json`, {
-          method: 'DELETE'
-        });
+        await dbDelete(`config/custom_video_urls/${key}`, { base: url });
       }
     } catch (e) {
       console.warn('Lỗi đẩy URL video lên cloud:', e);
@@ -1035,9 +961,8 @@ export const CloudSync = {
   async syncCustomQuestions(baseUrl) {
     const url = baseUrl || this.getBaseUrl();
     try {
-      const res = await authedFetch(`${url}/custom_questions.json`, { cache: 'no-cache' });
-      if (!res.ok) return;
-      const remoteData = await res.json();
+      const remoteData = await dbGet(`custom_questions`, { base: url });
+      if (remoteData === undefined) return;
       if (!remoteData) {
         // Nếu trên Cloud chưa có gì mà máy có câu hỏi tự tạo, đẩy lên Cloud
         const customAll = Storage.getCustomQuestions ? Storage.getCustomQuestions() : {};
@@ -1116,11 +1041,7 @@ export const CloudSync = {
         deleted: Storage.getDeletedQuestionIds ? Storage.getDeletedQuestionIds() : [],
         updatedAt: new Date().toISOString()
       };
-      await authedFetch(`${url}/custom_questions.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
+      await dbPut(`custom_questions`, payload, { base: url });
       console.log('✅ Đã đẩy cập nhật ngân hàng câu hỏi lên Cloud thành công!');
     } catch (e) {
       console.warn('Lỗi đẩy câu hỏi lên cloud:', e);
@@ -1200,13 +1121,12 @@ export const CloudSync = {
 
   // --- 8. ĐỒNG BỘ CẤU TRÚC TRƯỜNG - LỚP, MÔN HỌC & PHÂN CÔNG GIÁO VIÊN ---
   async syncSchoolsData(baseUrl = null) {
-    const url = (baseUrl || this.getBaseUrl()).trim().replace(/\/+$/, '');
+    const url = normalizeDbBaseUrl(baseUrl) || this.getBaseUrl();
     if (!url || !url.startsWith('http')) return;
 
     try {
-      const res = await authedFetch(`${url}/school_structure.json`, { cache: 'no-cache' });
-      if (!res.ok) return;
-      const remote = await res.json();
+      const remote = await dbGet(`school_structure`, { base: url });
+      if (remote === undefined) return;
       if (remote && typeof remote === 'object' && Object.keys(remote).length > 0) {
         const local = Storage.getSchoolsData();
         const merged = { ...local, ...remote };
@@ -1226,11 +1146,7 @@ export const CloudSync = {
 
     try {
       const data = schoolsData || Storage.getSchoolsData();
-      await authedFetch(`${url}/school_structure.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
+      await dbPut(`school_structure`, data, { base: url });
       return true;
     } catch (e) {
       console.warn('Lỗi pushSchoolsDataToCloud:', e);
@@ -1239,13 +1155,12 @@ export const CloudSync = {
   },
 
   async syncSubjects(baseUrl = null) {
-    const url = (baseUrl || this.getBaseUrl()).trim().replace(/\/+$/, '');
+    const url = normalizeDbBaseUrl(baseUrl) || this.getBaseUrl();
     if (!url || !url.startsWith('http')) return;
 
     try {
-      const res = await authedFetch(`${url}/subjects_list.json`, { cache: 'no-cache' });
-      if (!res.ok) return;
-      const remote = await res.json();
+      const remote = await dbGet(`subjects_list`, { base: url });
+      if (remote === undefined) return;
       if (Array.isArray(remote) && remote.length > 0) {
         localStorage.setItem('tinhoc_subjects_list', JSON.stringify(remote));
       } else {
@@ -1263,11 +1178,7 @@ export const CloudSync = {
 
     try {
       const data = subjects || Storage.getSubjectsList();
-      await authedFetch(`${url}/subjects_list.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
+      await dbPut(`subjects_list`, data, { base: url });
       return true;
     } catch (e) {
       console.warn('Lỗi pushSubjectsToCloud:', e);
@@ -1276,13 +1187,12 @@ export const CloudSync = {
   },
 
   async syncTeacherAssignments(baseUrl = null) {
-    const url = (baseUrl || this.getBaseUrl()).trim().replace(/\/+$/, '');
+    const url = normalizeDbBaseUrl(baseUrl) || this.getBaseUrl();
     if (!url || !url.startsWith('http')) return;
 
     try {
-      const res = await authedFetch(`${url}/teacher_assignments.json`, { cache: 'no-cache' });
-      if (!res.ok) return;
-      const remote = await res.json();
+      const remote = await dbGet(`teacher_assignments`, { base: url });
+      if (remote === undefined) return;
       if (remote && typeof remote === 'object' && Object.keys(remote).length > 0) {
         const local = Storage.getAllTeacherAssignments();
         const merged = { ...local, ...remote };
@@ -1305,9 +1215,8 @@ export const CloudSync = {
     if (!url || !url.startsWith('http')) return;
 
     try {
-      const res = await authedFetch(`${url}/teacher_contributions.json`);
-      if (res.ok) {
-        const cloudData = await res.json();
+      const cloudData = await dbGet(`teacher_contributions`, { base: url });
+      if (cloudData !== undefined) {
         if (cloudData && typeof cloudData === 'object') {
           const cloudList = Array.isArray(cloudData) ? cloudData : Object.values(cloudData);
           const localList = Storage.getAllTeacherContributions();
@@ -1347,11 +1256,7 @@ export const CloudSync = {
       list.forEach(item => {
         if (item?.id) obj[item.id] = item;
       });
-      await authedFetch(`${url}/teacher_contributions.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(obj)
-      });
+      await dbPut(`teacher_contributions`, obj, { base: url });
       return true;
     } catch (e) {
       console.warn('Lỗi pushTeacherContributionsToCloud:', e);
@@ -1365,9 +1270,8 @@ export const CloudSync = {
     if (!url || !url.startsWith('http')) return;
 
     try {
-      const res = await authedFetch(`${url}/teacher_videos.json`);
-      if (res.ok) {
-        const cloudData = await res.json();
+      const cloudData = await dbGet(`teacher_videos`, { base: url });
+      if (cloudData !== undefined) {
         if (cloudData && typeof cloudData === 'object') {
           const cloudList = Array.isArray(cloudData) ? cloudData : Object.values(cloudData);
           const localList = Storage.getAllTeacherVideos();
@@ -1407,11 +1311,7 @@ export const CloudSync = {
       list.forEach(item => {
         if (item?.id) obj[item.id] = item;
       });
-      await authedFetch(`${url}/teacher_videos.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(obj)
-      });
+      await dbPut(`teacher_videos`, obj, { base: url });
       return true;
     } catch (e) {
       console.warn('Lỗi pushTeacherVideosToCloud:', e);
@@ -1425,11 +1325,7 @@ export const CloudSync = {
 
     try {
       const data = assignments || Storage.getAllTeacherAssignments();
-      await authedFetch(`${url}/teacher_assignments.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
+      await dbPut(`teacher_assignments`, data, { base: url });
       return true;
     } catch (e) {
       console.warn('Lỗi pushTeacherAssignmentsToCloud:', e);
@@ -1441,9 +1337,9 @@ export const CloudSync = {
   async syncArenaRooms(baseUrl = null) {
     const url = baseUrl || this.getBaseUrl();
     try {
-      const res = await authedFetch(`${url}/arena_rooms.json`, { cache: 'no-cache' });
-      if (!res.ok) return;
-      const remoteData = await res.json() || {};
+      const remoteDataRaw = await dbGet(`arena_rooms`, { base: url });
+      if (remoteDataRaw === undefined) return;
+      const remoteData = remoteDataRaw || {};
       const localRooms = Storage.getArenaRooms();
       let updated = false;
 
@@ -1468,11 +1364,7 @@ export const CloudSync = {
     if (!room || !room.pin) return;
     const url = baseUrl || this.getBaseUrl();
     try {
-      await authedFetch(`${url}/arena_rooms/${room.pin}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(room)
-      });
+      await dbPut(`arena_rooms/${room.pin}`, room, { base: url });
     } catch (e) {
       console.warn('CloudSync: Lỗi đẩy phòng arena lên cloud:', e);
     }
@@ -1482,9 +1374,7 @@ export const CloudSync = {
     if (!pin) return;
     const url = baseUrl || this.getBaseUrl();
     try {
-      await authedFetch(`${url}/arena_rooms/${pin}.json`, {
-        method: 'DELETE'
-      });
+      await dbDelete(`arena_rooms/${pin}`, { base: url });
     } catch (e) {}
   },
 };

@@ -10,8 +10,7 @@
  * - Tổng kết buổi học: Bục vinh danh Podium Top 1-2-3, lưu vào Sổ điểm lớp (Gradebook) và xuất Excel BOM tiếng Việt.
  */
 
-import { DEFAULT_FIREBASE_DB_URL } from './cloud-sync.js?v=20261126_311';
-import { authedFetch } from './api.js?v=20261126_311';
+import { getDbBaseUrl, dbRestUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261126_311';
 import { Storage } from './storage.js?v=20261126_311';
 import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_311';
 import { escapeHtml } from './utils.js?v=20261126_311';
@@ -130,21 +129,15 @@ export const LiveVideo = {
 
     if (this.isHost && this.activeRoom?.roomId) {
       const roomId = this.activeRoom.roomId;
-      const dbUrl = this.getBaseDbUrl();
       const cpArray = Array.from(this.completedCheckpoints);
       if (this.remoteState) this.remoteState.completedCheckpoints = cpArray;
       if (this.activeRoom) this.activeRoom.completedCheckpoints = cpArray;
-      authedFetch(`${dbUrl}/live_video_rooms/${roomId}/completedCheckpoints.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(cpArray)
-      }).catch(err => console.warn('Lỗi lưu completedCheckpoints lên Firebase:', err));
+      dbPut(`live_video_rooms/${roomId}/completedCheckpoints`, cpArray).catch(err => console.warn('Lỗi lưu completedCheckpoints lên Firebase:', err));
     }
   },
 
   getBaseDbUrl() {
-    // Luôn sử dụng máy chủ Realtime Database chính thức tại asia-southeast1
-    return 'https://on-tap-nghiaedu-tin-hoc-default-rtdb.asia-southeast1.firebasedatabase.app';
+    return getDbBaseUrl();
   },
 
   // Kiểm tra phòng Live Video có thực sự đang hoạt động không (chống hiển thị phòng ảo / phòng cũ bị treo)
@@ -176,12 +169,7 @@ export const LiveVideo = {
   async closeOrDeleteRoom(roomId, silent = false) {
     if (!roomId) return false;
     try {
-      const dbUrl = this.getBaseDbUrl();
-      await authedFetch(`${dbUrl}/live_video_rooms/${roomId}.json`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ state: 'finished', endedAt: Date.now(), updatedAt: Date.now() })
-      });
+      await dbPatch(`live_video_rooms/${roomId}`, { state: 'finished', endedAt: Date.now(), updatedAt: Date.now() });
       if (!silent) {
         alert(`Đã đóng phòng học trực tuyến "${roomId}" thành công!`);
       }
@@ -470,11 +458,6 @@ export const LiveVideo = {
     const countdownSel = document.getElementById('live-input-countdown');
     const submitBtn = document.getElementById('btn-confirm-create-live-room');
 
-    // Dọn dẹp key cấu hình lỗi nếu có trong localStorage
-    try {
-      localStorage.removeItem('tinhoc_cloud_db_url');
-    } catch (e) {}
-
     // Chuẩn hóa mã phòng: thay khoảng trắng thành gạch ngang (ví dụ: 'LIVE 165' -> 'LIVE-165')
     const rawCode = (codeInput?.value || '').trim().toUpperCase();
     const roomId = rawCode.replace(/\s+/g, '-').replace(/[^A-Z0-9_-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
@@ -506,7 +489,6 @@ export const LiveVideo = {
 
     try {
       const user = Auth.getCurrentUser();
-      const dbUrl = this.getBaseDbUrl();
 
       // Nạp danh sách câu hỏi dừng của video này (chỉ mốc dừng thực sự > 5 giây)
       let candidateQuestions = [];
@@ -712,11 +694,7 @@ export const LiveVideo = {
       // Ghi lên Firebase RTDB (với cơ chế Fallback chống chặn giao diện khi lỗi mạng)
       let cloudOk = false;
       try {
-        const res = await authedFetch(`${dbUrl}/live_video_rooms/${roomId}.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(roomPayload)
-        });
+        const res = await dbPut(`live_video_rooms/${roomId}`, roomPayload);
         if (res.ok) {
           cloudOk = true;
         } else {
@@ -845,14 +823,13 @@ export const LiveVideo = {
         return;
       }
 
-      const dbUrl = this.getBaseDbUrl();
       let resolvedRoomId = roomId;
       let roomData = null;
 
       try {
-        let res = await authedFetch(`${dbUrl}/live_video_rooms/${resolvedRoomId}.json`, { cache: 'no-cache' });
-        if (res.ok) {
-          roomData = await res.json();
+        const fetchedRoom = await dbGet(`live_video_rooms/${resolvedRoomId}`);
+        if (fetchedRoom !== undefined) {
+          roomData = fetchedRoom;
         }
 
         // Hỗ trợ học sinh nhập mã rút gọn, mã PIN số hoặc định dạng khác (VD: "892" -> "LIVE-892", "LIVE892" -> "LIVE-892")
@@ -876,9 +853,8 @@ export const LiveVideo = {
 
           for (const altId of candidateIds) {
             try {
-              const altRes = await authedFetch(`${dbUrl}/live_video_rooms/${altId}.json`, { cache: 'no-cache' });
-              if (altRes.ok) {
-                const altData = await altRes.json();
+              const altData = await dbGet(`live_video_rooms/${altId}`);
+              if (altData !== undefined) {
                 if (altData && (altData.roomId || altData.checkpoints)) {
                   resolvedRoomId = altId;
                   roomData = altData;
@@ -892,9 +868,9 @@ export const LiveVideo = {
         // Nếu direct key vẫn chưa tìm thấy, truy vấn toàn bộ danh sách phòng live đang có trên Cloud
         if (!roomData || !roomData.roomId) {
           try {
-            const allRes = await authedFetch(`${dbUrl}/live_video_rooms.json`, { cache: 'no-cache' });
-            if (allRes.ok) {
-              const allRooms = await allRes.json() || {};
+            const allRoomsRaw = await dbGet(`live_video_rooms`);
+            if (allRoomsRaw !== undefined) {
+              const allRooms = allRoomsRaw || {};
               const searchNorm = rawCode.replace(/[\s\-_#]/g, '');
               for (const [k, r] of Object.entries(allRooms)) {
                 if (!r || typeof r !== 'object') continue;
@@ -970,11 +946,7 @@ export const LiveVideo = {
           roomData.state = 'waiting';
           roomData.hostLastSeen = Date.now();
           roomData.updatedAt = Date.now();
-          await authedFetch(`${dbUrl}/live_video_rooms/${resolvedRoomId}.json`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ state: 'waiting', hostLastSeen: Date.now(), updatedAt: Date.now() })
-          }).catch(() => {});
+          await dbPatch(`live_video_rooms/${resolvedRoomId}`, { state: 'waiting', hostLastSeen: Date.now(), updatedAt: Date.now() }).catch(() => {});
         } else {
           alert(`Phòng học trực tuyến "${resolvedRoomId}" hiện chưa được kích hoạt hoặc Thầy/Cô đã kết thúc buổi học!\nEm hãy liên hệ Thầy/Cô bộ môn để biết thời gian mở lớp nhé.`);
           return;
@@ -1002,11 +974,7 @@ export const LiveVideo = {
         this.isHost = true;
         this.activeRoom = roomData;
         this.questionsList = roomData.checkpoints || [];
-        authedFetch(`${dbUrl}/live_video_rooms/${resolvedRoomId}.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ hostLastSeen: Date.now(), updatedAt: Date.now() })
-        }).catch(() => {});
+        dbPatch(`live_video_rooms/${resolvedRoomId}`, { hostLastSeen: Date.now(), updatedAt: Date.now() }).catch(() => {});
         await this.openHostMasterConsole(roomData);
         return;
       }
@@ -1053,11 +1021,7 @@ export const LiveVideo = {
         correctCount: prevStudent?.correctCount || 0
       };
 
-      await authedFetch(`${dbUrl}/live_video_rooms/${resolvedRoomId}/students/${studentUid}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(studentRecord)
-      }).catch(err => console.warn('Không thể ghi học sinh lên Firebase:', err));
+      await dbPut(`live_video_rooms/${resolvedRoomId}/students/${studentUid}`, studentRecord).catch(err => console.warn('Không thể ghi học sinh lên Firebase:', err));
 
       try {
         const localRooms = JSON.parse(localStorage.getItem("tinhoc_live_video_rooms") || "{}");
@@ -1708,12 +1672,11 @@ export const LiveVideo = {
   startRealtimeSync(roomId) {
     this.cleanupSync();
 
-    const dbUrl = this.getBaseDbUrl();
-    const roomUrl = `${dbUrl}/live_video_rooms/${roomId}.json`;
+    const roomPath = `live_video_rooms/${roomId}`;
+    const roomUrl = dbRestUrl(roomPath);
 
     // Nạp trạng thái ban đầu tức thì
-    authedFetch(roomUrl, { cache: 'no-cache' })
-      .then(res => res.json())
+    dbGet(roomPath)
       .then(remote => {
         if (remote && remote.roomId) {
           this.handleRemoteStateUpdate(remote);
@@ -1754,9 +1717,8 @@ export const LiveVideo = {
         if (this.eventSource && this.eventSource.readyState === 1) {
           return;
         }
-        const res = await authedFetch(roomUrl, { cache: 'no-cache' });
-        if (res.ok) {
-          const remote = await res.json();
+        const remote = await dbGet(roomPath);
+        if (remote !== undefined) {
           if (remote && remote.roomId) {
             this.handleRemoteStateUpdate(remote);
           }
@@ -1768,11 +1730,7 @@ export const LiveVideo = {
     if (this.isHost) {
       this.heartbeatTimer = setInterval(async () => {
         try {
-          await authedFetch(`${dbUrl}/live_video_rooms/${roomId}/hostLastSeen.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(Date.now())
-          });
+          await dbPut(`live_video_rooms/${roomId}/hostLastSeen`, Date.now());
         } catch (e) {}
       }, 15000);
     } else if (this.studentInfo) {
@@ -1780,11 +1738,7 @@ export const LiveVideo = {
       this.heartbeatTimer = setInterval(async () => {
         try {
           const uid = this.studentInfo.uid;
-          await authedFetch(`${dbUrl}/live_video_rooms/${roomId}/students/${uid}/lastSeen.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(Date.now())
-          });
+          await dbPut(`live_video_rooms/${roomId}/students/${uid}/lastSeen`, Date.now());
         } catch (e) {}
       }, 15000 + studentJitter);
     }
@@ -2165,19 +2119,13 @@ export const LiveVideo = {
   async admitStudent(roomId, uid) {
     if (!roomId || !uid) return;
     try {
-      const dbUrl = this.getBaseDbUrl();
-      await authedFetch(`${dbUrl}/live_video_rooms/${roomId}/students/${uid}/queueStatus.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify('admitted')
-      });
+      await dbPut(`live_video_rooms/${roomId}/students/${uid}/queueStatus`, 'admitted');
     } catch (e) {}
   },
 
   async admitAllStudents(roomId) {
     if (!roomId || !this.remoteState?.students) return;
     try {
-      const dbUrl = this.getBaseDbUrl();
       const updates = {};
       Object.keys(this.remoteState.students).forEach(uid => {
         if (this.remoteState.students[uid]?.queueStatus === 'pending') {
@@ -2186,11 +2134,7 @@ export const LiveVideo = {
       });
       await Promise.all(
         Object.keys(this.remoteState.students).map(uid =>
-          authedFetch(`${dbUrl}/live_video_rooms/${roomId}/students/${uid}/queueStatus.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify('admitted')
-          })
+          dbPut(`live_video_rooms/${roomId}/students/${uid}/queueStatus`, 'admitted')
         )
       );
     } catch (e) {}
@@ -2199,10 +2143,7 @@ export const LiveVideo = {
   async kickStudent(roomId, uid) {
     if (!roomId || !uid) return;
     try {
-      const dbUrl = this.getBaseDbUrl();
-      await authedFetch(`${dbUrl}/live_video_rooms/${roomId}/students/${uid}.json`, {
-        method: 'DELETE'
-      });
+      await dbDelete(`live_video_rooms/${roomId}/students/${uid}`);
     } catch (e) {}
   },
 
@@ -2799,7 +2740,6 @@ export const LiveVideo = {
       const normSel = this.normalizeAnswerLetter(selectedOption);
       const isCorrect = (normSel === normAns);
 
-      const dbUrl = this.getBaseDbUrl();
       const roomId = this.activeRoom.roomId;
       const uid = this.studentInfo.uid;
 
@@ -2813,11 +2753,7 @@ export const LiveVideo = {
         timestamp: Date.now()
       };
 
-      await authedFetch(`${dbUrl}/live_video_rooms/${roomId}/responses/${qKey}/${uid}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(responsePayload)
-      });
+      await dbPut(`live_video_rooms/${roomId}/responses/${qKey}/${uid}`, responsePayload);
 
       // Đồng bộ lại tổng điểm tích lũy chính xác từ tất cả các mốc đã trả lời
       if (!this.remoteState) this.remoteState = { ...(this.activeRoom || {}) };
@@ -2835,11 +2771,7 @@ export const LiveVideo = {
       this.studentInfo.score = totalScore;
       this.studentInfo.correctCount = totalCorrect;
 
-      await authedFetch(`${dbUrl}/live_video_rooms/${roomId}/students/${uid}.json`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ score: totalScore, correctCount: totalCorrect, lastSeen: Date.now() })
-      });
+      await dbPatch(`live_video_rooms/${roomId}/students/${uid}`, { score: totalScore, correctCount: totalCorrect, lastSeen: Date.now() });
     } catch (err) {
       console.warn('LiveVideo: Lỗi gửi đáp án học sinh:', err);
     } finally {
@@ -3609,7 +3541,6 @@ export const LiveVideo = {
     const video = document.getElementById('live-master-video');
     this.videoElem = video;
 
-    const dbUrl = this.getBaseDbUrl();
     const roomId = room.roomId;
 
     // 1. Nút Copy Mã Phòng 1 chạm
@@ -3647,11 +3578,7 @@ export const LiveVideo = {
       chkRequireApproval.onchange = () => {
         const val = Boolean(chkRequireApproval.checked);
         if (this.activeRoom) this.activeRoom.requireApproval = val;
-        authedFetch(`${dbUrl}/live_video_rooms/${roomId}/requireApproval.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(val)
-        }).catch(() => {});
+        dbPut(`live_video_rooms/${roomId}/requireApproval`, val).catch(() => {});
       };
     }
 
@@ -3671,14 +3598,10 @@ export const LiveVideo = {
       if (this.remoteState) this.updateMasterUI(this.remoteState);
 
       try {
-        await authedFetch(`${dbUrl}/live_video_rooms/${roomId}.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+        await dbPatch(`live_video_rooms/${roomId}`, {
             streamVideoToStudents: nextStream,
             updatedAt: Date.now()
-          })
-        });
+          });
       } catch (e) {
         console.warn('Lỗi cập nhật streamVideoToStudents lên Firebase:', e);
       }
@@ -3732,17 +3655,13 @@ export const LiveVideo = {
         }
         this.updateMasterUI(this.remoteState);
 
-        authedFetch(`${dbUrl}/live_video_rooms/${roomId}.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+        dbPatch(`live_video_rooms/${roomId}`, {
             state: 'playing',
             currentTime: curTime,
             currentQuestion: null,
             startedAt: this.remoteState.startedAt,
             updatedAt: Date.now()
-          })
-        }).catch(err => console.warn('Lỗi gửi lệnh phát lên Firebase:', err));
+          }).catch(err => console.warn('Lỗi gửi lệnh phát lên Firebase:', err));
 
         try {
           await video.play();
@@ -3769,15 +3688,11 @@ export const LiveVideo = {
         }
         this.updateMasterUI(this.remoteState);
 
-        authedFetch(`${dbUrl}/live_video_rooms/${roomId}.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+        dbPatch(`live_video_rooms/${roomId}`, {
             state: 'paused',
             currentTime: curTime,
             updatedAt: Date.now()
-          })
-        }).catch(err => console.warn('Lỗi gửi lệnh tạm dừng lên Firebase:', err));
+          }).catch(err => console.warn('Lỗi gửi lệnh tạm dừng lên Firebase:', err));
       }
     };
 
@@ -3956,11 +3871,7 @@ export const LiveVideo = {
         const now = Date.now();
         if (!video.paused && (!this.lastBroadcastTime || now - this.lastBroadcastTime > 1800)) {
           this.lastBroadcastTime = now;
-          authedFetch(`${dbUrl}/live_video_rooms/${roomId}.json`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ currentTime: cur, updatedAt: now })
-          }).catch(() => {});
+          dbPatch(`live_video_rooms/${roomId}`, { currentTime: cur, updatedAt: now }).catch(() => {});
         }
 
         // Bắt mốc dừng tự động: phạm vi rộng (từ q.sec - 0.4s đến q.sec + 1.2s), đảm bảo không bao giờ bỏ sót mốc và không lặp lại mốc đã xong
@@ -3984,16 +3895,12 @@ export const LiveVideo = {
 
       video.onended = () => {
         // Khi kết thúc toàn bộ video và các mốc, tự động chuyển sang trạng thái hoàn thành & xuất bảng xếp hạng/thống kê
-        authedFetch(`${dbUrl}/live_video_rooms/${roomId}.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+        dbPatch(`live_video_rooms/${roomId}`, {
             state: 'finished',
             currentQuestion: null,
             currentTime: video.duration || video.currentTime,
             updatedAt: Date.now()
-          })
-        }).catch(() => {});
+          }).catch(() => {});
         this.renderMasterEndSessionReport(this.remoteState || room);
       };
 
@@ -4146,11 +4053,7 @@ export const LiveVideo = {
         this.updateMasterUI(this.remoteState);
       }
 
-      authedFetch(`${dbUrl}/live_video_rooms/${roomId}/currentQuestion/revealed.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(true)
-      }).catch(err => console.warn('Lỗi công bố đáp án:', err));
+      dbPut(`live_video_rooms/${roomId}/currentQuestion/revealed`, true).catch(err => console.warn('Lỗi công bố đáp án:', err));
     };
 
     this.revealCurrentQuestionAnswer = revealCurrentQuestionAnswer;
@@ -4277,17 +4180,13 @@ export const LiveVideo = {
         this.updateMasterUI(this.remoteState);
 
         // Gửi lệnh đồng bộ lên Firebase Realtime Database
-        authedFetch(`${dbUrl}/live_video_rooms/${roomId}.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+        dbPatch(`live_video_rooms/${roomId}`, {
             state: 'playing',
             currentQuestion: null,
             currentTime: nextTime,
             completedCheckpoints: cpArray,
             updatedAt: Date.now()
-          })
-        }).catch(err => console.warn('Lỗi tiếp tục bài giảng:', err));
+          }).catch(err => console.warn('Lỗi tiếp tục bài giảng:', err));
 
         // Tua và phát video an toàn (chờ seeked trước khi gọi play)
         const executeSafeResume = async () => {
@@ -4371,15 +4270,11 @@ export const LiveVideo = {
 
       this.renderMasterEndSessionReport(this.remoteState || room);
 
-      authedFetch(`${dbUrl}/live_video_rooms/${roomId}.json`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      dbPatch(`live_video_rooms/${roomId}`, {
           state: 'finished',
           currentQuestion: null,
           updatedAt: Date.now()
-        })
-      }).catch(() => {});
+        }).catch(() => {});
     };
 
     const btnEnd = document.getElementById('btn-master-end-session');
@@ -4544,16 +4439,11 @@ export const LiveVideo = {
 
     // Phát tín hiệu đồng bộ lên Firebase RTDB để máy học sinh tua theo tức thì
     const roomId = this.activeRoom?.roomId;
-    const dbUrl = this.getBaseDbUrl();
-    if (roomId && dbUrl) {
-      authedFetch(`${dbUrl}/live_video_rooms/${roomId}.json`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+    if (roomId) {
+      dbPatch(`live_video_rooms/${roomId}`, {
           currentTime: target,
           updatedAt: Date.now()
-        })
-      }).catch(() => {});
+        }).catch(() => {});
     }
   },
 
@@ -4597,7 +4487,6 @@ export const LiveVideo = {
 
   triggerMasterQuestion(checkpointOrQ, subIndex = 0) {
     const video = this.videoElem || document.getElementById('live-master-video');
-    const dbUrl = this.getBaseDbUrl();
     const roomId = this.activeRoom?.roomId;
     if (!roomId) return;
 
@@ -4675,20 +4564,12 @@ export const LiveVideo = {
 
     // 2. GỬI ĐỒNG BỘ LÊN FIREBASE REALTIME DATABASE
     // Gửi PUT cho node currentQuestion để xóa sạch triệt để mọi dữ liệu cũ của câu trước
-    authedFetch(`${dbUrl}/live_video_rooms/${roomId}/currentQuestion.json`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(questionPayload)
-    }).then(() => {
-      return authedFetch(`${dbUrl}/live_video_rooms/${roomId}.json`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+    dbPut(`live_video_rooms/${roomId}/currentQuestion`, questionPayload).then(() => {
+      return dbPatch(`live_video_rooms/${roomId}`, {
           state: 'question',
           currentTime: checkpointSec,
           updatedAt: now
-        })
-      });
+        });
     }).catch(err => console.warn('Lỗi gửi câu hỏi lên Firebase:', err));
   },
 
@@ -5123,13 +5004,8 @@ export const LiveVideo = {
         if (confirm('Em có chắc chắn muốn rời khỏi phòng học trực tuyến của Thầy/Cô không?')) {
           try {
             const uid = this.studentInfo?.uid;
-            const dbUrl = this.getBaseDbUrl();
             if (uid && this.activeRoom?.roomId) {
-              await authedFetch(`${dbUrl}/live_video_rooms/${this.activeRoom.roomId}/students/${uid}.json`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ online: false, lastSeen: 0 })
-              });
+              await dbPatch(`live_video_rooms/${this.activeRoom.roomId}/students/${uid}`, { online: false, lastSeen: 0 });
             }
           } catch (e) {}
 
@@ -5152,13 +5028,8 @@ export const LiveVideo = {
 
         // Báo trạng thái Sẵn sàng lên hàng đợi Firebase cho Giáo viên/Admin thấy
         const uid = this.studentInfo?.uid;
-        const dbUrl = this.getBaseDbUrl();
         if (uid && this.activeRoom?.roomId) {
-          authedFetch(`${dbUrl}/live_video_rooms/${this.activeRoom.roomId}/students/${uid}.json`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ready: true, lastSeen: Date.now() })
-          }).catch(() => {});
+          dbPatch(`live_video_rooms/${this.activeRoom.roomId}/students/${uid}`, { ready: true, lastSeen: Date.now() }).catch(() => {});
         }
 
         // Tương tác trước để kích hoạt quyền Autoplay âm thanh (chỉ khi đang bật stream tới máy HS)

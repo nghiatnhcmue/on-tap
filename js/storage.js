@@ -35,7 +35,9 @@ const STORAGE_KEYS = {
   CLASSROOM_PRESETS: 'tinhoc_classroom_presets'
 };
 
-export const DEFAULT_FIREBASE_API_KEY = 'AIzaSyBOn_vHOZXDhRPpeOhjuZOiECpCRfhXPA0';
+import { FIREBASE_API_KEY, FIREBASE_PROJECT_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_DB_URL, cleanFirebaseApiKey, resolveFirebaseApiKey, projectIdFromDbUrl } from './core/firebase-config.js?v=20261126_311';
+import { getDbBaseUrl } from './core/db.js?v=20261126_311';
+export const DEFAULT_FIREBASE_API_KEY = FIREBASE_API_KEY;
 export const DEFAULT_ARCHIVE_ACCESS_KEY = '';
 export const DEFAULT_ARCHIVE_SECRET_KEY = '';
 export const DEFAULT_SCHOOLS_DATA = {
@@ -556,34 +558,23 @@ export const Storage = {
     const cloudCfg = JSON.parse(localStorage.getItem('tinhoc_cloud_config') || '{}');
     const adminCfg = this.getAdminConfig();
     const dbUrl = (cloudCfg.databaseUrl || '').trim();
-    let derivedProjectId = '';
-    if (dbUrl) {
-      const m = dbUrl.match(/https?:\/\/([a-zA-Z0-9-]+)(?:-default-rtdb|\.firebaseio)/);
-      if (m && m[1]) derivedProjectId = m[1];
-    }
+    const derivedProjectId = projectIdFromDbUrl(dbUrl);
 
     if (!result.apiKey) {
       result.apiKey = cloudCfg.apiKey || adminCfg.firebaseApiKey || DEFAULT_FIREBASE_API_KEY;
     }
     if (!result.authDomain) {
-      result.authDomain = cloudCfg.authDomain || (derivedProjectId ? `${derivedProjectId}.firebaseapp.com` : 'on-tap-nghiaedu-tin-hoc.firebaseapp.com');
+      result.authDomain = cloudCfg.authDomain || (derivedProjectId ? `${derivedProjectId}.firebaseapp.com` : FIREBASE_AUTH_DOMAIN);
     }
     if (!result.projectId) {
-      result.projectId = cloudCfg.projectId || derivedProjectId || 'on-tap-nghiaedu-tin-hoc';
+      result.projectId = cloudCfg.projectId || derivedProjectId || FIREBASE_PROJECT_ID;
     }
     if (!result.databaseURL) {
-      result.databaseURL = dbUrl || 'https://on-tap-nghiaedu-tin-hoc-default-rtdb.asia-southeast1.firebasedatabase.app';
+      result.databaseURL = dbUrl || FIREBASE_DB_URL;
     }
 
     // Kiểm tra và chuẩn hóa Firebase Web API Key: Bắt đầu bằng 'AIza'
-    let cleanKey = String(result.apiKey || DEFAULT_FIREBASE_API_KEY).trim().replace(/['";,\s]/g, '');
-    const m = cleanKey.match(/AIza[A-Za-z0-9_-]{30,}/);
-    if (m) cleanKey = m[0];
-    if (!cleanKey.startsWith('AIza') || cleanKey.length < 25) {
-      result.apiKey = DEFAULT_FIREBASE_API_KEY;
-    } else {
-      result.apiKey = cleanKey;
-    }
+    result.apiKey = resolveFirebaseApiKey(String(result.apiKey || ''));
 
     return result;
   },
@@ -593,10 +584,7 @@ export const Storage = {
       const current = this.getFirebaseAuthConfig();
       const updated = { ...current, ...config };
       if (updated.apiKey) {
-        let cleanKey = String(updated.apiKey).trim().replace(/['";,\s]/g, '');
-        const m = cleanKey.match(/AIza[A-Za-z0-9_-]{30,}/);
-        if (m) cleanKey = m[0];
-        updated.apiKey = cleanKey;
+        updated.apiKey = cleanFirebaseApiKey(String(updated.apiKey));
       }
       localStorage.setItem('tinhoc_firebase_auth_config', JSON.stringify(updated));
 
@@ -2805,18 +2793,7 @@ export const Storage = {
   },
 
   getFirebaseDbUrl() {
-    try {
-      const custom = localStorage.getItem('tinhoc_cloud_db_url');
-      if (custom && custom.trim().startsWith('http')) {
-        const u = custom.trim().replace(/\/+$/, '');
-        if (u.includes('on-tap-tinhoc-default-rtdb') || u.includes('firebaseio.com')) {
-          localStorage.removeItem('tinhoc_cloud_db_url');
-        } else {
-          return u;
-        }
-      }
-    } catch {}
-    return 'https://on-tap-nghiaedu-tin-hoc-default-rtdb.asia-southeast1.firebasedatabase.app';
+    return getDbBaseUrl();
   },
 
   // --- QUẢN LÝ DANH SÁCH LỚP HỌC CHO BỘ RANDOM GỌI TÊN ---

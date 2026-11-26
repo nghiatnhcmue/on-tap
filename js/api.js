@@ -18,12 +18,38 @@ export async function getIdToken(forceRefresh = false) {
   return null;
 }
 
+function parseUrl(url) {
+  try {
+    const base = (typeof location !== 'undefined' && location.origin && location.origin !== 'null')
+      ? location.origin : 'http://localhost';
+    return new URL(url, base);
+  } catch (e) {
+    return null;
+  }
+}
+
+/** Chỉ host *.firebasedatabase.app qua HTTPS mới được đính ID token. */
+export function isRtdbUrl(url) {
+  const u = parseUrl(url);
+  return Boolean(u && u.protocol === 'https:' && u.hostname.endsWith('.firebasedatabase.app'));
+}
+
+/** Chỉ Worker API cùng origin (/api/...) mới được đính Bearer token — không rò token ra bên thứ ba. */
+export function isWorkerApiUrl(url) {
+  const u = parseUrl(url);
+  if (!u || !u.pathname.startsWith('/api/')) return false;
+  if (typeof location === 'undefined' || !location.origin || location.origin === 'null') {
+    return String(url).startsWith('/api/');
+  }
+  return u.origin === location.origin;
+}
+
 export async function authedFetch(url, options = {}) {
   let finalUrl = String(url);
   const token = await getIdToken();
 
   // 1. Tự động đính kèm token xác thực vào Firebase Realtime Database (?auth=<token>)
-  if (finalUrl.includes('firebasedatabase.app')) {
+  if (isRtdbUrl(finalUrl)) {
     if (token) {
       const separator = finalUrl.includes('?') ? '&' : '?';
       finalUrl = `${finalUrl}${separator}auth=${encodeURIComponent(token)}`;
@@ -32,7 +58,7 @@ export async function authedFetch(url, options = {}) {
 
   // 2. Tự động đính kèm Bearer ID Token vào các request gửi tới Cloudflare Worker API (/api/...)
   const finalOptions = { ...options };
-  if (finalUrl.startsWith('/api/') || finalUrl.includes('/api/')) {
+  if (isWorkerApiUrl(finalUrl)) {
     if (token) {
       if (typeof Headers !== 'undefined' && finalOptions.headers instanceof Headers) {
         if (!finalOptions.headers.has('Authorization')) {
