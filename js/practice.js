@@ -3,9 +3,9 @@
  * Quản lý tính năng Ôn tập chuyên đề, luyện tập trắc nghiệm, đúng/sai, trả lời ngắn
  */
 
-import { Storage } from './storage.js?v=20261112_305';
-import { Auth } from './auth.js?v=20261112_305';
-import { escapeHtml } from './utils.js?v=20261112_305';
+import { Storage } from './storage.js?v=20261126_311';
+import { Auth } from './auth.js?v=20261126_311';
+import { escapeHtml } from './utils.js?v=20261126_311';
 
 /**
  * Fast KaTeX Math Rendering:

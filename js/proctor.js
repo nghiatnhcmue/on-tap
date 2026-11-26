@@ -3,7 +3,7 @@
  * Hệ thống giám sát thi trực tuyến đa nền tảng: Windows, macOS, Android, iOS (iPhone / iPadOS)
  */
 
-import { escapeHtml } from './utils.js?v=20261112_305';
+import { escapeHtml } from './utils.js?v=20261126_311';
 
 export const Proctor = {
   active: false,

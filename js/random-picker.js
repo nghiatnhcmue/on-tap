@@ -12,21 +12,10 @@
  * 9. 👥 Chia Nhóm Tự Động (Group / Team Generator with Random Mascot Names)
  */
 
-import { Storage } from './storage.js?v=20261112_305';
-import { escapeHtml as importedEscapeHtml } from './utils.js?v=20261112_305';
-import { AVATARS, renderAvatar } from './avatars.js?v=20261112_305';
+import { Storage } from './storage.js?v=20261126_311';
+import { escapeHtml } from './utils.js?v=20261126_311';
+import { AVATARS, renderAvatar } from './avatars.js?v=20261126_311';
 
-function escapeHtml(str) {
-  if (typeof importedEscapeHtml === 'function') return importedEscapeHtml(str);
-  if (typeof window !== 'undefined' && typeof window.escapeHtml === 'function') return window.escapeHtml(str);
-  if (!str && str !== 0) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
 
 // ============================================================================
 // 1. SOUND FX SYNTHESIZER (WEB AUDIO API KHÔNG CẦN FILE NGOÀI)

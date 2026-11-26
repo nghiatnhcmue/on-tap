@@ -4,10 +4,10 @@
  * Hỗ trợ: Đăng nhập Google Popup, Đồng bộ Firebase Realtime Database, Hồ sơ học sinh.
  */
 
-import { Storage, DEFAULT_FIREBASE_API_KEY } from './storage.js?v=20261112_305';
-import { CloudSync } from './cloud-sync.js?v=20261112_305';
-import { getAvatarDataUrl } from './avatars.js?v=20261112_305';
-import { escapeHtml } from './utils.js?v=20261112_305';
+import { Storage, DEFAULT_FIREBASE_API_KEY } from './storage.js?v=20261126_311';
+import { CloudSync } from './cloud-sync.js?v=20261126_311';
+import { getAvatarDataUrl } from './avatars.js?v=20261126_311';
+import { escapeHtml } from './utils.js?v=20261126_311';
 
 const AUTH_STORAGE_KEY = 'tinhoc_user';
 
@@ -443,16 +443,6 @@ export const Auth = {
     } else {
       return { success: false, message: 'Mã xác thực không chính xác! Vui lòng liên hệ Quản trị viên.' };
     }
-  },
-
-  switchRoleDemo(role) {
-    this.loginWithGoogleDemo({
-      role,
-      fullName: role === 'admin' ? 'Thầy Nghĩa (Quản trị viên)' : (role === 'teacher' ? 'Cô Hoàng Mai (GV Tin học)' : 'Nguyễn Văn An (Học sinh)'),
-      email: role === 'admin' ? 'admin.tinhoc@gmail.com' : (role === 'teacher' ? 'giaovien.mai@gmail.com' : 'hocsinh.tinhoc@gmail.com'),
-      className: role === 'admin' ? 'Quản trị hệ thống' : (role === 'teacher' ? 'Tổ Tin học' : '12A1'),
-      school: role === 'admin' ? 'Trường ĐH Sư Phạm TP.HCM' : (role === 'teacher' ? 'THPT Thực Hành HCMUE' : 'TT GDNN GDTX Chu Văn An')
-    });
   },
 
   isProfileComplete() {
@@ -968,11 +958,8 @@ export const Auth = {
       } else if (err.code === 'auth/network-request-failed' || (err.message && String(err.message).toLowerCase().includes('network'))) {
         this.showToast('Lỗi kết nối mạng khi xác thực. Vui lòng kiểm tra internet và thử lại!', 'error');
       } else if (err.code === 'auth/unauthorized-domain' || err.code === 'auth/invalid-continue-uri' || (err.message && err.message.includes('invalid-continue-uri'))) {
-        const domain = window.location.hostname;
-        const wantDemo = confirm(`⚠️ TÊN MIỀN [${domain}] ĐANG CHỜ ỦY QUYỀN GOOGLE!\n\nĐể vào học ngay mà không cần chờ cấu hình Firebase Console:\n👉 Bấm OK để đăng nhập tức thì vào hệ thống (hoặc dùng Email/Tài khoản bên dưới).`);
-        if (wantDemo) {
-          this.switchRoleDemo('student');
-        }
+        this.showToast('Tên miền này chưa được cấp quyền đăng nhập Google. Vui lòng đăng nhập bằng Email/Mật khẩu hoặc liên hệ Quản trị viên.', 'error');
+        document.getElementById('login-input-identity')?.focus();
       } else if (err.code === 'auth/operation-not-allowed') {
         this.showToast('Phương thức Google Sign-In chưa được bật trên Firebase!', 'error');
       } else {
@@ -1102,45 +1089,6 @@ export const Auth = {
 
     this.saveUser(profile);
     return profile;
-  },
-
-  // Hỗ trợ đăng nhập nhanh mô phỏng với từng vai trò
-  loginWithGoogleDemo(customData = {}) {
-    const role = customData.role || 'student';
-    let defaultName = 'Học Sinh Mẫu';
-    let defaultEmail = 'hocsinh.tinhoc@gmail.com';
-    let defaultClass = '12A1';
-    let defaultSchool = 'TT GDNN GDTX Chu Văn An';
-
-    if (role === 'teacher') {
-      defaultName = 'Cô Hoàng Mai (GV Tin học)';
-      defaultEmail = 'giaovien.mai@gmail.com';
-      defaultClass = 'Tổ Tin học';
-      defaultSchool = 'THPT Thực Hành HCMUE';
-    } else if (role === 'admin') {
-      defaultName = 'Thầy Nghĩa (Quản trị viên)';
-      defaultEmail = 'nghiatnhcmue@gmail.com';
-      defaultClass = 'Quản trị hệ thống';
-      defaultSchool = 'Trường ĐH Sư Phạm TP.HCM';
-    }
-
-    const dummyUser = {
-      uid: 'demo_' + Date.now(),
-      email: customData.email || defaultEmail,
-      fullName: customData.fullName || defaultName,
-      avatar: customData.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(customData.fullName || defaultName)}&background=${role === 'admin' ? 'ef4444' : (role === 'teacher' ? '8b5cf6' : '3b82f6')}&color=fff`,
-      grade: customData.grade || '12',
-      className: customData.className || defaultClass,
-      school: customData.school || defaultSchool,
-      role: role,
-      createdAt: new Date().toISOString()
-    };
-
-    this.saveUser(dummyUser);
-
-    if (!this.isProfileComplete()) {
-      this.openRequiredProfileModal();
-    }
   },
 
   // Đăng nhập an toàn bằng Email / Tên tài khoản + Mật khẩu
@@ -1817,18 +1765,6 @@ export const Auth = {
     }
   },
 
-  demoLogin(role = 'student') {
-    if (window.AppInstance && typeof window.AppInstance.switchRoleDemo === 'function') {
-      window.AppInstance.switchRoleDemo(role);
-    } else {
-      this.loginWithGoogleDemo({ role });
-      this.closeLoginModal();
-    }
-  },
-
-  switchRoleDemo(role = 'student') {
-    this.demoLogin(role);
-  },
   // --- PHÂN CÔNG GIẢNG DẠY & GIỚI HẠN PHẠM VI GIÁO VIÊN ---
   getTeacherAssignments() {
     if (!this.currentUser) return [];
