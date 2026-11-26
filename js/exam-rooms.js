@@ -6,7 +6,7 @@
 
 import { Storage } from './storage.js?v=20261126_311';
 import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_311';
-import { escapeHtml } from './utils.js?v=20261126_311';
+import { escapeHtml, genId, shuffle } from './utils.js?v=20261126_311';
 
 export const ExamRooms = {
   container: null,
@@ -1084,8 +1084,8 @@ export const ExamRooms = {
       const mcqPool = pool.filter(q => ['1', '2', '3', '4'].includes(String(q.level)));
       const dsPool = pool.filter(q => q.level === 'DS');
 
-      const shuffledMcq = [...mcqPool].sort(() => Math.random() - 0.5).slice(0, 24);
-      const shuffledDs = [...dsPool].sort(() => Math.random() - 0.5).slice(0, 4);
+      const shuffledMcq = shuffle(mcqPool).slice(0, 24);
+      const shuffledDs = shuffle(dsPool).slice(0, 4);
 
       this.selectedQuestionsMap.clear();
       [...shuffledMcq, ...shuffledDs].forEach((q, idx) => {
@@ -1094,7 +1094,7 @@ export const ExamRooms = {
       });
     } else {
       // Đề tự do: Chọn ngẫu nhiên đủ số câu
-      const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, targetTotal);
+      const shuffled = shuffle(pool).slice(0, targetTotal);
       this.selectedQuestionsMap.clear();
       shuffled.forEach((q, idx) => {
         const qKey = q.id || `q_${idx}_${q.question?.substring(0, 15)}`;
@@ -1257,7 +1257,7 @@ export const ExamRooms = {
 
       const qType = modal.querySelector('input[name="manual-q-type"]:checked')?.value || 'MCQ';
       const user = Auth.getCurrentUser();
-      const id = editingQuestion ? editingQuestion.id : `manual_q_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+      const id = editingQuestion ? editingQuestion.id : genId('manual_q', 4);
 
       let optionsArr = [];
       let correctAnswer = 'A';

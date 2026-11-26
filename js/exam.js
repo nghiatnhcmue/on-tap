@@ -5,9 +5,9 @@
 
 import { Storage } from './storage.js?v=20261126_311';
 import { Auth } from './auth.js?v=20261126_311';
-import { escapeHtml } from './utils.js?v=20261126_311';
+import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261126_311';
 import { Proctor } from './proctor.js?v=20261126_311';
-import { authedFetch } from './api.js?v=20261126_311';
+import { apiJson } from './api.js?v=20261126_311';
 
 /**
  * Fast KaTeX Math Rendering:
@@ -46,15 +46,6 @@ if (typeof window !== 'undefined') {
 }
 
 // Helpers an toàn: chống văng lỗi khi localStorage hoặc JSON bị hỏng
-function safeJsonParse(val, fallback = null) {
-  if (typeof val !== 'string') return val ?? fallback;
-  try {
-    return JSON.parse(val);
-  } catch {
-    return fallback;
-  }
-}
-
 function safeGetMasteredIds() {
   try {
     const ids = Storage.getMasteredQuestionIds();
@@ -198,7 +189,7 @@ export const Exam = {
       // 📝 CHẾ ĐỘ ĐỀ THI DO GIÁO VIÊN ĐỌC VÀ CHỌN ĐÍCH DANH / NHẬP TỪ WORD, EXCEL
       selectedQuestions = config.fixedQuestions.map(q => ({ ...q }));
       if (shouldShuffleQuestions) {
-        selectedQuestions = selectedQuestions.sort(() => Math.random() - 0.5);
+        selectedQuestions = shuffle(selectedQuestions);
       }
       this.totalSeconds = (config.duration || 45) * 60;
     } else if (config.selectedLessons && Array.isArray(config.selectedLessons) && config.selectedLessons.length > 0) {
@@ -340,7 +331,7 @@ export const Exam = {
         }
 
         if (shouldShuffleQuestions) {
-          chosenList = chosenList.sort(() => Math.random() - 0.5);
+          chosenList = shuffle(chosenList);
         }
 
         selectedQuestions = chosenList.slice(0, targetTotal);
@@ -458,7 +449,7 @@ export const Exam = {
         const correctText = item.options[correctIdx];
 
         // Tạo mảng chỉ số ngẫu nhiên
-        const indices = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+        const indices = shuffle([0, 1, 2, 3]);
         const shuffledOptions = indices.map(i => item.options[i]);
         const newCorrectIdx = shuffledOptions.indexOf(correctText);
         const newAnswerLetter = ['A', 'B', 'C', 'D'][newCorrectIdx];
@@ -609,7 +600,7 @@ export const Exam = {
 
   sampleQuestions(pool, count, shouldShuffle = true) {
     if (shouldShuffle) {
-      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      const shuffled = shuffle(pool);
       return shuffled.slice(0, count);
     }
     return pool.slice(0, count);
@@ -660,17 +651,12 @@ export const Exam = {
     if (!timerEl) return;
 
     if (this.isUnlimitedTime) {
-      const mins = Math.floor(this.elapsedSeconds / 60);
-      const secs = this.elapsedSeconds % 60;
-      timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')} (Tự do)`;
+      timerEl.textContent = `${formatMMSS(this.elapsedSeconds)} (Tự do)`;
       timerEl.className = 'text-emerald-600 dark:text-emerald-400 font-bold text-lg';
       return;
     }
 
-    const mins = Math.floor(this.remainingSeconds / 60);
-    const secs = this.remainingSeconds % 60;
-    const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-    timerEl.textContent = formatted;
+    timerEl.textContent = formatMMSS(this.remainingSeconds);
 
     // Cảnh báo màu khi còn ít thời gian
     if (this.remainingSeconds <= 60) {
@@ -1428,18 +1414,11 @@ export const Exam = {
     };
 
     try {
-      const abortCtrl = new AbortController();
-      const timeoutTimer = setTimeout(() => abortCtrl.abort(), 5000); // 5s timeout bảo vệ chống treo spinner
-      const res = await authedFetch('/api/exam/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        signal: abortCtrl.signal
-      });
-      clearTimeout(timeoutTimer);
+      // 5s timeout bảo vệ chống treo spinner
+      const res = await apiJson('/api/exam/submit', { method: 'POST', body: payload, timeoutMs: 5000 });
 
-      if (res && res.ok) {
-        const sRes = await res.json();
+      if (res.ok) {
+        const sRes = res.data;
         if (sRes && sRes.success) {
           totalScore = sRes.score;
           rawScore = sRes.rawScore;
@@ -1451,7 +1430,7 @@ export const Exam = {
           isSyncedByWorker = true;
           serverGraded = true;
         }
-      } else if (res && !res.ok) {
+      } else {
         if (res.status === 404 && !this.examConfig?.roomId) {
           console.warn('/api/exam/submit không tìm thấy (404), tự động chuyển sang chấm cục bộ.');
         } else {
@@ -1584,7 +1563,7 @@ export const Exam = {
 
       this.examResult = {
         _batchRecorded: true,
-        id: submissionId || ('exam_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6)),
+        id: submissionId || (genId('exam', 4)),
         title: this.examConfig?.title || 'Đề thi thử Tin học',
         type: this.examConfig?.type || 'bgd_2025',
         grade: this.examConfig?.grade || '12',

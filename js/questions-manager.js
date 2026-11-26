@@ -7,7 +7,7 @@
 
 import { Storage } from './storage.js?v=20261126_311';
 import { Auth } from './auth.js?v=20261126_311';
-import { escapeHtml } from './utils.js?v=20261126_311';
+import { escapeHtml, genId } from './utils.js?v=20261126_311';
 
 export const QuestionsManager = {
   container: null,
@@ -179,7 +179,7 @@ export const QuestionsManager = {
           }
 
           parsedQuestions.push({
-            id: 'q_ex_' + Date.now() + '_' + i + '_' + Math.random().toString(36).substr(2, 4),
+            id: genId(`q_ex_${i}`, 4),
             grade,
             subject,
             topic,

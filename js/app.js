@@ -11,7 +11,7 @@ import { Exam } from './exam.js?v=20261126_311';
 import { Search } from './search.js?v=20261126_311';
 import { PrintManager } from './print.js?v=20261126_311';
 import { Auth } from './auth.js?v=20261126_311';
-import { escapeHtml } from './utils.js?v=20261126_311';
+import { escapeHtml, shuffle } from './utils.js?v=20261126_311';
 import { Leaderboard } from './leaderboard.js?v=20261126_311';
 import { QuestionsManager } from './questions-manager.js?v=20261126_311';
 import { ExamRooms } from './exam-rooms.js?v=20261126_311';
@@ -2640,7 +2640,7 @@ class App {
         await this.loadGradeData(grade);
         const pool = this.gradeCache[grade] || [];
         const sample = shuffleQuestions
-          ? [...pool].sort(() => Math.random() - 0.5).slice(0, count)
+          ? shuffle(pool).slice(0, count)
           : [...pool].slice(0, count);
 
         PrintManager.generatePrintView({

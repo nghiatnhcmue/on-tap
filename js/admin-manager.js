@@ -1,4 +1,4 @@
-﻿import { authedFetch } from './api.js?v=20261126_311';
+﻿import { apiJson, getIdToken } from './api.js?v=20261126_311';
 /**
  * tinhoc-hub: Admin Manager (Quản Trị Hệ Thống)
  * Chỉ dành riêng cho Quản trị viên (Admin).
@@ -8,7 +8,7 @@
 
 import { Storage } from './storage.js?v=20261126_311';
 import { Auth } from './auth.js?v=20261126_311';
-import { escapeHtml } from './utils.js?v=20261126_311';
+import { escapeHtml, genId } from './utils.js?v=20261126_311';
 import { CloudSync, DEFAULT_FIREBASE_DB_URL } from './cloud-sync.js?v=20261126_311';
 import { dbGet, dbPut, dbDelete } from './core/db.js?v=20261126_311';
 
@@ -2264,8 +2264,8 @@ export const AdminManager = {
         btnTestS3.disabled = true;
         btnTestS3.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang kiểm tra Worker...';
         try {
-          const res = await authedFetch('/api/archive/status');
-          const data = await res.json();
+          const res = await apiJson('/api/archive/status');
+          const data = res.data;
           if (res.ok && data.configured) {
             alert(`✅ KẾT NỐI S3 WORKER SẴN SÀNG!\n\n• Bucket: ${data.identifier}\n• Trạng thái Worker Secrets: Khóa S3 đã được nạp an toàn trên Cloudflare Worker.`);
           } else if (res.ok && !data.configured) {
@@ -2291,12 +2291,11 @@ export const AdminManager = {
         btnCheckRemote.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang quét qua Worker...';
 
         try {
-          const res = await authedFetch('/api/archive/files');
+          const res = await apiJson('/api/archive/files');
           if (!res.ok) {
-            const errData = await res.json().catch(() => ({}));
-            throw new Error(errData.message || `Mã lỗi HTTP ${res.status}`);
+            throw new Error(res.data.message || `Mã lỗi HTTP ${res.status}`);
           }
-          const data = await res.json();
+          const data = res.data;
           const files = Array.isArray(data.files) ? data.files : [];
           this.remoteArchiveFiles.clear();
           let count = 0;
@@ -2651,7 +2650,7 @@ export const AdminManager = {
           }
 
           const newAccount = {
-            uid: 'acc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            uid: genId('acc', 4),
             fullName,
             email: emailOrUser.includes('@') ? emailOrUser.toLowerCase() : '',
             username: !emailOrUser.includes('@') ? emailOrUser.toLowerCase() : '',
@@ -3169,9 +3168,7 @@ export const AdminManager = {
     return new Promise(async (resolve, reject) => {
       try {
         const url = `/api/archive/upload/${encodeURIComponent(videoName)}?lesson=${encodeURIComponent(lessonName || '')}`;
-        const idToken = await (typeof firebase !== 'undefined' && firebase.auth?.().currentUser
-          ? firebase.auth().currentUser.getIdToken()
-          : Promise.resolve(null));
+        const idToken = await getIdToken();
 
         if (!idToken) {
           return reject(new Error('Người dùng chưa đăng nhập hoặc phiên làm việc đã hết hạn. Vui lòng đăng nhập lại.'));

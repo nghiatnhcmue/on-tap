@@ -12,7 +12,7 @@
 
 import { Storage } from './storage.js?v=20261126_311';
 import { Auth } from './auth.js?v=20261126_311';
-import { escapeHtml } from './utils.js?v=20261126_311';
+import { escapeHtml, genId, formatMMSS } from './utils.js?v=20261126_311';
 import { Proctor } from './proctor.js?v=20261126_311';
 
 async function getLiveVideo() {
@@ -284,10 +284,7 @@ export const InteractiveVideo = {
   },
 
   formatTime(sec) {
-    sec = Math.floor(Number(sec) || 0);
-    const m = Math.floor(sec / 60).toString().padStart(2, '0');
-    const s = (sec % 60).toString().padStart(2, '0');
-    return `${m}:${s}`;
+    return formatMMSS(sec);
   },
 
   parseStopSec(val) {
@@ -1075,7 +1072,7 @@ export const InteractiveVideo = {
       this.sessionDetails = activeSession.sessionDetails || [];
       const pointPerQuestion = 10.0 / Math.max(1, this.totalQuestionsInLesson);
       this.scoreEarned = Number((this.correctCount * pointPerQuestion).toFixed(1));
-      this.currentSessionExamId = activeSession.examId || ('iv_sess_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6));
+      this.currentSessionExamId = activeSession.examId || (genId('iv_sess', 4));
     } else {
       this.completedCheckpoints = new Set();
       this.savedPlaybackTime = 0;
@@ -1083,7 +1080,7 @@ export const InteractiveVideo = {
       this.correctCount = 0;
       this.sessionDetails = [];
       this.lastAllowedTime = 0;
-      this.currentSessionExamId = 'iv_sess_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+      this.currentSessionExamId = genId('iv_sess', 4);
     }
 
     if (this._onBeforeUnload) {
@@ -2991,7 +2988,7 @@ export const InteractiveVideo = {
     const questionObj = {
       id: (this.editingQuestionId !== null && this.editingQuestions[this.editingQuestionId]?.id) 
         ? this.editingQuestions[this.editingQuestionId].id 
-        : `vq_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+        : genId('vq', 4),
       grade: String(this.currentGrade),
       topic: this.editingLesson.topic,
       lesson: this.editingLesson.lesson,

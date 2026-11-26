@@ -3,7 +3,7 @@
  * Tạo đề thi in ấn chuẩn A4 kèm phiếu đáp án dành cho giáo viên và học sinh
  */
 
-import { escapeHtml } from './utils.js?v=20261126_311';
+import { escapeHtml, shuffle } from './utils.js?v=20261126_311';
 
 export const PrintManager = {
   generatePrintView(options) {
@@ -39,7 +39,7 @@ export const PrintManager = {
         const correctIdx = ['A', 'B', 'C', 'D'].indexOf(correctLetter);
         const correctText = q.options[correctIdx];
 
-        const indices = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+        const indices = shuffle([0, 1, 2, 3]);
         displayOptions = indices.map(i => q.options[i]);
         const newCorrectIdx = displayOptions.indexOf(correctText);
         displayAnswer = ['A', 'B', 'C', 'D'][newCorrectIdx];

@@ -1,3 +1,4 @@
+import { shuffle } from './utils.js?v=20261126_311';
 ﻿/**
  * TinHocHub - Decoupled Game Engine & Strategy Adapters
  * Architecture: Pluggable Game Modes over Decoupled Question Sets
@@ -140,7 +141,7 @@ export class ResourceQuestHandler extends BaseGameModeHandler {
     ];
 
     // Xáo trộn chọn 3 phần thưởng cho 3 rương
-    const shuffled = [...possibleRewards].sort(() => 0.5 - Math.random());
+    const shuffled = shuffle(possibleRewards);
     const rewardOptions = shuffled.slice(0, 3);
 
     // Lưu vào metadata của người chơi để server-authoritative xác thực khi pick

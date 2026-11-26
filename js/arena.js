@@ -16,7 +16,7 @@ import { Storage } from './storage.js?v=20261126_311';
 import { getDbBaseUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261126_311';
 import { Auth } from './auth.js?v=20261126_311';
 import { CloudSync } from './cloud-sync.js?v=20261126_311';
-import { escapeHtml } from './utils.js?v=20261126_311';
+import { escapeHtml, shuffle } from './utils.js?v=20261126_311';
 import {
   AVATARS,
   AVATAR_CATEGORIES,
@@ -757,7 +757,7 @@ const Arena = {
       return;
     }
 
-    const shuffled = [...mcqQuestions].sort(() => 0.5 - Math.random()).slice(0, 15);
+    const shuffled = shuffle(mcqQuestions).slice(0, 15);
     const pin = `SOLO${Math.floor(10 + Math.random() * 89)}`;
     const currentUser = typeof Auth !== 'undefined' ? Auth.getCurrentUser() : null;
     const savedPlayer = Storage.getArenaPlayer() || {};
@@ -1568,7 +1568,7 @@ const Arena = {
     }
 
     // Xáo trộn và cắt đúng số lượng câu hỏi giáo dục (Decoupled questions)
-    const shuffledQuestions = [...candidateQuestions].sort(() => 0.5 - Math.random()).slice(0, qCount);
+    const shuffledQuestions = shuffle(candidateQuestions).slice(0, qCount);
     const hostUser = typeof Auth !== 'undefined' ? Auth.getCurrentUser() : null;
 
     // 3. Khởi tạo Normalized Session State thông qua GameEngine

@@ -5,7 +5,7 @@
 
 import { Storage } from './storage.js?v=20261126_311';
 import { Auth } from './auth.js?v=20261126_311';
-import { escapeHtml } from './utils.js?v=20261126_311';
+import { escapeHtml, shuffle, shuffleInPlace } from './utils.js?v=20261126_311';
 
 /**
  * Fast KaTeX Math Rendering:
@@ -160,7 +160,7 @@ export const Practice = {
   applyShuffle() {
     let list = [...(this.rawFilteredQuestions || this.questions || [])];
     if (this.shuffleQuestions) {
-      list.sort(() => Math.random() - 0.5);
+      shuffleInPlace(list);
     }
 
     this.filteredQuestions = list.map(q => {
@@ -169,7 +169,7 @@ export const Practice = {
         const correctIdx = ['A', 'B', 'C', 'D'].indexOf(correctLetter);
         const correctText = q.options[correctIdx];
 
-        const indices = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+        const indices = shuffle([0, 1, 2, 3]);
         const displayOptions = indices.map(i => q.options[i]);
         const newCorrectIdx = displayOptions.indexOf(correctText);
         const displayAnswer = ['A', 'B', 'C', 'D'][newCorrectIdx];

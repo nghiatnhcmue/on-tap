@@ -77,6 +77,33 @@ export async function authedFetch(url, options = {}) {
   return fetch(finalUrl, finalOptions);
 }
 
+/**
+ * Gọi Worker API (/api/...) trả JSON, có timeout.
+ * Không ném lỗi với mã HTTP lỗi — trả { ok, status, data }; chỉ ném khi mất mạng / quá hạn.
+ * @param {string} path  vd '/api/exam/submit'
+ * @param {{method?: string, body?: any, timeoutMs?: number}} [opts]
+ */
+export async function apiJson(path, { method = 'GET', body, timeoutMs = 0 } = {}) {
+  const init = { method };
+  if (body !== undefined) {
+    init.headers = { 'Content-Type': 'application/json' };
+    init.body = JSON.stringify(body);
+  }
+  let timer = null;
+  if (timeoutMs > 0 && typeof AbortController !== 'undefined') {
+    const ctrl = new AbortController();
+    timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    init.signal = ctrl.signal;
+  }
+  try {
+    const res = await authedFetch(path, init);
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, statusText: res.statusText, data: data || {} };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 // Gán vào global window để hỗ trợ debug và tương thích đa ngữ cảnh
 if (typeof window !== 'undefined') {
   window.authedFetch = authedFetch;

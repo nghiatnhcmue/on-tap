@@ -13,7 +13,7 @@
  */
 
 import { Storage } from './storage.js?v=20261126_311';
-import { escapeHtml } from './utils.js?v=20261126_311';
+import { escapeHtml, shuffle } from './utils.js?v=20261126_311';
 import { AVATARS, renderAvatar } from './avatars.js?v=20261126_311';
 
 
@@ -568,7 +568,7 @@ export const RandomPicker = {
     const btnShuffle = document.getElementById('rp-btn-shuffle');
     if (btnShuffle) {
       btnShuffle.onclick = () => {
-        this.activeNames = [...this.activeNames].sort(() => 0.5 - Math.random());
+        this.activeNames = shuffle(this.activeNames);
         this.rawNames = [...this.activeNames];
         if (taNames) taNames.value = this.rawNames.join('\n');
         this.renderCurrentGameStage();
@@ -972,7 +972,7 @@ export const RandomPicker = {
     SoundFX.init();
 
     // Chọn ngẫu nhiên reelsCount bạn khác nhau
-    const shuffled = [...this.activeNames].sort(() => 0.5 - Math.random());
+    const shuffled = shuffle(this.activeNames);
     const winners = shuffled.slice(0, reelsCount);
 
     const reels = Array.from({ length: reelsCount }).map((_, i) => document.getElementById(`rp-slot-reel-${i}`));
@@ -1304,7 +1304,7 @@ export const RandomPicker = {
     const mode = document.getElementById('rp-teams-mode')?.value || 'by_groups';
     let val = parseInt(document.getElementById('rp-teams-count')?.value, 10) || 4;
 
-    const names = [...this.rawNames].sort(() => 0.5 - Math.random());
+    const names = shuffle(this.rawNames);
     const total = names.length;
 
     let numGroups = 4;
@@ -1663,7 +1663,7 @@ Nhóm ${chosen.id} - ${chosen.mascot.name} (${chosen.members.length} bạn)!`);
     const pool = [...this.activeNames];
     const racers = pool.length <= maxLanes
       ? pool
-      : [...pool].sort(() => 0.5 - Math.random()).slice(0, maxLanes);
+      : shuffle(pool).slice(0, maxLanes);
     this.currentDuckRacers = racers;
 
     stage.innerHTML = `
@@ -1770,7 +1770,7 @@ Nhóm ${chosen.id} - ${chosen.mascot.name} (${chosen.members.length} bạn)!`);
     if (btnStart) btnStart.disabled = true;
 
     // Chọn trước thứ tự về đích ngẫu nhiên công bằng
-    const finishOrder = racers.map((name, idx) => ({ name, idx })).sort(() => 0.5 - Math.random());
+    const finishOrder = shuffle(racers.map((name, idx) => ({ name, idx })));
     const winnerObj = finishOrder[0];
 
     // Mỗi chú vịt có các pha bứt tốc ngẫu nhiên trên đường đua
@@ -1985,7 +1985,7 @@ Nhóm ${chosen.id} - ${chosen.mascot.name} (${chosen.members.length} bạn)!`);
     // Bước 4: Mở quả cầu công bố học sinh được gắp trúng
     setTimeout(() => {
       this.isSpinning = false;
-      const shuffled = [...this.activeNames].sort(() => 0.5 - Math.random());
+      const shuffled = shuffle(this.activeNames);
       const winners = shuffled.slice(0, Math.min(this.pickCount || 1, shuffled.length));
       this.onWinnerSelected(winners, '🧸 Càng gắp vàng đã gắp trúng thú bông mang tên em!');
     }, 1850);
@@ -2000,7 +2000,7 @@ Nhóm ${chosen.id} - ${chosen.mascot.name} (${chosen.members.length} bạn)!`);
 
     const cardCount = Math.min(10, Math.max(4, this.activeNames.length));
     // Xáo trộn học sinh vào các lá bài
-    const shuffledStudents = [...this.activeNames].sort(() => 0.5 - Math.random());
+    const shuffledStudents = shuffle(this.activeNames);
     this.magicDeck = Array.from({ length: cardCount }, (_, i) => ({
       idx: i,
       student: shuffledStudents[i % shuffledStudents.length],
@@ -2101,7 +2101,7 @@ Nhóm ${chosen.id} - ${chosen.mascot.name} (${chosen.members.length} bạn)!`);
     if (!stage) return;
 
     const total = Math.min(36, this.activeNames.length);
-    const shuffled = [...this.activeNames].sort(() => 0.5 - Math.random()).slice(0, total);
+    const shuffled = shuffle(this.activeNames).slice(0, total);
     this.luckyGridNames = shuffled;
 
     stage.innerHTML = `

@@ -86,6 +86,7 @@ export const DEFAULT_SUBJECTS = ['Tin học', 'Chuyên đề Tin học', 'Công 
 // ============================================================================
 
 import { BUILD } from './version.js?v=20261126_311';
+import { genId } from './utils.js?v=20261126_311';
 export const CURRENT_BUILD = BUILD;
 
 const IDB_CACHE_NAME = 'tinhochub_cache';
@@ -1152,7 +1153,7 @@ export const Storage = {
 
       if (!questionData.id) {
         // Tạo câu hỏi mới
-        const newId = `custom_${grade}_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+        const newId = genId(`custom_${grade}`, 4);
         const newQ = {
           ...questionData,
           id: newId,
@@ -1564,7 +1565,7 @@ export const Storage = {
 
       const entry = {
         ...result,
-        id: result.id || ('exam_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6)),
+        id: result.id || (genId('exam', 4)),
         date: result.date || result.completedAt || new Date().toISOString(),
         title: result.title || result.examTitle || 'Đề thi thử Tin học',
         grade: result.grade,
@@ -2461,7 +2462,7 @@ export const Storage = {
     const all = this.getAllTeacherContributions();
     const now = new Date().toISOString();
     if (!pkg.id) {
-      pkg.id = 'cont_q_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+      pkg.id = genId('cont_q');
       pkg.createdAt = now;
       pkg.status = pkg.status || 'draft';
       all.unshift(pkg);
@@ -2586,7 +2587,7 @@ export const Storage = {
     const all = this.getAllTeacherVideos();
     const now = new Date().toISOString();
     if (!video.id) {
-      video.id = 'cont_v_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+      video.id = genId('cont_v');
       video.createdAt = now;
       video.status = video.status || 'draft';
       all.unshift(video);

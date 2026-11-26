@@ -61,4 +61,38 @@ assert.equal(isWorkerApiUrl('/api/exam/submit'), true);
 assert.equal(isWorkerApiUrl('https://third-party.com/api/x'), false, 'không gửi Bearer cho bên thứ ba');
 console.log('  ✔ isRtdbUrl / isWorkerApiUrl');
 
+// --- utils ---
+const { shuffle, shuffleInPlace, genId, formatMMSS, safeJsonParse, escapeHtml } = await import('../js/utils.js');
+const src = [1, 2, 3, 4, 5, 6, 7, 8];
+const out = shuffle(src);
+assert.deepEqual(src, [1, 2, 3, 4, 5, 6, 7, 8], 'shuffle không đụng mảng gốc');
+assert.deepEqual([...out].sort((a, b) => a - b), src, 'shuffle giữ đủ phần tử');
+const inPlace = [1, 2, 3];
+assert.equal(shuffleInPlace(inPlace), inPlace, 'shuffleInPlace trả về chính mảng');
+assert.deepEqual(shuffle(null), []);
+// Phân bố: vị trí đầu của [0..3] xuất hiện đều (Fisher–Yates không thiên lệch)
+const counts = [0, 0, 0, 0];
+for (let i = 0; i < 20000; i++) counts[shuffle([0, 1, 2, 3])[0]]++;
+counts.forEach(c => assert.ok(c > 4500 && c < 5500, `phân bố lệch: ${counts}`));
+console.log('  ✔ shuffle / shuffleInPlace');
+
+assert.match(genId('exam', 4), /^exam_\d{13}_[a-z0-9]{4}$/);
+assert.match(genId('cont_q'), /^cont_q_\d{13}_[a-z0-9]{5}$/);
+assert.notEqual(genId('x'), genId('x'));
+console.log('  ✔ genId');
+
+assert.equal(formatMMSS(0), '00:00');
+assert.equal(formatMMSS(65.9), '01:05');
+assert.equal(formatMMSS(6000), '100:00');
+assert.equal(formatMMSS(-3), '00:00');
+assert.equal(formatMMSS('abc'), '00:00');
+console.log('  ✔ formatMMSS');
+
+assert.deepEqual(safeJsonParse('{"a":1}'), { a: 1 });
+assert.equal(safeJsonParse('{hỏng', 'fb'), 'fb');
+assert.equal(safeJsonParse(undefined, 'fb'), 'fb');
+assert.deepEqual(safeJsonParse([1]), [1]);
+assert.equal(escapeHtml('<b a="1">\'&'), '&lt;b a=&quot;1&quot;&gt;&#039;&amp;');
+console.log('  ✔ safeJsonParse / escapeHtml');
+
 console.log('\n🎉 core.test.js: tất cả test PASS');

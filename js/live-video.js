@@ -13,7 +13,7 @@
 import { getDbBaseUrl, dbRestUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261126_311';
 import { Storage } from './storage.js?v=20261126_311';
 import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_311';
-import { escapeHtml } from './utils.js?v=20261126_311';
+import { escapeHtml, genId, formatMMSS } from './utils.js?v=20261126_311';
 import { Proctor } from './proctor.js?v=20261126_311';
 import { Gradebook } from './gradebook.js?v=20261126_311';
 
@@ -987,7 +987,7 @@ export const LiveVideo = {
           tempUid = sessionStorage.getItem('tinhoc_temp_student_uid');
         } catch (e) {}
         if (!tempUid) {
-          tempUid = `hs_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+          tempUid = genId('hs');
           try {
             sessionStorage.setItem('tinhoc_temp_student_uid', tempUid);
           } catch (e) {}
@@ -5204,10 +5204,7 @@ export const LiveVideo = {
   },
 
   formatTime(seconds) {
-    if (isNaN(seconds) || seconds < 0) return '00:00';
-    const m = Math.floor(seconds / 60);
-    const s = Math.floor(seconds % 60);
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    return formatMMSS(seconds);
   },
 
   cleanupSync() {
