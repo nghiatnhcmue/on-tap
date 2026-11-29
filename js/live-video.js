@@ -10,17 +10,17 @@
  * - Tổng kết buổi học: Bục vinh danh Podium Top 1-2-3, lưu vào Sổ điểm lớp (Gradebook) và xuất Excel BOM tiếng Việt.
  */
 
-import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261126_315';
-import { Storage } from './storage.js?v=20261126_315';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_315';
-import { escapeHtml, genId, formatMMSS, toNum } from './utils.js?v=20261126_315';
-import { Proctor } from './proctor.js?v=20261126_315';
-import { Gradebook } from './gradebook.js?v=20261126_315';
-import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261126_315';
-import { loadGrade, loadManifest } from './core/grade-data.js?v=20261126_315';
-import { showToast } from './ui/toast.js?v=20261126_315';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261126_315';
-import { resolveVideoUrl } from './core/video-url.js?v=20261126_315';
+import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261129_316';
+import { Storage } from './storage.js?v=20261129_316';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261129_316';
+import { escapeHtml, genId, formatMMSS, toNum } from './utils.js?v=20261129_316';
+import { Proctor } from './proctor.js?v=20261129_316';
+import { Gradebook } from './gradebook.js?v=20261129_316';
+import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261129_316';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261129_316';
+import { showToast } from './ui/toast.js?v=20261129_316';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261129_316';
+import { resolveVideoUrl } from './core/video-url.js?v=20261129_316';
 
 export const LiveVideo = {
   manifest: null,

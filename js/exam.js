@@ -3,14 +3,14 @@
  * Hỗ trợ đề chuẩn Bộ GD&ĐT 2025, kiểm tra định kỳ 15p, 45p và tùy biến đề thi
  */
 
-import { Storage } from './storage.js?v=20261126_315';
-import { Auth } from './auth.js?v=20261126_315';
-import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261126_315';
-import { Proctor } from './proctor.js?v=20261126_315';
-import { apiJson } from './api.js?v=20261126_315';
-import { renderMath, hasMathDelimiters, normalizeQuestionForGrading } from './core/question.js?v=20261126_315';
-import { gradeSubmission } from './core/grading-core.js?v=20261126_315';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_315';
+import { Storage } from './storage.js?v=20261129_316';
+import { Auth } from './auth.js?v=20261129_316';
+import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261129_316';
+import { Proctor } from './proctor.js?v=20261129_316';
+import { apiJson } from './api.js?v=20261129_316';
+import { renderMath, hasMathDelimiters, normalizeQuestionForGrading } from './core/question.js?v=20261129_316';
+import { gradeSubmission } from './core/grading-core.js?v=20261129_316';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261129_316';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };

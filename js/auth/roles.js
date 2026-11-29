@@ -2,10 +2,10 @@
  * js/auth/roles.js — phần `AuthRoles` của Auth (ghép tại js/auth.js).
  * Phương thức dùng `this` = Auth, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261126_315';
-import { dbGet, dbPut, firebaseKey } from '../core/db.js?v=20261126_315';
-import { roleOf, normalizeRole } from '../core/roles.js?v=20261126_315';
-import { getFirebaseUser } from '../api.js?v=20261126_315';
+import { Storage } from '../storage.js?v=20261129_316';
+import { dbGet, dbPut, firebaseKey } from '../core/db.js?v=20261129_316';
+import { roleOf, normalizeRole } from '../core/roles.js?v=20261129_316';
+import { getFirebaseUser } from '../api.js?v=20261129_316';
 
 export const AuthRoles = {
   isAdmin() {

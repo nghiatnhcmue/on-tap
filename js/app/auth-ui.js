@@ -1,14 +1,14 @@
 /**
  * js/app/auth-ui.js — nhóm phương thức `AppAuthUi` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261126_315';
-import { getAvatarDataUrl, resolveAvatarSrc } from '../avatars.js?v=20261126_315';
-import { Auth } from '../auth.js?v=20261126_315';
-import { escapeHtml } from '../utils.js?v=20261126_315';
-import { CloudSync } from '../cloud-sync.js?v=20261126_315';
-import { roleOf } from '../core/roles.js?v=20261126_315';
-import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261126_315';
-import { getLiveVideo } from './lazy-modules.js?v=20261126_315';
+import { Storage } from '../storage.js?v=20261129_316';
+import { getAvatarDataUrl, resolveAvatarSrc } from '../avatars.js?v=20261129_316';
+import { Auth } from '../auth.js?v=20261129_316';
+import { escapeHtml } from '../utils.js?v=20261129_316';
+import { CloudSync } from '../cloud-sync.js?v=20261129_316';
+import { roleOf } from '../core/roles.js?v=20261129_316';
+import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261129_316';
+import { getLiveVideo } from './lazy-modules.js?v=20261129_316';
 
 export const AppAuthUi = {
   initAuthUI() {

@@ -3,9 +3,9 @@
  * Ghi nhận & Vinh danh thành tích thi thử của học sinh theo Ngày / Tuần / Tháng / Năm học
  */
 
-import { Storage } from './storage.js?v=20261126_315';
-import { escapeHtml } from './utils.js?v=20261126_315';
-import { getAvatarDataUrl } from './avatars.js?v=20261126_315';
+import { Storage } from './storage.js?v=20261129_316';
+import { escapeHtml } from './utils.js?v=20261129_316';
+import { getAvatarDataUrl } from './avatars.js?v=20261129_316';
 
 export const Leaderboard = {
   container: null,

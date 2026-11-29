@@ -2,10 +2,10 @@
  * js/arena/sync.js — phần `ArenaSync` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261126_315';
-import { Storage } from '../storage.js?v=20261126_315';
-import { dbGet, dbPut } from '../core/db.js?v=20261126_315';
-import { escapeHtml, toNum } from '../utils.js?v=20261126_315';
+import defaultGameEngine from '../game-engine.js?v=20261129_316';
+import { Storage } from '../storage.js?v=20261129_316';
+import { dbGet, dbPut } from '../core/db.js?v=20261129_316';
+import { escapeHtml, toNum } from '../utils.js?v=20261129_316';
 
 /**
  * Phòng Arena trên Cloud ai đăng nhập cũng ghi được (Rules: auth != null) -> các trường số

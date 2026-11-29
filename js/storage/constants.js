@@ -1,7 +1,7 @@
 /**
  * js/storage/constants.js — Khóa localStorage và dữ liệu mặc định của Storage.
  */
-import { FIREBASE_API_KEY } from '../core/firebase-config.js?v=20261126_315';
+import { FIREBASE_API_KEY } from '../core/firebase-config.js?v=20261129_316';
 
 
 export const STORAGE_KEYS = {

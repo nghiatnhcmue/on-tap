@@ -10,8 +10,8 @@
  *   dbPut/Patch/Post/Delete -> Response (giữ nguyên để caller kiểm tra res.ok khi cần).
  */
 
-import { authedFetch, getIdToken } from '../api.js?v=20261126_315';
-import { FIREBASE_DB_URL } from './firebase-config.js?v=20261126_315';
+import { authedFetch, getIdToken } from '../api.js?v=20261129_316';
+import { FIREBASE_DB_URL } from './firebase-config.js?v=20261129_316';
 
 export const CLOUD_CONFIG_KEY = 'tinhoc_cloud_config';
 

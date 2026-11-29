@@ -2,13 +2,13 @@
  * js/arena/main-view.js — phần `ArenaMainView` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261126_315';
-import { getDbBaseUrl } from '../core/db.js?v=20261126_315';
-import { Auth } from '../auth.js?v=20261126_315';
-import { CloudSync } from '../cloud-sync.js?v=20261126_315';
-import { escapeHtml } from '../utils.js?v=20261126_315';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261126_315';
-import { Arena } from './self.js?v=20261126_315';
+import { Storage } from '../storage.js?v=20261129_316';
+import { getDbBaseUrl } from '../core/db.js?v=20261129_316';
+import { Auth } from '../auth.js?v=20261129_316';
+import { CloudSync } from '../cloud-sync.js?v=20261129_316';
+import { escapeHtml } from '../utils.js?v=20261129_316';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261129_316';
+import { Arena } from './self.js?v=20261129_316';
 
 export const ArenaMainView = {
   // ==========================================
