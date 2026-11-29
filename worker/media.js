@@ -67,8 +67,8 @@ function baseHeaders(object) {
   return headers;
 }
 
-function textResponse(status, message) {
-  return new Response(message, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+function textResponse(status, message, extraHeaders = {}) {
+  return new Response(message, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...extraHeaders } });
 }
 
 /**
@@ -108,12 +108,22 @@ export async function serveMedia(request, env, rawName) {
     try {
       object = await env.VIDEO_BUCKET.get(key, { range: request.headers, onlyIf: request.headers });
     } catch (e) {
-      // Range nằm ngoài kích thước tệp
-      const head = await env.VIDEO_BUCKET.head(key);
-      if (!head) continue;
-      const headers = baseHeaders(head);
-      headers.set('Content-Range', `bytes */${head.size}`);
-      return new Response(null, { status: 416, headers });
+      // Chỉ trả 416 khi Range thật sự vượt kích thước tệp; lỗi tạm thời của R2 -> 503 để trình
+      // duyệt thử lại (trước đây mọi lỗi đều thành 416 và video dừng hẳn).
+      let head = null;
+      try { head = await env.VIDEO_BUCKET.head(key); } catch (headErr) { head = null; }
+      if (!head) {
+        return textResponse(503, 'Kho video tạm thời không phản hồi. Vui lòng thử lại.', { 'Retry-After': '2' });
+      }
+      const m = /^bytes=(\d*)-(\d*)$/.exec(String(request.headers.get('Range') || '').trim());
+      const start = m && m[1] !== '' ? Number(m[1]) : null;
+      if (m && start !== null && start >= head.size) {
+        const headers = baseHeaders(head);
+        headers.set('Content-Range', `bytes */${head.size}`);
+        return new Response(null, { status: 416, headers });
+      }
+      console.warn('[media] Lỗi đọc R2:', key, e && e.message);
+      return textResponse(503, 'Kho video tạm thời không phản hồi. Vui lòng thử lại.', { 'Retry-After': '2' });
     }
     if (!object) continue;
 

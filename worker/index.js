@@ -633,26 +633,21 @@ export default {
 
     } catch (err) {
       // Bắt các lỗi xác thực token -> Trả về 401 Unauthorized
-      const errMsg = err.message || '';
-      if (
-        errMsg.includes('Token') ||
-        errMsg.includes('JWT') ||
-        errMsg.includes('Audience') ||
-        errMsg.includes('Issuer') ||
-        errMsg.includes('hết hạn') ||
-        errMsg.includes('chữ ký')
-      ) {
+      // (không phân biệt hoa thường: auth.js ném cả "token", "thuật toán", "kid"...)
+      const errMsg = String(err && err.message || '');
+      if (/token|jwt|audience|issuer|hết hạn|chữ ký|thuật toán|algorithm|\bkid\b|khóa công khai/i.test(errMsg)) {
+        console.warn(`[Worker] Xác thực thất bại ${method} ${path}:`, errMsg);
         return jsonResponse({
           error: 'Unauthorized',
-          message: `Xác thực ID Token thất bại: ${errMsg}`
+          message: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.'
         }, 401);
       }
 
-      // Lỗi hệ thống nội bộ -> Trả về 500
+      // Lỗi hệ thống nội bộ -> Trả về 500 (chi tiết chỉ ghi log, không trả cho người dùng)
       console.error(`[Worker Error] ${method} ${path}:`, err);
       return jsonResponse({
         error: 'Internal Server Error',
-        message: err.message || 'Đã xảy ra lỗi nội bộ trên máy chủ.'
+        message: 'Đã xảy ra lỗi nội bộ trên máy chủ. Vui lòng thử lại sau.'
       }, 500);
     }
   }

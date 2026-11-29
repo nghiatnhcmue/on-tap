@@ -40,6 +40,15 @@ assert.equal(res.status, 416);
 assert.equal(res.headers.get('Content-Range'), 'bytes */1000');
 console.log('  ✔ Range: 206 đúng Content-Range (đoạn, mở, suffix), 416 khi vượt kích thước');
 
+// 2b. R2 lỗi tạm thời với Range hợp lệ -> 503 (thử lại được), KHÔNG phải 416
+{
+  const flaky = { ...bucket, head: bucket.head.bind(bucket), get: async () => { throw new Error('R2 internal error'); } };
+  const r = await serveMedia(req('/media/x', { Range: 'bytes=100-199' }), { ...env, VIDEO_BUCKET: flaky }, 'TIN10-BAI1.mp4');
+  assert.equal(r.status, 503);
+  assert.equal(r.headers.get('Retry-After'), '2');
+  console.log('  ✔ lỗi tạm thời của R2 trả 503 + Retry-After (không còn 416 làm dừng video)');
+}
+
 // 3. Cache có điều kiện
 const etag = (await serveMedia(req('/media/x'), env, 'TIN10-BAI1.mp4')).headers.get('ETag');
 res = await serveMedia(req('/media/x', { 'If-None-Match': etag }), env, 'TIN10-BAI1.mp4');
