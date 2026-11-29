@@ -51,6 +51,14 @@ assert.equal(Auth.loginWithCredentials('admin', '123456').success, false, 'admin
 assert.equal(Auth.loginWithCredentials('hs1@gmail.com', 'matkhau-rieng').success, true, 'mật khẩu đúng vẫn đăng nhập được');
 console.log('  ✔ chỉ chấp nhận mật khẩu riêng của tài khoản');
 
+// 2b. Không đăng nhập bằng Họ và tên (AGENTS.md B3)
+{
+  const byName = Auth.loginWithCredentials('HS 1', 'matkhau-rieng');
+  assert.equal(byName.success, false, 'họ tên không phải định danh đăng nhập');
+  assert.equal(byName.code, 'NOT_FOUND');
+  console.log('  ✔ không đăng nhập được bằng Họ và tên');
+}
+
 // 3. Tài khoản chưa có mật khẩu không nhận "mật khẩu bất kỳ"
 const r3 = Auth.loginWithCredentials('hs2@gmail.com', 'bat-ky');
 assert.equal(r3.success, false);

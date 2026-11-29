@@ -57,18 +57,14 @@ export const AuthCredentials = {
     const lower = raw.toLowerCase();
     const accounts = Storage.getAccountsList();
 
-    // 1. Tìm theo Email, UID, hoặc Tên tài khoản (username / tiền tố email trước @)
-    let match = accounts.find(a =>
+    // 1. Chỉ tìm theo định danh duy nhất: Email, UID hoặc Tên tài khoản (username).
+    //    KHÔNG tìm theo Họ và tên hay tiền tố email (AGENTS.md B3: họ tên công khai, trùng nhau
+    //    giữa các học sinh -> không được dùng làm định danh đăng nhập).
+    const match = accounts.find(a =>
       (a.email && a.email.toLowerCase() === lower) ||
       (a.uid && a.uid.toLowerCase() === lower) ||
-      (a.username && a.username.toLowerCase() === lower) ||
-      (a.email && a.email.split('@')[0].toLowerCase() === lower)
+      (a.username && a.username.toLowerCase() === lower)
     );
-
-    // 2. Nếu không thấy, tìm theo Họ và tên chính xác
-    if (!match) {
-      match = accounts.find(a => a.fullName && a.fullName.toLowerCase() === lower);
-    }
 
     if (!match) {
       return {
