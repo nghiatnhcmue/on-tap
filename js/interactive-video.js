@@ -12,7 +12,7 @@
 
 import { Storage } from './storage.js?v=20261126_315';
 import { Auth } from './auth.js?v=20261126_315';
-import { escapeHtml, genId, formatMMSS } from './utils.js?v=20261126_315';
+import { escapeHtml, genId, formatMMSS, safeUrl } from './utils.js?v=20261126_315';
 import { Proctor } from './proctor.js?v=20261126_315';
 import { loadGrade, loadManifest } from './core/grade-data.js?v=20261126_315';
 import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261126_315';
@@ -472,7 +472,7 @@ export const InteractiveVideo = {
                     </div>
 
                     <div class="p-4 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-100 dark:border-slate-700/60">
-                      <button type="button" data-start-custom-video="${v.id}" class="w-full py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold rounded-xl text-xs transition shadow-xs flex items-center justify-center gap-2">
+                      <button type="button" data-start-custom-video="${escapeHtml(v.id)}" class="w-full py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold rounded-xl text-xs transition shadow-xs flex items-center justify-center gap-2">
                         <i class="fa-solid fa-play text-[10px]"></i> Bắt Đầu Học Video Này
                       </button>
                     </div>
@@ -538,7 +538,7 @@ export const InteractiveVideo = {
                         </p>
 
                         <div class="text-[11px] text-slate-400 truncate">
-                          Link: <a href="${escapeHtml(v.videoUrl)}" target="_blank" class="text-blue-500 hover:underline">${escapeHtml(v.videoUrl)}</a>
+                          Link: <a href="${escapeHtml(safeUrl(v.videoUrl))}" target="_blank" rel="noopener noreferrer" class="text-blue-500 hover:underline">${escapeHtml(v.videoUrl)}</a>
                         </div>
 
                         ${v.status === 'rejected' && v.rejectReason ? `
@@ -549,19 +549,19 @@ export const InteractiveVideo = {
                       </div>
 
                       <div class="pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2">
-                        <button type="button" data-start-custom-video="${v.id}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
+                        <button type="button" data-start-custom-video="${escapeHtml(v.id)}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
                           <i class="fa-solid fa-play text-[10px]"></i> Xem thử
                         </button>
 
                         <div class="flex items-center gap-2">
                           ${(v.status === 'draft' || v.status === 'rejected') ? `
-                            <button type="button" data-iv-submit-video="${v.id}" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1">
+                            <button type="button" data-iv-submit-video="${escapeHtml(v.id)}" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1">
                               <i class="fa-solid fa-paper-plane text-[10px]"></i> Gửi duyệt
                             </button>
                           ` : ''}
 
                           ${v.status !== 'approved' ? `
-                            <button type="button" data-iv-delete-video="${v.id}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-xs font-bold transition" title="Xóa video này">
+                            <button type="button" data-iv-delete-video="${escapeHtml(v.id)}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-xs font-bold transition" title="Xóa video này">
                               <i class="fa-regular fa-trash-can"></i>
                             </button>
                           ` : ''}
@@ -1129,7 +1129,7 @@ export const InteractiveVideo = {
             <div class="hidden sm:block">
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-                  Khối ${lesson.grade}
+                  Khối ${escapeHtml(lesson.grade)}
                 </span>
                 <span class="text-xs font-black text-slate-800 dark:text-white truncate max-w-xs md:max-w-md">
                   ${escapeHtml(lesson.lesson)}
@@ -2138,7 +2138,7 @@ export const InteractiveVideo = {
         <div class="space-y-3">
           <div class="flex items-center gap-2">
             <span class="px-2.5 py-0.5 rounded-md text-[10px] font-black ${q.level === 'DS' ? 'bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'}">
-              ${q.level === 'DS' ? 'Đúng / Sai' : `Mức ${q.level} (GDPT 2018)`}
+              ${q.level === 'DS' ? 'Đúng / Sai' : `Mức ${escapeHtml(q.level)} (GDPT 2018)`}
             </span>
             <span class="text-[11px] text-slate-400">Dùng chuột hoặc phím tắt <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 font-mono font-bold text-[10px]">A</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 font-mono font-bold text-[10px]">B</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 font-mono font-bold text-[10px]">C</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 font-mono font-bold text-[10px]">D</kbd></span>
           </div>
@@ -2674,7 +2674,7 @@ export const InteractiveVideo = {
               </span>
             </div>
 
-            <button type="button" data-vqe-add-at-sec="${sec}" class="px-2.5 py-1 bg-white dark:bg-slate-800 hover:bg-blue-50 text-blue-600 dark:hover:bg-slate-700 text-[11px] font-bold rounded-lg border border-slate-200 dark:border-slate-700 transition flex items-center gap-1">
+            <button type="button" data-vqe-add-at-sec="${escapeHtml(sec)}" class="px-2.5 py-1 bg-white dark:bg-slate-800 hover:bg-blue-50 text-blue-600 dark:hover:bg-slate-700 text-[11px] font-bold rounded-lg border border-slate-200 dark:border-slate-700 transition flex items-center gap-1">
               <i class="fa-solid fa-plus"></i> Thêm vào mốc này
             </button>
           </div>
@@ -3030,7 +3030,7 @@ export const InteractiveVideo = {
           : '<i class="fa-solid fa-lock text-slate-400 text-[10px]"></i>';
 
         return `
-          <button type="button" data-jump-to-sec="${sec}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border ${btnStyle}" title="${isCompleted ? 'Xem lại mốc ' + (idx + 1) : 'Mốc ' + (idx + 1) + ' đang khóa (cần học bài tuần tự)'}">
+          <button type="button" data-jump-to-sec="${escapeHtml(sec)}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border ${btnStyle}" title="${isCompleted ? 'Xem lại mốc ' + (idx + 1) : 'Mốc ' + (idx + 1) + ' đang khóa (cần học bài tuần tự)'}">
             ${icon}
             <span>Mốc ${idx + 1}: ${timeText}</span>
             <span class="px-1.5 py-0.2 rounded text-[10px] bg-white/70 dark:bg-slate-700">

@@ -162,4 +162,30 @@ assert.equal(S.getVideoBaseUrl(), '/media/');
 localStorage.clear();
 console.log('  ✔ Storage video config chuyển sang R2');
 
+// --- Chống XSS từ dữ liệu Cloud (29/11/2026) ---
+{
+  const U = await import('../js/utils.js');
+  assert.equal(U.toNum('7.5'), 7.5);
+  assert.equal(U.toNum('<img src=x onerror=alert(1)>'), 0);
+  assert.equal(U.toNum(undefined, 28), 28);
+  assert.equal(U.safeUrl('javascript:alert(1)'), '');
+  assert.equal(U.safeUrl(' JavaScript:alert(1)'), '');
+  assert.equal(U.safeUrl('data:text/html,<script>'), '');
+  assert.equal(U.safeUrl('https://example.com/v.mp4'), 'https://example.com/v.mp4');
+  assert.equal(U.safeUrl('/media/K12Bai01.mp4'), '/media/K12Bai01.mp4');
+
+  const { sanitizeResultRecord } = await import('../js/storage/results.js');
+  const r = sanitizeResultRecord({ id: 'x', score: '<b>9</b>', correctCount: '3', violationCount: '"><svg onload=1>', details: [{ score: 'x' }] });
+  assert.equal(r.score, 0);
+  assert.equal(r.correctCount, 3);
+  assert.equal(r.violationCount, 0);
+  assert.equal(r.details[0].score, 0);
+
+  const { resolveAvatarSrc, getAvatarDataUrl } = await import('../js/avatars.js');
+  assert.ok(resolveAvatarSrc('https://ui-avatars.com/api/?name=Nguyen%20Van%20A').startsWith('data:image/svg+xml'), 'không gọi ui-avatars.com');
+  assert.equal(resolveAvatarSrc('https://lh3.googleusercontent.com/a/abc'), 'https://lh3.googleusercontent.com/a/abc');
+  assert.ok(!getAvatarDataUrl('data:image/svg+xml" onerror="alert(1)').includes('"'), 'chuỗi giả data URL không được trả nguyên');
+  console.log('  ✔ toNum / safeUrl / sanitizeResultRecord / resolveAvatarSrc chặn dữ liệu độc hại');
+}
+
 console.log('\n🎉 core.test.js: tất cả test PASS');

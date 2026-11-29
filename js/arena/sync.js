@@ -5,7 +5,28 @@
 import defaultGameEngine from '../game-engine.js?v=20261126_315';
 import { Storage } from '../storage.js?v=20261126_315';
 import { dbGet, dbPut } from '../core/db.js?v=20261126_315';
-import { escapeHtml } from '../utils.js?v=20261126_315';
+import { escapeHtml, toNum } from '../utils.js?v=20261126_315';
+
+/**
+ * Phòng Arena trên Cloud ai đăng nhập cũng ghi được (Rules: auth != null) -> các trường số
+ * (điểm, vàng, số câu...) có thể là chuỗi chứa HTML. Ép về số trước khi render.
+ */
+function sanitizeArenaRoom(room) {
+  if (!room || typeof room !== 'object') return room;
+  room.totalQuestions = toNum(room.totalQuestions, Array.isArray(room.questions) ? room.questions.length : 0);
+  room.currentQuestionIndex = toNum(room.currentQuestionIndex, 0);
+  if (room.pin !== undefined) room.pin = String(room.pin).replace(/[^0-9A-Za-z]/g, '');
+  if (room.players && typeof room.players === 'object') {
+    Object.values(room.players).forEach(p => {
+      if (!p || typeof p !== 'object') return;
+      ['score', 'correctCount', 'streak', 'responseTime'].forEach(k => { if (p[k] !== undefined) p[k] = toNum(p[k], 0); });
+      if (p.metadata && typeof p.metadata === 'object') {
+        ['gold', 'shields', 'damage', 'distance'].forEach(k => { if (p.metadata[k] !== undefined) p.metadata[k] = toNum(p.metadata[k], 0); });
+      }
+    });
+  }
+  return room;
+}
 
 export const ArenaSync = {
   // ==========================================
@@ -37,6 +58,7 @@ export const ArenaSync = {
 
   handleRemoteRoomUpdate(remoteRoom) {
     if (!remoteRoom) return;
+    sanitizeArenaRoom(remoteRoom);
     const oldStatus = this.activeRoom ? this.activeRoom.status : null;
     const oldQIndex = this.activeRoom ? this.activeRoom.currentQuestionIndex : -1;
     this.activeRoom = remoteRoom;

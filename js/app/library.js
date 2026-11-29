@@ -498,7 +498,7 @@ export const AppLibrary = {
               <i class="fa-solid fa-triangle-exclamation mr-1 text-rose-500"></i> Lần ${i + 1}: ${escapeHtml(log.reason)}
             </span>
             <span class="text-slate-500 dark:text-slate-400 font-semibold shrink-0 ml-2">
-              ${log.time}
+              ${escapeHtml(log.time)}
             </span>
           </div>
         `).join('');

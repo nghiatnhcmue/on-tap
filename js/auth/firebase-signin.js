@@ -6,6 +6,7 @@ import { Storage } from '../storage.js?v=20261126_315';
 import { FIREBASE_PROJECT_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_DB_URL, cleanFirebaseApiKey, isFirebaseApiKey, resolveFirebaseApiKey } from '../core/firebase-config.js?v=20261126_315';
 import { CloudSync } from '../cloud-sync.js?v=20261126_315';
 import { alertDialog } from '../ui/dialog.js?v=20261126_315';
+import { getAvatarDataUrl } from '../avatars.js?v=20261126_315';
 import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261126_315';
 import { Auth } from './self.js?v=20261126_315';
 
@@ -52,7 +53,8 @@ export const AuthFirebaseSignIn = {
       }
       return { ok: true, message: 'Khóa Web API Key hoàn toàn HỢP LỆ và đã kết nối thành công tới Google Identity Toolkit!' };
     } catch (e) {
-      return { ok: false, message: `Lỗi kết nối mạng: ${e.message}` };
+      console.warn('Kiểm tra khóa API:', e);
+      return { ok: false, message: 'Không kiểm tra được do lỗi kết nối mạng. Vui lòng thử lại.' };
     }
   },
 
@@ -456,9 +458,10 @@ export const AuthFirebaseSignIn = {
         this.showToast('Tên miền này chưa được cấp quyền đăng nhập Google. Vui lòng đăng nhập bằng Email/Mật khẩu hoặc liên hệ Quản trị viên.', 'error');
         document.getElementById('login-input-identity')?.focus();
       } else if (err.code === 'auth/operation-not-allowed') {
-        this.showToast('Phương thức Google Sign-In chưa được bật trên Firebase!', 'error');
+        this.showToast('Hệ thống chưa bật đăng nhập bằng Google. Vui lòng báo Quản trị viên.', 'error');
       } else {
-        this.showToast(`Xác thực: ${err.message || err.code || 'Có lỗi xảy ra'}. Bạn có thể đăng nhập bằng Email/Mật khẩu!`, 'error');
+        console.warn('Đăng nhập Google thất bại:', err);
+        this.showToast('Đăng nhập Google chưa thành công. Em vui lòng thử lại hoặc đăng nhập bằng Email/Mật khẩu.', 'error');
         document.getElementById('login-input-identity')?.focus();
       }
     } finally {
@@ -471,7 +474,8 @@ export const AuthFirebaseSignIn = {
     if (!firebaseUser) return null;
     const email = (firebaseUser.email || '').trim().toLowerCase();
     const fullName = (firebaseUser.displayName || '').trim() || 'Người dùng Google';
-    const avatar = firebaseUser.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=3b82f6&color=fff`;
+    // Không gửi họ tên học sinh tới dịch vụ bên thứ ba (ui-avatars.com) — sinh ảnh SVG cục bộ
+    const avatar = firebaseUser.photoURL || getAvatarDataUrl(fullName || 'HS');
     const uid = firebaseUser.uid || ('firebase_' + Date.now());
 
     const profile = this.loginOrRegisterWithGoogleInfo({

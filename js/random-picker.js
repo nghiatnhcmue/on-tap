@@ -251,7 +251,7 @@ export const RandomPicker = {
           ].map(tab => {
             const isActive = this.currentMode === tab.id;
             return `
-              <button type="button" data-rp-mode="${tab.id}" class="px-3.5 py-2.5 rounded-2xl font-black text-xs transition flex items-center gap-2 shrink-0 shadow-sm cursor-pointer ${
+              <button type="button" data-rp-mode="${escapeHtml(tab.id)}" class="px-3.5 py-2.5 rounded-2xl font-black text-xs transition flex items-center gap-2 shrink-0 shadow-sm cursor-pointer ${
                 isActive
                   ? `bg-gradient-to-r ${tab.color} text-white shadow-lg ring-2 ring-white/50 scale-[1.03]`
                   : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
@@ -284,7 +284,7 @@ export const RandomPicker = {
                 <div class="flex items-center gap-2">
                   <select id="rp-select-preset" class="flex-1 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-white">
                     ${Storage.getClassroomPresets().map(p => `
-                      <option value="${p.id}">${escapeHtml(p.name)}</option>
+                      <option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>
                     `).join('')}
                   </select>
                   <button id="rp-btn-save-preset" type="button" class="p-2.5 rounded-xl bg-purple-100 text-purple-700 hover:bg-purple-200 dark:bg-purple-950 dark:text-purple-300 text-xs font-bold transition shrink-0" title="Lưu danh sách hiện tại thành Preset mới">
@@ -1052,7 +1052,7 @@ export const RandomPicker = {
         <div class="flex items-center gap-2">
           <span class="text-xs font-bold text-slate-500">Thời gian nổ:</span>
           ${[10, 15, 20, 30, 45].map(sec => `
-            <button type="button" data-bomb-sec="${sec}" class="px-2.5 py-1 rounded-xl text-xs font-bold border transition ${
+            <button type="button" data-bomb-sec="${escapeHtml(sec)}" class="px-2.5 py-1 rounded-xl text-xs font-bold border transition ${
               sec === 20 ? 'bg-red-600 text-white border-red-600' : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-600'
             }">${sec}s</button>
           `).join('')}
@@ -1420,7 +1420,7 @@ Nhóm ${chosen.id} - ${chosen.mascot.name} (${chosen.members.length} bạn)!`);
               `).join('')}
             </div>
             <div id="rp-answer-box" class="hidden p-2 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold">
-              ✅ Đáp án đúng: <b>${typeof quizQuestion.answer === 'number' ? ['A', 'B', 'C', 'D'][quizQuestion.answer] : quizQuestion.answer}</b>
+              ✅ Đáp án đúng: <b>${escapeHtml(typeof quizQuestion.answer === 'number' ? ['A', 'B', 'C', 'D'][quizQuestion.answer] : quizQuestion.answer)}</b>
             </div>
           </div>
         ` : ''}
@@ -1583,7 +1583,7 @@ Nhóm ${chosen.id} - ${chosen.mascot.name} (${chosen.members.length} bạn)!`);
             <div class="flex items-center gap-1 bg-black/30 px-2.5 py-1.5 rounded-xl border border-white/10 text-xs">
               <span class="text-cyan-200 font-bold text-[11px]">Thời gian:</span>
               ${[5, 8, 12, 15].map(sec => `
-                <button type="button" data-duck-sec="${sec}" class="px-2 py-0.5 rounded-lg text-[11px] font-black transition cursor-pointer ${this.duckRaceSec === sec ? 'bg-amber-400 text-slate-950' : 'text-white/80 hover:bg-white/10'}">${sec}s</button>
+                <button type="button" data-duck-sec="${escapeHtml(sec)}" class="px-2 py-0.5 rounded-lg text-[11px] font-black transition cursor-pointer ${this.duckRaceSec === sec ? 'bg-amber-400 text-slate-950' : 'text-white/80 hover:bg-white/10'}">${sec}s</button>
               `).join('')}
             </div>
 

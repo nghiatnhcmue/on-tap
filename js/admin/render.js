@@ -4,7 +4,7 @@
  */
 import { Storage } from '../storage.js?v=20261126_315';
 import { Auth } from '../auth.js?v=20261126_315';
-import { escapeHtml } from '../utils.js?v=20261126_315';
+import { escapeHtml, toNum, safeUrl } from '../utils.js?v=20261126_315';
 import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261126_315';
 
 export const AdminRender = {
@@ -298,7 +298,7 @@ export const AdminRender = {
                         <td class="py-3 px-3">
                           <div class="flex items-center gap-2.5">
                             <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
-                              ${initials}
+                              ${escapeHtml(initials)}
                             </div>
                             <div>
                               <div class="font-bold text-slate-800 dark:text-white">${escapeHtml(user.fullName || 'Chưa đặt tên')}</div>
@@ -791,7 +791,7 @@ export const AdminRender = {
                             ${pkg.teacherSchool ? `<span class="block text-[10px] text-slate-400">${escapeHtml(pkg.teacherSchool)}</span>` : ''}
                           </td>
                           <td class="py-3 px-3 font-bold text-indigo-600">
-                            ${pkg.questionsCount || (pkg.questions ? pkg.questions.length : 0)} câu
+                            ${toNum(pkg.questionsCount) || (Array.isArray(pkg.questions) ? pkg.questions.length : 0)} câu
                           </td>
                           <td class="py-3 px-3 text-slate-400 text-[11px]">
                             ${new Date(pkg.submittedAt || pkg.createdAt).toLocaleDateString('vi-VN')}
@@ -804,15 +804,15 @@ export const AdminRender = {
                           </td>
                           <td class="py-3 px-3 text-right">
                             <div class="flex items-center justify-end gap-1.5 flex-wrap">
-                              <button data-admin-view-contrib="${pkg.id}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition">
+                              <button data-admin-view-contrib="${escapeHtml(pkg.id)}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition">
                                 <i class="fa-regular fa-eye"></i> Xem câu hỏi
                               </button>
                               
                               ${pkg.status === 'pending' ? `
-                                <button data-admin-approve-contrib="${pkg.id}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
+                                <button data-admin-approve-contrib="${escapeHtml(pkg.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
                                   <i class="fa-solid fa-check"></i> Duyệt
                                 </button>
-                                <button data-admin-reject-contrib="${pkg.id}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition">
+                                <button data-admin-reject-contrib="${escapeHtml(pkg.id)}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition">
                                   <i class="fa-solid fa-xmark"></i> Từ chối
                                 </button>
                               ` : pkg.status === 'approved' ? `
@@ -875,7 +875,7 @@ export const AdminRender = {
                             ${v.checkpoints ? v.checkpoints.length : 0} mốc
                           </td>
                           <td class="py-3 px-3 text-blue-500 text-[11px] truncate max-w-[140px]">
-                            <a href="${escapeHtml(v.videoUrl)}" target="_blank" class="hover:underline flex items-center gap-1">
+                            <a href="${escapeHtml(safeUrl(v.videoUrl))}" target="_blank" rel="noopener noreferrer" class="hover:underline flex items-center gap-1">
                               <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Mở link
                             </a>
                           </td>
@@ -888,10 +888,10 @@ export const AdminRender = {
                           <td class="py-3 px-3 text-right">
                             <div class="flex items-center justify-end gap-1.5 flex-wrap">
                               ${v.status === 'pending' ? `
-                                <button data-admin-approve-video="${v.id}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
+                                <button data-admin-approve-video="${escapeHtml(v.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
                                   <i class="fa-solid fa-check"></i> Duyệt phát hành
                                 </button>
-                                <button data-admin-reject-video="${v.id}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition">
+                                <button data-admin-reject-video="${escapeHtml(v.id)}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition">
                                   <i class="fa-solid fa-xmark"></i> Từ chối
                                 </button>
                               ` : v.status === 'approved' ? `

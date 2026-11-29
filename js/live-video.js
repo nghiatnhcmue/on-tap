@@ -13,7 +13,7 @@
 import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261126_315';
 import { Storage } from './storage.js?v=20261126_315';
 import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_315';
-import { escapeHtml, genId, formatMMSS } from './utils.js?v=20261126_315';
+import { escapeHtml, genId, formatMMSS, toNum } from './utils.js?v=20261126_315';
 import { Proctor } from './proctor.js?v=20261126_315';
 import { Gradebook } from './gradebook.js?v=20261126_315';
 import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261126_315';
@@ -650,7 +650,7 @@ export const LiveVideo = {
       this.openHostMasterConsole(roomPayload);
     } catch (err) {
       console.error('Lỗi tạo phòng Live Video:', err);
-      alertDialog(`Không thể kết nối đến máy chủ trực tuyến: ${err.message}\nVui lòng kiểm tra kết nối mạng Internet.`);
+      alertDialog('Không thể kết nối đến máy chủ trực tuyến. Vui lòng kiểm tra kết nối mạng Internet rồi thử lại.');
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
@@ -986,7 +986,7 @@ export const LiveVideo = {
     } catch (err) {
       console.error('Lỗi vào phòng Live Video:', err);
       if (!options?.isRestoring) {
-        alertDialog(`Không thể tham gia phòng: ${err.message}`);
+        alertDialog('Không thể tham gia phòng. Em kiểm tra lại mã phòng và kết nối mạng rồi thử lại nhé.');
       }
     } finally {
       if (this.joiningSafetyTimer) {
@@ -1054,7 +1054,7 @@ export const LiveVideo = {
               <p class="text-xs sm:text-sm text-slate-300 flex items-center gap-2 flex-wrap">
                 <span><i class="fa-solid fa-book-open text-rose-400"></i> ${escapeHtml(room.lessonTitle)}</span>
                 <span>•</span>
-                <span><i class="fa-solid fa-flag-checkered text-amber-400"></i> ${room.totalQuestions} mốc câu hỏi tương tác</span>
+                <span><i class="fa-solid fa-flag-checkered text-amber-400"></i> ${toNum(room.totalQuestions)} mốc câu hỏi tương tác</span>
               </p>
             </div>
 
@@ -1160,7 +1160,7 @@ export const LiveVideo = {
                 <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-800 pb-3">
                   <div class="flex items-center gap-2">
                     <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-black border border-amber-500/30 flex items-center gap-1.5">
-                      <i class="fa-solid fa-flag"></i> MỐC CÂU HỎI <span id="master-q-number">1</span> / <span>${room.totalQuestions || 1}</span>
+                      <i class="fa-solid fa-flag"></i> MỐC CÂU HỎI <span id="master-q-number">1</span> / <span>${toNum(room.totalQuestions, 1) || 1}</span>
                     </span>
                     <span id="master-q-time-badge" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-300 text-[11px] font-mono">00:00</span>
                   </div>
@@ -1332,7 +1332,7 @@ export const LiveVideo = {
                   <i class="fa-solid fa-trophy"></i> XẾP HẠNG & THỐNG KÊ LŨY KẾ
                 </h4>
                 <span id="master-cumulative-progress-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300">
-                  0/${room.totalQuestions || 0} mốc
+                  0/${toNum(room.totalQuestions, 0) || 0} mốc
                 </span>
               </div>
               <div id="master-mini-leaderboard" class="space-y-1.5 text-xs">
@@ -1432,7 +1432,7 @@ export const LiveVideo = {
               <div class="flex items-center justify-between text-xs border-b border-white/10 pb-2.5">
                 <span class="text-slate-400">Tiến trình mốc câu hỏi:</span>
                 <span id="student-projector-progress-text" class="text-amber-400 font-mono font-black">
-                  0/${room.totalQuestions || 0} mốc
+                  0/${toNum(room.totalQuestions, 0) || 0} mốc
                 </span>
               </div>
               
@@ -1447,7 +1447,7 @@ export const LiveVideo = {
                 </div>
                 <div class="p-2.5 rounded-2xl bg-white/5">
                   <span class="text-[10px] text-slate-400 block">Số mốc trả lời đúng</span>
-                  <span id="student-projector-correct" class="text-lg font-black text-emerald-400 font-mono">0/${room.totalQuestions || 0}</span>
+                  <span id="student-projector-correct" class="text-lg font-black text-emerald-400 font-mono">0/${toNum(room.totalQuestions, 0) || 0}</span>
                 </div>
               </div>
             </div>
@@ -1483,7 +1483,7 @@ export const LiveVideo = {
                 </div>
                 <div class="p-2.5 rounded-2xl bg-white/5">
                   <span class="text-[10px] text-slate-400 block">Số Mốc Câu Hỏi</span>
-                  <span class="text-lg font-black text-indigo-400 font-mono">${room.totalQuestions || 0} mốc</span>
+                  <span class="text-lg font-black text-indigo-400 font-mono">${toNum(room.totalQuestions, 0) || 0} mốc</span>
                 </div>
               </div>
 
@@ -1511,7 +1511,7 @@ export const LiveVideo = {
             <!-- Header câu hỏi -->
             <div class="flex items-center justify-between max-w-4xl mx-auto w-full gap-2 flex-wrap">
               <span class="px-4 py-1.5 rounded-full bg-rose-600 text-white text-xs font-black uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-rose-600/40">
-                <i class="fa-solid fa-flag"></i> MỐC CÂU HỎI <span id="student-q-number">1</span>/${room.totalQuestions || 1}
+                <i class="fa-solid fa-flag"></i> MỐC CÂU HỎI <span id="student-q-number">1</span>/${toNum(room.totalQuestions, 1) || 1}
               </span>
               <div class="flex items-center gap-3">
                 <span class="text-xs text-slate-400 font-medium">Thời gian còn lại:</span>
@@ -2167,7 +2167,7 @@ export const LiveVideo = {
           this._cachedPeersFingerprint = peersFp;
           peersList.innerHTML = allStudentsList.slice(0, 18).map((s, idx) => `
             <span class="px-2.5 py-1 rounded-full ${s.uid === myUid ? 'bg-rose-600 text-white font-black' : 'bg-white/10 text-slate-200 font-semibold'} text-[11px] flex items-center gap-1">
-              <span class="text-amber-300 font-mono">#${s.queueOrder || (idx + 1)}</span>
+              <span class="text-amber-300 font-mono">#${toNum(s.queueOrder) || (idx + 1)}</span>
               <span>${escapeHtml(s.name)}</span>
               ${s.ready ? '<i class="fa-solid fa-circle-check text-emerald-400 text-[10px]"></i>' : ''}
             </span>
@@ -2820,7 +2820,7 @@ export const LiveVideo = {
               <div class="p-2.5 rounded-2xl ${isPending ? 'bg-amber-500/15 border border-amber-400/50' : 'bg-white/10 border border-white/15'} flex items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="w-6 h-6 rounded-lg bg-amber-400 text-slate-950 font-black font-mono text-[11px] flex items-center justify-center shrink-0">
-                    #${s.queueOrder || (idx + 1)}
+                    #${toNum(s.queueOrder) || (idx + 1)}
                   </span>
                   <div class="min-w-0">
                     <div class="font-bold text-white truncate">${escapeHtml(s.name)}</div>
@@ -2878,7 +2878,7 @@ export const LiveVideo = {
               <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="w-5 h-5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono font-black text-[10px] flex items-center justify-center shrink-0">
-                    #${s.queueOrder || (idx + 1)}
+                    #${toNum(s.queueOrder) || (idx + 1)}
                   </span>
                   <span class="w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-slate-400'} shrink-0"></span>
                   <span class="font-bold text-slate-800 dark:text-white truncate">${escapeHtml(s.name)}</span>
@@ -2889,7 +2889,7 @@ export const LiveVideo = {
                     <button type="button" data-side-admit-uid="${escapeHtml(s.uid)}" class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-black text-[10px] cursor-pointer">Duyệt</button>
                   ` : `
                     <span class="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 font-black text-[11px] font-mono">
-                      ${s.score || 0}đ
+                      ${toNum(s.score)}đ
                     </span>
                   `}
                 </div>
@@ -4351,7 +4351,7 @@ export const LiveVideo = {
       return `
         <div class="master-timeline-pin-item absolute top-0 bottom-0 w-4 -translate-x-1/2 flex flex-col items-center justify-center cursor-pointer group/pin z-30" 
              style="left: ${pct}%" 
-             data-pin-sec="${q.sec}" 
+             data-pin-sec="${escapeHtml(q.sec)}" 
              data-pin-idx="${idx}"
              title="Mốc câu hỏi số ${idx + 1} (${this.formatTime(q.sec)}) - ${qCount} câu hỏi ${isDone ? '(Đã hoàn thành)' : '(Chưa hoàn thành)'}">
           <span class="w-1.5 h-full ${pinColor} group-hover/pin:bg-white group-hover/pin:w-2.5 rounded-full shadow transition-all"></span>

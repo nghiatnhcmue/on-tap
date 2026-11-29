@@ -268,7 +268,7 @@ export const CloudSync = {
     } catch (err) {
       console.warn('Lỗi trong quá trình đồng bộ Cloud:', err);
       if (showUiNotice && window.alert) {
-        alertDialog(`⚠️ Đồng bộ chưa hoàn tất: ${err.message}`);
+        alertDialog('⚠️ Đồng bộ chưa hoàn tất do lỗi kết nối. Dữ liệu vẫn được lưu trên máy và sẽ tự đồng bộ lại khi có mạng.');
       }
       return false;
     } finally {

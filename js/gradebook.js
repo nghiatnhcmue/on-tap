@@ -542,7 +542,7 @@ export const Gradebook = {
                     <td class="py-3.5 px-4">
                       <div class="flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-xs flex items-center justify-center shrink-0">
-                          ${st.name.charAt(0).toUpperCase()}
+                          ${escapeHtml(String(st.name || '?').charAt(0).toUpperCase())}
                         </div>
                         <div>
                           <strong class="text-slate-800 dark:text-white block text-xs hover:text-blue-600 cursor-pointer" data-view-student-key="${escapeHtml(st.key)}">
@@ -781,11 +781,11 @@ export const Gradebook = {
                 else if (item.score < 8.0) scoreColor = 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300';
 
                 const proctorBadge = item.isDisqualified ? `
-                  <button type="button" data-view-audit="${item.id}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 hover:scale-105 transition" title="Bấm để xem chi tiết mốc thời gian vi phạm">
+                  <button type="button" data-view-audit="${escapeHtml(item.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 hover:scale-105 transition" title="Bấm để xem chi tiết mốc thời gian vi phạm">
                     <i class="fa-solid fa-ban text-[9px]"></i> Đình chỉ (${item.violationCount || 0}) <i class="fa-solid fa-magnifying-glass text-[8px] ml-0.5"></i>
                   </button>
                 ` : (item.violationCount > 0 ? `
-                  <button type="button" data-view-audit="${item.id}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 hover:scale-105 transition" title="Bấm để xem mốc thời gian cảnh báo">
+                  <button type="button" data-view-audit="${escapeHtml(item.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 hover:scale-105 transition" title="Bấm để xem mốc thời gian cảnh báo">
                     <i class="fa-solid fa-triangle-exclamation text-[9px]"></i> Cảnh báo (${item.violationCount}) <i class="fa-solid fa-magnifying-glass text-[8px] ml-0.5"></i>
                   </button>
                 ` : (item.isProctored ? `

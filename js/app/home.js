@@ -6,7 +6,7 @@ import { dbGet } from '../core/db.js?v=20261126_315';
 import { Practice } from '../practice.js?v=20261126_315';
 import { Exam } from '../exam.js?v=20261126_315';
 import { Auth } from '../auth.js?v=20261126_315';
-import { escapeHtml } from '../utils.js?v=20261126_315';
+import { escapeHtml, toNum } from '../utils.js?v=20261126_315';
 import { CloudSync } from '../cloud-sync.js?v=20261126_315';
 import { confirmDialog } from '../ui/dialog.js?v=20261126_315';
 import { getLiveVideo } from './lazy-modules.js?v=20261126_315';
@@ -516,8 +516,8 @@ export const AppHome = {
     const isUpcoming = (status === 'upcoming');
     const isExpired = (status === 'expired');
 
-    const durationText = `${room.duration || 50} phút`;
-    const questionCountText = `${room.questionCount || 28} câu`;
+    const durationText = `${toNum(room.duration, 50) || 50} phút`;
+    const questionCountText = `${toNum(room.questionCount, 28) || 28} câu`;
     const teacherName = room.creatorName || 'Thầy/Cô Giáo viên';
 
     let timeLabel = '';

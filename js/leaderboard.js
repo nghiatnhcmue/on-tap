@@ -190,11 +190,11 @@ export const Leaderboard = {
   renderPodiumCard(item, theme, isTop1 = false) {
     const mins = Math.floor(item.timeSpentSeconds / 60);
     const secs = item.timeSpentSeconds % 60;
-    const avatar = getAvatarDataUrl(item.studentName || 'HS');
+    const avatar = getAvatarDataUrl(String(item.studentName || 'HS'));
 
     return `
       <div class="pt-4 space-y-3">
-        <img src="${avatar}" alt="Avatar" class="w-16 h-16 ${isTop1 ? 'w-20 h-20' : ''} rounded-2xl mx-auto object-cover ring-4 ${isTop1 ? 'ring-amber-400 shadow-xl' : 'ring-slate-200 dark:ring-slate-700'}" />
+        <img src="${escapeHtml(avatar)}" alt="Avatar" class="w-16 h-16 ${isTop1 ? 'w-20 h-20' : ''} rounded-2xl mx-auto object-cover ring-4 ${isTop1 ? 'ring-amber-400 shadow-xl' : 'ring-slate-200 dark:ring-slate-700'}" />
         <div>
           <h4 class="font-bold text-slate-800 dark:text-white ${isTop1 ? 'text-base sm:text-lg' : 'text-sm'} leading-snug">
             ${escapeHtml(item.studentName)}
@@ -237,7 +237,7 @@ export const Leaderboard = {
       <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition">
         <td class="py-3 px-4 text-center">${rankBadge}</td>
         <td class="py-3 px-4 font-bold text-slate-800 dark:text-white flex items-center gap-2">
-          <img src="${getAvatarDataUrl(item.studentName || 'HS')}" class="w-6 h-6 rounded-lg object-cover" />
+          <img src="${escapeHtml(getAvatarDataUrl(String(item.studentName || 'HS')))}" class="w-6 h-6 rounded-lg object-cover" />
           <span>${escapeHtml(item.studentName || 'Thí sinh')}</span>
         </td>
         <td class="py-3 px-4">

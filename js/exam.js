@@ -1757,7 +1757,7 @@ export const Exam = {
                 </p>
                 ${(res.violationLogs || []).map((l, i) => `
                   <p class="text-rose-600 dark:text-rose-400 font-mono text-[11px] leading-snug">
-                    • [${l.time}] Lần ${i+1}: ${escapeHtml(l.reason)}
+                    • [${escapeHtml(l.time)}] Lần ${i+1}: ${escapeHtml(l.reason)}
                   </p>
                 `).join('')}
               </div>

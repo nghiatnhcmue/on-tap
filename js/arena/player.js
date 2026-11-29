@@ -220,7 +220,7 @@ export const ArenaPlayer = {
             <!-- Bộ Lọc Chủ Đề Linh Thú -->
             <div id="arena-blook-cat-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
               ${AVATAR_CATEGORIES.map(c => `
-                <button type="button" data-blook-cat="${c.id}" class="blook-cat-btn px-3 py-1.5 rounded-xl text-[11px] font-black whitespace-nowrap transition cursor-pointer ${c.id === 'all' ? 'bg-purple-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-200'}">
+                <button type="button" data-blook-cat="${escapeHtml(c.id)}" class="blook-cat-btn px-3 py-1.5 rounded-xl text-[11px] font-black whitespace-nowrap transition cursor-pointer ${c.id === 'all' ? 'bg-purple-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-200'}">
                   ${c.icon} ${escapeHtml(c.name)}
                 </button>
               `).join('')}
@@ -232,7 +232,7 @@ export const ArenaPlayer = {
                 const isSelected = b.id === blook.id;
                 const rar = RARITY[b.rarity] || RARITY.common;
                 return `
-                  <button type="button" data-blook-id="${b.id}" data-blook-cat="${b.category || 'animals'}" class="blook-select-btn p-2 rounded-2xl flex flex-col items-center gap-1 transition cursor-pointer ${isSelected ? 'bg-purple-100 dark:bg-purple-900/70 ring-2 ring-purple-500 scale-[1.04]' : 'hover:bg-slate-200/70 dark:hover:bg-slate-800'}" title="${escapeHtml(b.name)} (${rar.label}) - ${escapeHtml(b.desc)}">
+                  <button type="button" data-blook-id="${escapeHtml(b.id)}" data-blook-cat="${b.category || 'animals'}" class="blook-select-btn p-2 rounded-2xl flex flex-col items-center gap-1 transition cursor-pointer ${isSelected ? 'bg-purple-100 dark:bg-purple-900/70 ring-2 ring-purple-500 scale-[1.04]' : 'hover:bg-slate-200/70 dark:hover:bg-slate-800'}" title="${escapeHtml(b.name)} (${rar.label}) - ${escapeHtml(b.desc)}">
                     <div class="pointer-events-none">
                       ${this.renderBlookIcon(b.id, 'w-12 h-12 rounded-xl')}
                     </div>
@@ -674,7 +674,7 @@ export const ArenaPlayer = {
               const gold = p.metadata?.gold ?? p.gold ?? 0;
               const hasShield = (p.metadata?.shields ?? 0) > 0;
               return `
-                <button type="button" data-steal-target="${p.id || p.uid}" class="w-full p-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-between transition text-xs">
+                <button type="button" data-steal-target="${escapeHtml(p.id || p.uid)}" class="w-full p-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-between transition text-xs">
                   <div class="flex items-center gap-2">
                     <span class="font-bold">${escapeHtml(p.name)}</span>
                     ${hasShield ? '<span class="text-[10px] text-blue-400">🛡️ Có Khiên</span>' : ''}

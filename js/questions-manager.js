@@ -283,7 +283,7 @@ export const QuestionsManager = {
           ${packageData.questions.slice(0, 10).map((q, idx) => `
             <div class="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-xs space-y-1.5 shadow-xs">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-slate-800 dark:text-white">Câu ${idx + 1} (${q.type}):</span>
+                <span class="font-bold text-slate-800 dark:text-white">Câu ${idx + 1} (${escapeHtml(q.type)}):</span>
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
                   ${escapeHtml(q.subject)} • Khối ${escapeHtml(q.grade)} • ${escapeHtml(q.topic)}
                 </span>
@@ -478,18 +478,18 @@ Quản trị viên (Admin) sẽ xem xét và phê duyệt trong thời gian sớ
 
                     <!-- Các nút hành động -->
                     <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                      <button data-qm-view-pkg="${pkg.id}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
+                      <button data-qm-view-pkg="${escapeHtml(pkg.id)}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
                         <i class="fa-regular fa-eye"></i> Xem câu hỏi
                       </button>
 
                       ${(pkg.status === 'draft' || pkg.status === 'rejected') ? `
-                        <button data-qm-submit-pkg="${pkg.id}" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+                        <button data-qm-submit-pkg="${escapeHtml(pkg.id)}" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5">
                           <i class="fa-solid fa-paper-plane"></i> Gửi duyệt
                         </button>
                       ` : ''}
 
                       ${pkg.status !== 'approved' ? `
-                        <button data-qm-delete-pkg="${pkg.id}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-xs font-bold transition" title="Xóa gói câu hỏi này">
+                        <button data-qm-delete-pkg="${escapeHtml(pkg.id)}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-xs font-bold transition" title="Xóa gói câu hỏi này">
                           <i class="fa-regular fa-trash-can"></i>
                         </button>
                       ` : ''}
@@ -836,10 +836,10 @@ ${mainTabContentHtml}
 
           <!-- Nút Sửa & Xóa -->
           <div class="flex items-center gap-1.5 shrink-0">
-            <button data-qm-edit="${q.id}" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/60 text-blue-600 dark:text-blue-400 text-xs font-bold transition flex items-center gap-1">
+            <button data-qm-edit="${escapeHtml(q.id)}" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/60 text-blue-600 dark:text-blue-400 text-xs font-bold transition flex items-center gap-1">
               <i class="fa-solid fa-pen"></i> Sửa
             </button>
-            <button data-qm-delete="${q.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 text-xs font-bold transition" title="Xóa câu hỏi">
+            <button data-qm-delete="${escapeHtml(q.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 text-xs font-bold transition" title="Xóa câu hỏi">
               <i class="fa-solid fa-trash-can"></i>
             </button>
           </div>

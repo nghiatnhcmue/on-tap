@@ -12,7 +12,8 @@ export const AuthCredentials = {
   loginOrRegisterWithGoogleInfo({ email, fullName, picture = '', sub = '' }) {
     const cleanEmail = (email || '').trim().toLowerCase();
     const cleanName = (fullName || '').trim() || 'Người dùng Google';
-    const avatar = picture || `https://ui-avatars.com/api/?name=${encodeURIComponent(cleanName)}&background=3b82f6&color=fff`;
+    // Không gửi họ tên học sinh tới dịch vụ bên thứ ba (ui-avatars.com) — sinh ảnh SVG cục bộ
+    const avatar = picture || getAvatarDataUrl(cleanName || 'HS');
 
 
     // Tìm xem tài khoản Gmail này đã từng đăng ký hoặc cập nhật trên thiết bị chưa

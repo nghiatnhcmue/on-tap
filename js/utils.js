@@ -13,6 +13,29 @@ export function escapeHtml(str) {
     .replace(/'/g, '&#039;');
 }
 
+/**
+ * Số an toàn để chèn vào HTML: dữ liệu từ Cloud (điểm, số câu, số vi phạm...) có thể bị ghi
+ * thành chuỗi chứa HTML -> luôn ép về số hữu hạn trước khi nội suy vào innerHTML.
+ */
+export function toNum(val, fallback = 0) {
+  const n = typeof val === 'number' ? val : parseFloat(val);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+/**
+ * URL an toàn cho src/href: chỉ https:, http: (localhost), data:image/ (không phải SVG chứa script
+ * vẫn được trình duyệt cô lập trong <img>), blob: hoặc đường dẫn tương đối. Còn lại -> ''.
+ * Chặn javascript:, vbscript:, data:text/html...
+ */
+export function safeUrl(val) {
+  const u = String(val ?? '').trim();
+  if (!u) return '';
+  if (/^(https?:|blob:)/i.test(u)) return u;
+  if (/^data:image\/(png|jpe?g|gif|webp|svg\+xml)[;,]/i.test(u)) return u;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return ''; // giao thức lạ (javascript:, data:text/html...)
+  return u; // đường dẫn tương đối / cùng origin
+}
+
 /** Trộn Fisher–Yates, trả về MẢNG MỚI (không đụng mảng gốc). Không thiên lệch như sort(() => Math.random()-0.5). */
 export function shuffle(arr) {
   return shuffleInPlace(Array.from(arr || []));

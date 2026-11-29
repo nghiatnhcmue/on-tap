@@ -81,7 +81,7 @@ export const ArenaCreateModal = {
                   <option value="grade_11">Khối 11 (Ngân hàng chuẩn 1.240 câu)</option>
                   <option value="grade_10">Khối 10 (Ngân hàng chuẩn 1.379 câu)</option>
                   ${customPackages.map(p => `
-                    <option value="pkg_${p.id}">Gói Excel: ${escapeHtml(p.packageTitle)} (${p.questions.length} câu)</option>
+                    <option value="pkg_${escapeHtml(p.id)}">Gói Excel: ${escapeHtml(p.packageTitle)} (${Array.isArray(p.questions) ? p.questions.length : 0} câu)</option>
                   `).join('')}
                 </select>
               </div>
@@ -276,7 +276,7 @@ export const ArenaCreateModal = {
                 ${schoolsList.map(s => {
                   const sInfo = schoolsData[s];
                   const cList = (sInfo.classes?.['12'] || []).concat(sInfo.classes?.['11'] || []).concat(sInfo.classes?.['10'] || []);
-                  return cList.map(c => `<option value="${s}|${c}">${escapeHtml(sInfo.name)} - Lớp ${c}</option>`).join('');
+                  return cList.map(c => `<option value="${escapeHtml(s)}|${escapeHtml(c)}">${escapeHtml(sInfo.name)} - Lớp ${escapeHtml(c)}</option>`).join('');
                 }).join('')}
               </select>
             </div>
@@ -663,7 +663,7 @@ export const ArenaCreateModal = {
           });
         } catch (err) {
           console.error('Lỗi khởi tạo đấu trường:', err);
-          alertDialog('Lỗi khởi tạo đấu trường: ' + err.message);
+          alertDialog('Chưa tạo được đấu trường. Vui lòng kiểm tra kết nối mạng rồi thử lại.');
           if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> Khởi Tạo & Vào Phòng Chờ (Host)';

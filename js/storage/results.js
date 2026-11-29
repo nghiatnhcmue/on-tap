@@ -3,7 +3,7 @@
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
 import { STORAGE_KEYS } from './constants.js?v=20261126_315';
-import { genId } from '../utils.js?v=20261126_315';
+import { genId, toNum } from '../utils.js?v=20261126_315';
 
 const TIME_UP_REASON = 'Hết giờ làm bài';
 
@@ -19,6 +19,34 @@ export function repairTimeUpResult(item) {
   const raw = Number(item.rawScore);
   if (!Number.isFinite(raw)) return item;
   return { ...item, score: Math.min(10, Math.max(0, raw)), isDisqualified: false, disqualifiedReason: '', autoSubmittedOnTimeout: true };
+}
+
+const NUMERIC_RESULT_FIELDS = ['score', 'rawScore', 'part1Score', 'part2Score', 'part3Score', 'maxScore',
+  'correctCount', 'totalQuestions', 'violationCount', 'timeSpentSeconds'];
+const NUMERIC_DETAIL_FIELDS = ['score', 'points', 'correctSub'];
+
+/**
+ * Kết quả thi đến từ Cloud do học sinh tự ghi (Rules chỉ kiểm tra uid) -> trường "số" có thể là
+ * chuỗi chứa HTML. Ép mọi trường số về số thật ngay khi đọc để mọi màn hình (sổ điểm, admin,
+ * lịch sử, vinh danh, xem lại bài) không thể bị chèn mã. Trả về bản sao khi có sửa.
+ */
+export function sanitizeResultRecord(item) {
+  if (!item || typeof item !== 'object') return item;
+  let out = item;
+  const fix = (obj, key) => {
+    if (obj[key] === undefined || obj[key] === null || typeof obj[key] === 'number') return obj;
+    return { ...obj, [key]: toNum(obj[key], 0) };
+  };
+  NUMERIC_RESULT_FIELDS.forEach(k => { out = fix(out, k); });
+  if (Array.isArray(out.details) && out.details.some(d => d && NUMERIC_DETAIL_FIELDS.some(k => d[k] !== undefined && d[k] !== null && typeof d[k] !== 'number'))) {
+    out = { ...out, details: out.details.map(d => {
+      if (!d || typeof d !== 'object') return d;
+      let nd = d;
+      NUMERIC_DETAIL_FIELDS.forEach(k => { nd = fix(nd, k); });
+      return nd;
+    }) };
+  }
+  return out;
 }
 
 /** Chỉ kết quả của chế độ Thi (js/exam.js) mới được xóa phiên thi nháp đang dở. */
@@ -39,7 +67,7 @@ export const ResultsStore = {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.EXAM_HISTORY);
       const list = data ? JSON.parse(data) : [];
-      return Array.isArray(list) ? list.map(repairTimeUpResult) : [];
+      return Array.isArray(list) ? list.map(item => repairTimeUpResult(sanitizeResultRecord(item))) : [];
     } catch (e) {
       console.error('Error loading exam history', e);
       return [];

@@ -503,6 +503,19 @@ export function renderAvatar(id, cls = 'w-12 h-12', opts = {}) {
   </div>`;
 }
 
+/**
+ * Nguồn ảnh đại diện an toàn để gán vào <img src>:
+ *  - ảnh Google (https, không phải ui-avatars.com) hoặc data URL do app sinh -> giữ nguyên;
+ *  - ảnh cũ dạng https://ui-avatars.com/?name=<họ tên> (gửi tên học sinh ra bên thứ ba,
+ *    AGENTS.md B5) hoặc giá trị lạ -> sinh SVG cục bộ từ họ tên.
+ */
+export function resolveAvatarSrc(avatar, name = 'HS', role = 'student') {
+  const a = String(avatar || '').trim();
+  if (a.startsWith('data:image/svg+xml') && !/["'<>\s]/.test(a)) return a;
+  if (/^https:\/\//i.test(a) && !/ui-avatars\.com/i.test(a) && !/["'<>\s]/.test(a)) return a;
+  return getAvatarDataUrl(name || 'HS', role);
+}
+
 export function randomAvatarId() {
   return AVATARS[Math.floor(Math.random() * AVATARS.length)].id;
 }
@@ -512,7 +525,9 @@ export function randomAvatarId() {
  * không cần gửi tên học sinh ra bên ngoài (chống rò rỉ dữ liệu học sinh).
  */
 export function getAvatarDataUrl(nameOrId = 'HS', role = 'student') {
-  if (nameOrId && typeof nameOrId === 'string' && nameOrId.startsWith('data:image/svg+xml')) {
+  // Data URL do chính module này sinh (encodeURIComponent -> không có nháy, <, >, khoảng trắng).
+  // Chuỗi "data:image/svg+xml..." có ký tự lạ là dữ liệu do người dùng ghi -> coi như tên thường.
+  if (nameOrId && typeof nameOrId === 'string' && nameOrId.startsWith('data:image/svg+xml') && !/["'<>\s]/.test(nameOrId)) {
     return nameOrId;
   }
 

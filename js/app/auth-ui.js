@@ -2,7 +2,7 @@
  * js/app/auth-ui.js — nhóm phương thức `AppAuthUi` của class App (mixin vào App.prototype tại js/app.js).
  */
 import { Storage } from '../storage.js?v=20261126_315';
-import { getAvatarDataUrl } from '../avatars.js?v=20261126_315';
+import { getAvatarDataUrl, resolveAvatarSrc } from '../avatars.js?v=20261126_315';
 import { Auth } from '../auth.js?v=20261126_315';
 import { escapeHtml } from '../utils.js?v=20261126_315';
 import { CloudSync } from '../cloud-sync.js?v=20261126_315';
@@ -53,7 +53,7 @@ export const AppAuthUi = {
         if (dropdownEmail) {
           dropdownEmail.textContent = user.email || '';
         }
-        if (userAvatarEl && user.avatar) userAvatarEl.src = user.avatar;
+        if (userAvatarEl) userAvatarEl.src = resolveAvatarSrc(user.avatar, user.fullName, user.role);
       } else {
         if (loginBtn) loginBtn.classList.remove('hidden');
         if (profileMenu) profileMenu.classList.add('hidden');
@@ -300,7 +300,7 @@ export const AppAuthUi = {
         const prevHtml = submitBtn ? submitBtn.innerHTML : '';
         if (submitBtn) {
           submitBtn.disabled = true;
-          submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Đang xác thực qua Worker...';
+          submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Đang kiểm tra mã...';
         }
 
         const res = await Auth.activateRoleWithCode(code);
@@ -762,7 +762,7 @@ export const AppAuthUi = {
 
     section.classList.remove('hidden');
     listEl.innerHTML = accounts.slice(0, 15).map(acc => {
-      const avatar = acc.avatar || getAvatarDataUrl(acc.fullName || 'HS', acc.role);
+      const avatar = resolveAvatarSrc(acc.avatar, acc.fullName || 'HS', acc.role);
       let roleLabel = 'Học sinh';
       let roleBg = 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300';
       if (roleOf(acc) === 'admin') {
@@ -778,7 +778,7 @@ export const AppAuthUi = {
       return `
         <button type="button" ${idAttr} class="w-full p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 bg-white dark:bg-slate-800 text-left flex items-center justify-between gap-3 transition shadow-sm hover:scale-[1.01]">
           <div class="flex items-center gap-2.5 min-w-0">
-            <img src="${avatar}" alt="avatar" class="w-8 h-8 rounded-xl object-cover shrink-0" />
+            <img src="${escapeHtml(avatar)}" alt="avatar" class="w-8 h-8 rounded-xl object-cover shrink-0" />
             <div class="min-w-0">
               <span class="block text-xs font-bold text-slate-800 dark:text-white truncate">${escapeHtml(acc.fullName)}</span>
               <span class="block text-[10px] text-slate-400 truncate">${escapeHtml(acc.className ? `Lớp ${acc.className}` : '')} ${escapeHtml(acc.school ? `• ${acc.school}` : '')}</span>
