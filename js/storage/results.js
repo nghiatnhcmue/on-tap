@@ -169,6 +169,17 @@ export const ResultsStore = {
     }
   },
 
+  /** Ghi đè toàn bộ lịch sử (dùng khi cập nhật hàng loạt, vd đổi hồ sơ học sinh). */
+  setExamHistory(list) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(Array.isArray(list) ? list : []));
+      return true;
+    } catch (e) {
+      console.error('Error saving exam history', e);
+      return false;
+    }
+  },
+
   clearExamHistory() {
     const authObj = (typeof window !== 'undefined' && window.Auth) ? window.Auth : (typeof Auth !== 'undefined' ? Auth : null);
     const isAllowed = authObj && (

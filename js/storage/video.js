@@ -107,6 +107,15 @@ export const VideoStore = {
     return all[videoFile] || null;
   },
 
+  /** Ghi cả bảng URL video riêng (dùng khi nhận từ Cloud — KHÔNG đẩy ngược lên Cloud). */
+  setCustomVideoUrls(all) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.CUSTOM_VIDEO_URLS, JSON.stringify(all && typeof all === 'object' ? all : {}));
+    } catch (e) {
+      console.error('Error saving custom video urls', e);
+    }
+  },
+
   saveCustomVideoUrl(videoFile, url) {
     if (!videoFile) return;
     try {

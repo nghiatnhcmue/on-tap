@@ -10,7 +10,7 @@
  *   dbPut/Patch/Post/Delete -> Response (giữ nguyên để caller kiểm tra res.ok khi cần).
  */
 
-import { authedFetch } from '../api.js?v=20261126_315';
+import { authedFetch, getIdToken } from '../api.js?v=20261126_315';
 import { FIREBASE_DB_URL } from './firebase-config.js?v=20261126_315';
 
 export const CLOUD_CONFIG_KEY = 'tinhoc_cloud_config';
@@ -60,6 +60,17 @@ export function dbRestUrl(path = '', opts = {}) {
   return clean ? `${base}/${clean}.json` : `${base}/.json`;
 }
 
+/**
+ * URL REST cho EventSource (SSE). EventSource không đi qua fetch nên không được authedFetch đính
+ * token -> phải tự đính ?auth=<idToken> (Rules: auth != null). Token hết hạn sau ~1 giờ: khi
+ * Firebase gửi sự kiện `auth_revoked`, gọi lại hàm này để lấy URL mới.
+ */
+export async function dbStreamUrl(path = '', opts = {}) {
+  const url = dbRestUrl(path, opts);
+  const token = await getIdToken(Boolean(opts.forceRefresh));
+  return token ? `${url}?auth=${encodeURIComponent(token)}` : url;
+}
+
 function jsonInit(method, data) {
   return {
     method,
@@ -92,12 +103,14 @@ export function dbDelete(path, opts = {}) {
 }
 
 /**
- * Xóa mềm: ghi marker {isDeleted:true,...} ngay để các client khác thấy,
- * rồi xóa hẳn node sau `delayMs`.
+ * Xóa mềm: ghi "bia mộ" {isDeleted:true, deletedAt,...} và GIỮ LẠI để mọi máy (kể cả máy đang
+ * offline lúc xóa) đều biết mục đã bị xóa. Trước đây node bị xóa hẳn sau 5 s nên máy nào lỡ
+ * khoảnh khắc đó sẽ đẩy ngược bản cũ lên -> phòng thi / kết quả đã xóa "sống lại".
+ * Chỉ xóa hẳn khi truyền `delayMs` > 0.
  */
-export async function dbSoftDelete(path, marker = {}, { delayMs = 5000, ...opts } = {}) {
+export async function dbSoftDelete(path, marker = {}, { delayMs = 0, ...opts } = {}) {
   const res = await dbPut(path, { isDeleted: true, deletedAt: Date.now(), ...marker }, opts);
-  setTimeout(() => { dbDelete(path, opts).catch(() => {}); }, delayMs);
+  if (delayMs > 0) setTimeout(() => { dbDelete(path, opts).catch(() => {}); }, delayMs);
   return res;
 }
 

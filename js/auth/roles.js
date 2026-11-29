@@ -5,6 +5,7 @@
 import { Storage } from '../storage.js?v=20261126_315';
 import { dbGet, dbPut, firebaseKey } from '../core/db.js?v=20261126_315';
 import { roleOf, normalizeRole } from '../core/roles.js?v=20261126_315';
+import { getFirebaseUser } from '../api.js?v=20261126_315';
 
 export const AuthRoles = {
   isAdmin() {
@@ -48,6 +49,11 @@ export const AuthRoles = {
     if (!firebaseUid || !this.currentUser) return null;
     try {
       const rec = await dbGet(`roles/${firebaseKey(firebaseUid)}`);
+      // Ghi nhớ uid Firebase (khác uid ứng dụng 'google_<sub>') để Admin cấp quyền đúng node /roles/<uid>
+      if (this.currentUser.firebaseUid !== firebaseUid) {
+        this.currentUser.firebaseUid = firebaseUid;
+        this.saveUser(this.currentUser);
+      }
       if (!rec || typeof rec !== 'object' || !rec.role) return null;
       const serverRole = normalizeRole(rec.role);
       if (serverRole !== this.currentUser.role) {
@@ -70,9 +76,16 @@ export const AuthRoles = {
 
   async requestRoleUpgrade({ requestedRole, school, reason }) {
     if (!this.currentUser) return { success: false, message: 'Vui lòng đăng nhập trước khi gửi yêu cầu!' };
+    // Rules chỉ cho ghi role_requests/<auth.uid> và Admin cấp quyền vào /roles/<auth.uid>
+    // -> khóa PHẢI là uid Firebase, không phải uid ứng dụng ('google_<sub>').
+    const fbUser = getFirebaseUser();
+    if (!fbUser || !fbUser.uid) {
+      return { success: false, message: 'Vui lòng đăng nhập bằng Google trước khi gửi yêu cầu cấp quyền.' };
+    }
     try {
-      const res = await dbPut(`role_requests/${firebaseKey(this.currentUser.uid)}`, {
+      const res = await dbPut(`role_requests/${firebaseKey(fbUser.uid)}`, {
         uid: this.currentUser.uid,
+        firebaseUid: fbUser.uid,
         fullName: this.currentUser.fullName || '',
         email: this.currentUser.email || '',
         requestedRole: requestedRole || 'teacher',

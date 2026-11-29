@@ -64,6 +64,7 @@ export const AccountsStore = {
       );
       const record = {
         uid: user.uid || (idx >= 0 ? list[idx].uid : ('user_' + Date.now())),
+        firebaseUid: user.firebaseUid || (idx >= 0 ? list[idx].firebaseUid : '') || '',
         username: user.username || (idx >= 0 ? list[idx].username : (user.email ? user.email.split('@')[0] : '')),
         email: user.email || (idx >= 0 ? list[idx].email : ''),
         fullName: user.fullName || 'Người dùng',

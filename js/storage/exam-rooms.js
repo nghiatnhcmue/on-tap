@@ -4,41 +4,21 @@
  */
 import { STORAGE_KEYS } from './constants.js?v=20261126_315';
 
+function isLegacyDemoRoom(r) {
+  return Boolean(r && r.id === 'TIN12-HK1' && r.password === '123' && !r.cloudSyncedAt &&
+    r.title === 'Kiểm tra Giữa kỳ I - Tin học 12');
+}
+
 export const ExamRoomsStore = {
   // --- QUẢN LÝ PHÒNG THI / GIAO ĐỀ THI (THỜI GIAN, PASSWORD, CHỐNG GIAN LẬN) ---
   getExamRooms() {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.EXAM_ROOMS);
-      if (data) return JSON.parse(data);
-
-      // Phòng thi mẫu ban đầu để trải nghiệm
-      const defaultRoom = {
-        id: 'TIN12-HK1',
-        title: 'Kiểm tra Giữa kỳ I - Tin học 12',
-        grade: '12',
-        createdDate: new Date().toISOString(),
-        createdBy: 'nghiatnhcmue@gmail.com',
-        creatorName: 'Thầy Nghĩa',
-        startTime: new Date(Date.now() - 3600000).toISOString(),
-        endTime: new Date(Date.now() + 86400000 * 7).toISOString(),
-        duration: 50,
-        password: '123',
-        type: 'bgd_2025',
-        questionCount: 28,
-        shuffleQuestions: true,
-        shuffleOptions: true,
-        antiCheat: {
-          enabled: true,
-          maxViolations: 3,
-          enforceFullscreen: true,
-          preventTabSwitch: true,
-          disableCopyPaste: true,
-          blockDevTools: true
-        },
-        status: 'active'
-      };
-      localStorage.setItem(STORAGE_KEYS.EXAM_ROOMS, JSON.stringify([defaultRoom]));
-      return [defaultRoom];
+      // Không còn tạo phòng mẫu 'TIN12-HK1' (mật khẩu "123") trên máy mới: máy giáo viên từng đẩy
+      // nó lên Cloud nên phòng mẫu / phòng đã xóa cứ sống lại. Bản mẫu còn sót (chưa từng lên
+      // Cloud, đúng nội dung mẫu) được lọc bỏ.
+      const list = data ? JSON.parse(data) : [];
+      return Array.isArray(list) ? list.filter(r => !isLegacyDemoRoom(r)) : [];
     } catch (e) {
       console.error('Error loading exam rooms', e);
       return [];
@@ -55,6 +35,18 @@ export const ExamRoomsStore = {
       const rPin = String(r.pin || '').trim().toUpperCase();
       return rId === cleanId || rPin === cleanId || rId.replace(/[-_\s]/g, '') === compactId || rPin.replace(/[-_\s]/g, '') === compactId;
     }) || null;
+  },
+
+  /** Đánh dấu phòng đã lên Cloud (đồng bộ không đẩy ngược, không coi là phòng tạo offline). */
+  markExamRoomCloudSynced(roomId) {
+    try {
+      const rooms = this.getExamRooms();
+      const cleanId = String(roomId || '').trim().toUpperCase();
+      const room = rooms.find(r => String(r.id || '').toUpperCase() === cleanId);
+      if (!room) return;
+      room.cloudSyncedAt = Date.now();
+      localStorage.setItem(STORAGE_KEYS.EXAM_ROOMS, JSON.stringify(rooms));
+    } catch (e) {}
   },
 
   saveExamRoom(roomData, skipCloud = false) {

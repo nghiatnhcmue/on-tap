@@ -10,7 +10,7 @@
  * - Tổng kết buổi học: Bục vinh danh Podium Top 1-2-3, lưu vào Sổ điểm lớp (Gradebook) và xuất Excel BOM tiếng Việt.
  */
 
-import { getDbBaseUrl, dbRestUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261126_315';
+import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261126_315';
 import { Storage } from './storage.js?v=20261126_315';
 import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_315';
 import { escapeHtml, genId, formatMMSS } from './utils.js?v=20261126_315';
@@ -1601,7 +1601,6 @@ export const LiveVideo = {
     this.cleanupSync();
 
     const roomPath = `live_video_rooms/${roomId}`;
-    const roomUrl = dbRestUrl(roomPath);
 
     // Nạp trạng thái ban đầu tức thì
     dbGet(roomPath)
@@ -1612,31 +1611,10 @@ export const LiveVideo = {
       })
       .catch(() => {});
 
-    // 1. Kết nối Server-Sent Events (SSE) để nhận thay đổi tức thời từng mili-giây từ Firebase
-    try {
-      this.eventSource = new EventSource(roomUrl);
-      this.eventSource.addEventListener('put', (e) => {
-        try {
-          const payload = JSON.parse(e.data);
-          if (payload) {
-            this.applyFirebaseStreamUpdate(payload.path, payload.data);
-          }
-        } catch (err) {}
-      });
-      this.eventSource.addEventListener('patch', (e) => {
-        try {
-          const payload = JSON.parse(e.data);
-          if (payload) {
-            this.applyFirebaseStreamUpdate(payload.path, payload.data);
-          }
-        } catch (err) {}
-      });
-      this.eventSource.onerror = () => {
-        // Khi SSE gặp sự cố hoặc tạm ngắt, Fallback Polling bên dưới sẽ gánh tải
-      };
-    } catch (e) {
-      console.warn('LiveVideo: SSE không được hỗ trợ, sử dụng short polling fallback:', e);
-    }
+    // 1. Kết nối Server-Sent Events (SSE) để nhận thay đổi tức thời từ Firebase.
+    //    URL phải kèm ?auth=<idToken> (Rules yêu cầu đăng nhập) — trước đây thiếu token nên SSE luôn
+    //    bị từ chối và học sinh chỉ cập nhật theo polling 12 s.
+    this.openRoomStream(roomPath);
 
     // 2. Fallback Polling thông minh (12s): Chỉ chạy khi SSE bị ngắt kết nối để chống nghẽn mạng & CPU
     this.pollTimer = setInterval(async () => {
@@ -5077,7 +5055,52 @@ export const LiveVideo = {
     return formatMMSS(seconds);
   },
 
+  async openRoomStream(roomPath, forceRefresh = false) {
+    if (typeof EventSource === 'undefined') return;
+    const syncToken = Symbol('sse');
+    this._sseToken = syncToken;
+    let url;
+    try {
+      url = await dbStreamUrl(roomPath, { forceRefresh });
+    } catch (e) {
+      return; // không lấy được token -> polling dự phòng gánh
+    }
+    // Phòng đã đổi / đã dọn trong lúc chờ token
+    if (this._sseToken !== syncToken) return;
+    if (this.eventSource) this.eventSource.close();
+
+    try {
+      const es = new EventSource(url);
+      this.eventSource = es;
+      const onData = (e) => {
+        try {
+          const payload = JSON.parse(e.data);
+          if (payload) this.applyFirebaseStreamUpdate(payload.path, payload.data);
+        } catch (err) {}
+      };
+      es.addEventListener('put', onData);
+      es.addEventListener('patch', onData);
+      // Token hết hạn (~1 giờ): Firebase gửi auth_revoked -> mở lại với token mới
+      es.addEventListener('auth_revoked', () => {
+        es.close();
+        if (this.eventSource === es) this.eventSource = null;
+        setTimeout(() => { if (this._sseToken === syncToken) this.openRoomStream(roomPath, true); }, 500);
+      });
+      // Rules từ chối (cancel): đóng hẳn, polling dự phòng tiếp quản
+      es.addEventListener('cancel', () => {
+        es.close();
+        if (this.eventSource === es) this.eventSource = null;
+      });
+      es.onerror = () => {
+        // Khi SSE gặp sự cố hoặc tạm ngắt, Fallback Polling bên dưới sẽ gánh tải
+      };
+    } catch (e) {
+      console.warn('LiveVideo: SSE không được hỗ trợ, dùng polling dự phòng:', e);
+    }
+  },
+
   cleanupSync() {
+    this._sseToken = null;
     if (this._renderTimer) {
       clearTimeout(this._renderTimer);
       this._renderTimer = null;

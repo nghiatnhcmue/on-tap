@@ -41,9 +41,19 @@ export const AuthProfile = {
         const hEmail = (h.studentEmail || '').trim().toLowerCase();
         const hUid = (h.studentUid || '').trim().toLowerCase();
         if ((userEmail && hEmail === userEmail) || (userUid && hUid === userUid)) {
-          h.studentName = newFullName || h.studentName;
-          h.school = newSchool || h.school;
-          h.className = newClassName || h.className;
+          const name = newFullName || h.studentName;
+          const school = newSchool || h.studentSchool || h.school;
+          const cls = newClassName || h.studentClass || h.className;
+          // Sổ điểm / Vinh danh đọc studentClass & studentSchool -> cập nhật cả hai cặp trường.
+          // Chỉ đẩy lại bài thật sự thay đổi (trước đây đẩy lại TOÀN BỘ lịch sử mỗi lần lưu hồ sơ).
+          if (h.studentName === name && h.studentSchool === school && h.school === school &&
+              h.studentClass === cls && h.className === cls) return;
+          h.studentName = name;
+          h.school = school;
+          h.studentSchool = school;
+          h.className = cls;
+          h.studentClass = cls;
+          h.updatedAt = nowIso;
           historyChanged = true;
           if (CloudSync && typeof CloudSync.pushExamResultToCloud === 'function') {
             CloudSync.pushExamResultToCloud(h).catch(() => {});
@@ -51,7 +61,7 @@ export const AuthProfile = {
         }
       });
       if (historyChanged) {
-        localStorage.setItem('tinhoc_exam_history', JSON.stringify(history));
+        Storage.setExamHistory(history);
       }
     } catch (e) {}
 

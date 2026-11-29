@@ -14,6 +14,7 @@ import { Storage } from './storage.js?v=20261126_315';
 import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_315';
 import { normalizeVideoBaseUrl } from './core/video-url.js?v=20261126_315';
 import { getFirebaseUser } from './api.js?v=20261126_315';
+import { showToast } from './ui/toast.js?v=20261126_315';
 import {
   CLOUD_CONFIG_KEY, getDbBaseUrl, normalizeDbBaseUrl, firebaseKey,
   dbGet, dbPut, dbPatch, dbDelete, dbSoftDelete
@@ -477,43 +478,81 @@ export const CloudSync = {
         }
         const localRoom = localMap.get(id);
         if (!localRoom) {
-          localMap.set(id, remoteRoom);
+          localMap.set(id, { ...remoteRoom, cloudSyncedAt: Date.now() });
           updated = true;
         } else {
           const remoteTime = new Date(remoteRoom.updatedAt || remoteRoom.createdDate || 0).getTime();
           const localTime = new Date(localRoom.updatedAt || localRoom.createdDate || 0).getTime();
           if (remoteTime > localTime) {
-            localMap.set(id, { ...localRoom, ...remoteRoom });
+            localMap.set(id, { ...localRoom, ...remoteRoom, cloudSyncedAt: Date.now() });
+            updated = true;
+          } else if (!localRoom.cloudSyncedAt) {
+            localMap.set(id, { ...localRoom, cloudSyncedAt: Date.now() });
             updated = true;
           }
         }
       });
+
+      // Phòng có ở máy nhưng KHÔNG còn trên Cloud:
+      //  - đã từng đồng bộ (cloudSyncedAt) hoặc không phải phòng của mình -> đã bị xóa ở máy khác: bỏ.
+      //  - phòng của mình tạo lúc offline, chưa từng lên Cloud -> đẩy lên.
+      const myEmail = this.getCurrentUserEmail();
+      const toPush = [];
+      for (const [id, localRoom] of Array.from(localMap.entries())) {
+        if (remoteData[this.getCleanKey(id)] || localRoom.isDeleted) continue;
+        const isMine = Boolean(myEmail) && String(localRoom.createdBy || '').toLowerCase() === myEmail;
+        if (isMine && !localRoom.cloudSyncedAt) {
+          toPush.push(localRoom);
+        } else {
+          localMap.delete(id);
+          updated = true;
+        }
+      }
 
       if (updated) {
         const mergedRooms = Array.from(localMap.values());
         localStorage.setItem('tinhoc_exam_rooms', JSON.stringify(mergedRooms));
       }
 
-      // Đẩy ngược phòng thi tạo từ máy local lên Cloud (nếu phòng chưa có và không bị xóa)
-      for (const [id, localRoom] of localMap.entries()) {
-        const cleanKey = this.getCleanKey(id);
-        if (!remoteData[cleanKey] && !localRoom.isDeleted) {
-          this.pushRoomToCloud(localRoom).catch(() => {});
-        }
-      }
+      toPush.forEach(room => { this.pushRoomToCloud(room, { notify: false }).catch(() => {}); });
     } catch (e) {
       console.warn('Sync rooms error', e);
     }
   },
 
-  async pushRoomToCloud(room) {
-    if (!room || !room.id) return;
+  /**
+   * @returns {Promise<boolean>} true khi Cloud đã nhận. Bị Rules từ chối (tài khoản chưa có quyền
+   * Giáo viên trong /roles) -> báo cho giáo viên thay vì im lặng (học sinh sẽ không thấy phòng).
+   */
+  async pushRoomToCloud(room, { notify = true } = {}) {
+    if (!room || !room.id) return false;
     const key = this.getCleanKey(room.id);
     const url = this.getBaseUrl();
     try {
-      await dbPut(`exam_rooms/${key}`, room, { base: url });
+      const { cloudSyncedAt, ...payload } = room;
+      const res = await dbPut(`exam_rooms/${key}`, payload, { base: url });
+      if (res && res.ok) {
+        if (typeof Storage.markExamRoomCloudSynced === 'function') Storage.markExamRoomCloudSynced(room.id);
+        return true;
+      }
+      console.warn('Cloud từ chối lưu phòng thi:', res && res.status);
+      if (notify && res && (res.status === 401 || res.status === 403)) {
+        showToast('Phòng thi mới chỉ lưu trên máy này: tài khoản của thầy/cô chưa được cấp quyền Giáo viên trên hệ thống nên học sinh chưa vào được. Vui lòng gửi "Yêu cầu cấp quyền" cho Quản trị viên.', 'warning', { duration: 9000 });
+      }
+      return false;
     } catch (e) {
       console.warn('Lỗi push phòng thi lên cloud:', e);
+      return false;
+    }
+  },
+
+  getCurrentUserEmail() {
+    try {
+      const raw = localStorage.getItem('tinhoc_user');
+      const u = raw ? JSON.parse(raw) : null;
+      return String(u?.email || '').trim().toLowerCase();
+    } catch (e) {
+      return '';
     }
   },
 
@@ -617,9 +656,21 @@ export const CloudSync = {
           }
           return;
         }
-        if (!localMap.has(key)) {
-          localMap.set(key, remoteItem);
+        const localItem = localMap.get(key);
+        if (!localItem) {
+          localMap.set(key, { ...remoteItem, cloudSyncedAt: remoteItem.cloudSyncedAt || Date.now() });
           updated = true;
+        } else {
+          // Điểm được sửa trên máy khác (updatedAt mới hơn) -> cập nhật bản ở máy này
+          const remoteTime = new Date(remoteItem.updatedAt || 0).getTime();
+          const localTime = new Date(localItem.updatedAt || 0).getTime();
+          if (remoteTime > localTime) {
+            localMap.set(key, { ...localItem, ...remoteItem, cloudSyncedAt: Date.now() });
+            updated = true;
+          } else if (!localItem.cloudSyncedAt) {
+            localMap.set(key, { ...localItem, cloudSyncedAt: Date.now() });
+            updated = true;
+          }
         }
       });
 
@@ -631,9 +682,10 @@ export const CloudSync = {
         localStorage.setItem('tinhoc_exam_history', JSON.stringify(mergedHistory));
       }
 
-      // Đẩy ngược kết quả thi local lên Cloud
+      // Đẩy ngược CHỈ những kết quả chưa từng lên Cloud (bài làm offline). Kết quả đã từng đồng bộ
+      // mà nay không còn trên Cloud là đã bị xóa -> không đẩy lại.
       for (const [key, localItem] of localMap.entries()) {
-        if (!localItem || localItem.isDeleted) continue;
+        if (!localItem || localItem.isDeleted || localItem.cloudSyncedAt) continue;
         const cleanKey = this.getCleanKey(key);
         if (!remoteData[cleanKey]) {
           this.pushExamResultToCloud(localItem).catch(() => {});
@@ -716,7 +768,14 @@ export const CloudSync = {
   },
 
   // --- ĐỒNG BỘ TIẾN TRÌNH HỌC TẬP CÁ NHÂN THEO TỪNG TÀI KHOẢN (PRACTICE, BOOKMARKS, WRONG QS, VIDEO) ---
+  /**
+   * Khóa /user_progress/<khóa>: Rules chỉ cho chủ tài khoản ghi/đọc khi <khóa> = auth.uid, nên khóa
+   * PHẢI là uid Firebase (trước đây dùng email -> mọi lần đồng bộ bị từ chối âm thầm).
+   * Không có phiên Firebase, hoặc user khác người đang đăng nhập (máy dùng chung) -> null (bỏ qua).
+   */
   getUserProgressKey(user = null) {
+    const fbUser = getFirebaseUser();
+    if (!fbUser || !fbUser.uid) return null;
     let cur = user;
     if (!cur) {
       try {
@@ -724,10 +783,9 @@ export const CloudSync = {
         if (raw) cur = JSON.parse(raw);
       } catch (e) {}
     }
-    if (!cur) return null;
-    const rawId = (cur.email || cur.uid || cur.username || '').trim().toLowerCase();
-    if (!rawId) return null;
-    return this.getCleanKey(rawId);
+    const curEmail = String(cur?.email || '').trim().toLowerCase();
+    if (curEmail && fbUser.email && curEmail !== fbUser.email) return null;
+    return fbUser.uid;
   },
 
   async syncUserProgress(baseUrl = null, user = null) {
@@ -960,7 +1018,7 @@ export const CloudSync = {
         }
       });
       if (changed) {
-        localStorage.setItem('tinhoc_custom_video_urls', JSON.stringify(localUrls));
+        Storage.setCustomVideoUrls(localUrls);
       }
     } catch (e) {
       console.warn('Lỗi đồng bộ URL video từ cloud:', e);

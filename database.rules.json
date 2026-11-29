@@ -125,6 +125,10 @@
         ".read": "auth != null",
         ".write": "auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin'"
       },
+      "custom_video_urls": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')"
+      },
       "s3_keys": {
         ".read": false,
         ".write": false

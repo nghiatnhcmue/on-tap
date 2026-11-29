@@ -712,14 +712,17 @@ export const AdminBindEvents = {
           });
           alertDialog(res.message);
           if (res.success) {
-            // Đồng bộ vai trò lên máy chủ /roles/$uid
-            const targetUid = res.account?.uid || origId;
+            // Đồng bộ vai trò lên máy chủ /roles/<uid Firebase> (Rules đọc đúng node này).
+            // uid ứng dụng 'google_<sub>' KHÔNG phải uid Firebase -> chỉ ghi khi biết firebaseUid.
+            const targetUid = res.account?.firebaseUid || '';
             if (targetUid) {
               dbPut(`roles/${encodeURIComponent(targetUid)}`, {
                   role,
                   updatedAt: new Date().toISOString(),
-                  approvedBy: Auth.currentUser?.uid || 'admin'
+                  approvedBy: Auth.currentUser?.firebaseUid || Auth.currentUser?.uid || 'admin'
                 }).catch(() => {});
+            } else if (role !== 'student') {
+              alertDialog('Lưu ý: vai trò mới chỉ có hiệu lực trên máy chủ khi người dùng đăng nhập bằng Google rồi gửi "Yêu cầu cấp quyền" để thầy/cô phê duyệt.');
             }
             document.getElementById('modal-admin-user-editor')?.classList.add('hidden');
             document.getElementById('modal-admin-user-editor')?.classList.remove('flex');

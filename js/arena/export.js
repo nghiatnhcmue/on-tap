@@ -32,12 +32,14 @@ export const ArenaExport = {
       const examResult = {
         id: `arena_${room.pin}_${p.uid || Date.now()}`,
         examTitle: `[Đấu Trường ${this.getModeTitle(room.gameMode)}] ${room.title}`,
-        grade: '12',
+        grade: String(room.grade || (/^grade_(10|11|12)$/.test(String(room.quizId || '')) ? String(room.quizId).slice(6) : '12')),
         score: score10,
         maxScore: 10.0,
         correctCount: p.correctCount || 0,
         totalQuestions: room.totalQuestions,
         completedAt: new Date().toISOString(),
+        date: new Date().toISOString(),
+        timeSpentSeconds: Math.round((Number(room.totalQuestions) || 0) * (Number(room.timerPerQuestion) || 20)),
         studentName: p.name,
         studentEmail: p.email || `${p.name.toLowerCase().replace(/\s+/g, '')}@student.edu.vn`,
         school: p.school || school,
@@ -48,10 +50,8 @@ export const ArenaExport = {
         blookName: (this.BLOOKS.find(b => b.id === p.blookId) || {}).name || 'Blook'
       };
 
+      // saveExamResult đã chuẩn hóa (ngày, lớp, trường) và tự đẩy lên Cloud — không đẩy bản thô lần 2
       Storage.saveExamResult(examResult);
-      if (typeof CloudSync !== 'undefined' && CloudSync.pushExamResultToCloud) {
-        CloudSync.pushExamResultToCloud(examResult);
-      }
       savedCount++;
     });
 
