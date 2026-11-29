@@ -5,6 +5,30 @@
 import { STORAGE_KEYS } from './constants.js?v=20261126_315';
 import { genId } from '../utils.js?v=20261126_315';
 
+const TIME_UP_REASON = 'Hết giờ làm bài';
+
+/**
+ * Bản cũ (trước 29/11/2026) chấm 0 điểm + gắn "Đình chỉ" cho MỌI bài nộp tự động khi hết giờ.
+ * Bản ghi vẫn giữ điểm gốc (rawScore) -> trả lại điểm thật khi đọc. Bài bị đình chỉ vì vi phạm
+ * quy chế (lý do khác) giữ nguyên. Hàm thuần, trả về bản sao khi có sửa.
+ */
+export function repairTimeUpResult(item) {
+  if (!item || typeof item !== 'object' || !item.isDisqualified) return item;
+  if (String(item.disqualifiedReason || '').trim() !== TIME_UP_REASON) return item;
+  if (item.rawScore === null || item.rawScore === undefined || item.rawScore === '') return item;
+  const raw = Number(item.rawScore);
+  if (!Number.isFinite(raw)) return item;
+  return { ...item, score: Math.min(10, Math.max(0, raw)), isDisqualified: false, disqualifiedReason: '', autoSubmittedOnTimeout: true };
+}
+
+/** Chỉ kết quả của chế độ Thi (js/exam.js) mới được xóa phiên thi nháp đang dở. */
+function isExamModuleResult(result) {
+  if (!result || result.isArenaGame) return false;
+  const kind = String(result.examType || '');
+  if (kind.startsWith('interactive_video') || kind.startsWith('live_video')) return false;
+  return Boolean(result.examCode);
+}
+
 export const ResultsStore = {
   // --- LỊCH SỬ THI THỬ ---
   getExamResults() {
@@ -14,7 +38,8 @@ export const ResultsStore = {
   getExamHistory() {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.EXAM_HISTORY);
-      return data ? JSON.parse(data) : [];
+      const list = data ? JSON.parse(data) : [];
+      return Array.isArray(list) ? list.map(repairTimeUpResult) : [];
     } catch (e) {
       console.error('Error loading exam history', e);
       return [];
@@ -114,8 +139,8 @@ export const ResultsStore = {
         cs.pushExamResultToCloud(entry).catch(() => {});
       }
 
-      // Tự động xóa phiên làm bài nháp sau khi đã nộp bài
-      this.clearActiveExamSession();
+      // Tự động xóa phiên làm bài nháp sau khi đã nộp bài (KHÔNG xóa khi lưu tiến độ video / Arena)
+      if (isExamModuleResult(entry)) this.clearActiveExamSession();
 
       // Tự động ghi nhận chuỗi ngày học tập
       this.recordDailyActivity();

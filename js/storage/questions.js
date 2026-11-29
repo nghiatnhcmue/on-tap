@@ -4,6 +4,7 @@
  */
 import { STORAGE_KEYS } from './constants.js?v=20261126_315';
 import { genId } from '../utils.js?v=20261126_315';
+import { normalizeQuestionForGrading } from '../core/grading-core.js?v=20261126_315';
 
 export const QuestionsStore = {
   // --- QUẢN LÝ NGÂN HÀNG CÂU HỎI TÙY CHỈNH (CRUD GV & ADMIN) ---
@@ -171,13 +172,14 @@ export const QuestionsStore = {
       // 2. Thay thế các câu đã bị sửa
       result = result.map(q => {
         if (modifiedMap[q.id]) {
-          return { ...q, ...modifiedMap[q.id] };
+          return normalizeQuestionForGrading({ ...q, ...modifiedMap[q.id] });
         }
         return q;
       });
 
-      // 3. Ghép các câu hỏi tự thêm mới lên đầu hoặc cùng khối
-      result = [...customQuestions, ...result];
+      // 3. Ghép các câu hỏi tự thêm mới lên đầu hoặc cùng khối.
+      //    Câu Đúng/Sai giáo viên soạn (subItems) được chuẩn hóa để làm & chấm được.
+      result = [...customQuestions.map(q => normalizeQuestionForGrading(q)), ...result];
       return result;
     } catch (e) {
       console.error('Error applying customizations', e);

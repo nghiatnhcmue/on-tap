@@ -694,6 +694,16 @@ export const ArenaCreateModal = {
       }
     }
 
+    // Arena chỉ chơi câu trắc nghiệm 4 lựa chọn (mức 1–4). Câu Đúng/Sai (đáp án 'Đ,S,…') và trả lời
+    // ngắn không có đáp án chữ cái -> trước đây hiện như câu 4 phương án và luôn chấm "A" là đúng.
+    if (Array.isArray(candidateQuestions)) {
+      candidateQuestions = candidateQuestions.filter(q =>
+        q && !['DS', 'TLN'].includes(String(q.level ?? '').trim().toUpperCase()) &&
+        Array.isArray(q.options) && q.options.filter(o => String(o ?? '').trim()).length >= 2 &&
+        (Number.isInteger(q.answer) ? (q.answer >= 0 && q.answer <= 3) : /^[A-D]$/i.test(String(q.answer ?? '').trim()))
+      );
+    }
+
     if (!candidateQuestions || candidateQuestions.length === 0) {
       if (typeof alert === 'function') {
         alertDialog('Không tìm thấy câu hỏi cho nguồn đề đã chọn. Vui lòng kiểm tra lại!');

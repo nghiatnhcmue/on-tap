@@ -75,32 +75,6 @@ export function answerToIndex(answer) {
   return 0;
 }
 
-/** Thang điểm Bộ GD cho câu Đúng/Sai: đúng 1 ý = 0.1, 2 ý = 0.25, 3 ý = 0.5, 4 ý = 1.0 */
-export const DS_POINT_MAP = [0, 0.1, 0.25, 0.5, 1.0];
-
-/**
- * Chấm câu Đúng/Sai 4 ý.
- * @param {string[]} choices  lựa chọn của học sinh, vd ['Đ','S','','Đ']
- * @param {string} answer     đáp án dạng 'Đ,S,Đ,Đ'
- * @returns {{correctSub:number, points:number, isCorrect:boolean, correctParts:string[]}}
- */
-export function scoreTrueFalse(choices, answer) {
-  const correctParts = String(answer || 'Đ,Đ,Đ,Đ').split(',');
-  const picked = Array.isArray(choices) ? choices : [];
-  let correctSub = 0;
-  for (let i = 0; i < 4; i++) {
-    if (picked[i] && picked[i] === correctParts[i]) correctSub++;
-  }
-  return { correctSub, points: DS_POINT_MAP[correctSub], isCorrect: correctSub === 4, correctParts };
-}
-
-/** Chuẩn hóa câu trả lời ngắn: bỏ mọi khoảng trắng, không phân biệt hoa thường. */
-export function normalizeShortAnswer(val) {
-  return String(val ?? '').toLowerCase().replace(/\s+/g, '');
-}
-
-/** Đúng khi câu trả lời (khác rỗng) trùng đáp án sau chuẩn hóa. */
-export function checkShortAnswer(input, answer) {
-  const user = normalizeShortAnswer(input);
-  return Boolean(user) && user === normalizeShortAnswer(answer);
-}
+// Chấm Đúng/Sai & trả lời ngắn: dùng CHUNG lõi với Worker (js/core/grading-core.js) để chấm
+// dự phòng ở client và chấm trên máy chủ luôn cho cùng kết quả.
+export { DS_POINT_MAP, scoreTrueFalse, normalizeShortAnswer, checkShortAnswer, parseTrueFalseAnswer, normalizeQuestionForGrading } from './grading-core.js?v=20261126_315';

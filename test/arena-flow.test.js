@@ -37,6 +37,9 @@ try {
   }
 } catch {}
 
+// Không gửi request thật tới Firebase production: mọi fetch trả 401 như khi chưa đăng nhập
+globalThis.fetch = async () => ({ ok: false, status: 401, json: async () => null, text: async () => '' });
+
 // Import Arena, Storage, Auth
 const { Storage } = await import('../js/storage.js');
 const { Auth } = await import('../js/auth.js');
@@ -128,6 +131,7 @@ let student1State, student2State;
   assert.strictEqual(studentArena1.playerInfo.name, 'Nguyễn Minh Khôi');
   assert.strictEqual(studentArena1.playerInfo.blookId, 'bot');
   assert.strictEqual(studentArena1.activeRole, 'player');
+  studentArena1.cleanupRoomListener?.(); // test tự đồng bộ bằng handleRemoteRoomUpdate (2 'máy' dùng chung 1 localStorage)
   student1State = studentArena1;
 
   // Học sinh 2: Bảo An (Ninja Neko) (chờ 550ms qua lock debounce tim_tran)
@@ -138,6 +142,7 @@ let student1State, student2State;
   assert.ok(studentArena2.playerInfo, 'playerInfo must be created');
   assert.strictEqual(studentArena2.playerInfo.name, 'Trần Bảo An');
   assert.strictEqual(studentArena2.playerInfo.blookId, 'cat');
+  studentArena2.cleanupRoomListener?.(); // test tự đồng bộ bằng handleRemoteRoomUpdate (2 'máy' dùng chung 1 localStorage)
   student2State = studentArena2;
 
   // Kiểm tra phòng của Host đã nhận đủ 2 người chơi

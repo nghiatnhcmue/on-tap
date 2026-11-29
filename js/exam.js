@@ -8,7 +8,8 @@ import { Auth } from './auth.js?v=20261126_315';
 import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261126_315';
 import { Proctor } from './proctor.js?v=20261126_315';
 import { apiJson } from './api.js?v=20261126_315';
-import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer } from './core/question.js?v=20261126_315';
+import { renderMath, hasMathDelimiters, normalizeQuestionForGrading } from './core/question.js?v=20261126_315';
+import { gradeSubmission } from './core/grading-core.js?v=20261126_315';
 import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_315';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
@@ -80,6 +81,8 @@ export const Exam = {
     this.currentIndex = 0;
     this.totalSeconds = 0;
     this.remainingSeconds = 0;
+    this.isUnlimitedTime = false;
+    this.elapsedSeconds = 0;
     this.examConfig = null;
     this.examState = 'idle';
     this.examResult = null;
@@ -125,33 +128,16 @@ export const Exam = {
       antiCheat: antiCheatCfg
     };
 
-    this.examState = 'taking';
-
-    if (this.isProctored) {
-      Proctor.init(antiCheatCfg,
-        (record, remaining, total) => {
-          const badgeEl = document.getElementById('proctor-violation-badge');
-          if (badgeEl) {
-            badgeEl.innerHTML = `Vi phạm: <strong class="text-white">${total}</strong>/${this.maxViolations}`;
-            badgeEl.className = 'text-[11px] font-mono px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold animate-pulse';
-          }
-          this.saveCurrentSession();
-        },
-        (logs) => {
-          this.terminateExamDueToCheating(logs);
-        }
-      );
-      Proctor.start();
-    }
-
-    if (gradePool.length === 0) {
+    const hasFixedQuestions = Array.isArray(config.fixedQuestions) && config.fixedQuestions.length > 0;
+    if (gradePool.length === 0 && !hasFixedQuestions) {
+      this.resetState();
       alertDialog('Không có dữ liệu câu hỏi cho khối lớp này!');
       return false;
     }
 
     let selectedQuestions = [];
 
-    if (config.fixedQuestions && Array.isArray(config.fixedQuestions) && config.fixedQuestions.length > 0) {
+    if (hasFixedQuestions) {
       // 📝 CHẾ ĐỘ ĐỀ THI DO GIÁO VIÊN ĐỌC VÀ CHỌN ĐÍCH DANH / NHẬP TỪ WORD, EXCEL
       selectedQuestions = config.fixedQuestions.map(q => ({ ...q }));
       if (shouldShuffleQuestions) {
@@ -400,13 +386,34 @@ export const Exam = {
     }
 
     if (selectedQuestions.length === 0) {
+      this.resetState();
       alertDialog('Không tìm thấy câu hỏi phù hợp với tiêu chí trộn đề đã chọn! Vui lòng chọn lại chủ đề hoặc bài học khác.');
       return false;
     }
 
-    // Chuẩn bị dữ liệu câu hỏi & xử lý xáo trộn phương án
+    // Chỉ bật giám sát chống gian lận khi đề đã tạo thành công (tránh đếm vi phạm khi không có đề)
+    this.examState = 'taking';
+    if (this.isProctored) {
+      Proctor.init(antiCheatCfg,
+        (record, remaining, total) => {
+          const badgeEl = document.getElementById('proctor-violation-badge');
+          if (badgeEl) {
+            badgeEl.innerHTML = `Vi phạm: <strong class="text-white">${Number(total) || 0}</strong>/${Number(this.maxViolations) || 0}`;
+            badgeEl.className = 'text-[11px] font-mono px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold animate-pulse';
+          }
+          this.saveCurrentSession();
+        },
+        (logs) => {
+          this.terminateExamDueToCheating(logs);
+        }
+      );
+      Proctor.start();
+    }
+
+    // Chuẩn bị dữ liệu câu hỏi & xử lý xáo trộn phương án.
+    // normalizeQuestionForGrading: câu Đúng/Sai giáo viên soạn (subItems) -> options + đáp án 'Đ,S,…'
     this.examQuestions = selectedQuestions.map((q, index) => {
-      const item = { ...q, examIndex: index + 1 };
+      const item = { ...normalizeQuestionForGrading(q), examIndex: index + 1 };
       
       // Xáo trộn đáp án cho MCQ nếu tùy chọn bật
       if (shouldShuffleOptions && ['1', '2', '3', '4'].includes(item.level) && item.options && item.options.length === 4) {
@@ -473,11 +480,20 @@ export const Exam = {
       const rawIndex = parseInt(savedSession.currentIndex, 10);
       this.currentIndex = (Number.isFinite(rawIndex) && rawIndex >= 0 && rawIndex < total) ? rawIndex : 0;
 
-      const rawTotal = parseInt(savedSession.totalSeconds, 10);
-      this.totalSeconds = (Number.isFinite(rawTotal) && rawTotal > 0) ? rawTotal : 3000;
+      // Phiên "không giới hạn thời gian": bản lưu cũ không có cờ -> nhận theo duration === 0
+      this.isUnlimitedTime = Boolean(savedSession.isUnlimitedTime) || this.examConfig.duration === 0;
+      if (this.isUnlimitedTime) {
+        const rawElapsed = parseInt(savedSession.elapsedSeconds ?? savedSession.remainingSeconds, 10);
+        this.elapsedSeconds = (Number.isFinite(rawElapsed) && rawElapsed > 0) ? rawElapsed : 0;
+        this.totalSeconds = 0;
+        this.remainingSeconds = this.elapsedSeconds;
+      } else {
+        const rawTotal = parseInt(savedSession.totalSeconds, 10);
+        this.totalSeconds = (Number.isFinite(rawTotal) && rawTotal > 0) ? rawTotal : 3000;
 
-      const rawRem = parseInt(savedSession.remainingSeconds, 10);
-      this.remainingSeconds = (Number.isFinite(rawRem) && rawRem > 0) ? Math.min(this.totalSeconds, rawRem) : 600;
+        const rawRem = parseInt(savedSession.remainingSeconds, 10);
+        this.remainingSeconds = (Number.isFinite(rawRem) && rawRem > 0) ? Math.min(this.totalSeconds, rawRem) : 600;
+      }
 
       this.isProctored = !!savedSession.isProctored;
       this.maxViolations = Number.isFinite(savedSession.maxViolations) && savedSession.maxViolations > 0 ? savedSession.maxViolations : 3;
@@ -542,6 +558,8 @@ export const Exam = {
           currentIndex: this.currentIndex,
           totalSeconds: this.totalSeconds,
           remainingSeconds: this.remainingSeconds,
+          isUnlimitedTime: !!this.isUnlimitedTime,
+          elapsedSeconds: this.elapsedSeconds || 0,
           isProctored: this.isProctored,
           maxViolations: this.maxViolations,
           violationCount: this.isProctored ? Proctor.violationCount : 0,
@@ -1338,8 +1356,9 @@ export const Exam = {
     };
 
     const timeSpent = this.isUnlimitedTime ? (this.elapsedSeconds || 0) : (this.totalSeconds - Math.max(0, this.remainingSeconds));
-    const isDisqualified = this.isDisqualified || isForced;
-    const disqualifiedReason = this.disqualifiedReason || forceReason || '';
+    // Hết giờ (isForced) chỉ là nộp bài tự động — CHỈ đình chỉ khi Proctor đã đặt cờ vi phạm.
+    const isDisqualified = Boolean(this.isDisqualified);
+    const disqualifiedReason = isDisqualified ? (this.disqualifiedReason || forceReason || '') : '';
     const violationLogs = forcedLogs || (this.isProctored ? Proctor.violationLogs : []);
     const violationCount = this.isProctored ? Proctor.violationCount : 0;
     const user = (typeof Auth !== 'undefined') ? Auth.currentUser : null;
@@ -1403,7 +1422,8 @@ export const Exam = {
 
       if (res && res.ok) {
         const sRes = res.data;
-        if (sRes && sRes.success) {
+        const serverMissingAnswers = Array.isArray(sRes?.unknownIds) && sRes.unknownIds.length > 0 && !sRes.isSyncedByWorker;
+        if (sRes && sRes.success && !serverMissingAnswers) {
           totalScore = sRes.score;
           rawScore = sRes.rawScore;
           part1Score = sRes.part1Score;
@@ -1445,69 +1465,23 @@ export const Exam = {
         } catch {}
       }
 
-      // Nếu không kết nối được Worker (học ngoại tuyến), fallback chấm cục bộ
+      // Không chấm được trên máy chủ (mất mạng) hoặc máy chủ không có đáp án của một số câu
+      // (câu tự tạo khi không có phiên đăng nhập) -> chấm cục bộ bằng CÙNG lõi chấm với Worker.
       if (!serverGraded) {
-        const isBgdFormat = (this.examConfig?.type === 'bgd_2025');
+        const customAnswersMap = {};
         this.examQuestions.forEach(q => {
-          const userAns = this.userAnswers[q.id];
-          let itemScore = 0;
-          let isCorrect = false;
-
-          if (['1', '2', '3', '4'].includes(q.level)) {
-            const correctAns = q.displayAnswer || q.answer;
-            const chosen = userAns ? (userAns.chosenLetter || userAns.chosen) : null;
-            if (chosen === correctAns) {
-              isCorrect = true;
-              correctCount++;
-              itemScore = isBgdFormat ? 0.25 : (10 / this.examQuestions.length);
-            }
-            part1Score += itemScore;
-            details.push({
-              questionId: q.id,
-              question: q,
-              userChoice: chosen,
-              correctAnswer: correctAns,
-              isCorrect,
-              score: itemScore
-            });
-          } else if (q.level === 'DS') {
-            const choices = (userAns && userAns.choices) ? userAns.choices : ['', '', '', ''];
-            const ds = scoreTrueFalse(choices, q.answer);
-            const { correctParts, correctSub } = ds;
-            itemScore = ds.points;
-            isCorrect = ds.isCorrect;
-            if (correctSub >= 2) correctCount += (correctSub / 4);
-            part2Score += itemScore;
-            details.push({
-              questionId: q.id,
-              question: q,
-              choices,
-              correctParts,
-              correctSub,
-              isCorrect,
-              score: itemScore
-            });
-          } else if (q.level === 'TLN') {
-            const inputVal = (userAns && (userAns.input || userAns.userInput)) ? String(userAns.input || userAns.userInput).trim() : '';
-            if (checkShortAnswer(inputVal, q.answer)) {
-              isCorrect = true;
-              correctCount++;
-              itemScore = isBgdFormat ? 0.25 : (10 / this.examQuestions.length);
-            }
-            details.push({
-              questionId: q.id,
-              question: q,
-              userInput: inputVal,
-              correctAnswer: q.answer,
-              isCorrect,
-              score: itemScore
-            });
-          }
-          totalScore += itemScore;
+          customAnswersMap[q.id] = { level: q.level, answer: q.answer, options: q.options || [] };
         });
-
-        rawScore = Math.min(10, Math.max(0, Math.round(totalScore * 100) / 100));
-        totalScore = isDisqualified ? 0.0 : rawScore;
+        const local = gradeSubmission(payload, { answerStore: {}, customAnswersMap });
+        totalScore = local.score;
+        rawScore = local.rawScore;
+        part1Score = local.part1Score;
+        part2Score = local.part2Score;
+        correctCount = local.correctCount;
+        details = local.details.map(d => ({
+          ...d,
+          question: this.examQuestions.find(eq => eq.id === d.questionId) || null
+        }));
       }
 
       // Tự động ghi nhận câu thành thạo (Mastered) hoặc câu hay sai (Wrong) theo lô (1 lần ghi)
@@ -1855,9 +1829,11 @@ export const Exam = {
 
           <!-- Các nút hành động -->
           <div class="flex flex-wrap items-center justify-center gap-3 mt-8">
+            ${(!res.roomId || isPrivileged) ? `
             <button id="btn-retake-exam" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition shadow-lg shadow-blue-500/20 flex items-center gap-2">
               <i class="fa-solid fa-arrows-rotate"></i> Làm lại đề này
             </button>
+            ` : ''}
             ${res.roomId ? (isPrivileged ? `
               <button id="btn-view-room-scores" data-room-id="${escapeHtml(res.roomId)}" class="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm transition shadow-lg shadow-amber-500/25 flex items-center gap-2">
                 <i class="fa-solid fa-table-list"></i> Xem điểm kỳ thi này
@@ -2039,6 +2015,8 @@ export const Exam = {
 
     if (retakeBtn) {
       retakeBtn.addEventListener('click', () => {
+        // Bài trong phòng thi: học sinh không được tự làm lại (đã xem đáp án), phải vào lại qua mã phòng
+        if (this.examConfig?.roomId && !(Auth.isAdmin() || Auth.isTeacher())) return;
         this.generateExam(this.examConfig);
       });
     }

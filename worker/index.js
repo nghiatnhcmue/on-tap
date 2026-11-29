@@ -33,8 +33,61 @@ const CORS_HEADERS = {
   'Access-Control-Max-Age': '86400'
 };
 
-// Cache tạm thời thông tin câu hỏi phòng thi để tăng tốc độ chấm điểm
+// Cache tạm thời (60 s) đáp án câu hỏi phòng thi & ngân hàng câu tự tạo để tăng tốc độ chấm điểm
 const roomAnswersCache = new Map();
+const customBankCache = new Map();
+const ANSWER_CACHE_MS = 60000;
+
+/** GET JSON từ RTDB kèm token người dùng, timeout ngắn. Trả null nếu lỗi / bị Rules từ chối. */
+async function fetchRtdbJson(dbUrl, path, token, timeoutMs = 2500) {
+  if (!token) return null; // Rules yêu cầu auth != null -> không gửi request vô danh
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${dbUrl.replace(/\/$/, '')}/${path}.json?auth=${encodeURIComponent(token)}`, { signal: ctrl.signal });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) {
+    console.warn(`[Worker] Không đọc được ${path}:`, e.message);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const listOf = (v) => (Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []));
+
+/** Câu hỏi của phòng thi (giáo viên chọn đích danh / nhập Word, Excel). */
+async function loadRoomAnswers(dbUrl, roomId, token) {
+  const cached = roomAnswersCache.get(roomId);
+  if (cached && cached.expiresAt > Date.now()) return cached.map;
+  const room = await fetchRtdbJson(dbUrl, `exam_rooms/${encodeURIComponent(roomId)}`, token);
+  if (!room) return {};
+  const map = {};
+  listOf(room.fixedQuestions).forEach(q => { if (q && q.id) map[q.id] = q; });
+  roomAnswersCache.set(roomId, { map, expiresAt: Date.now() + ANSWER_CACHE_MS });
+  return map;
+}
+
+/**
+ * Ngân hàng do giáo viên chỉnh: câu tự tạo (custom/{10,11,12}) + câu gốc đã sửa (modified/{id}).
+ * Thiếu bước này Worker chấm câu tự tạo theo đáp án mặc định 'A' và câu đã sửa theo đáp án cũ.
+ */
+async function loadCustomBank(dbUrl, token) {
+  const cached = customBankCache.get(dbUrl);
+  if (cached && cached.expiresAt > Date.now()) return cached.map;
+  const data = await fetchRtdbJson(dbUrl, 'custom_questions', token);
+  if (!data) return {};
+  const map = {};
+  Object.values(data.custom || {}).forEach(list => {
+    listOf(list).forEach(q => { if (q && q.id) map[q.id] = q; });
+  });
+  Object.entries(data.modified || {}).forEach(([id, q]) => {
+    if (q && typeof q === 'object') map[q.id || id] = { ...(answerStore[q.id || id] || {}), ...q };
+  });
+  customBankCache.set(dbUrl, { map, expiresAt: Date.now() + ANSWER_CACHE_MS });
+  return map;
+}
 
 /**
  * Tạo phản hồi JSON chuẩn kèm CORS
@@ -234,45 +287,23 @@ export default {
           return jsonResponse({ error: 'Bad Request', message: 'Thiếu dữ liệu nộp bài' }, 400);
         }
 
-        // Lấy thêm đáp án của câu hỏi tùy chỉnh phòng thi nếu có (kèm cache in-memory 60s và timeout 2.5s)
-        let customAnswersMap = {};
+        // Nguồn đáp án phía máy chủ ngoài kho tĩnh: câu tự tạo/đã sửa + câu của phòng thi (phòng ưu tiên)
         const roomId = body.roomId || null;
-
-        if (roomId) {
-          const cachedRoom = roomAnswersCache.get(roomId);
-          if (cachedRoom && cachedRoom.expiresAt > Date.now()) {
-            customAnswersMap = cachedRoom.map;
-          } else {
-            try {
-              const roomCtrl = new AbortController();
-              const roomTimeout = setTimeout(() => roomCtrl.abort(), 2500);
-              const roomUrl = token
-                ? `${dbUrl.replace(/\/$/, '')}/exam_rooms/${encodeURIComponent(roomId)}.json?auth=${encodeURIComponent(token)}`
-                : `${dbUrl.replace(/\/$/, '')}/exam_rooms/${encodeURIComponent(roomId)}.json`;
-              const roomRes = await fetch(roomUrl, { signal: roomCtrl.signal });
-              clearTimeout(roomTimeout);
-              if (roomRes.ok) {
-                const roomData = await roomRes.json();
-                if (roomData && Array.isArray(roomData.fixedQuestions)) {
-                  roomData.fixedQuestions.forEach(q => {
-                    if (q && q.id) customAnswersMap[q.id] = q;
-                  });
-                }
-                roomAnswersCache.set(roomId, { map: customAnswersMap, expiresAt: Date.now() + 60000 });
-              }
-            } catch (e) {
-              console.warn('[Worker] Không thể nạp phòng thi từ RTDB:', e.message);
-            }
-          }
-        }
+        const [bankMap, roomMap] = await Promise.all([
+          loadCustomBank(dbUrl, token),
+          roomId ? loadRoomAnswers(dbUrl, roomId, token) : Promise.resolve({})
+        ]);
+        const customAnswersMap = { ...bankMap, ...roomMap };
 
         // CHẤM ĐIỂM SERVER-AUTHORITATIVE: Tự động tính toán độc lập, bỏ qua hoàn toàn score của client
         const gradeResult = gradeSubmission(body, { customAnswersMap, answerStore });
 
         const submissionId = 'exam_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
 
-        // Ghi nhận kết quả thi vào /exam_history trên RTDB chỉ khi có token hợp lệ
-        if (authUser && authUser.uid) {
+        // Ghi /exam_history khi có token hợp lệ VÀ máy chủ có đáp án của mọi câu. Nếu thiếu
+        // (unknownIds), không ghi: client tự chấm cục bộ và đẩy bài qua CloudSync như bài tự luyện.
+        let isSyncedByWorker = false;
+        if (authUser && authUser.uid && gradeResult.unknownIds.length === 0) {
           const examHistoryEntry = {
             id: submissionId,
             uid: authUser.uid,
@@ -293,6 +324,10 @@ export default {
             studentClass: body.studentClass || '',
             studentSchool: body.studentSchool || '',
             roomId,
+            roomTitle: body.examConfig?.roomTitle || null,
+            topic: body.examConfig?.topic || null,
+            lesson: body.examConfig?.lesson || null,
+            resultDisplayMode: body.examConfig?.resultDisplayMode || 'both',
             isProctored: Boolean(body.proctor?.isProctored),
             violationCount: gradeResult.violationCount,
             violationLogs: gradeResult.violationLogs,
@@ -301,30 +336,29 @@ export default {
             details: gradeResult.details
           };
 
-          const saveHistoryPromise = (async () => {
-            try {
-              await fetch(`${dbUrl.replace(/\/$/, '')}/exam_history/${encodeURIComponent(submissionId)}.json?auth=${encodeURIComponent(token)}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(examHistoryEntry)
-              });
-            } catch (e) {
-              console.warn('[Worker] Lỗi mạng khi ghi exam_history:', e.message);
-            }
-          })();
-
-          if (ctx && typeof ctx.waitUntil === 'function') {
-            ctx.waitUntil(saveHistoryPromise);
-          } else {
-            await saveHistoryPromise;
+          // Chờ kết quả ghi để báo đúng isSyncedByWorker (trước đây luôn báo true dù Rules từ chối)
+          try {
+            const putCtrl = new AbortController();
+            const putTimer = setTimeout(() => putCtrl.abort(), 5000);
+            const putRes = await fetch(`${dbUrl.replace(/\/$/, '')}/exam_history/${encodeURIComponent(submissionId)}.json?auth=${encodeURIComponent(token)}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(examHistoryEntry),
+              signal: putCtrl.signal
+            });
+            clearTimeout(putTimer);
+            isSyncedByWorker = putRes.ok;
+            if (!putRes.ok) console.warn('[Worker] RTDB từ chối ghi exam_history:', putRes.status);
+          } catch (e) {
+            console.warn('[Worker] Lỗi mạng khi ghi exam_history:', e.message);
           }
         }
 
         return jsonResponse({
           success: true,
           submissionId,
-          isSyncedByWorker: Boolean(authUser && authUser.uid),
-          ...gradeResult
+          ...gradeResult,
+          isSyncedByWorker
         }, 200);
       }
 

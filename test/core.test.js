@@ -97,7 +97,11 @@ console.log('  ✔ safeJsonParse / escapeHtml');
 
 // --- core/question ---
 const Q = await import('../js/core/question.js');
-assert.deepEqual(Q.scoreTrueFalse(['Đ', 'S', 'Đ', 'Đ'], 'Đ,S,Đ,Đ'), { correctSub: 4, points: 1, isCorrect: true, correctParts: ['Đ', 'S', 'Đ', 'Đ'] });
+{
+  const r = Q.scoreTrueFalse(['Đ', 'S', 'Đ', 'Đ'], 'Đ,S,Đ,Đ');
+  assert.deepEqual({ correctSub: r.correctSub, points: r.points, isCorrect: r.isCorrect, correctParts: r.correctParts },
+    { correctSub: 4, points: 1, isCorrect: true, correctParts: ['Đ', 'S', 'Đ', 'Đ'] });
+}
 assert.equal(Q.scoreTrueFalse(['Đ', 'Đ', '', ''], 'Đ,S,Đ,Đ').points, 0.1);
 assert.equal(Q.scoreTrueFalse(['Đ', 'S', 'Đ', 'S'], 'Đ,S,Đ,Đ').points, 0.5);
 assert.equal(Q.scoreTrueFalse(null, 'Đ,S,Đ,Đ').points, 0);

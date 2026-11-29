@@ -588,58 +588,8 @@ export const AppExamSetup = {
       this.bindActiveSessionBannerEvents(recoveryBannerEl);
     }
 
-    // 2. Nút Bắt đầu vào phòng kiểm tra của lớp
-    const btnEnterRoom = document.getElementById('btn-enter-room-exam');
-    if (btnEnterRoom) {
-      btnEnterRoom.onclick = async () => {
-        const roomIdInput = document.getElementById('input-enter-room-id');
-        const pwdInput = document.getElementById('input-enter-room-pwd');
-        const rawCode = roomIdInput ? roomIdInput.value : '';
-        const roomId = String(rawCode || '').trim().toUpperCase();
-        const pwd = pwdInput ? pwdInput.value.trim() : '';
-
-        if (!roomId) {
-          alertDialog('Em vui lòng nhập Mã bài kiểm tra hoặc mã PIN do Thầy/Cô cung cấp nhé!');
-          roomIdInput?.focus();
-          return;
-        }
-
-        if (CloudSync.isConfigured()) {
-          try {
-            await CloudSync.fetchRoomFromCloud(roomId);
-          } catch (e) {}
-        }
-
-        const access = Storage.validateRoomAccess(roomId, pwd, Auth.currentUser);
-        if (!access.valid) {
-          alertDialog(`⚠️ KHÔNG THỂ VÀO KIỂM TRA:\n${access.message}`);
-          return;
-        }
-
-        const room = access.room;
-
-        await this.startExam({
-          type: room.type || 'bgd_2025',
-          title: room.title,
-          grade: room.grade,
-          duration: room.duration || 50,
-          roomId: room.id,
-          roomTitle: room.title,
-          topic: room.topic || null,
-          lesson: room.lesson || null,
-          contentScope: room.contentScope || (room.fixedQuestions?.length ? 'questions' : (room.selectedLessons?.length ? 'custom' : 'all')),
-          selectedTopics: room.selectedTopics || null,
-          selectedLessons: room.selectedLessons || null,
-          fixedQuestions: room.fixedQuestions || null,
-          count: room.questionCount || (room.fixedQuestions?.length || (room.type === 'bgd_2025' ? 28 : 30)),
-          shuffleQuestions: room.shuffleQuestions ?? true,
-          shuffleOptions: room.shuffleOptions ?? true,
-          examCode: room.randomExamCode ? String(Math.floor(100 + Math.random() * 900)) : (room.examCode || '101'),
-          antiCheat: room.antiCheat || { enabled: false },
-          resultDisplayMode: room.resultDisplayMode || 'both'
-        });
-      };
-    }
+    // 2. Nút "Bắt đầu" vào phòng kiểm tra: do ExamRooms.setupPinJoinGuard() xử lý (listener capture
+    //    toàn trang, chống bấm trùng, dùng buildRoomExamConfig). Không gắn handler thứ hai ở đây.
 
     // 3. Hiển thị danh sách các bài kiểm tra được giao của lớp
     this.renderExamSetupAssignedTasks();

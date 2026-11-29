@@ -9,6 +9,40 @@ import { Auth, SCHOOLS_DATA } from './auth.js?v=20261126_315';
 import { escapeHtml, genId, shuffle } from './utils.js?v=20261126_315';
 import { loadGrade } from './core/grade-data.js?v=20261126_315';
 import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261126_315';
+import { normalizeQuestionForGrading, parseTrueFalseAnswer } from './core/question.js?v=20261126_315';
+
+/**
+ * Cấu hình đề thi cho học sinh vào phòng — NGUỒN DUY NHẤT (trước đây 2 handler tự ghép và
+ * handler đang chạy truyền nhầm `questionCount` nên generateExam bỏ qua số câu của phòng).
+ */
+export function buildRoomExamConfig(room) {
+  const fixed = Array.isArray(room.fixedQuestions) && room.fixedQuestions.length > 0
+    ? room.fixedQuestions.map(q => normalizeQuestionForGrading(q))
+    : null;
+  const type = room.type || 'bgd_2025';
+  const count = parseInt(room.questionCount, 10);
+  return {
+    type,
+    title: room.title,
+    grade: room.grade,
+    duration: room.duration || 50,
+    roomId: room.id,
+    roomTitle: room.title,
+    topic: room.topic || null,
+    lesson: room.lesson || null,
+    contentScope: room.contentScope || (fixed ? 'questions' : (room.selectedLessons?.length ? 'custom' : 'all')),
+    selectedTopics: room.selectedTopics || null,
+    selectedLessons: room.selectedLessons || null,
+    fixedQuestions: fixed,
+    count: count > 0 ? count : (fixed ? fixed.length : (type === 'bgd_2025' ? 28 : 30)),
+    shuffleQuestions: room.shuffleQuestions !== false,
+    shuffleOptions: room.shuffleOptions !== false,
+    // Mã đề riêng (mặc định): để trống -> generateExam tự cấp mã ngẫu nhiên cho từng học sinh
+    examCode: room.randomExamCode === false ? String(room.examCode || '101') : undefined,
+    resultDisplayMode: room.resultDisplayMode || 'both',
+    antiCheat: room.antiCheat || { enabled: false }
+  };
+}
 
 export const ExamRooms = {
   container: null,
@@ -113,30 +147,11 @@ export const ExamRooms = {
         const room = access.room;
 
         if (window.AppInstance && typeof window.AppInstance.startExam === 'function') {
-          await window.AppInstance.startExam({
-            type: room.type || 'bgd_2025',
-            title: room.title,
-            grade: room.grade,
-            duration: room.duration || 50,
-            roomId: room.id,
-            roomTitle: room.title,
-            topic: room.topic || null,
-            lesson: room.lesson || null,
-            contentScope: room.contentScope || (room.fixedQuestions?.length ? 'questions' : (room.selectedLessons?.length ? 'custom' : 'all')),
-            selectedTopics: room.selectedTopics || null,
-            selectedLessons: room.selectedLessons || null,
-            fixedQuestions: room.fixedQuestions || null,
-            questionCount: room.questionCount || (room.fixedQuestions?.length || 28),
-            shuffleQuestions: room.shuffleQuestions !== false,
-            shuffleOptions: room.shuffleOptions !== false,
-            randomExamCode: room.randomExamCode !== false,
-            resultDisplayMode: room.resultDisplayMode || 'full',
-            antiCheat: room.antiCheat || { enabled: false }
-          });
+          await window.AppInstance.startExam(buildRoomExamConfig(room));
         }
       } catch (err) {
         console.error('Lỗi khi vào phòng kiểm tra:', err);
-        alertDialog(`Có lỗi xảy ra khi kết nối phòng thi: ${err.message || 'Lỗi mạng'}\nVui lòng thử lại.`);
+        alertDialog('Có lỗi xảy ra khi kết nối phòng thi. Em vui lòng kiểm tra mạng rồi thử lại.');
       } finally {
         clearTimeout(safetyTimer);
         this.isJoining = false;
@@ -1291,7 +1306,7 @@ export const ExamRooms = {
         correctAnswer = shortAns;
       }
 
-      const qObj = {
+      const qObj = normalizeQuestionForGrading({
         id,
         type: qType,
         level: qType === 'DS' ? 'DS' : (qType === 'TLN' ? 'TLN' : (qLevel?.value || '2')),
@@ -1309,7 +1324,7 @@ export const ExamRooms = {
         creatorName: user?.fullName || 'Giáo viên',
         createdAt: editingQuestion?.createdAt || Date.now(),
         updatedAt: Date.now()
-      };
+      });
 
       // 1. Thêm vào Map câu hỏi đã chọn cho đề thi
       this.selectedQuestionsMap.set(id, qObj);
@@ -1626,14 +1641,16 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
         questions.push(q);
       } else if (q.subItems && q.subItems.length > 0) {
         q.level = 'DS';
-        questions.push(q);
+        questions.push(normalizeQuestionForGrading(q));
       }
     };
 
     const qStartRegex = /^(?:câu|bài|question)\s*(\d+)[\s.:-]+(.*)/i;
     const numStartRegex = /^(\d+)[\s.:-]+(.*)/;
     const optRegex = /^\s*([A-D])[\s.:\)-]+(.*)/i;
-    const subItemRegex = /^\s*([a-d])[\s.:\)-]+(.*)/i;
+    const subItemRegex = /^\s*([a-d])[\s.:\)-]+(.*)/; // ý Đúng/Sai: chữ thường a) b) c) d)
+    // Đánh dấu đáp án ý Đúng/Sai ở CUỐI dòng: (Đúng) (Đ) (Sai) (S) [Đúng] ...
+    const tfMarkRegex = /\s*[(\[]\s*(đúng|đ|true|sai|s|false)\s*[)\]]\s*\.?\s*$/i;
     const ansRegex = /^(?:đáp án|đáp án đúng|key|answer|dap an)[\s.:-]+([A-D])/i;
 
     const curGrade = document.getElementById('room-input-grade')?.value || '12';
@@ -1644,8 +1661,10 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
 
       const qMatch = line.match(qStartRegex) || (!line.match(optRegex) && !line.match(subItemRegex) && line.match(numStartRegex));
       const ansMatch = line.match(ansRegex);
-      const optMatch = line.match(optRegex);
-      const subMatch = line.match(subItemRegex);
+      // Dòng a) b) c) d) là ý Đúng/Sai khi có dấu (Đúng)/(Sai) hoặc câu hiện tại đã là câu Đúng/Sai
+      const lowerItem = line.match(subItemRegex);
+      const subMatch = (lowerItem && currentQ && (tfMarkRegex.test(line) || (currentQ.subItems && currentQ.subItems.length > 0))) ? lowerItem : null;
+      const optMatch = subMatch ? null : line.match(optRegex);
 
       if (qMatch) {
         if (currentQ) finalizeQ(currentQ);
@@ -1687,10 +1706,12 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
         }
       } else if (subMatch && currentQ) {
         if (!currentQ.subItems) currentQ.subItems = [];
-        const isTrue = /đúng|true|đ/i.test(subMatch[2]);
+        // Chỉ đọc đáp án từ dấu ở cuối dòng (trước đây /đ/ khớp mọi chữ "đ" trong câu -> sai đáp án)
+        const mark = subMatch[2].match(tfMarkRegex);
+        const isTrue = mark ? /^(đúng|đ|true)$/i.test(mark[1]) : false;
         currentQ.subItems.push({
           letter: subMatch[1].toLowerCase(),
-          content: subMatch[2].replace(/\s*\((?:đúng|sai|true|false)\)\s*$/i, '').trim(),
+          content: subMatch[2].replace(tfMarkRegex, '').trim(),
           isCorrect: isTrue
         });
         currentQ.level = 'DS';
@@ -1738,9 +1759,19 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
       const topic = (r[7] || 'Đề nhập từ Excel').toString().trim();
       const lesson = (r[8] || 'Bài kiểm tra').toString().trim();
 
-      const m = ans.match(/[ABCD]/);
-      if (m) ans = m[0];
-      else ans = 'A';
+      const isDs = level.toUpperCase() === 'DS';
+      if (isDs) {
+        // Câu Đúng/Sai: cột đáp án dạng "Đ,S,Đ,S" cho 4 ý A-D
+        const parts = parseTrueFalseAnswer(r[5] || '');
+        if (!parts || parts.length !== 4 || !optC || !optD) {
+          console.warn(`Bỏ qua dòng ${i + 1}: câu Đúng/Sai cần đủ 4 ý và đáp án dạng Đ,S,Đ,S`);
+          continue;
+        }
+        ans = parts.join(',');
+      } else {
+        const m = ans.match(/[ABCD]/);
+        ans = m ? m[0] : 'A';
+      }
 
       if (qText && optA && optB) {
         questions.push({
@@ -1748,7 +1779,7 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
           question: qText,
           options: [optA, optB, optC, optD].filter(Boolean),
           answer: ans,
-          level: ['1', '2', '3', '4', 'DS'].includes(level) ? level : '2',
+          level: isDs ? 'DS' : (['1', '2', '3', '4'].includes(level) ? level : '2'),
           grade: curGrade,
           topic,
           lesson,
@@ -1775,7 +1806,7 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
     const XLSX = await ensureXLSX();
         if (XLSX) {
       try {
-        const headers = ['Câu hỏi', 'Phương án A', 'Phương án B', 'Phương án C', 'Phương án D', 'Đáp án (A/B/C/D)', 'Mức độ (1-4 hoặc DS)', 'Chủ đề', 'Bài học'];
+        const headers = ['Câu hỏi', 'Phương án A', 'Phương án B', 'Phương án C', 'Phương án D', 'Đáp án (A/B/C/D; câu DS ghi Đ,S,Đ,S)', 'Mức độ (1-4 hoặc DS)', 'Chủ đề', 'Bài học'];
         const rows = [
           headers,
           [
@@ -2595,7 +2626,7 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
           contentScope: isQuestionsScope ? 'questions' : (isCustomScope ? 'custom' : 'all'),
           selectedTopics: isCustomScope ? selectedTopics : null,
           selectedLessons: isCustomScope ? selectedLessons : null,
-          fixedQuestions: isQuestionsScope ? fixedQuestions : null,
+          fixedQuestions: isQuestionsScope ? fixedQuestions.map(q => normalizeQuestionForGrading(q)) : null,
           questionCount: finalQuestionCount,
           shuffleQuestions,
           shuffleOptions,

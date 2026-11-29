@@ -1076,6 +1076,7 @@ export const InteractiveVideo = {
     // Tự động lưu tiến trình hiện tại kèm trạng thái đình chỉ
     const currentScore = Math.min(10.0, Math.round(this.scoreEarned * 10) / 10);
     const examResult = {
+      id: this.currentSessionExamId || undefined, // ghi đè dòng "Đang học" thay vì sinh dòng trùng
       title: `Video tương tác: ${this.activeLesson?.lesson || ''} (BỊ ĐÌNH CHỈ)`,
       grade: String(this.currentGrade),
       score: currentScore,
