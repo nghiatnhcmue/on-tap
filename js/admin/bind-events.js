@@ -747,8 +747,8 @@ export const AdminBindEvents = {
             createdAt: new Date().toISOString()
           };
 
-          Storage.saveAccount(newAccount);
-          CloudSync.saveAccountToCloud(newAccount);
+          Storage.saveAccountRecord(newAccount);
+          CloudSync.pushAccountToCloud(newAccount).catch(() => {});
           alertDialog(`Đã tạo tài khoản thành công cho [${fullName}] (${role.toUpperCase()})!`);
           document.getElementById('modal-admin-user-editor')?.classList.add('hidden');
           document.getElementById('modal-admin-user-editor')?.classList.remove('flex');

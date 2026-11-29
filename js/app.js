@@ -264,8 +264,7 @@ class App {
       this.renderPrintSetup();
     } else if (this.currentTab === 'questions-manage') {
       QuestionsManager.currentGrade = grade;
-      await QuestionsManager.loadGrade(grade);
-      QuestionsManager.render();
+      await QuestionsManager.render(); // render() tự nạp dữ liệu khối
     }
   }
 
@@ -508,7 +507,7 @@ class App {
         const modalId = closeModalBtn.getAttribute('data-close-modal');
         if (modalId === 'modal-login') {
           if (Auth.isLoggedIn() && Auth.isProfileComplete()) {
-            this.closeLoginModal();
+            Auth.closeLoginModal();
           }
           return;
         }
@@ -524,8 +523,8 @@ class App {
       if (openLoginBtn) {
         e.preventDefault();
         const tab = openLoginBtn.getAttribute('data-open-login-modal') || 'login';
-        this.openLoginModal();
-        this.switchAuthModalTab(tab);
+        Auth.openLoginModal(tab);
+        if (typeof window.switchAuthTab === 'function') window.switchAuthTab(tab);
         return;
       }
     });

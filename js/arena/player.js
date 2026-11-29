@@ -399,7 +399,7 @@ export const ArenaPlayer = {
         if (!this.debounceAction('san_sang', 500)) return;
         room.status = 'playing';
         room.currentQuestionIndex = 0;
-        this.playStart();
+        this.playFanfare();
         this.renderPlayerQuestionView(room.questions[0]);
       };
     }
