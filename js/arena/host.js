@@ -2,8 +2,8 @@
  * js/arena/host.js — phần `ArenaHost` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import { escapeHtml } from '../utils.js?v=20261129_316';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261129_316';
+import { escapeHtml } from '../utils.js?v=20261130_318';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261130_318';
 
 export const ArenaHost = {
   // ==========================================

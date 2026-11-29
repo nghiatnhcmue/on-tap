@@ -2,10 +2,10 @@
  * js/admin/render.js — phần `AdminRender` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261129_316';
-import { Auth } from '../auth.js?v=20261129_316';
-import { escapeHtml, toNum, safeUrl } from '../utils.js?v=20261129_316';
-import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261129_316';
+import { Storage } from '../storage.js?v=20261130_318';
+import { Auth } from '../auth.js?v=20261130_318';
+import { escapeHtml, toNum, safeUrl } from '../utils.js?v=20261130_318';
+import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261130_318';
 
 export const AdminRender = {
   render() {
@@ -1385,51 +1385,36 @@ export const AdminRender = {
           </div>
         </div>
 
-        <!-- 4. CÀI ĐẶT BẢO MẬT & MÃ XÁC THỰC -->
+        <!-- 4. CÀI ĐẶT BẢO MẬT & PHÂN QUYỀN MÁY CHỦ -->
         <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-6">
           <div class="border-b border-slate-100 dark:border-slate-700 pb-4">
             <h3 class="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
-              <i class="fa-solid fa-lock text-amber-500"></i> Cấu Hình Mã Xác Thực Vai Trò & Google OAuth
+              <i class="fa-solid fa-lock text-amber-500"></i> Cấu Hình Bảo Mật Vai Trò &amp; Firebase Auth
             </h3>
             <p class="text-xs text-slate-400 mt-0.5">
-              Cài đặt mã bí mật để cấp quyền nhanh cho giáo viên bộ môn Tin học hoặc quản trị viên.
+              Mã kích hoạt vai trò được xác thực hoàn toàn trên Cloudflare Worker để đảm bảo không lộ ở trình duyệt.
             </p>
           </div>
 
-          <form id="form-admin-config" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                Mã xác thực Giáo viên (GV)
-              </label>
-              <input type="text" id="admin-input-teacher-code" value="${escapeHtml(adminConfig.teacherSecretCode || '')}" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500" />
-              <span class="text-[10px] text-slate-400">Giáo viên nhập mã này để được cấp quyền thêm/sửa/xóa câu hỏi.</span>
-            </div>
+          <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/80 text-xs text-emerald-800 dark:text-emerald-300 space-y-1.5">
+            <p class="font-bold flex items-center gap-2">
+              <i class="fa-solid fa-shield-halved"></i> Phân quyền do máy chủ kiểm soát (/roles &amp; Worker Secrets)
+            </p>
+            <p class="leading-relaxed text-[11px]">
+              Mã kích hoạt Giáo viên (<code>ROLE_CODE_TEACHER</code>) và Quản trị viên (<code>ROLE_CODE_ADMIN</code>) được lưu bí mật trên Cloudflare Worker (không lưu tại trình duyệt). Thầy/Cô cũng có thể duyệt trực tiếp ở mục <b>Yêu cầu cấp quyền</b> hoặc bảng <b>Quản lý tài khoản</b> phía trên.
+            </p>
+          </div>
 
+          <form id="form-admin-config" class="grid grid-cols-1 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                Mã xác thực Quản trị viên (Admin)
-              </label>
-              <input type="text" id="admin-input-admin-code" value="${escapeHtml(adminConfig.adminSecretCode || '')}" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-rose-500" />
-              <span class="text-[10px] text-slate-400">Mã bí mật cấp quyền Admin tối cao cho toàn hệ thống.</span>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                Email Quản trị viên chính thức (Auto-Admin)
-              </label>
-              <input type="email" id="admin-input-admin-email" value="${escapeHtml(adminConfig.adminEmail || '')}" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-800 dark:text-white" />
-              <span class="text-[10px] text-slate-400">Email này đăng nhập bằng Google sẽ tự động trở thành Admin.</span>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                Firebase Web API Key (Google Sign-In)
+              <label for="admin-input-client-id" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                Firebase Web API Key (Google &amp; Email/Mật khẩu Sign-In)
               </label>
               <input type="text" id="admin-input-client-id" value="${escapeHtml(Storage.getFirebaseAuthConfig ? Storage.getFirebaseAuthConfig().apiKey : '')}" placeholder="Ví dụ: AIzaSyA1B2C3..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-800 dark:text-white" />
-              <span class="text-[10px] text-slate-400">Web API Key lấy từ Firebase Console để kích hoạt xác thực Google.</span>
+              <span class="text-[10px] text-slate-400">Web API Key lấy từ Firebase Console để kích hoạt xác thực Google và Email/Mật khẩu.</span>
             </div>
 
-            <div class="sm:col-span-2 pt-2">
+            <div class="pt-2">
               <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-md shadow-blue-500/20 flex items-center gap-2">
                 <i class="fa-solid fa-floppy-disk"></i> Lưu Cấu Hình Hệ Thống
               </button>

@@ -2,8 +2,8 @@
  * js/storage/config.js — phần `ConfigStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS, DEFAULT_FIREBASE_API_KEY } from './constants.js?v=20261129_316';
-import { FIREBASE_PROJECT_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_DB_URL, cleanFirebaseApiKey, resolveFirebaseApiKey, projectIdFromDbUrl } from '../core/firebase-config.js?v=20261129_316';
+import { STORAGE_KEYS, DEFAULT_FIREBASE_API_KEY } from './constants.js?v=20261130_318';
+import { FIREBASE_PROJECT_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_DB_URL, cleanFirebaseApiKey, resolveFirebaseApiKey, projectIdFromDbUrl } from '../core/firebase-config.js?v=20261130_318';
 
 export const ConfigStore = {
   // --- CẤU HÌNH XÁC THỰC GOOGLE BẰNG FIREBASE AUTH ---
@@ -75,28 +75,32 @@ export const ConfigStore = {
     }
   },
 
-  // --- CẤU HÌNH ADMIN & MÃ BẢO MẬT PHÂN QUYỀN ---
+  // --- CẤU HÌNH ADMIN (KHÔNG lưu mã bí mật phân quyền ở trình duyệt — xác thực qua Worker Secrets) ---
   getAdminConfig() {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.ADMIN_CONFIG);
-      // Không có mã mặc định: mã công khai trong mã nguồn = ai cũng tự cấp quyền được (AGENTS.md B3)
       const cfg = data ? JSON.parse(data) : {};
-      const legacyDefault = (v, def) => (v === def ? '' : (v || ''));
+      const { teacherSecretCode, adminSecretCode, ...rest } = cfg;
+      // Tự dọn các mã cũ từng lưu ở localStorage nếu còn sót
+      if ('teacherSecretCode' in cfg || 'adminSecretCode' in cfg) {
+        try { localStorage.setItem(STORAGE_KEYS.ADMIN_CONFIG, JSON.stringify(rest)); } catch (e) {}
+      }
       return {
-        ...cfg,
-        teacherSecretCode: legacyDefault(cfg.teacherSecretCode, 'GV2025'),
-        adminSecretCode: legacyDefault(cfg.adminSecretCode, 'ADMIN2025'),
-        adminEmail: cfg.adminEmail || ''
+        ...rest,
+        adminEmail: rest.adminEmail || ''
       };
     } catch (e) {
-      return { teacherSecretCode: '', adminSecretCode: '', adminEmail: '' };
+      return { adminEmail: '' };
     }
   },
 
   saveAdminConfig(config) {
     try {
       const current = this.getAdminConfig();
-      const updated = { ...current, ...config };
+      const { teacherSecretCode, adminSecretCode, ...safeInput } = config || {};
+      const updated = { ...current, ...safeInput };
+      delete updated.teacherSecretCode;
+      delete updated.adminSecretCode;
       localStorage.setItem(STORAGE_KEYS.ADMIN_CONFIG, JSON.stringify(updated));
       return updated;
     } catch (e) {

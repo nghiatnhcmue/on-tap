@@ -10,17 +10,17 @@
  * - Tổng kết buổi học: Bục vinh danh Podium Top 1-2-3, lưu vào Sổ điểm lớp (Gradebook) và xuất Excel BOM tiếng Việt.
  */
 
-import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261129_316';
-import { Storage } from './storage.js?v=20261129_316';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261129_316';
-import { escapeHtml, genId, formatMMSS, toNum } from './utils.js?v=20261129_316';
-import { Proctor } from './proctor.js?v=20261129_316';
-import { Gradebook } from './gradebook.js?v=20261129_316';
-import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261129_316';
-import { loadGrade, loadManifest } from './core/grade-data.js?v=20261129_316';
-import { showToast } from './ui/toast.js?v=20261129_316';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261129_316';
-import { resolveVideoUrl } from './core/video-url.js?v=20261129_316';
+import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261130_318';
+import { Storage } from './storage.js?v=20261130_318';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261130_318';
+import { escapeHtml, genId, formatMMSS, toNum } from './utils.js?v=20261130_318';
+import { Proctor } from './proctor.js?v=20261130_318';
+import { Gradebook } from './gradebook.js?v=20261130_318';
+import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261130_318';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261130_318';
+import { showToast } from './ui/toast.js?v=20261130_318';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261130_318';
+import { resolveVideoUrl } from './core/video-url.js?v=20261130_318';
 
 export const LiveVideo = {
   manifest: null,
@@ -4780,20 +4780,20 @@ export const LiveVideo = {
     document.getElementById('btn-save-to-gradebook')?.addEventListener('click', () => {
       students.forEach(s => {
         const score10 = stats.totalMilestones > 0
-          ? ((s.correctUpToNow / stats.totalMilestones) * 10).toFixed(1)
-          : '0.0';
+          ? Number(((s.correctUpToNow / stats.totalMilestones) * 10).toFixed(1))
+          : 0;
         const record = {
           id: `live_${Date.now()}_${s.uid}`,
           studentName: s.name,
           studentEmail: s.email || `${s.uid}@tinhoc.edu.vn`,
           school: s.school || remote.school || '',
           className: s.className || remote.className || '',
-          grade: remote.grade || '12',
+          grade: String(remote.grade || '12'),
           examTitle: `[Live Video] ${remote.lessonTitle || remote.title}`,
           score: score10,
-          correctCount: s.correctUpToNow || 0,
-          totalQuestions: stats.totalMilestones || 0,
-          timeSpent: 1200,
+          correctCount: Number(s.correctUpToNow) || 0,
+          totalQuestions: Number(stats.totalMilestones) || 0,
+          timeSpentSeconds: 1200,
           submittedAt: new Date().toISOString(),
           status: 'valid'
         };

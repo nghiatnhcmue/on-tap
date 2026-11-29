@@ -177,7 +177,8 @@ export function gradeSubmission(submissionData = {}, sources = {}) {
         detail: {
           questionId: qid, level, isCorrect,
           userChoice: userAns?.chosenLetter || userAns?.chosenText || userAns?.chosen || null,
-          correctAnswer: correctAnsLetter
+          correctAnswer: correctAnsLetter,
+          ...(correctAnsText !== null ? { correctAnswerText: correctAnsText } : {})
         }
       });
     } else if (level === 'DS') {

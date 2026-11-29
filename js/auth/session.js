@@ -2,8 +2,8 @@
  * js/auth/session.js — phần `AuthSession` của Auth (ghép tại js/auth.js).
  * Phương thức dùng `this` = Auth, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261129_316';
-import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261129_316';
+import { Storage } from '../storage.js?v=20261130_318';
+import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261130_318';
 
 export const AuthSession = {
   init() {
@@ -42,7 +42,14 @@ export const AuthSession = {
     try {
       const data = localStorage.getItem(AUTH_STORAGE_KEY);
       if (data) {
-        this.currentUser = JSON.parse(data);
+        const parsed = JSON.parse(data);
+        if (parsed && ('password' in parsed || 'passwordHash' in parsed || 'pass' in parsed)) {
+          delete parsed.password;
+          delete parsed.passwordHash;
+          delete parsed.pass;
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(parsed));
+        }
+        this.currentUser = parsed;
         if (this.currentUser) {
           // Chuẩn hóa tự động: Nếu đã có trường và lớp thì coi như đã hoàn tất hồ sơ
           if (this.currentUser.school && this.currentUser.className) {

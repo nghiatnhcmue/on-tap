@@ -1,14 +1,14 @@
 /**
  * js/app/auth-ui.js — nhóm phương thức `AppAuthUi` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261129_316';
-import { getAvatarDataUrl, resolveAvatarSrc } from '../avatars.js?v=20261129_316';
-import { Auth } from '../auth.js?v=20261129_316';
-import { escapeHtml } from '../utils.js?v=20261129_316';
-import { CloudSync } from '../cloud-sync.js?v=20261129_316';
-import { roleOf } from '../core/roles.js?v=20261129_316';
-import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261129_316';
-import { getLiveVideo } from './lazy-modules.js?v=20261129_316';
+import { Storage } from '../storage.js?v=20261130_318';
+import { getAvatarDataUrl, resolveAvatarSrc } from '../avatars.js?v=20261130_318';
+import { Auth } from '../auth.js?v=20261130_318';
+import { escapeHtml } from '../utils.js?v=20261130_318';
+import { CloudSync } from '../cloud-sync.js?v=20261130_318';
+import { roleOf } from '../core/roles.js?v=20261130_318';
+import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261130_318';
+import { getLiveVideo } from './lazy-modules.js?v=20261130_318';
 
 export const AppAuthUi = {
   initAuthUI() {
@@ -194,7 +194,7 @@ export const AppAuthUi = {
           return;
         }
 
-        alertDialog(`🎉 Chúc mừng bạn ${res.user.fullName} đã đăng ký tài khoản thành công!`);
+        alertDialog(res.roleActivationFailed ? res.message : `🎉 Chúc mừng bạn ${res.user.fullName} đã đăng ký tài khoản thành công!`);
         if (grade !== this.currentGrade) {
           await this.switchGrade(grade);
         }
@@ -501,33 +501,7 @@ export const AppAuthUi = {
       });
     }
 
-    // Form đăng nhập / đăng ký nhanh bằng Google (Gmail)
-    const formGoogleQuick = document.getElementById('form-google-quick-signin');
-    const modalGoogleQuick = document.getElementById('modal-google-quick-prompt');
-    const btnQuickOpenOAuthCfg = document.getElementById('btn-google-quick-open-oauth-cfg');
-
-    if (formGoogleQuick) {
-      formGoogleQuick.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const email = document.getElementById('google-quick-email')?.value || '';
-        const fullName = document.getElementById('google-quick-name')?.value || '';
-        if (!email.trim()) {
-          alertDialog('Vui lòng nhập địa chỉ Email Google của bạn!');
-          return;
-        }
-        modalGoogleQuick?.classList.add('hidden');
-        Auth.loginOrRegisterWithGoogleInfo({ email, fullName });
-        this.enforceAuthentication();
-      });
-    }
-
-    if (btnQuickOpenOAuthCfg) {
-      btnQuickOpenOAuthCfg.addEventListener('click', () => {
-        modalGoogleQuick?.classList.add('hidden');
-        if (inputClientId) inputClientId.value = Auth.getGoogleClientId();
-        modalGoogleConfig?.classList.remove('hidden');
-      });
-    }
+    // Đã gỡ hộp thoại đăng nhập nhanh không mật khẩu (AGENTS.md B3 — mọi đăng nhập phải qua Firebase Auth)
 
     // Form đăng nhập bảo mật bằng Email / Tên tài khoản + Mật khẩu
     const formLoginDirect = document.getElementById('form-login-direct');

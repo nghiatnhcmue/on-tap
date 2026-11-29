@@ -2,8 +2,8 @@
  * js/storage/results.js — phần `ResultsStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261129_316';
-import { genId, toNum } from '../utils.js?v=20261129_316';
+import { STORAGE_KEYS } from './constants.js?v=20261130_318';
+import { genId, toNum } from '../utils.js?v=20261130_318';
 
 const TIME_UP_REASON = 'Hết giờ làm bài';
 
@@ -119,22 +119,25 @@ export const ResultsStore = {
         }
       } catch (err) {}
 
+      const safeScore = Math.min(10, Math.max(0, Number.isFinite(Number(result.score)) ? Number(result.score) : 0));
+      const safeGradeRaw = String(result.grade ?? '12').trim();
+      const safeGrade = ['10', '11', '12', 'all'].includes(safeGradeRaw) ? safeGradeRaw : '12';
       const entry = {
         ...result,
         id: result.id || (genId('exam', 4)),
-        date: result.date || result.completedAt || new Date().toISOString(),
-        title: result.title || result.examTitle || 'Đề thi thử Tin học',
-        grade: result.grade,
-        score: result.score, // 0 - 10
-        totalQuestions: result.totalQuestions,
-        correctCount: result.correctCount,
-        timeSpentSeconds: result.timeSpentSeconds,
-        studentName: result.studentName || student.fullName,
-        studentClass: result.studentClass || result.className || student.className,
-        studentSchool: result.studentSchool || result.school || student.school,
-        school: result.school || result.studentSchool || student.school,
-        className: result.className || result.studentClass || student.className,
-        studentEmail: result.studentEmail || student.email,
+        date: result.date || result.completedAt || result.submittedAt || new Date().toISOString(),
+        title: String(result.title || result.examTitle || 'Đề thi thử Tin học').trim().slice(0, 300),
+        grade: safeGrade,
+        score: safeScore, // 0 - 10 (luôn là số để khớp Firebase Rules .validate)
+        totalQuestions: Math.min(5000, Math.max(0, Math.round(Number(result.totalQuestions) || 0))),
+        correctCount: Math.min(5000, Math.max(0, Math.round(Number(result.correctCount) || 0))),
+        timeSpentSeconds: Math.min(86400, Math.max(0, Math.round(Number(result.timeSpentSeconds ?? result.timeSpent) || 0))),
+        studentName: String(result.studentName || student.fullName || 'Thí sinh').trim().slice(0, 150),
+        studentClass: String(result.studentClass || result.className || student.className || '').trim().slice(0, 80),
+        studentSchool: String(result.studentSchool || result.school || student.school || '').trim().slice(0, 150),
+        school: String(result.school || result.studentSchool || student.school || '').trim().slice(0, 150),
+        className: String(result.className || result.studentClass || student.className || '').trim().slice(0, 80),
+        studentEmail: String(result.studentEmail || student.email || '').trim().slice(0, 150),
         roomId: result.roomId || null,
         roomTitle: result.roomTitle || null,
         examCode: result.examCode || null,
@@ -142,13 +145,14 @@ export const ResultsStore = {
         topic: result.topic || null,
         lesson: result.lesson || null,
         isProctored: !!result.isProctored,
-        violationCount: result.violationCount || 0,
+        violationCount: Math.min(1000, Math.max(0, Math.round(Number(result.violationCount) || 0))),
         violationLogs: result.violationLogs || [],
         isDisqualified: !!result.isDisqualified,
-        disqualifiedReason: result.disqualifiedReason || '',
-        status: result.status || 'completed',
+        disqualifiedReason: String(result.disqualifiedReason || '').trim().slice(0, 300),
+        status: ['completed', 'in_progress', 'valid'].includes(String(result.status || 'completed')) ? String(result.status || 'completed') : 'completed',
         details: result.details || [], // danh sách câu hỏi và câu trả lời
         isArenaGame: !!result.isArenaGame,
+        ...(result.scoreHiddenByServer ? { scoreHiddenByServer: true } : {}),
         arenaPin: result.arenaPin || null,
         gameMode: result.gameMode || null,
         blookName: result.blookName || null

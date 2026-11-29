@@ -2,7 +2,7 @@
  * js/storage/exam-rooms.js — phần `ExamRoomsStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261129_316';
+import { STORAGE_KEYS } from './constants.js?v=20261130_318';
 
 function isLegacyDemoRoom(r) {
   return Boolean(r && r.id === 'TIN12-HK1' && r.password === '123' && !r.cloudSyncedAt &&
@@ -120,15 +120,25 @@ export const ExamRoomsStore = {
 
     const isPrivileged = !!(user && (user.role === 'admin' || user.role === 'teacher'));
 
-    // 1. Kiểm tra mật khẩu (nếu phòng có cài mật khẩu và người vào không phải Admin)
-    if (!isPrivileged && room.password && room.password.trim() !== '') {
-      if (!enteredPassword || enteredPassword.trim() !== room.password.trim()) {
+    // 1. Kiểm tra mật khẩu (nếu phòng có cài mật khẩu và người vào không phải Admin/GV)
+    if (!isPrivileged) {
+      if (room.hasPassword && !(room.password && room.password.trim() !== '')) {
         return {
           valid: false,
           room,
-          reason: 'WRONG_PASSWORD',
-          message: 'Mật khẩu vào phòng thi chưa chính xác! Vui lòng hỏi lại Giáo viên phụ trách.'
+          reason: 'SERVER_REQUIRED',
+          message: 'Phòng thi có mật khẩu bảo mật cần được xác thực trực tiếp qua máy chủ. Em vui lòng kiểm tra mạng và thử lại!'
         };
+      }
+      if (room.password && room.password.trim() !== '') {
+        if (!enteredPassword || enteredPassword.trim() !== room.password.trim()) {
+          return {
+            valid: false,
+            room,
+            reason: 'WRONG_PASSWORD',
+            message: 'Mật khẩu vào phòng thi chưa chính xác! Vui lòng hỏi lại Giáo viên phụ trách.'
+          };
+        }
       }
     }
 

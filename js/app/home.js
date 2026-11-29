@@ -1,15 +1,16 @@
 /**
  * js/app/home.js — nhóm phương thức `AppHome` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261129_316';
-import { dbGet } from '../core/db.js?v=20261129_316';
-import { Practice } from '../practice.js?v=20261129_316';
-import { Exam } from '../exam.js?v=20261129_316';
-import { Auth } from '../auth.js?v=20261129_316';
-import { escapeHtml, toNum } from '../utils.js?v=20261129_316';
-import { CloudSync } from '../cloud-sync.js?v=20261129_316';
-import { confirmDialog } from '../ui/dialog.js?v=20261129_316';
-import { getLiveVideo } from './lazy-modules.js?v=20261129_316';
+import { Storage } from '../storage.js?v=20261130_318';
+import { dbGet } from '../core/db.js?v=20261130_318';
+import { Practice } from '../practice.js?v=20261130_318';
+import { Exam } from '../exam.js?v=20261130_318';
+import { Auth } from '../auth.js?v=20261130_318';
+import { escapeHtml, toNum } from '../utils.js?v=20261130_318';
+import { CloudSync } from '../cloud-sync.js?v=20261130_318';
+import { confirmDialog } from '../ui/dialog.js?v=20261130_318';
+import { showToast } from '../ui/toast.js?v=20261130_318';
+import { getLiveVideo } from './lazy-modules.js?v=20261130_318';
 
 export const AppHome = {
   renderHome() {
@@ -556,8 +557,8 @@ export const AppHome = {
 
           <div class="space-y-2 pt-2 border-t border-rose-200/40 dark:border-rose-900/40">
             ${timeLabel ? `<div class="text-[11px] text-rose-700 dark:text-rose-300 font-semibold flex items-center gap-1"><i class="fa-regular fa-clock"></i> ${timeLabel}</div>` : ''}
-            <button type="button" data-enter-assigned-room="${escapeHtml(room.id)}" data-room-pwd="${escapeHtml(room.password || '')}" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white text-xs font-black transition shadow-lg shadow-rose-600/25 flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.98]">
-              <i class="fa-solid fa-rocket"></i> Vào Làm Bài Ngay
+            <button type="button" data-enter-assigned-room="${escapeHtml(room.id)}" data-room-has-pwd="${(room.hasPassword || room.password) ? '1' : '0'}" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white text-xs font-black transition shadow-lg shadow-rose-600/25 flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.98]">
+              <i class="fa-solid fa-rocket"></i> ${(room.hasPassword || room.password) ? 'Nhập Mật Khẩu & Vào Thi' : 'Vào Làm Bài Ngay'}
             </button>
           </div>
         </div>
@@ -683,12 +684,12 @@ export const AppHome = {
   },
 
   bindStudentAssignedTasksEvents(container) {
-    // 1. Vào làm bài ngay 1 chạm
+    // 1. Vào làm bài (nếu phòng có mật khẩu, chuyển sang ô nhập mật khẩu — KHÔNG tự điền mật khẩu)
     container.querySelectorAll('[data-enter-assigned-room]').forEach(btn => {
       btn.onclick = () => {
         const roomId = btn.getAttribute('data-enter-assigned-room');
-        const pwd = btn.getAttribute('data-room-pwd') || '';
-        this.enterRoomDirectly(roomId, pwd);
+        const hasPwd = btn.getAttribute('data-room-has-pwd') === '1';
+        this.enterRoomDirectly(roomId, { hasPassword: hasPwd });
       };
     });
 
@@ -735,8 +736,10 @@ export const AppHome = {
     });
   },
 
-  async enterRoomDirectly(roomId, defaultPassword = '') {
+  async enterRoomDirectly(roomId, opts = {}) {
     if (!roomId) return;
+    const hasPassword = typeof opts === 'object' && opts !== null ? Boolean(opts.hasPassword) : Boolean(opts);
+    const isPrivileged = Boolean(Auth.isTeacher() || Auth.isAdmin());
     await this.switchTab('exam-setup');
 
     setTimeout(async () => {
@@ -745,13 +748,12 @@ export const AppHome = {
       const btnEnter = document.getElementById('btn-enter-room-exam');
 
       if (idInput) idInput.value = roomId.trim().toUpperCase();
-      if (pwdInput && defaultPassword) pwdInput.value = defaultPassword;
+      if (pwdInput) pwdInput.value = '';
 
-      // Kéo phòng từ Cloud
-      if (CloudSync.isConfigured()) {
-        try {
-          await CloudSync.fetchRoomFromCloud(roomId);
-        } catch (e) {}
+      if (hasPassword && !isPrivileged) {
+        if (pwdInput) pwdInput.focus();
+        showToast('Phòng thi có mật khẩu bảo mật — em hãy nhập mật khẩu do Thầy/Cô cung cấp rồi bấm Vào thi.', 'info', { duration: 5000 });
+        return;
       }
 
       if (btnEnter) {

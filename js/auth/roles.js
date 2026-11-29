@@ -1,11 +1,14 @@
 /**
  * js/auth/roles.js — phần `AuthRoles` của Auth (ghép tại js/auth.js).
  * Phương thức dùng `this` = Auth, gọi chéo được sang các phần khác.
+ *
+ * Vai trò được kiểm soát hoàn toàn ở phía server (/roles/$uid và Worker POST /api/role/activate).
+ * KHÔNG kiểm tra mã kích hoạt vai trò ở trình duyệt / localStorage (AGENTS.md B2).
  */
-import { Storage } from '../storage.js?v=20261129_316';
-import { dbGet, dbPut, firebaseKey } from '../core/db.js?v=20261129_316';
-import { roleOf, normalizeRole } from '../core/roles.js?v=20261129_316';
-import { getFirebaseUser } from '../api.js?v=20261129_316';
+import { dbGet, dbPut, firebaseKey } from '../core/db.js?v=20261130_318';
+import { roleOf, normalizeRole } from '../core/roles.js?v=20261130_318';
+import { getFirebaseUser, apiJson } from '../api.js?v=20261130_318';
+import { normalizeEmailIdentity } from './credentials.js?v=20261130_318';
 
 export const AuthRoles = {
   isAdmin() {
@@ -35,7 +38,6 @@ export const AuthRoles = {
     if (r === 'teacher') return 'Giáo viên (GV)';
     return 'Học sinh (HS)';
   },
-
 
   getUserRole() {
     return roleOf(this.getCurrentUser());
@@ -70,18 +72,82 @@ export const AuthRoles = {
     }
   },
 
+  /**
+   * Kích hoạt vai trò Giáo viên / Admin hoàn toàn trên Cloudflare Worker API (/api/role/activate).
+   * Máy chủ đối chiếu với Worker Secrets (ROLE_CODE_TEACHER / ROLE_CODE_ADMIN) và tự ghi /roles/$uid.
+   */
   async activateRoleWithCode(secretCode) {
-    return this.upgradeRoleWithCode(secretCode);
+    if (!this.currentUser) {
+      return { success: false, message: 'Vui lòng đăng nhập trước khi kích hoạt vai trò!' };
+    }
+    const code = String(secretCode || '').trim();
+    if (!code) {
+      return { success: false, message: 'Vui lòng nhập mã kích hoạt vai trò do Quản trị viên cung cấp.' };
+    }
+    const fbUser = getFirebaseUser();
+    if (!fbUser || !fbUser.uid) {
+      return {
+        success: false,
+        message: 'Phiên đăng nhập máy chủ chưa sẵn sàng. Vui lòng đăng xuất và đăng nhập lại bằng Google hoặc Email/Mật khẩu rồi thử lại.'
+      };
+    }
+
+    try {
+      const res = await apiJson('/api/role/activate', {
+        method: 'POST',
+        body: { code },
+        timeoutMs: 10000
+      });
+
+      if (!res.ok || !res.data || !res.data.success) {
+        return {
+          success: false,
+          message: res.data?.message || 'Mã kích hoạt vai trò không chính xác hoặc máy chủ từ chối. Vui lòng kiểm tra lại.'
+        };
+      }
+
+      const assignedRole = normalizeRole(res.data.role);
+      // Đọc lại từ /roles/$uid để xác nhận nguồn chân lý trên RTDB
+      const syncedRole = await this.syncRoleFromServer(fbUser.uid);
+      const finalRole = syncedRole || assignedRole;
+
+      this.currentUser.role = finalRole;
+      this.currentUser.firebaseUid = fbUser.uid;
+      this.saveUser(this.currentUser);
+      if (window.AppInstance && typeof window.AppInstance.updateRolePermissionsUI === 'function') {
+        window.AppInstance.updateRolePermissionsUI(this.currentUser);
+      }
+
+      return {
+        success: true,
+        role: finalRole,
+        message: res.data.message || `Chúc mừng! Bạn đã kích hoạt thành công vai trò [${this.getRoleLabel(finalRole)}].`
+      };
+    } catch (e) {
+      console.warn('Lỗi gọi /api/role/activate:', e);
+      return {
+        success: false,
+        message: 'Không thể kết nối máy chủ để xác thực mã kích hoạt. Vui lòng kiểm tra kết nối mạng và thử lại.'
+      };
+    }
+  },
+
+  /** Alias giữ tương thích tên hàm cũ — luôn xác thực phía máy chủ, KHÔNG kiểm tra localStorage. */
+  async upgradeRoleWithCode(secretCode) {
+    return this.activateRoleWithCode(secretCode);
   },
 
   async requestRoleUpgrade({ requestedRole, school, reason }) {
     if (!this.currentUser) return { success: false, message: 'Vui lòng đăng nhập trước khi gửi yêu cầu!' };
     // Rules chỉ cho ghi role_requests/<auth.uid> và Admin cấp quyền vào /roles/<auth.uid>
-    // -> khóa PHẢI là uid Firebase, không phải uid ứng dụng ('google_<sub>').
     const fbUser = getFirebaseUser();
     if (!fbUser || !fbUser.uid) {
-      return { success: false, message: 'Vui lòng đăng nhập bằng Google trước khi gửi yêu cầu cấp quyền.' };
+      return {
+        success: false,
+        message: 'Phiên đăng nhập máy chủ chưa sẵn sàng. Vui lòng đăng nhập lại bằng Google hoặc Email/Mật khẩu trước khi gửi yêu cầu cấp quyền.'
+      };
     }
+    const nowIso = new Date().toISOString();
     try {
       const res = await dbPut(`role_requests/${firebaseKey(fbUser.uid)}`, {
         uid: this.currentUser.uid,
@@ -91,7 +157,8 @@ export const AuthRoles = {
         requestedRole: requestedRole || 'teacher',
         school: school || '',
         reason: reason || '',
-        createdAt: new Date().toISOString()
+        requestedAt: nowIso,
+        createdAt: nowIso
       });
       if (!res.ok) {
         return { success: false, message: 'Chưa gửi được yêu cầu (máy chủ từ chối). Vui lòng đăng nhập lại rồi thử lần nữa.' };
@@ -106,38 +173,48 @@ export const AuthRoles = {
   },
 
   async sendPasswordReset(email) {
-    if (this.firebaseAuth && typeof this.firebaseAuth.sendPasswordResetEmail === 'function') {
-      try {
-        await this.firebaseAuth.sendPasswordResetEmail(email);
-        return { success: true, message: `Hệ thống đã gửi liên kết đặt lại mật khẩu đến email [${email}].` };
-      } catch (e) {}
+    const norm = normalizeEmailIdentity(email);
+    if (!norm) {
+      return { success: false, message: 'Vui lòng nhập đúng địa chỉ Email (ví dụ: hocsinh@gmail.com)!' };
     }
-    return {
-      success: true,
-      message: `Hệ thống đã ghi nhận yêu cầu đặt lại mật khẩu cho email [${email}]. Vui lòng liên hệ Thầy/Cô để được hỗ trợ.`
-    };
-  },
-
-  upgradeRoleWithCode(secretCode) {
-    if (!this.currentUser) {
-      return { success: false, message: 'Vui lòng đăng nhập trước khi kích hoạt vai trò!' };
-    }
-    const code = (secretCode || '').trim();
-    const config = Storage.getAdminConfig();
-    if (!code) {
-      return { success: false, message: 'Vui lòng nhập mã xác thực do Quản trị viên cung cấp.' };
+    if (norm.email.endsWith('@tinhoc.edu.vn')) {
+      return {
+        success: false,
+        message: 'Tài khoản tên đăng nhập ngắn (@tinhoc.edu.vn) không có hộp thư thật để nhận email khôi phục. Vui lòng liên hệ Thầy/Cô hoặc đăng nhập bằng tài khoản Google.'
+      };
     }
 
-    if (config.adminSecretCode && code === config.adminSecretCode) {
-      this.currentUser.role = 'admin';
-      this.saveUser(this.currentUser);
-      return { success: true, role: 'admin', message: 'Chúc mừng! Bạn đã kích hoạt quyền Quản trị viên (Admin).' };
-    } else if (config.teacherSecretCode && code === config.teacherSecretCode) {
-      this.currentUser.role = 'teacher';
-      this.saveUser(this.currentUser);
-      return { success: true, role: 'teacher', message: 'Chúc mừng! Bạn đã kích hoạt quyền Giáo viên (GV).' };
-    } else {
-      return { success: false, message: 'Mã xác thực không chính xác! Vui lòng liên hệ Quản trị viên.' };
+    if (typeof this.ensureFirebaseInitialized === 'function') {
+      this.ensureFirebaseInitialized();
+    }
+    if (!this.firebaseAuth || typeof this.firebaseAuth.sendPasswordResetEmail !== 'function') {
+      return {
+        success: false,
+        message: 'Dịch vụ khôi phục mật khẩu chưa sẵn sàng. Vui lòng kiểm tra mạng và thử lại!'
+      };
+    }
+
+    try {
+      await this.firebaseAuth.sendPasswordResetEmail(norm.email);
+      return {
+        success: true,
+        message: `Hệ thống đã gửi liên kết đặt lại mật khẩu đến email [${norm.email}]. Vui lòng kiểm tra hộp thư đến (và thư mục Spam).`
+      };
+    } catch (e) {
+      const code = String(e?.code || '');
+      if (code === 'auth/user-not-found') {
+        return { success: false, message: `Không tìm thấy tài khoản nào đăng ký bằng email [${norm.email}].` };
+      }
+      if (code === 'auth/invalid-email') {
+        return { success: false, message: 'Địa chỉ Email không đúng định dạng.' };
+      }
+      if (code === 'auth/too-many-requests') {
+        return { success: false, message: 'Bạn vừa gửi yêu cầu quá nhiều lần. Vui lòng đợi vài phút rồi thử lại.' };
+      }
+      return {
+        success: false,
+        message: 'Chưa gửi được email đặt lại mật khẩu lúc này. Vui lòng thử lại sau hoặc liên hệ Thầy/Cô.'
+      };
     }
   },
 };

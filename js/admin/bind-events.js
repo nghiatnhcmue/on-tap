@@ -2,13 +2,13 @@
  * js/admin/bind-events.js — phần `AdminBindEvents` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { apiJson } from '../api.js?v=20261129_316';
-import { Storage } from '../storage.js?v=20261129_316';
-import { Auth } from '../auth.js?v=20261129_316';
-import { genId } from '../utils.js?v=20261129_316';
-import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261129_316';
-import { dbPut } from '../core/db.js?v=20261129_316';
-import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261129_316';
+import { apiJson } from '../api.js?v=20261130_318';
+import { Storage } from '../storage.js?v=20261130_318';
+import { Auth } from '../auth.js?v=20261130_318';
+import { genId } from '../utils.js?v=20261130_318';
+import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261130_318';
+import { dbPut } from '../core/db.js?v=20261130_318';
+import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261130_318';
 
 export const AdminBindEvents = {
   bindEvents() {
@@ -501,21 +501,12 @@ export const AdminBindEvents = {
 
     this.bindRowEvents();
 
-    // 3. Cấu hình bảo mật hệ thống
+    // 3. Cấu hình bảo mật hệ thống (chỉ lưu Firebase Web API Key; mã vai trò lưu trên Cloudflare Worker Secrets)
     const formAdmin = document.getElementById('form-admin-config');
     if (formAdmin) {
       formAdmin.onsubmit = (e) => {
         e.preventDefault();
-        const teacherCode = document.getElementById('admin-input-teacher-code')?.value || '';
-        const adminCode = document.getElementById('admin-input-admin-code')?.value || '';
-        const adminEmail = document.getElementById('admin-input-admin-email')?.value || '';
         const clientId = document.getElementById('admin-input-client-id')?.value || '';
-
-        Storage.saveAdminConfig({
-          teacherSecretCode: teacherCode.trim(),
-          adminSecretCode: adminCode.trim(),
-          adminEmail: adminEmail.trim()
-        });
 
         if (clientId.trim()) {
           const val = clientId.trim();
@@ -529,6 +520,7 @@ export const AdminBindEvents = {
             Storage.saveAdminConfig({ googleClientId: val });
           } else {
             alertDialog('Lưu ý: Mã Firebase Web API Key phải bắt đầu bằng "AIzaSy...". Vui lòng kiểm tra lại!');
+            return;
           }
         }
 

@@ -5,19 +5,19 @@
  * Hỗ trợ các GameModeHandler: Resource Quest (Đào Vàng), Speed Race (Đua Top), Boss Raid (Săn Boss), Classic Kahoot.
  */
 
-import { ArenaState } from './arena/state.js?v=20261129_316';
-import { ArenaAudio } from './arena/audio.js?v=20261129_316';
-import { ArenaMainView } from './arena/main-view.js?v=20261129_316';
-import { ArenaSolo } from './arena/solo.js?v=20261129_316';
-import { ArenaCreateModal } from './arena/create-modal.js?v=20261129_316';
-import { ArenaHost } from './arena/host.js?v=20261129_316';
-import { ArenaHostGameplay } from './arena/host-gameplay.js?v=20261129_316';
-import { ArenaHostResults } from './arena/host-results.js?v=20261129_316';
-import { ArenaPodium } from './arena/podium.js?v=20261129_316';
-import { ArenaExport } from './arena/export.js?v=20261129_316';
-import { ArenaPlayer } from './arena/player.js?v=20261129_316';
-import { ArenaSync } from './arena/sync.js?v=20261129_316';
-import { setArena } from './arena/self.js?v=20261129_316';
+import { ArenaState } from './arena/state.js?v=20261130_318';
+import { ArenaAudio } from './arena/audio.js?v=20261130_318';
+import { ArenaMainView } from './arena/main-view.js?v=20261130_318';
+import { ArenaSolo } from './arena/solo.js?v=20261130_318';
+import { ArenaCreateModal } from './arena/create-modal.js?v=20261130_318';
+import { ArenaHost } from './arena/host.js?v=20261130_318';
+import { ArenaHostGameplay } from './arena/host-gameplay.js?v=20261130_318';
+import { ArenaHostResults } from './arena/host-results.js?v=20261130_318';
+import { ArenaPodium } from './arena/podium.js?v=20261130_318';
+import { ArenaExport } from './arena/export.js?v=20261130_318';
+import { ArenaPlayer } from './arena/player.js?v=20261130_318';
+import { ArenaSync } from './arena/sync.js?v=20261130_318';
+import { setArena } from './arena/self.js?v=20261130_318';
 
 // Mã thực tế nằm trong js/arena/*.js; file này ghép các phần theo đúng thứ tự cũ.
 const Arena = Object.assign(

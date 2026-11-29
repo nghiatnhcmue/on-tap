@@ -2,13 +2,13 @@
  * js/auth/firebase-signin.js — phần `AuthFirebaseSignIn` của Auth (ghép tại js/auth.js).
  * Phương thức dùng `this` = Auth, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261129_316';
-import { FIREBASE_PROJECT_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_DB_URL, cleanFirebaseApiKey, isFirebaseApiKey, resolveFirebaseApiKey } from '../core/firebase-config.js?v=20261129_316';
-import { CloudSync } from '../cloud-sync.js?v=20261129_316';
-import { alertDialog } from '../ui/dialog.js?v=20261129_316';
-import { getAvatarDataUrl } from '../avatars.js?v=20261129_316';
-import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261129_316';
-import { Auth } from './self.js?v=20261129_316';
+import { Storage } from '../storage.js?v=20261130_318';
+import { FIREBASE_PROJECT_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_DB_URL, cleanFirebaseApiKey, isFirebaseApiKey, resolveFirebaseApiKey } from '../core/firebase-config.js?v=20261130_318';
+import { CloudSync } from '../cloud-sync.js?v=20261130_318';
+import { alertDialog } from '../ui/dialog.js?v=20261130_318';
+import { getAvatarDataUrl } from '../avatars.js?v=20261130_318';
+import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261130_318';
+import { Auth } from './self.js?v=20261130_318';
 
 export const AuthFirebaseSignIn = {
   // ==================== FIREBASE AUTHENTICATION (GOOGLE SIGN-IN) ====================
@@ -103,6 +103,20 @@ export const AuthFirebaseSignIn = {
       this.firebaseAuth.onAuthStateChanged((user) => {
         if (user) {
           this.handleFirebaseUser(user);
+          return;
+        }
+        // Phiên cũ đăng nhập "cục bộ" (trước khi chuyển sang Firebase Auth) không có ID Token ->
+        // không đồng bộ được điểm, không vào được phòng thi. Đăng xuất 1 lần kèm lời nhắn rõ ràng.
+        if (this.currentUser && !this._pendingEmailRegistrationProfile && !this.isSubmitting) {
+          this.currentUser = null;
+          try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (e) {}
+          this.notifyAuthChange();
+          if (typeof this.showToast === 'function') {
+            this.showToast('Hệ thống vừa nâng cấp bảo mật đăng nhập. Em vui lòng đăng nhập lại (Google hoặc Email/Mật khẩu) để tiếp tục lưu điểm và vào phòng thi nhé!', 'info');
+          }
+          if (typeof window !== 'undefined' && typeof window.openLoginModal === 'function') {
+            window.openLoginModal('login');
+          }
         }
       });
 
@@ -327,9 +341,6 @@ export const AuthFirebaseSignIn = {
         }
       }
       inputKey?.focus();
-    } else {
-      const modalQuick = document.getElementById('modal-google-quick-prompt');
-      if (modalQuick) modalQuick.classList.remove('hidden');
     }
   },
 
@@ -473,7 +484,13 @@ export const AuthFirebaseSignIn = {
   handleFirebaseUser(firebaseUser) {
     if (!firebaseUser) return null;
     const email = (firebaseUser.email || '').trim().toLowerCase();
-    const fullName = (firebaseUser.displayName || '').trim() || 'Người dùng Google';
+    const pendingReg = this._pendingEmailRegistrationProfile;
+    const isPendingMatch = Boolean(pendingReg && pendingReg.email && pendingReg.email === email);
+    const providerIds = Array.isArray(firebaseUser.providerData)
+      ? firebaseUser.providerData.map(p => p && p.providerId).filter(Boolean)
+      : [];
+    const isPasswordProvider = isPendingMatch || (providerIds.length > 0 && providerIds.includes('password') && !providerIds.includes('google.com'));
+    const fullName = (isPendingMatch ? pendingReg.fullName : '') || (firebaseUser.displayName || '').trim() || (isPasswordProvider ? (email ? email.split('@')[0] : 'Học sinh') : 'Người dùng Google');
     // Không gửi họ tên học sinh tới dịch vụ bên thứ ba (ui-avatars.com) — sinh ảnh SVG cục bộ
     const avatar = firebaseUser.photoURL || getAvatarDataUrl(fullName || 'HS');
     const uid = firebaseUser.uid || ('firebase_' + Date.now());
@@ -482,7 +499,9 @@ export const AuthFirebaseSignIn = {
       email,
       fullName,
       picture: avatar,
-      sub: uid
+      sub: uid,
+      provider: isPasswordProvider ? 'password' : 'google',
+      extraProfile: isPendingMatch ? pendingReg : null
     });
     this.syncRoleFromServer(firebaseUser.uid);
 
@@ -512,32 +531,45 @@ export const AuthFirebaseSignIn = {
       document.documentElement.classList.add('has-incomplete-profile');
       this.openRequiredProfileModal();
 
-      // Đồng bộ ngầm từ Cloud phòng trường hợp học sinh đã từng chọn trường/lớp trên thiết bị khác
-      if (CloudSync && typeof CloudSync.syncAccounts === 'function') {
-        CloudSync.syncAccounts().then(() => {
-          const syncedAccounts = Storage.getAccountsList();
-          const remoteFound = syncedAccounts.find(a => a.email && a.email.toLowerCase() === email);
-          if (remoteFound && ((remoteFound.school && remoteFound.className) || remoteFound.profileCompleted || remoteFound.firstLoginDone)) {
-            this.currentUser = {
-              ...this.currentUser,
-              fullName: remoteFound.fullName || this.currentUser.fullName,
-              grade: remoteFound.grade || this.currentUser.grade || '12',
-              school: remoteFound.school || this.currentUser.school || 'TT GDNN GDTX Chu Văn An',
-              className: remoteFound.className || this.currentUser.className || '12A1',
-              profileCompleted: true,
-              firstLoginDone: true,
-              profileUpdatedAt: remoteFound.profileUpdatedAt || new Date().toISOString()
-            };
-            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(this.currentUser));
-            this.closeRequiredProfileModal();
-            this.notifyAuthChange();
-            if (window.AppInstance) {
-              if (typeof window.AppInstance.renderHome === 'function') window.AppInstance.renderHome();
-              if (typeof window.AppInstance.enforceAuthentication === 'function') window.AppInstance.enforceAuthentication();
-            }
+      // Đồng bộ ngầm hồ sơ của chính mình từ /accounts/$uid (Rules cho phép học sinh đọc node của chính mình)
+      const syncPromise = (CloudSync && typeof CloudSync.syncOwnAccount === 'function')
+        ? CloudSync.syncOwnAccount(firebaseUser.uid)
+        : (CloudSync && typeof CloudSync.syncAccounts === 'function' ? CloudSync.syncAccounts().then(() => null) : Promise.resolve(null));
+
+      syncPromise.then((ownRemote) => {
+        const syncedAccounts = Storage.getAccountsList();
+        const remoteFound = ownRemote || syncedAccounts.find(a =>
+          (firebaseUser.uid && (a.firebaseUid === firebaseUser.uid || a.uid === firebaseUser.uid)) ||
+          (email && a.email && a.email.toLowerCase() === email)
+        );
+        if (remoteFound && ((remoteFound.school && remoteFound.className) || remoteFound.profileCompleted || remoteFound.firstLoginDone)) {
+          this.currentUser = {
+            ...this.currentUser,
+            fullName: remoteFound.fullName || this.currentUser.fullName,
+            grade: remoteFound.grade || this.currentUser.grade || '12',
+            school: remoteFound.school || this.currentUser.school || '',
+            className: remoteFound.className || this.currentUser.className || '',
+            profileCompleted: true,
+            firstLoginDone: true,
+            profileUpdatedAt: remoteFound.profileUpdatedAt || new Date().toISOString()
+          };
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(this.currentUser));
+          this.closeRequiredProfileModal();
+          this.notifyAuthChange();
+          if (window.AppInstance) {
+            if (typeof window.AppInstance.renderHome === 'function') window.AppInstance.renderHome();
+            if (typeof window.AppInstance.enforceAuthentication === 'function') window.AppInstance.enforceAuthentication();
           }
-        }).catch(() => {});
-      }
+        }
+      }).catch(() => {});
+    }
+
+    // Đẩy bù điểm & đồng bộ tiến trình khi đã có phiên Firebase hợp lệ
+    if (CloudSync) {
+      Promise.all([
+        typeof CloudSync.syncHistory === 'function' ? CloudSync.syncHistory() : Promise.resolve(),
+        typeof CloudSync.syncUserProgress === 'function' ? CloudSync.syncUserProgress(null, this.currentUser) : Promise.resolve()
+      ]).catch(() => {});
     }
 
     if (window.AppInstance) {

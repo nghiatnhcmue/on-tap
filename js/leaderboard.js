@@ -1,54 +1,104 @@
 ﻿/**
  * tinhoc-hub: Leaderboard (Bảng Vinh Danh)
- * Ghi nhận & Vinh danh thành tích thi thử của học sinh theo Ngày / Tuần / Tháng / Năm học
+ * Ghi nhận & Vinh danh thành tích thi thử của học sinh theo Ngày / Tuần / Tháng / Năm học.
+ * Đọc bảng xếp hạng toàn hệ thống đã ẩn thông tin nhạy cảm (không lộ email/uid) từ Worker API
+ * `GET /api/leaderboard` để học sinh vẫn thấy đầy đủ thứ hạng lớp/trường dù không đọc được /exam_history.
  */
 
-import { Storage } from './storage.js?v=20261129_316';
-import { escapeHtml } from './utils.js?v=20261129_316';
-import { getAvatarDataUrl } from './avatars.js?v=20261129_316';
+import { Storage } from './storage.js?v=20261130_318';
+import { apiJson } from './api.js?v=20261130_318';
+import { getCurrentSchoolYearLabel } from './core/leaderboard-core.js?v=20261130_318';
+import { escapeHtml } from './utils.js?v=20261130_318';
+import { getAvatarDataUrl } from './avatars.js?v=20261130_318';
 
 export const Leaderboard = {
   container: null,
   timeframe: 'today', // 'today' | 'week' | 'month' | 'year'
   grade: 'all',       // 'all' | '12' | '11' | '10'
+  remoteCache: new Map(),
+  serverNotice: '',
+  isLoadingRemote: false,
+  _reqSeq: 0,
 
   init(containerEl) {
     this.container = containerEl;
     this.render();
+    this.refreshFromServer();
     if (typeof window !== 'undefined' && window.CloudSync) {
-      window.CloudSync.syncHistory().then(() => this.render()).catch(() => {});
+      window.CloudSync.syncHistory().then(() => {
+        if (!this.remoteCache.has(this.getCacheKey())) this.render();
+      }).catch(() => {});
+    }
+  },
+
+  getCacheKey(tf = this.timeframe, g = this.grade) {
+    return `${tf}:${g}`;
+  },
+
+  async refreshFromServer() {
+    const tf = this.timeframe;
+    const g = this.grade;
+    const cacheKey = this.getCacheKey(tf, g);
+    const reqId = ++this._reqSeq;
+    this.isLoadingRemote = true;
+
+    try {
+      const res = await apiJson(
+        `/api/leaderboard?timeframe=${encodeURIComponent(tf)}&grade=${encodeURIComponent(g)}`,
+        { method: 'GET', timeoutMs: 8000 }
+      );
+      if (reqId !== this._reqSeq) return;
+
+      if (res && res.ok && res.data && res.data.success && Array.isArray(res.data.entries)) {
+        this.remoteCache.set(cacheKey, res.data.entries);
+        this.serverNotice = '';
+      } else if (res && res.status === 503 && res.data?.code === 'ADMIN_AUTH_MISSING') {
+        this.serverNotice = 'Bảng vinh danh toàn hệ thống đang chờ Quản trị viên hoàn tất cấu hình máy chủ; tạm hiển thị thành tích đã lưu trên thiết bị này.';
+      }
+    } catch (e) {
+      if (reqId !== this._reqSeq) return;
+      console.warn('Không tải được bảng vinh danh từ máy chủ:', e);
+    } finally {
+      if (reqId === this._reqSeq) {
+        this.isLoadingRemote = false;
+        this.render();
+      }
     }
   },
 
   setTimeframe(tf) {
     this.timeframe = tf;
     this.render();
+    this.refreshFromServer();
   },
 
   setGrade(g) {
     this.grade = g;
     this.render();
+    this.refreshFromServer();
   },
 
   render() {
     if (!this.container) return;
 
-    const entries = Storage.getLeaderboard({
-      timeframe: this.timeframe,
-      grade: this.grade
-    });
+    const cacheKey = this.getCacheKey();
+    const entries = this.remoteCache.has(cacheKey)
+      ? this.remoteCache.get(cacheKey)
+      : Storage.getLeaderboard({
+        timeframe: this.timeframe,
+        grade: this.grade
+      });
 
     const timeframeLabels = {
       today: 'Hôm Nay',
       week: 'Tuần Này',
       month: 'Tháng Này',
-      year: 'Năm Học 2024 - 2025'
+      year: getCurrentSchoolYearLabel()
     };
 
     const top1 = entries[0] || null;
     const top2 = entries[1] || null;
     const top3 = entries[2] || null;
-    const rest = entries.slice(3);
 
     this.container.innerHTML = `
       <div class="space-y-8 animate-fadeIn">
@@ -73,6 +123,13 @@ export const Leaderboard = {
           </div>
         </div>
 
+        ${this.serverNotice ? `
+          <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/80 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2.5">
+            <i class="fa-solid fa-circle-info shrink-0"></i>
+            <span>${escapeHtml(this.serverNotice)}</span>
+          </div>
+        ` : ''}
+
         <!-- Bộ Lọc Thời Gian & Khối Lớp -->
         <div class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
           
@@ -95,7 +152,7 @@ export const Leaderboard = {
           <!-- Lọc theo khối -->
           <div class="flex items-center gap-2 w-full md:w-auto justify-end">
             <span class="text-xs text-slate-400 font-semibold hidden sm:inline">Khối:</span>
-            <select id="lb-select-grade" class="px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-amber-500">
+            <select id="lb-select-grade" aria-label="Lọc bảng vinh danh theo khối lớp" class="px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-amber-500">
               <option value="all" ${this.grade === 'all' ? 'selected' : ''}>Tất cả khối lớp</option>
               <option value="12" ${this.grade === '12' ? 'selected' : ''}>Khối 12</option>
               <option value="11" ${this.grade === '11' ? 'selected' : ''}>Khối 11</option>
@@ -111,7 +168,7 @@ export const Leaderboard = {
               <i class="fa-solid fa-medal"></i>
             </div>
             <h3 class="text-base sm:text-lg font-bold text-slate-800 dark:text-white mb-1">
-              Chưa có kết quả thi trong ${timeframeLabels[this.timeframe]}
+              Chưa có kết quả thi trong ${escapeHtml(timeframeLabels[this.timeframe] || '')}
             </h3>
             <p class="text-xs text-slate-400 max-w-md mx-auto mb-6">
               Bảng vàng đang chờ đón tên của bạn! Hãy tham gia thi thử ngay để ghi danh vào bảng vinh danh hôm nay.
@@ -156,7 +213,7 @@ export const Leaderboard = {
               <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
                 <i class="fa-solid fa-list-ol text-amber-500"></i> Danh Sách Bảng Vàng (${entries.length} Thí sinh)
               </h3>
-              <span class="text-xs text-slate-400">${timeframeLabels[this.timeframe]}</span>
+              <span class="text-xs text-slate-400">${escapeHtml(timeframeLabels[this.timeframe] || '')}</span>
             </div>
 
             <div class="overflow-x-auto">
@@ -188,8 +245,10 @@ export const Leaderboard = {
   },
 
   renderPodiumCard(item, theme, isTop1 = false) {
-    const mins = Math.floor(item.timeSpentSeconds / 60);
-    const secs = item.timeSpentSeconds % 60;
+    const totalSec = Math.max(0, Math.round(Number(item.timeSpentSeconds) || 0));
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    const score = Number(item.score) || 0;
     const avatar = getAvatarDataUrl(String(item.studentName || 'HS'));
 
     return `
@@ -206,7 +265,7 @@ export const Leaderboard = {
 
         <div class="pt-2 flex items-center justify-center gap-3">
           <div class="text-center px-3 py-1.5 rounded-xl ${isTop1 ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300' : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300'}">
-            <span class="block ${isTop1 ? 'text-2xl' : 'text-xl'} font-black leading-none">${item.score}</span>
+            <span class="block ${isTop1 ? 'text-2xl' : 'text-xl'} font-black leading-none">${score}</span>
             <span class="text-[10px] uppercase font-bold tracking-wider">Điểm</span>
           </div>
 
@@ -220,18 +279,20 @@ export const Leaderboard = {
   },
 
   renderTableRow(item) {
-    const mins = Math.floor(item.timeSpentSeconds / 60);
-    const secs = item.timeSpentSeconds % 60;
+    const totalSec = Math.max(0, Math.round(Number(item.timeSpentSeconds) || 0));
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    const score = Number(item.score) || 0;
     const date = new Date(item.date).toLocaleDateString('vi-VN');
 
-    let rankBadge = `<span class="font-mono font-bold text-slate-500">#${item.rank}</span>`;
+    let rankBadge = `<span class="font-mono font-bold text-slate-500">#${Number(item.rank) || 0}</span>`;
     if (item.rank === 1) rankBadge = `<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-black text-xs">🥇 1</span>`;
     else if (item.rank === 2) rankBadge = `<span class="px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-black text-xs">🥈 2</span>`;
     else if (item.rank === 3) rankBadge = `<span class="px-2 py-0.5 rounded-lg bg-orange-100 dark:bg-orange-950/60 text-orange-800 dark:text-orange-300 font-black text-xs">🥉 3</span>`;
 
     let scoreBadge = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300';
-    if (item.score < 5.0) scoreBadge = 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300';
-    else if (item.score < 8.0) scoreBadge = 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300';
+    if (score < 5.0) scoreBadge = 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300';
+    else if (score < 8.0) scoreBadge = 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300';
 
     return `
       <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition">
@@ -249,17 +310,16 @@ export const Leaderboard = {
         <td class="py-3 px-4 text-slate-600 dark:text-slate-400 max-w-[180px] truncate" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</td>
         <td class="py-3 px-4 text-center">
           <span class="px-2.5 py-1 rounded-lg font-black ${scoreBadge}">
-            ${item.score}
+            ${score}
           </span>
         </td>
         <td class="py-3 px-4 text-slate-500 font-mono">${mins}p ${secs}s</td>
-        <td class="py-3 px-4 text-right text-slate-400">${date}</td>
+        <td class="py-3 px-4 text-right text-slate-400">${escapeHtml(date)}</td>
       </tr>
     `;
   },
 
   bindEvents() {
-    // Nút chọn mốc thời gian
     this.container.querySelectorAll('[data-lb-tf]').forEach(btn => {
       btn.addEventListener('click', () => {
         const tf = btn.getAttribute('data-lb-tf');
@@ -267,7 +327,6 @@ export const Leaderboard = {
       });
     });
 
-    // Chọn khối
     const gradeSelect = this.container.querySelector('#lb-select-grade');
     if (gradeSelect) {
       gradeSelect.addEventListener('change', (e) => {
@@ -275,7 +334,6 @@ export const Leaderboard = {
       });
     }
 
-    // Nút Bắt đầu thi thử từ bục rỗng
     const startExamBtn = this.container.querySelector('#btn-lb-start-exam');
     if (startExamBtn) {
       startExamBtn.addEventListener('click', () => {

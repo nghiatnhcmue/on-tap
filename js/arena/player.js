@@ -2,13 +2,13 @@
  * js/arena/player.js — phần `ArenaPlayer` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261129_316';
-import { Storage } from '../storage.js?v=20261129_316';
-import { dbGet, dbPut, dbPatch, dbDelete } from '../core/db.js?v=20261129_316';
-import { Auth } from '../auth.js?v=20261129_316';
-import { escapeHtml, shuffle } from '../utils.js?v=20261129_316';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261129_316';
-import { AVATAR_CATEGORIES, RARITY, randomAvatarId } from '../avatars.js?v=20261129_316';
+import defaultGameEngine from '../game-engine.js?v=20261130_318';
+import { Storage } from '../storage.js?v=20261130_318';
+import { dbGet, dbPut, dbPatch, dbDelete } from '../core/db.js?v=20261130_318';
+import { Auth } from '../auth.js?v=20261130_318';
+import { escapeHtml, shuffle } from '../utils.js?v=20261130_318';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261130_318';
+import { AVATAR_CATEGORIES, RARITY, randomAvatarId } from '../avatars.js?v=20261130_318';
 
 export const ArenaPlayer = {
   // ==========================================

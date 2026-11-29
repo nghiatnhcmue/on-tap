@@ -31,8 +31,14 @@
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')",
         ".write": "auth != null && (auth.uid === $uid || root.child('roles').child(auth.uid).child('role').val() === 'admin')",
-        "password": { ".validate": false },
-        "role":     { ".validate": false }
+        "password":     { ".validate": false },
+        "passwordHash": { ".validate": false },
+        "role":         { ".validate": false },
+        "fullName":     { ".validate": "newData.isString() && newData.val().length <= 150" },
+        "email":        { ".validate": "newData.isString() && newData.val().length <= 150" },
+        "school":       { ".validate": "newData.isString() && newData.val().length <= 150" },
+        "className":    { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "grade":        { ".validate": "newData.isString() && (newData.val() === '10' || newData.val() === '11' || newData.val() === '12' || newData.val() === 'all')" }
       }
     },
 
@@ -40,19 +46,59 @@
       ".read": "auth != null",
       "$roomId": {
         ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')",
-        "answerKey": {
-          ".read": false,
-          ".write": false,
-          ".validate": false
-        }
+        "password":       { ".validate": false },
+        "fixedQuestions": { ".validate": false },
+        "answerKey":      { ".validate": false }
+      }
+    },
+
+    "exam_room_secrets": {
+      ".read": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')",
+      "$roomId": {
+        ".read": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')",
+        ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')"
       }
     },
 
     "exam_history": {
-      ".read": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')",
+      ".indexOn": ["uid", "roomId"],
+      ".read": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin' || (query.orderByChild === 'uid' && query.equalTo === auth.uid))",
       "$key": {
         ".read": "auth != null && (data.child('uid').val() === auth.uid || root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')",
-        ".write": "auth != null && (newData.child('uid').val() === auth.uid || root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')"
+        ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin' || (newData.exists() && newData.child('uid').val() === auth.uid && (!data.exists() || data.child('uid').val() === auth.uid) && !newData.child('isDeleted').exists()))",
+        ".validate": "(newData.child('isDeleted').val() === true && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')) || (newData.hasChildren(['score', 'title', 'date']) && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin' || newData.child('uid').val() === auth.uid) && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin' || !data.exists() || data.child('status').val() === 'in_progress' || (newData.child('score').val() === data.child('score').val() && (!data.child('isDisqualified').exists() || newData.child('isDisqualified').val() === data.child('isDisqualified').val()) && (!data.child('roomId').exists() || newData.child('roomId').val() === data.child('roomId').val()))))",
+        "uid":                    { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128" },
+        "id":                     { ".validate": "newData.isString() && newData.val().length <= 128" },
+        "score":                  { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10" },
+        "rawScore":               { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10" },
+        "part1Score":             { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10" },
+        "part2Score":             { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10" },
+        "part3Score":             { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10" },
+        "maxScore":               { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+        "totalQuestions":         { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
+        "correctCount":           { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
+        "timeSpentSeconds":       { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400" },
+        "violationCount":         { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000" },
+        "isDisqualified":         { ".validate": "newData.isBoolean()" },
+        "isProctored":            { ".validate": "newData.isBoolean()" },
+        "isArenaGame":            { ".validate": "newData.isBoolean()" },
+        "autoSubmittedOnTimeout": { ".validate": "newData.isBoolean()" },
+        "isDeleted":              { ".validate": "newData.isBoolean() && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')" },
+        "title":                  { ".validate": "newData.isString() && newData.val().length <= 300" },
+        "date":                   { ".validate": "newData.isString() && newData.val().length <= 64" },
+        "grade":                  { ".validate": "newData.isString() && (newData.val() === '10' || newData.val() === '11' || newData.val() === '12' || newData.val() === 'all')" },
+        "studentName":            { ".validate": "newData.isString() && newData.val().length <= 150" },
+        "studentClass":           { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "className":              { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "studentSchool":          { ".validate": "newData.isString() && newData.val().length <= 150" },
+        "school":                 { ".validate": "newData.isString() && newData.val().length <= 150" },
+        "studentEmail":           { ".validate": "newData.isString() && newData.val().length <= 150" },
+        "disqualifiedReason":     { ".validate": "newData.isString() && newData.val().length <= 300" },
+        "roomId":                 { ".validate": "newData.isString() && newData.val().length <= 100" },
+        "roomTitle":              { ".validate": "newData.isString() && newData.val().length <= 300" },
+        "examCode":               { ".validate": "newData.isString() && newData.val().length <= 32" },
+        "resultDisplayMode":      { ".validate": "newData.isString() && (newData.val() === 'both' || newData.val() === 'score_only' || newData.val() === 'hidden')" },
+        "status":                 { ".validate": "newData.isString() && (newData.val() === 'completed' || newData.val() === 'in_progress' || newData.val() === 'valid')" }
       }
     },
 

@@ -3,14 +3,14 @@
  * Hỗ trợ đề chuẩn Bộ GD&ĐT 2025, kiểm tra định kỳ 15p, 45p và tùy biến đề thi
  */
 
-import { Storage } from './storage.js?v=20261129_316';
-import { Auth } from './auth.js?v=20261129_316';
-import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261129_316';
-import { Proctor } from './proctor.js?v=20261129_316';
-import { apiJson } from './api.js?v=20261129_316';
-import { renderMath, hasMathDelimiters, normalizeQuestionForGrading } from './core/question.js?v=20261129_316';
-import { gradeSubmission } from './core/grading-core.js?v=20261129_316';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261129_316';
+import { Storage } from './storage.js?v=20261130_318';
+import { Auth } from './auth.js?v=20261130_318';
+import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261130_318';
+import { Proctor } from './proctor.js?v=20261130_318';
+import { apiJson } from './api.js?v=20261130_318';
+import { renderMath, hasMathDelimiters, normalizeQuestionForGrading } from './core/question.js?v=20261130_318';
+import { gradeSubmission } from './core/grading-core.js?v=20261130_318';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_318';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };
@@ -415,23 +415,24 @@ export const Exam = {
     this.examQuestions = selectedQuestions.map((q, index) => {
       const item = { ...normalizeQuestionForGrading(q), examIndex: index + 1 };
       
-      // Xáo trộn đáp án cho MCQ nếu tùy chọn bật
+      // Xáo trộn đáp án cho MCQ nếu tùy chọn bật (hỗ trợ cả đề phòng thi đã được máy chủ gỡ đáp án)
       if (shouldShuffleOptions && ['1', '2', '3', '4'].includes(item.level) && item.options && item.options.length === 4) {
-        const correctLetter = item.answer || 'A';
-        const correctIdx = ['A', 'B', 'C', 'D'].indexOf(correctLetter);
-        const correctText = item.options[correctIdx];
-
-        // Tạo mảng chỉ số ngẫu nhiên
         const indices = shuffle([0, 1, 2, 3]);
         const shuffledOptions = indices.map(i => item.options[i]);
-        const newCorrectIdx = shuffledOptions.indexOf(correctText);
-        const newAnswerLetter = ['A', 'B', 'C', 'D'][newCorrectIdx];
-
         item.displayOptions = shuffledOptions;
-        item.displayAnswer = newAnswerLetter;
+
+        if (item.answer) {
+          const correctLetter = String(item.answer).trim().toUpperCase();
+          const correctIdx = ['A', 'B', 'C', 'D'].indexOf(correctLetter);
+          const correctText = correctIdx !== -1 ? item.options[correctIdx] : undefined;
+          const newCorrectIdx = correctText !== undefined ? shuffledOptions.indexOf(correctText) : -1;
+          item.displayAnswer = newCorrectIdx !== -1 ? ['A', 'B', 'C', 'D'][newCorrectIdx] : '';
+        } else {
+          item.displayAnswer = '';
+        }
       } else {
         item.displayOptions = item.options || [];
-        item.displayAnswer = item.answer || 'A';
+        item.displayAnswer = item.answer || '';
       }
 
       return item;
@@ -1372,6 +1373,9 @@ export const Exam = {
     let submissionId = null;
     let isSyncedByWorker = false;
     let serverGraded = false;
+    let effectiveDisplayMode = this.examConfig?.resultDisplayMode || 'both';
+    // Máy chủ giữ kín điểm (chế độ "hidden") -> bản lưu trên máy KHÔNG có điểm thật (0 chỉ là chỗ trống)
+    let scoreHiddenByServer = false;
 
     // Chuẩn bị danh sách câu trả lời giàu thông tin (kèm ký tự và nội dung phương án để Worker chấm chính xác khi đảo phương án)
     const enrichedAnswers = {};
@@ -1423,7 +1427,19 @@ export const Exam = {
       if (res && res.ok) {
         const sRes = res.data;
         const serverMissingAnswers = Array.isArray(sRes?.unknownIds) && sRes.unknownIds.length > 0 && !sRes.isSyncedByWorker;
-        if (sRes && sRes.success && !serverMissingAnswers) {
+        if (sRes && sRes.success && sRes.resultHidden) {
+          submissionId = sRes.submissionId;
+          isSyncedByWorker = !!sRes.isSyncedByWorker;
+          effectiveDisplayMode = 'hidden';
+          scoreHiddenByServer = true;
+          serverGraded = true;
+          totalScore = 0;
+          rawScore = 0;
+          part1Score = 0;
+          part2Score = 0;
+          correctCount = 0;
+          details = [];
+        } else if (sRes && sRes.success && !serverMissingAnswers) {
           totalScore = sRes.score;
           rawScore = sRes.rawScore;
           part1Score = sRes.part1Score;
@@ -1431,6 +1447,7 @@ export const Exam = {
           correctCount = sRes.correctCount;
           submissionId = sRes.submissionId;
           isSyncedByWorker = !!sRes.isSyncedByWorker;
+          if (sRes.resultDisplayMode) effectiveDisplayMode = sRes.resultDisplayMode;
           serverGraded = true;
 
           // Gắn thêm đối tượng question vào từng detail để màn hình review hiển thị đầy đủ
@@ -1444,6 +1461,16 @@ export const Exam = {
       }
     } catch (err) {
       console.warn('Không thể kết nối Worker API hoặc quá hạn (10s timeout), chuyển sang chấm cục bộ an toàn:', err);
+    }
+
+    // Nếu là phòng thi bảo mật (máy chủ đã gỡ đáp án khỏi đề) mà không kết nối được máy chủ chấm điểm ->
+    // KHÔNG tự chấm bừa thành 0/sai đáp án; giữ nguyên bài làm để học sinh nộp lại khi có mạng.
+    const isServerStrippedRoomExam = Boolean(this.examConfig?.roomId) && this.examQuestions.some(q => !q.answer);
+    if (!serverGraded && isServerStrippedRoomExam) {
+      this.saveCurrentSession(true);
+      restoreButtonsOnFailure();
+      alertDialog('Không thể kết nối máy chủ để nộp và chấm bài phòng thi lúc này.\nBài làm của em vẫn được lưu an toàn trên máy — hãy kiểm tra kết nối mạng rồi bấm "Nộp bài" lại nhé!');
+      return;
     }
 
     try {
@@ -1517,7 +1544,7 @@ export const Exam = {
         contentScope: this.examConfig?.contentScope || null,
         selectedLessons: this.examConfig?.selectedLessons || null,
         selectedTopics: this.examConfig?.selectedTopics || null,
-        resultDisplayMode: this.examConfig?.resultDisplayMode || 'both',
+        resultDisplayMode: effectiveDisplayMode,
         score: totalScore,
         rawScore,
         part1Score: Math.round(part1Score * 100) / 100,
@@ -1537,6 +1564,7 @@ export const Exam = {
         isDisqualified,
         disqualifiedReason,
         isSyncedByWorker,
+        ...(scoreHiddenByServer ? { scoreHiddenByServer: true } : {}),
         details
       };
 
@@ -1943,7 +1971,9 @@ export const Exam = {
             <div class="space-y-2 mb-3">
               ${qOptions.map((opt, oIdx) => {
                 const letter = letters[oIdx];
-                const isCorrectAns = (letter === (q.displayAnswer || q.answer || item.correctAnswer));
+                const isCorrectAns = item.correctAnswerText
+                  ? (String(opt).trim() === String(item.correctAnswerText).trim())
+                  : (letter === (q.displayAnswer || q.answer || item.correctAnswer));
                 const isUserChoice = (letter === userChoice);
 
                 let optClass = 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400';

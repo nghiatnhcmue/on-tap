@@ -2,7 +2,7 @@
  * js/storage/accounts.js — phần `AccountsStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261129_316';
+import { STORAGE_KEYS } from './constants.js?v=20261130_318';
 
 export const AccountsStore = {
   // --- QUẢN LÝ TÀI KHOẢN & PHÂN QUYỀN (ADMIN) ---
@@ -24,9 +24,18 @@ export const AccountsStore = {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.ACCOUNTS) || localStorage.getItem('tinhoc_accounts');
       const parsed = data ? JSON.parse(data) : [];
-      const list = parsed.filter(acc => !this.isLegacySeedAccount(acc));
+      const list = parsed
+        .filter(acc => !this.isLegacySeedAccount(acc))
+        .map(acc => {
+          if (acc && ('password' in acc || 'passwordHash' in acc || 'pass' in acc)) {
+            const { password, passwordHash, pass, ...clean } = acc;
+            return clean;
+          }
+          return acc;
+        });
+      const hadPasswords = parsed.some(acc => acc && ('password' in acc || 'passwordHash' in acc || 'pass' in acc));
       const defaults = this.getDefaultTestAccounts();
-      let changed = list.length !== parsed.length;
+      let changed = list.length !== parsed.length || hadPasswords;
       if (localStorage.getItem('tinhoc_accounts')) {
         localStorage.removeItem('tinhoc_accounts');
         changed = true;
@@ -73,7 +82,6 @@ export const AccountsStore = {
         school: user.school || '',
         avatar: user.avatar || '',
         role: user.role || 'student',
-        password: user.password || (idx >= 0 ? list[idx].password : '') || '',
         profileCompleted: Boolean(user.profileCompleted || user.profileUpdatedAt || (idx >= 0 && list[idx].profileCompleted) || (user.school && user.className)),
         firstLoginDone: Boolean(user.firstLoginDone || (idx >= 0 && list[idx].firstLoginDone) || (user.school && user.className) || user.profileCompleted),
         profileUpdatedAt: user.profileUpdatedAt || (idx >= 0 ? list[idx].profileUpdatedAt : null) || null,
@@ -151,9 +159,9 @@ export const AccountsStore = {
       if (updatedData.className !== undefined) user.className = String(updatedData.className).trim();
       if (updatedData.school !== undefined) user.school = String(updatedData.school).trim();
       if (updatedData.role !== undefined) user.role = String(updatedData.role).trim();
-      if (updatedData.password !== undefined && String(updatedData.password).trim()) {
-        user.password = String(updatedData.password).trim();
-      }
+      delete user.password;
+      delete user.passwordHash;
+      delete user.pass;
       user.profileCompleted = true;
       user.profileUpdatedAt = new Date().toISOString();
       user.lastActive = new Date().toISOString();

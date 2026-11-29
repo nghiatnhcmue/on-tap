@@ -1,15 +1,16 @@
-﻿import { ensureXLSX, ensureMammoth } from './lazy-libs.js?v=20261129_316';
+﻿import { ensureXLSX, ensureMammoth } from './lazy-libs.js?v=20261130_318';
 /**
  * TIN HỌC HUB - EXAM ROOMS & ASSIGNMENT CONTROLLER
  * Quản lý giao đề thi theo khung giờ, trường học, lớp học, mật khẩu và chống gian lận cho Giáo viên & Admin
  */
 
-import { Storage } from './storage.js?v=20261129_316';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261129_316';
-import { escapeHtml, genId, shuffle } from './utils.js?v=20261129_316';
-import { loadGrade } from './core/grade-data.js?v=20261129_316';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261129_316';
-import { normalizeQuestionForGrading, parseTrueFalseAnswer } from './core/question.js?v=20261129_316';
+import { Storage } from './storage.js?v=20261130_318';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261130_318';
+import { escapeHtml, genId, shuffle } from './utils.js?v=20261130_318';
+import { loadGrade } from './core/grade-data.js?v=20261130_318';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_318';
+import { apiJson } from './api.js?v=20261130_318';
+import { normalizeQuestionForGrading, parseTrueFalseAnswer } from './core/question.js?v=20261130_318';
 
 /**
  * Cấu hình đề thi cho học sinh vào phòng — NGUỒN DUY NHẤT (trước đây 2 handler tự ghép và
@@ -120,34 +121,61 @@ export const ExamRooms = {
         e.preventDefault();
         e.stopImmediatePropagation();
 
-        // Tải từ Cloud nếu có kết nối
-        const cloudSync = (typeof window !== 'undefined' && window.CloudSync) ? window.CloudSync : null;
-        if (cloudSync && typeof cloudSync.isConfigured === 'function' && cloudSync.isConfigured()) {
-          try {
-            await cloudSync.fetchRoomFromCloud(sanitizedPin);
-          } catch (netErr) {
-            console.warn('Lỗi kết nối tải phòng thi từ Cloud:', netErr);
+        const currentUser = (typeof Auth !== 'undefined' && typeof Auth.getCurrentUser === 'function') ? Auth.getCurrentUser() : null;
+        const isPrivileged = Boolean(currentUser && (currentUser.role === 'admin' || currentUser.role === 'teacher'));
+
+        // Xác thực mật khẩu, thời gian & nhận đề ĐÃ GỠ ĐÁP ÁN hoàn toàn qua Worker API (/api/exam/enter)
+        let enteredRoom = null;
+        try {
+          const serverRes = await apiJson('/api/exam/enter', {
+            method: 'POST',
+            body: {
+              roomId: sanitizedPin,
+              password: pwd,
+              studentProfile: {
+                grade: currentUser?.grade || '',
+                school: currentUser?.school || '',
+                className: currentUser?.className || ''
+              }
+            },
+            timeoutMs: 10000
+          });
+
+          if (serverRes && serverRes.ok && serverRes.data && serverRes.data.valid && serverRes.data.room) {
+            enteredRoom = {
+              ...serverRes.data.room,
+              ...(Array.isArray(serverRes.data.fixedQuestions) && serverRes.data.fixedQuestions.length > 0
+                ? { fixedQuestions: serverRes.data.fixedQuestions }
+                : {})
+            };
+          } else if (serverRes && serverRes.status === 401) {
+            alertDialog('Phiên đăng nhập máy chủ đã hết hạn hoặc chưa sẵn sàng.\nEm hãy đăng xuất rồi đăng nhập lại (Google hoặc Email/Mật khẩu) trước khi vào phòng thi nhé!');
+            return;
+          } else if (serverRes && serverRes.data && serverRes.data.message) {
+            alertDialog(`⚠️ KHÔNG THỂ VÀO KIỂM TRA:\n${serverRes.data.message}`);
+            return;
+          } else {
+            alertDialog('⚠️ KHÔNG THỂ VÀO KIỂM TRA:\nMáy chủ không thể xác thực phòng thi lúc này. Vui lòng thử lại.');
+            return;
+          }
+        } catch (netErr) {
+          console.warn('Lỗi kết nối /api/exam/enter:', netErr);
+          if (isPrivileged) {
+            // Chỉ Giáo viên/Admin mới được mở xem thử phòng thi đã lưu cục bộ khi mất mạng
+            const access = Storage.validateRoomAccess(sanitizedPin, pwd, currentUser);
+            if (!access.valid) {
+              alertDialog(`⚠️ KHÔNG THỂ VÀO KIỂM TRA:\n${access.message}`);
+              return;
+            }
+            enteredRoom = access.room;
+          } else {
+            alertDialog('Không thể kết nối máy chủ để xác thực phòng thi. Em vui lòng kiểm tra kết nối mạng rồi thử lại nhé!');
+            return;
           }
         }
 
-        const currentUser = (typeof Auth !== 'undefined' && typeof Auth.getCurrentUser === 'function') ? Auth.getCurrentUser() : null;
-        const access = Storage.validateRoomAccess(sanitizedPin, pwd, currentUser);
-
-        if (!access.valid) {
-          // Mã PIN không hợp lệ hoặc phòng đã đóng: mở lại nút ngay lập tức
-          clearTimeout(safetyTimer);
-          this.isJoining = false;
-          btn.disabled = false;
-          btn.innerHTML = prevHtml;
-          delete btn.dataset.prevHtml;
-          alertDialog(`⚠️ KHÔNG THỂ VÀO KIỂM TRA:\n${access.message}`);
-          return;
-        }
-
-        const room = access.room;
-
-        if (window.AppInstance && typeof window.AppInstance.startExam === 'function') {
-          await window.AppInstance.startExam(buildRoomExamConfig(room));
+        if (enteredRoom && window.AppInstance && typeof window.AppInstance.startExam === 'function') {
+          await window.AppInstance.startExam(buildRoomExamConfig(enteredRoom));
         }
       } catch (err) {
         console.error('Lỗi khi vào phòng kiểm tra:', err);
@@ -366,10 +394,10 @@ export const ExamRooms = {
                         <p class="text-xs text-slate-400 mt-0.5">
                           Thời lượng: <b>${room.duration} phút</b> • ${escapeHtml(examTypeLabel)}
                         </p>
-                        ${(room.fixedQuestions && room.fixedQuestions.length > 0) ? `
+                        ${((room.fixedQuestions && room.fixedQuestions.length > 0) || room.hasFixedQuestions || Number(room.fixedQuestionCount) > 0) ? `
                           <div class="mt-2 flex flex-wrap items-center gap-1.5">
                             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold text-[11px] border border-blue-200 dark:border-blue-800">
-                              <i class="fa-solid fa-list-check text-[10px]"></i> Đề chọn đích danh (${room.fixedQuestions.length} câu)
+                              <i class="fa-solid fa-list-check text-[10px]"></i> Đề chọn đích danh (${(room.fixedQuestions && room.fixedQuestions.length) || room.fixedQuestionCount || room.questionCount || 0} câu)
                             </span>
                             <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                               Giáo viên đã đọc và duyệt trực tiếp từng câu
@@ -595,8 +623,8 @@ export const ExamRooms = {
         else if (room.type === 'custom') typeDesc = `Kiểm tra định kỳ (${room.questionCount || 30} câu)`;
 
         let scopeDesc = '';
-        if (room.fixedQuestions && room.fixedQuestions.length > 0) {
-          scopeDesc = `\n📝 Đề thi do Giáo viên trực tiếp chọn lọc từng câu (${room.fixedQuestions.length} câu)`;
+        if ((room.fixedQuestions && room.fixedQuestions.length > 0) || room.hasFixedQuestions || Number(room.fixedQuestionCount) > 0) {
+          scopeDesc = `\n📝 Đề thi do Giáo viên trực tiếp chọn lọc từng câu (${(room.fixedQuestions && room.fixedQuestions.length) || room.fixedQuestionCount || room.questionCount || 0} câu)`;
         } else if (room.contentScope === 'custom' && room.selectedLessons && room.selectedLessons.length > 0) {
           scopeDesc = `\n📚 Nội dung bài học kiểm tra (${room.selectedLessons.length} bài):\n` +
             room.selectedLessons.map((l, i) => `   ${i+1}. ${l.lesson} (${l.count} câu - ${l.weight || 0}%)`).join('\n');
