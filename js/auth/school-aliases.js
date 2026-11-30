@@ -2,9 +2,9 @@
  * js/auth/school-aliases.js — phần `AuthSchoolAliases` của Auth (ghép tại js/auth.js).
  * Phương thức dùng `this` = Auth, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261130_318';
-import { escapeHtml } from '../utils.js?v=20261130_318';
-import { SCHOOLS_DATA } from '../auth/shared.js?v=20261130_318';
+import { Storage } from '../storage.js?v=20261130_319';
+import { escapeHtml } from '../utils.js?v=20261130_319';
+import { SCHOOLS_DATA } from '../auth/shared.js?v=20261130_319';
 
 export const AuthSchoolAliases = {
   normalizeSchoolName(schoolName) {

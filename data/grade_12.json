@@ -946,12 +946,12 @@
     "topic": "1. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
     "lesson": "Bài 01. Làm quen với trí tuệ nhân tạo",
     "level": "4",
-    "question": "Một dây chuyền lắp ráp lặp lại đúng một động tác hàn là A, một robot tự đổi cách cầm khi vật thể bị méo là B. Xác định A và B?",
+    "question": "Một dây chuyền lắp ráp lặp lại đúng một động tác hàn là X, một robot tự đổi cách cầm khi vật thể bị méo là Y. Xác định X và Y?",
     "options": [
-      "A là AI, B là Tự động hóa",
-      "A là Tự động hóa, B là AI",
-      "Cả A và B là Tự động hóa",
-      "Cả A và B đều là AI hẹp"
+      "X là AI, Y là Tự động hóa",
+      "X là Tự động hóa, Y là AI",
+      "Cả X và Y đều là Tự động hóa",
+      "Cả X và Y đều là AI hẹp"
     ],
     "answer": "B",
     "video": "K12Bai01.mp4",
@@ -8426,12 +8426,12 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 09. Tạo danh sách, bảng",
     "level": "4",
-    "question": "Đoạn mã: <ol start=\"3\"> <li>A</li> <li>B</li> </ol> sẽ hiển thị kết quả gì?",
+    "question": "Đoạn mã: <ol start=\"3\"> <li>Táo</li> <li>Cam</li> </ol> sẽ hiển thị kết quả gì?",
     "options": [
-      "3. A và 4. B",
-      "1. A và 2. B (bỏ qua start vì thiếu type)",
-      "C. A và D. B (tự động chuyển sang chữ)",
-      "A. A và B. B (hiển thị theo nội dung)"
+      "Táo được đánh số 3, Cam được đánh số 4",
+      "Táo được đánh số 1, Cam được đánh số 2 (bỏ qua start vì thiếu type)",
+      "Táo được đánh chữ C, Cam được đánh chữ D (tự chuyển sang chữ)",
+      "Hai mục hiển thị không có số thứ tự"
     ],
     "answer": "A",
     "video": "K12Bai09.mp4",
@@ -10006,12 +10006,12 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 11. Chèn tệp đa phương tiện và khung nội tuyến vào trang web",
     "level": "2",
-    "question": "Bố cục trang web ví dụ?",
+    "question": "Bố cục trang web nào thường được dùng khi kết hợp thanh menu với khung nội tuyến (iframe)?",
     "options": [
-      "Tải lại trang khi bấm",
-      "Menu trái, iframe phải",
-      "Tất cả trên 1 trang dài",
-      "Menu dưới, nội dung trên"
+      "Mỗi mục menu mở sang một trang mới hoàn toàn",
+      "Menu bên trái, khung iframe hiển thị nội dung bên phải",
+      "Toàn bộ nội dung đặt trên một trang dài, không có menu",
+      "Menu đặt ở cuối trang, nội dung hiển thị phía trên"
     ],
     "answer": "B",
     "video": "K12Bai11.mp4",
@@ -28626,14 +28626,14 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "4",
-    "question": "Khi thực hành với CSS, bạn gặp lỗi 'Uncaught TypeError: Cannot read properties of undefined (reading 'style')'. Lỗi này có thể do đâu?",
+    "question": "Khi dùng JavaScript để thay đổi định dạng CSS, bạn gặp lỗi 'Uncaught TypeError: Cannot read properties of undefined (reading 'style')'. Lỗi này có thể do đâu?",
     "options": [
-      "Thiếu khai báo class trong HTML",
+      "Trang HTML không có phần tử mang class cần tìm nên lệnh chọn phần tử trả về undefined",
       "Viết sai tên thuộc tính style trong JavaScript",
       "Không khai báo biến trước khi sử dụng",
       "Sử dụng phương thức không tồn tại trên đối tượng"
     ],
-    "answer": "B",
+    "answer": "A",
     "video": "",
     "video_stop": null,
     "video_quiz": null,
@@ -28670,7 +28670,7 @@
     "options": [
       "Viết sai tên thuộc tính innerHTML",
       "Không khai báo biến trước khi sử dụng",
-      "Sử dụng phương thức không tồn tại trên đối tượng null hoặc undefined",
+      "Phần tử cần truy cập không tồn tại (lệnh chọn phần tử trả về null)",
       "Thiếu khai báo class trong CSS"
     ],
     "answer": "C",
@@ -28710,7 +28710,7 @@
     "options": [
       "Viết sai tên thuộc tính appendChild",
       "Không khai báo biến trước khi sử dụng",
-      "Sử dụng phương thức không tồn tại trên đối tượng null hoặc undefined",
+      "Phần tử cần truy cập không tồn tại (lệnh chọn phần tử trả về undefined)",
       "Thiếu khai báo class trong CSS"
     ],
     "answer": "C",
@@ -28726,11 +28726,11 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "4",
-    "question": "Trong quá trình thực hành với JavaScript, bạn gặp lỗi 'Uncaught TypeError: Cannot set properties of null (setting 'innerHTML')'. Lỗi này có thể do đâu?",
+    "question": "Trong quá trình thực hành với JavaScript, bạn gặp lỗi 'Uncaught SyntaxError: Unexpected token }'. Lỗi này có thể do đâu?",
     "options": [
-      "Viết sai tên thuộc tính innerHTML",
+      "Gọi một hàm chưa được định nghĩa",
       "Không khai báo biến trước khi sử dụng",
-      "Sử dụng phương thức không tồn tại trên đối tượng null hoặc undefined",
+      "Thừa hoặc thiếu dấu ngoặc nhọn { } trong đoạn mã",
       "Thiếu khai báo class trong CSS"
     ],
     "answer": "C",
@@ -28750,7 +28750,7 @@
     "options": [
       "Viết sai tên thuộc tính addEventListener",
       "Không khai báo biến trước khi sử dụng",
-      "Sử dụng phương thức không tồn tại trên đối tượng null hoặc undefined",
+      "Phần tử cần truy cập không tồn tại (lệnh chọn phần tử trả về undefined)",
       "Thiếu khai báo class trong CSS"
     ],
     "answer": "C",
@@ -28766,11 +28766,11 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "4",
-    "question": "Khi thực hành với JavaScript, bạn gặp lỗi 'Uncaught TypeError: Cannot read properties of undefined (reading 'style')'. Lỗi này có thể do đâu?",
+    "question": "Khi thực hành với JavaScript, bạn gặp lỗi 'Uncaught TypeError: ten.toUpperCase is not a function'. Lỗi này có thể do đâu?",
     "options": [
-      "Viết sai tên thuộc tính style",
+      "Thiếu dấu chấm phẩy ở cuối câu lệnh",
       "Không khai báo biến trước khi sử dụng",
-      "Sử dụng phương thức không tồn tại trên đối tượng null hoặc undefined",
+      "Biến ten không phải xâu kí tự nên không có phương thức toUpperCase()",
       "Thiếu khai báo class trong CSS"
     ],
     "answer": "C",

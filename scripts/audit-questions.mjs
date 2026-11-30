@@ -47,13 +47,25 @@ const RULES = {
   DS_ALL_SAME: 'warn'
 };
 
-const COUNT_RE = /(có (bao nhiêu|mấy)|bao nhiêu (phát biểu|ý|nhận định|mệnh đề|câu|mục|thao tác|bước)|số (phát biểu|nhận định|mệnh đề|ý) (đúng|sai))/i;
+// Câu "đếm phát biểu" (cần liệt kê các phát biểu trong lời dẫn). Câu hỏi kiến thức kiểu
+// "có bao nhiêu loại lỗi / bao nhiêu bước cơ bản?" KHÔNG thuộc nhóm này.
+const COUNT_RE = /((bao nhiêu|mấy) (phát biểu|ý|nhận định|mệnh đề|khẳng định|câu|mục|thao tác|bước|việc|lệnh)[^?]*(sau đây|dưới đây|sau:|ở trên|nêu trên|trên đây|đúng|sai)|số (phát biểu|nhận định|mệnh đề|ý|khẳng định) (đúng|sai))/i;
 const ENUM_RE = /(\n|\(\s*[1-9ivx]+\s*\)|\b[1-9ivx]+\s*[).]\s|\b[a-d]\s*\)\s|[;:]\s*\S.+[;,]\s*\S.+[;,])/i;
-const MOJIBAKE_RE = /(Ã.|Æ°|á»|áº|Ä‘|�|â€|&amp;|&lt;|&gt;|&quot;|&#\d+;|\bundefined\b|\bNaN\b)/;
-const PREFIX_RE = /^\s*(?:[A-Da-d]|[1-4])\s*[.)/:-]\s+\S/;
+// Lỗi mã hóa / thực thể HTML còn sót. (Chữ "undefined", "null" trong thông báo lỗi JS là nội dung hợp lệ.)
+const MOJIBAKE_RE = /(Ã.|Æ°|á»|áº|Ä‘|�|â€|&amp;|&lt;|&gt;|&quot;|&#\d+;)/;
+// Cả trường chỉ là giá trị rác do lỗi chương trình nhập liệu
+const JUNK_VALUE_RE = /^\s*(undefined|null|NaN|\[object Object\])\s*$/;
+const PREFIX_RE = /^\s*(?:[A-Da-d]\s*[.):]|[1-4]\s*[.)])\s+\S/;
 const PLACEHOLDER_RE = /^(phương án|đáp án|lựa chọn|option)\s*[A-D1-4]?\s*$|^\.{2,}$|^(tbd|todo|xxx)$/i;
 const MCQ_STEM_RE = /(chọn (đáp án|phương án|câu trả lời)|phương án nào|đáp án nào|nào sau đây (là )?(đúng|sai)\s*\??$)/i;
-const ALL_ABOVE_RE = /^(tất cả|cả [abc], [abc] và [abcd]|cả ba|cả bốn|tất cả các (đáp án|phương án|ý))/i;
+// Phương án "tất cả/cả A, B, C" tham chiếu phương án khác (đảo vị trí sẽ sai). "Tất cả các thẻ <h1>..." thì không.
+const ALL_ABOVE_RE = /^(tất cả (các |những )?(đáp án|phương án|ý|câu trả lời|lựa chọn|phát biểu|điều)( (trên|đã nêu|nêu trên|kể trên))?( đều (đúng|sai))?\s*\.?$|tất cả (các ý |các phương án |các đáp án )?(trên )?đều (đúng|sai)|cả [a-d], [a-d] và [a-d]|cả [a-d] và [a-d]|cả (hai|ba|bốn)( ý| phương án| đáp án)?( (trên|đều (đúng|sai)))?\s*\.?$)/i;
+// Đã kiểm tay: cảnh báo không phải lỗi (id -> mã cảnh báo được bỏ qua)
+const REVIEWED = {
+  q_10_1134: ['DS_ALL_SAME'], // X=[7,8,9]: cả 4 lệnh đều cho kết quả như phát biểu
+  q_10_1339: ['DS_ALL_SAME'], // cong(x)=x+x: 10, "AA", [1, 1], cong() lỗi -> cả 4 Đúng
+  q_12_1920: ['UNBALANCED_MATH'] // "Share$": kí tự $ của thư mục chia sẻ ẩn, không phải công thức
+};
 
 export function auditQuestion(q, ctx = {}) {
   const issues = [];
@@ -65,7 +77,7 @@ export function auditQuestion(q, ctx = {}) {
 
   if (!MCQ_LEVELS.has(level) && level !== 'DS' && level !== 'TLN') add('UNKNOWN_LEVEL', level);
   if (question.length < 8) add('EMPTY_QUESTION', question);
-  if (MOJIBAKE_RE.test(question)) add('MOJIBAKE', 'question');
+  if (MOJIBAKE_RE.test(question) || JUNK_VALUE_RE.test(question)) add('MOJIBAKE', 'question');
 
   if (level === 'TLN') {
     if (!answer) add('MCQ_BAD_ANSWER', 'TLN không có đáp án');
@@ -76,16 +88,18 @@ export function auditQuestion(q, ctx = {}) {
       if (!t) add('EMPTY_OPTION', LETTERS[i]);
       else {
         if (PLACEHOLDER_RE.test(t)) add('PLACEHOLDER_TEXT', `${LETTERS[i]}: ${t}`);
-        if (MOJIBAKE_RE.test(t)) add('MOJIBAKE', `option ${LETTERS[i]}`);
+        if (MOJIBAKE_RE.test(t) || JUNK_VALUE_RE.test(t)) add('MOJIBAKE', `option ${LETTERS[i]}`);
         if (PREFIX_RE.test(t)) add('OPTION_HAS_LETTER_PREFIX', `${LETTERS[i]}: ${t.slice(0, 40)}`);
       }
     });
     texts.forEach((t, i) => {
       // Excel tự đổi "1, 2, 3" -> "1, 2, 2003" hoặc ngày tháng khi nhập câu hỏi
       if (/\b(19|20)\d\d\b/.test(t) && !/\b(19|20)\d\d\b/.test(question) && /^[\d\s,.;:/()\-\[\]]+$/.test(t)) add('EXCEL_DATE_CORRUPTION', `${LETTERS[i]}: ${t}`);
-      const sq = (t.match(/'/g) || []).length;
-      const dq = (t.match(/"/g) || []).length;
-      if ((sq % 2 === 1 && !/\w'\w/.test(t)) || dq % 2 === 1) add('UNBALANCED_QUOTES', `${LETTERS[i]}: ${t}`);
+      // Bỏ qua dấu nháy đứng riêng trong ngoặc khi câu hỏi nói về chính kí tự đó: 'Dấu ngoặc kép (")'
+      const tq = t.replace(/\(\s*["']\s*\)/g, '');
+      const sq = (tq.match(/'/g) || []).length;
+      const dq = (tq.match(/"/g) || []).length;
+      if ((sq % 2 === 1 && !/\w'\w/.test(tq)) || dq % 2 === 1) add('UNBALANCED_QUOTES', `${LETTERS[i]}: ${t}`);
     });
     const keys = texts.map(key).filter(Boolean);
     if (new Set(keys).size !== keys.length) add('DUPLICATE_OPTIONS', texts.join(' | ').slice(0, 160));
@@ -100,7 +114,10 @@ export function auditQuestion(q, ctx = {}) {
     });
     if (/^[A-D]$/.test(answer)) {
       const correct = texts[LETTERS.indexOf(answer)] || '';
-      if (/\(đúng\)|đáp án đúng/i.test(correct)) add('OPTION_REVEALS_ANSWER', correct.slice(0, 60));
+      // Chỉ lộ đáp án khi phương án đúng mang nhãn mà các phương án khác không có
+      // ("1 (Đúng)" cạnh "0 (Sai)" là giá trị lôgic, không phải gợi ý)
+      const othersLabelled = texts.some((t, i) => i !== LETTERS.indexOf(answer) && /\([^)]+\)\s*\.?$/.test(t));
+      if (/\(đúng\)|đáp án đúng/i.test(correct) && !othersLabelled) add('OPTION_REVEALS_ANSWER', correct.slice(0, 60));
     }
   }
 
@@ -114,7 +131,8 @@ export function auditQuestion(q, ctx = {}) {
     if (MCQ_STEM_RE.test(question)) add('DS_MCQ_STYLE_STEM', question.slice(0, 120));
   }
 
-  const dollars = (String(q.question) + options.join(' ')).replace(/\\\$/g, '').split('$').length - 1;
+  // "$" đứng riêng (vd. '$ is not defined' của jQuery) không phải dấu mở công thức
+  const dollars = (String(q.question) + ' ' + options.join(' ')).replace(/\\\$/g, '').replace(/(^|[\s'"(])\$(?=[\s'")]|$)/g, '$1').split('$').length - 1;
   if (dollars % 2 === 1) add('UNBALANCED_MATH', '');
 
   if (q.video_stop !== null && q.video_stop !== undefined && q.video_stop !== '') {
@@ -123,7 +141,8 @@ export function auditQuestion(q, ctx = {}) {
     if (!Number.isFinite(stop) || stop < 0) add('VIDEO_STOP_INVALID', `video_stop=${q.video_stop}`);
     else if (dur && stop > dur - 1) add('VIDEO_STOP_INVALID', `video_stop=${stop}s > thời lượng ${Math.round(dur)}s (${q.video})`);
   }
-  return issues;
+  const skip = REVIEWED[q.id] || [];
+  return skip.length ? issues.filter(i => !skip.includes(i.code)) : issues;
 }
 
 export function auditAll({ durations = {} } = {}) {
@@ -142,7 +161,7 @@ export function auditAll({ durations = {} } = {}) {
   return results;
 }
 
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/').replace(/^\//, '')}` || process.argv[1]?.endsWith('audit-questions.mjs')) {
+if (import.meta.url === `file:///${String(process.argv[1] || '').replace(/\\/g, '/').replace(/^\//, '')}` || process.argv[1]?.endsWith('audit-questions.mjs')) {
   const args = process.argv.slice(2);
   let durations = {};
   const dIdx = args.indexOf('--durations');

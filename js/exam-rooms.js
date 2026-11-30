@@ -1,16 +1,16 @@
-﻿import { ensureXLSX, ensureMammoth } from './lazy-libs.js?v=20261130_318';
+﻿import { ensureXLSX, ensureMammoth } from './lazy-libs.js?v=20261130_319';
 /**
  * TIN HỌC HUB - EXAM ROOMS & ASSIGNMENT CONTROLLER
  * Quản lý giao đề thi theo khung giờ, trường học, lớp học, mật khẩu và chống gian lận cho Giáo viên & Admin
  */
 
-import { Storage } from './storage.js?v=20261130_318';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261130_318';
-import { escapeHtml, genId, shuffle } from './utils.js?v=20261130_318';
-import { loadGrade } from './core/grade-data.js?v=20261130_318';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_318';
-import { apiJson } from './api.js?v=20261130_318';
-import { normalizeQuestionForGrading, parseTrueFalseAnswer } from './core/question.js?v=20261130_318';
+import { Storage } from './storage.js?v=20261130_319';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261130_319';
+import { escapeHtml, genId, shuffle } from './utils.js?v=20261130_319';
+import { loadGrade } from './core/grade-data.js?v=20261130_319';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_319';
+import { apiJson } from './api.js?v=20261130_319';
+import { normalizeQuestionForGrading, parseTrueFalseAnswer } from './core/question.js?v=20261130_319';
 
 /**
  * Cấu hình đề thi cho học sinh vào phòng — NGUỒN DUY NHẤT (trước đây 2 handler tự ghép và

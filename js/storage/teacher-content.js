@@ -2,8 +2,8 @@
  * js/storage/teacher-content.js — phần `TeacherContentStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261130_318';
-import { genId } from '../utils.js?v=20261130_318';
+import { STORAGE_KEYS } from './constants.js?v=20261130_319';
+import { genId } from '../utils.js?v=20261130_319';
 
 export const TeacherContentStore = {
   // ==========================================

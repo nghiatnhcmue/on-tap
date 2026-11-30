@@ -2,7 +2,7 @@
  * js/storage/leaderboard.js — phần `LeaderboardStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { computeLeaderboard } from '../core/leaderboard-core.js?v=20261130_318';
+import { computeLeaderboard } from '../core/leaderboard-core.js?v=20261130_319';
 
 export const LeaderboardStore = {
   // --- BẢNG VINH DANH (LEADERBOARD THEO NGÀY / TUẦN / THÁNG / NĂM HỌC) ---
