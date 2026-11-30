@@ -2,7 +2,7 @@
  * js/admin/upload-progress.js — phần `AdminUploadProgress` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { escapeHtml } from '../utils.js?v=20261130_320';
+import { escapeHtml } from '../utils.js?v=20261130_321';
 
 export const AdminUploadProgress = {
   updateRowStatus(videoName, status, extra = '') {

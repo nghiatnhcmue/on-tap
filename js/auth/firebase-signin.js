@@ -2,13 +2,13 @@
  * js/auth/firebase-signin.js — phần `AuthFirebaseSignIn` của Auth (ghép tại js/auth.js).
  * Phương thức dùng `this` = Auth, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261130_320';
-import { FIREBASE_PROJECT_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_DB_URL, cleanFirebaseApiKey, isFirebaseApiKey, resolveFirebaseApiKey } from '../core/firebase-config.js?v=20261130_320';
-import { CloudSync } from '../cloud-sync.js?v=20261130_320';
-import { alertDialog } from '../ui/dialog.js?v=20261130_320';
-import { getAvatarDataUrl } from '../avatars.js?v=20261130_320';
-import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261130_320';
-import { Auth } from './self.js?v=20261130_320';
+import { Storage } from '../storage.js?v=20261130_321';
+import { FIREBASE_PROJECT_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_DB_URL, cleanFirebaseApiKey, isFirebaseApiKey, resolveFirebaseApiKey } from '../core/firebase-config.js?v=20261130_321';
+import { CloudSync } from '../cloud-sync.js?v=20261130_321';
+import { alertDialog } from '../ui/dialog.js?v=20261130_321';
+import { getAvatarDataUrl } from '../avatars.js?v=20261130_321';
+import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261130_321';
+import { Auth } from './self.js?v=20261130_321';
 
 export const AuthFirebaseSignIn = {
   // ==================== FIREBASE AUTHENTICATION (GOOGLE SIGN-IN) ====================

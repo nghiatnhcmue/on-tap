@@ -28,6 +28,11 @@ assert.ok(has(mcq('Trang chủ bị thay đổi liên tụBạn nên làm gì?',
 assert.ok(has(mcq('Bảng HOC_SINH liên kết với bảng LOP_HOKhóa ngoại là gì?', ['a', 'b', 'c', 'd']), 'TEXT_GLUED'));
 assert.ok(has(mcq('Muốn sao lưu vào USBước nào an toàn?', ['a', 'b', 'c', 'd']), 'TEXT_GLUED'));
 assert.ok(has(mcq('Thiết bị nào thuộc nhóm thiết bị vào?', ['Cả phương án 1 và 3 đều đúng', 'b', 'c', 'd']), 'ALL_OF_ABOVE_NOT_LAST'));
+assert.ok(has(mcq('Thẻ nào dùng để chèn ảnh?', ['(Lỗi AI bỏ trống)', '<a>', '<div>', '<p>']), 'PLACEHOLDER_TEXT'));
+assert.ok(has(mcq('Liên kết được tạo bằng cách nào?', ['Sử dụng thẻ <a>', 'Sử dụng thẻ', 'Sử dụng thẻ <div>', 'Sử dụng thẻ <p>']), 'PLACEHOLDER_TEXT'));
+assert.ok(has(mcq('Sau khi sử dụng lệnh  để hiển thị hình ảnh, cần gì?', ['a', 'b', 'c', 'd']), 'TEXT_GAP'));
+assert.ok(has(mcq('Tên miền https://www.google.com/search?q=google.com là gì?', ['a', 'b', 'c', 'd']), 'AUTOLINK_ARTIFACT'));
+assert.ok(!has(mcq('Bảng 2 hàng cần bao nhiêu cặp thẻ <tr>?', ['4 cặp thẻ', '1 cặp thẻ', '5 cặp thẻ', '2 cặp thẻ'], 'D'), 'PLACEHOLDER_TEXT'));
 console.log('  ✔ vẫn bắt lỗi thật');
 
 // --- 2. Không báo nhầm (mẫu thật trong kho đề 30/11/2026) ---

@@ -1,10 +1,10 @@
 /**
  * js/app/practice-setup.js — nhóm phương thức `AppPracticeSetup` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261130_320';
-import { Practice } from '../practice.js?v=20261130_320';
-import { escapeHtml, shuffle } from '../utils.js?v=20261130_320';
-import { alertDialog } from '../ui/dialog.js?v=20261130_320';
+import { Storage } from '../storage.js?v=20261130_321';
+import { Practice } from '../practice.js?v=20261130_321';
+import { escapeHtml, shuffle } from '../utils.js?v=20261130_321';
+import { alertDialog } from '../ui/dialog.js?v=20261130_321';
 
 export const AppPracticeSetup = {
   async initPracticeView(targetSubmode = 'questions') {

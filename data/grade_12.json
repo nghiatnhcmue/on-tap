@@ -786,7 +786,7 @@
     "topic": "1. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
     "lesson": "Bài 01. Làm quen với trí tuệ nhân tạo",
     "level": "4",
-    "question": "Một \"bác sĩ AI\" chẩn đoán bệnh dựa trên hàng triệu ca bệnh cũ. Quá trình này kết hợp chủ yếu hai năng lực nào?",
+    "question": "Một \"bác sĩ AI\" vận dụng tri thức y khoa để suy ra bệnh từ các triệu chứng rồi đề xuất phác đồ điều trị. Quá trình này thể hiện chủ yếu hai năng lực nào?",
     "options": [
       "Nhận thức và Hiểu ngôn ngữ tự nhiên",
       "Hiểu ngôn ngữ và Giải quyết vấn đề",
@@ -3226,7 +3226,7 @@
     "topic": "2. MẠNG MÁY TÍNH VÀ INTERNET",
     "lesson": "Bài 04. Giao thức mạng",
     "level": "3",
-    "question": "Nếu bạn gõ \"https://www.google.com/search?q=google.com\" mà trình duyệt báo lỗi, nhưng gõ địa chỉ IP trực tiếp của Google vẫn vào được, lỗi nằm ở đâu?",
+    "question": "Nếu bạn gõ \"google.com\" mà trình duyệt báo lỗi, nhưng gõ địa chỉ IP trực tiếp của Google vẫn vào được, lỗi nằm ở đâu?",
     "options": [
       "Hệ thống phân giải tên miền (DNS)",
       "Giao thức truyền tải web (HTTP)",
@@ -3746,7 +3746,7 @@
     "topic": "2. MẠNG MÁY TÍNH VÀ INTERNET",
     "lesson": "Bài 04. Giao thức mạng",
     "level": "1",
-    "question": "Giao thức nào giúp dịch tên miền dễ nhớ (như https://www.google.com/search?q=google.com) thành địa chỉ IP?",
+    "question": "Giao thức nào giúp dịch tên miền dễ nhớ (như google.com) thành địa chỉ IP?",
     "options": [
       "DNS",
       "PDF",
@@ -4406,7 +4406,7 @@
     "topic": "2. MẠNG MÁY TÍNH VÀ INTERNET",
     "lesson": "Bài 05. Thực hành chia sẻ tài nguyên trên mạng",
     "level": "4",
-    "question": "Khi truy cập tài nguyên chia sẻ, việc sử dụng địa chỉ IP (\\192.168.1.5) khác gì so với dùng tên máy (\\MayTinhA)?",
+    "question": "Khi truy cập tài nguyên chia sẻ, việc sử dụng địa chỉ IP (\\\\192.168.1.5) khác gì so với dùng tên máy (\\\\MayTinhA)?",
     "options": [
       "Về bản chất là giống nhau, đều trỏ đến máy đích",
       "Dùng IP sẽ truy cập chậm hơn dùng tên máy",
@@ -9271,7 +9271,7 @@
       "Thiếu giao thức http:// hoặc https:// ở đầu đường dẫn",
       "Trình duyệt không hỗ trợ liên kết đến các trang tìm kiếm",
       "Thẻ <a> bắt buộc phải có thuộc tính target mới chạy",
-      "Tên miền https://www.google.com/url?sa=E&source=gmail&q=google.com bắt buộc phải viết hoa là GOOGLE.COM"
+      "Tên miền google.com bắt buộc phải viết hoa là GOOGLE.COM"
     ],
     "answer": "A",
     "video": "K12Bai10.mp4",
@@ -9466,7 +9466,7 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 10. Tạo liên kết",
     "level": "3",
-    "question": "Để tạo liên kết đến https://www.google.com/url?sa=E&source=gmail&q=google.com, bạn viết mã nào?",
+    "question": "Để tạo liên kết đến trang google.com, bạn viết mã nào?",
     "options": [
       "<a>Google<href=\"https://google.com\">",
       "<a url=\"https://google.com\">Google</a>",
@@ -9686,7 +9686,7 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 10. Tạo liên kết",
     "level": "2",
-    "question": "Nếu không điền giá trị cho thuộc tính href, thẻ <a> hoạt động ra sao?",
+    "question": "Nếu thẻ <a> không có thuộc tính href, thẻ đó hoạt động ra sao?",
     "options": [
       "Nó sẽ làm trang web bị treo.",
       "Nó sẽ mở ra một trang trắng.",
@@ -9970,8 +9970,8 @@
     "options": [
       "Không phản hồi",
       "Báo lỗi 404",
-      "Mở đè lên tab hiện tại",
-      "Mở popup"
+      "Mở trang trong một tab (cửa sổ) mới",
+      "Tải lại toàn bộ trang hiện tại"
     ],
     "answer": "C",
     "video": "K12Bai11.mp4",
@@ -10488,7 +10488,7 @@
     "level": "3",
     "question": "Đoạn mã <a href=\"bai1.html\" target=\"khung_chinh\">Bài 1</a> sẽ mở bai1.html ở đâu?",
     "options": [
-      "Mở trong thẻ <iframe> có name hoặc id là \"khung_chinh\"",
+      "Mở trong thẻ <iframe> có thuộc tính name là \"khung_chinh\"",
       "Mở trong một cửa sổ trình duyệt mới hoàn toàn",
       "Mở ngay tại tab hiện tại và thay thế trang cũ",
       "Không mở được vì thuộc tính target bị sai"
@@ -12088,7 +12088,7 @@
     "level": "3",
     "question": "Đoạn mã CSS nào sau đây bị SAI cú pháp (thiếu hoặc sai dấu)?",
     "options": [
-      "h1 { color: red } (thiếu dấu chấm phẩy nếu có dòng sau)",
+      "h1 { color: red font-size: 20px; }",
       "h1 { color: red; }",
       "h1 { font-size: 10px; }",
       "h1 { width: 100%; }"
@@ -13626,12 +13626,12 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 14. Định dạng văn bản bằng CSS",
     "level": "3",
-    "question": "Tạo điểm nhấn mạnh không dùng bold?",
+    "question": "Giá trị số nào của font-weight làm chữ đậm tương đương từ khóa bold?",
     "options": [
       "font-weight: 700",
       "font-weight: 100",
-      "font-size: 10px",
-      "font-style: italic"
+      "font-weight: 300",
+      "font-weight: 400"
     ],
     "answer": "A",
     "video": "K12Bai14.mp4",
@@ -14211,7 +14211,7 @@
       "Thuộc tính border (khung viền)",
       "Thuộc tính color (màu chữ)",
       "Thuộc tính font-family (phông chữ)",
-      "Thuộc tính background-color (trong một số trường hợp)"
+      "Thuộc tính line-height (chiều cao dòng)"
     ],
     "answer": "A",
     "video": "K12Bai15.mp4",
@@ -14411,7 +14411,7 @@
       "background-color: #FFFF00;",
       "background-color: rgb(255, 0, 255);",
       "background-color: #00FFFF;",
-      "background-color: yellow; (nhưng đây là tên màu)"
+      "background-color: yellow;"
     ],
     "answer": "A",
     "video": "K12Bai15.mp4",
@@ -14430,7 +14430,7 @@
     "options": [
       "div span",
       "div + span",
-      "div > span (chỉ chọn con trực tiếp, chưa đủ bao quát)",
+      "div > span",
       "span div"
     ],
     "answer": "A",
@@ -14991,9 +14991,9 @@
       "Chỉ thẻ li bên trong.",
       "Không chọn thẻ nào.",
       "Chỉ các thẻ li ở cấp ngoài cùng.",
-      "Tất cả thẻ li."
+      "Tất cả thẻ li có cha là thẻ ul (kể cả danh sách con)."
     ],
-    "answer": "C",
+    "answer": "D",
     "video": "K12Bai15.mp4",
     "video_stop": 187,
     "video_quiz": "1",
@@ -15668,7 +15668,7 @@
     "level": "4",
     "question": "Một hộp có width: 200px, padding: 20px (trái phải), border: 5px (trái phải). Tổng chiều rộng thực tế chiếm dụng là bao nhiêu?",
     "options": [
-      "250px (200 + 202 + 52)",
+      "250px (200 + 20*2 + 5*2)",
       "225px (200 + 20 + 5)",
       "200px (giữ nguyên width)",
       "210px (200 + 5*2)"
@@ -16648,7 +16648,7 @@
     "level": "3",
     "question": "Tính trọng số cho bộ chọn: ul#nav li.active a?",
     "options": [
-      "112 điểm (1+100+1+10+1)",
+      "113 điểm (1+100+1+10+1)",
       "121 điểm (100+10+10+1)",
       "22 điểm (10+10+1+1)",
       "111 điểm (100+10+1)"
@@ -16809,7 +16809,7 @@
     "question": "Bạn muốn định dạng dòng đầu tiên của đoạn văn có class \"intro\" thành chữ in hoa. Mã đúng là?",
     "options": [
       "p.intro::first-line { text-transform: uppercase; }",
-      "p.intro:first-line { text-transform: uppercase; }",
+      "p.intro::first-word { text-transform: uppercase; }",
       "p .intro::first-line { text-transform: uppercase; }",
       ".intro > first-line { text-transform: uppercase; }"
     ],
@@ -17068,8 +17068,8 @@
     "level": "3",
     "question": "Tính điểm trọng số cho: div#header .menu li",
     "options": [
-      "111 (1 ID, 1 Class, 2 Thẻ)",
-      "112 (1 ID, 1 Class, 1 Thẻ)",
+      "112 (1 ID, 1 Class, 2 Thẻ)",
+      "111 (1 ID, 1 Class, 1 Thẻ)",
       "121 (1 ID, 2 Class, 1 Thẻ)",
       "102 (1 ID, 0 Class, 2 Thẻ)"
     ],
@@ -21028,7 +21028,7 @@
     "level": "1",
     "question": "Để kết nối máy tính với màn hình hoặc máy chiếu qua dây cáp, ta thường sử dụng những loại cổng kết nối phổ biến nào?",
     "options": [
-      "Cổng VGA (Vector Graphic Arrays) hoặc HDMI (High-Definition Multimedia Interface)",
+      "Cổng VGA (Video Graphics Array) hoặc HDMI (High-Definition Multimedia Interface)",
       "Cổng USB Type-A và cổng mạng LAN (RJ45) để truyền tín hiệu hình ảnh",
       "Cổng PS/2 dành cho bàn phím và cổng Audio 3.5mm cho âm thanh",
       "Cổng Parallel (LPT) dùng cho máy in và cổng COM cho chuột"
@@ -22866,7 +22866,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 23. Chuẩn bị xây dựng trang web",
     "level": "1",
-    "question": "Phân tích ví dụ thực tế nội dung trang web \"Việt Nam: Vẻ đẹp tiềm ẩn\"\nDự án thực tế được lấy làm ví dụ minh họa có chủ đề gì?",
+    "question": "Dự án thực tế được lấy làm ví dụ minh họa trong bài (\"Việt Nam: Vẻ đẹp tiềm ẩn\") có chủ đề gì?",
     "options": [
       "Bán hàng đặc sản vùng miền",
       "Blog cá nhân về ẩm thực",
@@ -24526,7 +24526,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "3",
-    "question": "Để tạo một phần thân trang web với nội dung động, bạn cần sử dụng công nghệ nào sau đây?",
+    "question": "Để nội dung trong phần thân trang thay đổi ngay trên trình duyệt khi người dùng nhấn nút (không tải lại trang), bạn cần sử dụng công nghệ nào sau đây?",
     "options": [
       "HTML tĩnh",
       "JavaScript",
@@ -24566,7 +24566,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "3",
-    "question": "Để tạo một phần thân trang web với nội dung được cập nhật thường xuyên, bạn cần sử dụng công nghệ nào sau đây?",
+    "question": "Để phần thân trang web hiển thị nội dung lấy từ cơ sở dữ liệu trên máy chủ (được cập nhật thường xuyên), bạn cần sử dụng công nghệ phía máy chủ nào sau đây?",
     "options": [
       "HTML tĩnh",
       "JavaScript",
@@ -24606,14 +24606,14 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "3",
-    "question": "Để tạo một phần thân trang web với nội dung được hiển thị theo điều kiện, bạn cần sử dụng công nghệ nào sau đây?",
+    "question": "Để định dạng màu nền, phông chữ và khoảng cách cho phần thân trang web, bạn cần sử dụng công nghệ nào sau đây?",
     "options": [
       "HTML tĩnh",
       "JavaScript",
       "CSS",
       "PHP"
     ],
-    "answer": "B",
+    "answer": "C",
     "video": "",
     "video_stop": null,
     "video_quiz": null,
@@ -24628,8 +24628,8 @@
     "level": "3",
     "question": "Khi xây dựng phần chân trang web, bạn cần sử dụng thẻ HTML nào để tạo ra một hình ảnh liên kết?",
     "options": [
-      "<a>",
-      "(Lỗi AI bỏ trống)",
+      "Chỉ dùng thẻ <img>",
+      "Thẻ <a> bao quanh thẻ <img>",
       "<ul>",
       "<p>"
     ],
@@ -24711,7 +24711,7 @@
       "<a>",
       "<ul>",
       "<li>",
-      "<nav>"
+      "<table>"
     ],
     "answer": "B",
     "video": "",
@@ -24748,7 +24748,7 @@
     "level": "4",
     "question": "Trong quá trình xây dựng phần chân trang web, bạn cần sử dụng thẻ nào để tạo một khung hình ảnh?",
     "options": [
-      "(Lỗi AI bỏ trống)",
+      "<span>",
       "<figure>",
       "<picture>",
       "<frame>"
@@ -24766,7 +24766,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 25. Xây dựng phần thân và chân trang web",
     "level": "4",
-    "question": "Khi xây dựng phần thân trang web, bạn cần sử dụng thẻ nào để tạo một đoạn văn bản có thể được định dạng phong phú?",
+    "question": "Khi xây dựng phần thân trang web, thẻ HTML5 nào dùng để bao một bài viết độc lập, hoàn chỉnh (ví dụ một bản tin)?",
     "options": [
       "<div>",
       "<p>",
@@ -24788,7 +24788,7 @@
     "level": "4",
     "question": "Trong quá trình xây dựng phần chân trang web, bạn cần sử dụng thẻ nào để tạo một khung hình ảnh có thể thay đổi kích thước?",
     "options": [
-      "(Lỗi AI bỏ trống)",
+      "<hr>",
       "<figure>",
       "<picture>",
       "<iframe>"
@@ -25369,7 +25369,7 @@
     "question": "Liên kết trong một trang web có thể được tạo ra bằng cách nào?",
     "options": [
       "Sử dụng thẻ <a>",
-      "Sử dụng thẻ",
+      "Sử dụng thẻ <link>",
       "Sử dụng thẻ <div>",
       "Sử dụng thẻ <p>"
     ],
@@ -25408,10 +25408,10 @@
     "level": "1",
     "question": "Liên kết trong một trang web có thể dẫn đến đâu?",
     "options": [
-      "Đến các tệp tin khác trên cùng một máy chủ",
-      "Đến các trang web hoặc tài nguyên bên ngoài",
-      "Đến thư mục chứa hình ảnh của trang web",
-      "Tất cả các đáp án trên đều đúng"
+      "Chỉ đến các trang khác trong cùng website",
+      "Chỉ đến các trang web bên ngoài",
+      "Chỉ đến các tệp hình ảnh của trang web",
+      "Đến trang khác trong cùng website, trang web bên ngoài, tệp tin hoặc một vị trí trong trang"
     ],
     "answer": "D",
     "video": "",
@@ -25786,14 +25786,14 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "4",
-    "question": "Trong quá trình tạo liên kết giữa các trang web, bạn muốn sử dụng một biểu tượng đặc biệt thay vì văn bản. Để thực hiện điều này, bạn cần thêm thuộc tính nào vào thẻ <a>?",
+    "question": "Để dùng ảnh biểu tượng icon.png làm liên kết sang trang2.html thay cho chữ, cách viết nào đúng?",
     "options": [
-      "icon='path/to/icon.png'",
-      "data-icon='path/to/icon.png'",
-      "src='path/to/icon.png'",
-      "class='icon-link'"
+      "<a href=\"trang2.html\"><img src=\"icon.png\" alt=\"Trang 2\"></a>",
+      "<a icon=\"icon.png\" href=\"trang2.html\"></a>",
+      "<a src=\"icon.png\" href=\"trang2.html\"></a>",
+      "<img href=\"trang2.html\" src=\"icon.png\">"
     ],
-    "answer": "B",
+    "answer": "A",
     "video": "",
     "video_stop": null,
     "video_quiz": null,
@@ -25826,14 +25826,14 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 26. Liên kết và thanh điều hướng",
     "level": "4",
-    "question": "Bạn đang thiết kế một trang web với thanh điều hướng cố định ở phía trên màn hình. Để đảm bảo rằng nội dung chính của trang không bị dịch chuyển khi thanh điều hướng xuất hiện, bạn cần sử dụng thuộc tính CSS nào?",
+    "question": "Thanh điều hướng dùng \"position: fixed; top: 0;\" nhưng khi cuộn trang lại bị các khối nội dung khác đè lên. Thuộc tính CSS nào giúp thanh điều hướng luôn nằm trên cùng?",
     "options": [
-      "position: fixed;",
+      "z-index: 1000;",
       "top-padding: 50px;",
       "margin-top: -50px;",
       "padding-top: 50px;"
     ],
-    "answer": "D",
+    "answer": "A",
     "video": "",
     "video_stop": null,
     "video_quiz": null,
@@ -26768,10 +26768,10 @@
     "level": "4",
     "question": "Khi thiết kế một biểu mẫu phức tạp trên trang web, để đảm bảo rằng dữ liệu được nhập vào đúng định dạng và đầy đủ thông tin cần thiết, kỹ sư phần mềm nên sử dụng phương pháp nào?",
     "options": [
-      "Validating form data using client-side scripting",
-      "Using server-side validation only",
-      "Not validating the form at all",
-      "Sending raw user input to the database without checking"
+      "Kiểm tra dữ liệu ngay trên trình duyệt trước khi gửi, đồng thời kiểm tra lại ở máy chủ",
+      "Gửi dữ liệu lên máy chủ mà không báo lỗi nhập liệu cho người dùng",
+      "Không cần kiểm tra dữ liệu người dùng nhập vào",
+      "Lưu thẳng dữ liệu người dùng nhập vào cơ sở dữ liệu mà không kiểm tra"
     ],
     "answer": "A",
     "video": "",
@@ -26788,7 +26788,7 @@
     "level": "4",
     "question": "Trong quá trình thiết kế biểu mẫu, để đảm bảo rằng người dùng không thể bỏ qua các trường bắt buộc và dữ liệu được nhập đúng định dạng trước khi gửi form, kỹ sư phần mềm cần thực hiện công việc nào?",
     "options": [
-      "Thiết lập quy tắc kiểm tra dữ liệu trong HTML",
+      "Dùng CSS tô màu đỏ cho các ô bắt buộc",
       "Viết mã JavaScript để kiểm tra dữ liệu ngay tại trình duyệt của người dùng",
       "Không cần thiết lập bất kỳ quy tắc kiểm tra nào",
       "Gửi tất cả dữ liệu đến máy chủ mà không kiểm tra"
@@ -26806,14 +26806,14 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "4",
-    "question": "Kỹ sư phần mềm cần sử dụng công nghệ nào để tạo ra một biểu mẫu tương tác và linh hoạt trên trang web?",
+    "question": "Công nghệ nào chạy trên máy chủ để nhận và lưu dữ liệu người dùng gửi từ biểu mẫu vào cơ sở dữ liệu?",
     "options": [
       "JavaScript",
       "HTML5",
       "CSS3",
       "PHP"
     ],
-    "answer": "A",
+    "answer": "D",
     "video": "",
     "video_stop": null,
     "video_quiz": null,
@@ -26826,14 +26826,14 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 27. Biểu mẫu trên trang web",
     "level": "4",
-    "question": "Để đảm bảo rằng dữ liệu được nhập vào biểu mẫu trên trang web là chính xác và đầy đủ, kỹ sư phần mềm cần thực hiện công việc nào?",
+    "question": "Thuộc tính HTML5 nào buộc người dùng phải điền một ô nhập liệu trước khi gửi biểu mẫu?",
     "options": [
-      "Thiết lập quy tắc kiểm tra dữ liệu trong HTML",
-      "Viết mã JavaScript để kiểm tra dữ liệu ngay tại trình duyệt của người dùng",
-      "Không cần thiết lập bất kỳ quy tắc kiểm tra nào",
-      "Gửi tất cả dữ liệu đến máy chủ mà không kiểm tra"
+      "required",
+      "placeholder",
+      "readonly",
+      "value"
     ],
-    "answer": "B",
+    "answer": "A",
     "video": "",
     "video_stop": null,
     "video_quiz": null,
@@ -28189,7 +28189,7 @@
     "question": "Thẻ nào được sử dụng để tạo ra một liên kết đến trang web khác?",
     "options": [
       "<a>",
-      "(Lỗi AI bỏ trống)",
+      "<img>",
       "<link>",
       "<script>"
     ],
@@ -28268,7 +28268,7 @@
     "level": "1",
     "question": "Thẻ nào được sử dụng để tạo ra một hình ảnh trong trang web?",
     "options": [
-      "(Lỗi AI bỏ trống)",
+      "<img>",
       "<a>",
       "<div>",
       "<table>"
@@ -28326,7 +28326,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
-    "question": "Trong bài thực hành tổng hợp, sau khi sử dụng lệnh  để hiển thị một hình ảnh trong trang web, bạn cần thêm thuộc tính nào để đảm bảo hình ảnh có thể được tải về máy tính của người dùng?",
+    "question": "Để tạo liên kết giúp người dùng tải ảnh hinh.jpg về máy thay vì chỉ mở ảnh trong trình duyệt, cần thêm thuộc tính nào vào thẻ <a href=\"hinh.jpg\">?",
     "options": [
       "download",
       "href",
@@ -28346,7 +28346,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
-    "question": "Khi thực hiện bài tập về CSS, bạn cần tạo một hiệu ứng hover cho một nút. Trong đoạn mã sau đây, thuộc tính nào được sử dụng để thay đổi màu nền của nút khi chuột di chuyển qua?",
+    "question": "Khi thực hiện bài tập về CSS, bạn cần tạo một hiệu ứng hover cho một nút. Thuộc tính nào được sử dụng để thay đổi màu nền của nút khi chuột di chuyển qua?",
     "options": [
       "background-color",
       "color",
@@ -28366,7 +28366,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
-    "question": "Trong quá trình tạo một trang web, bạn muốn đặt tên cho file CSS là style.css. Trong HTML, thuộc tính nào được sử dụng để liên kết file CSS này với trang web?",
+    "question": "Trong thẻ <link rel=\"stylesheet\" ...>, thuộc tính nào chỉ định đường dẫn tới tệp style.css?",
     "options": [
       "src",
       "href",
@@ -28386,7 +28386,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
-    "question": "Khi thực hiện bài tập về JavaScript, bạn cần tạo một hàm để hiển thị thông báo khi người dùng nhấp vào nút. Trong đoạn mã sau đây, phương thức nào được sử dụng để hiển thị thông báo?",
+    "question": "Khi thực hiện bài tập về JavaScript, bạn cần tạo một hàm để hiển thị thông báo khi người dùng nhấp vào nút. Phương thức nào được sử dụng để hiển thị thông báo?",
     "options": [
       "alert",
       "confirm",
@@ -28406,7 +28406,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
-    "question": "Trong bài thực hành về HTML, bạn cần tạo một liên kết đến trang web khác. Trong đoạn mã sau đây, thuộc tính nào được sử dụng để chỉ định địa chỉ URL của trang web?",
+    "question": "Trong bài thực hành về HTML, bạn cần tạo một liên kết đến trang web khác. Thuộc tính nào được sử dụng để chỉ định địa chỉ URL của trang web?",
     "options": [
       "src",
       "href",
@@ -28426,7 +28426,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
-    "question": "Khi thực hiện bài tập về CSS, bạn cần tạo một hiệu ứng hover cho một nút. Trong đoạn mã sau đây, thuộc tính nào được sử dụng để thay đổi màu chữ của nút khi chuột di chuyển qua?",
+    "question": "Khi thực hiện bài tập về CSS, bạn cần tạo một hiệu ứng hover cho một nút. Thuộc tính nào được sử dụng để thay đổi màu chữ của nút khi chuột di chuyển qua?",
     "options": [
       "background-color",
       "color",
@@ -28446,12 +28446,12 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "3",
-    "question": "Để tạo một hiệu ứng chuyển trang mượt mà trong HTML, bạn cần sử dụng thẻ nào sau đây?",
+    "question": "Để màu nền của nút đổi mượt mà trong 0,3 giây khi di chuột qua, ta dùng khai báo CSS nào?",
     "options": [
-      "<transition>",
-      "<animate>",
-      "<style>",
-      "<script>"
+      "transition: background-color 0.3s;",
+      "animate: background-color 0.3s;",
+      "smooth: 0.3s;",
+      "delay-color: 0.3s;"
     ],
     "answer": "A",
     "video": "",
@@ -28551,7 +28551,7 @@
       "href='http://example.com'",
       "src='http://example.com'",
       "data-url='http://example.com'",
-      "class='link' href='http://example.com'"
+      "class='http://example.com'"
     ],
     "answer": "A",
     "video": "",
@@ -28606,12 +28606,12 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "4",
-    "question": "Trong quá trình thực hành tổng hợp, bạn gặp lỗi 'SyntaxError: Unexpected token' khi chạy đoạn mã JavaScript sau. Lỗi này có thể do đâu?",
+    "question": "Trong quá trình thực hành tổng hợp, bạn gặp lỗi 'SyntaxError: Unexpected token' khi chạy mã JavaScript. Lỗi này có thể do đâu?",
     "options": [
-      "Thiếu dấu ngoặc nhọn đóng ở cuối câu lệnh",
-      "Viết sai tên biến hoặc hàm",
-      "Sai cú pháp của toán tử hoặc từ khóa",
-      "Đặt sai vị trí của dấu phẩy trong mảng"
+      "Tệp ảnh chèn vào trang có dung lượng quá lớn",
+      "Dùng một biến chưa được khai báo",
+      "Viết sai cú pháp: thừa/thiếu dấu ngoặc, dấu phẩy hoặc dùng sai từ khóa",
+      "Trình duyệt chưa được cập nhật phiên bản mới"
     ],
     "answer": "C",
     "video": "",
@@ -28646,7 +28646,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "4",
-    "question": "Trong quá trình thực hành với HTML, bạn gặp lỗi 'ReferenceError: element is not defined'. Lỗi này có thể do đâu?",
+    "question": "Trong quá trình thực hành với JavaScript, bạn gặp lỗi 'ReferenceError: element is not defined'. Lỗi này có thể do đâu?",
     "options": [
       "Viết sai tên thẻ trong HTML",
       "Không khai báo biến element trước khi sử dụng",
