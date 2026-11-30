@@ -14,13 +14,13 @@
   <meta property="og:title" content="TinHocHub - Cùng học Tin Học" />
   <meta property="og:description" content="Nền tảng học tập thông minh môn Tin học THPT với ngân hàng câu hỏi chọn lọc, bài giảng video tương tác và hệ thống thi trực tuyến hiện đại." />
   <meta property="og:url" content="https://on-tap.nghiaedu.workers.dev/" />
-  <meta property="og:image" content="https://on-tap.nghiaedu.workers.dev/assets/og-image.png?v=20261130_322" />
-  <meta property="og:image:secure_url" content="https://on-tap.nghiaedu.workers.dev/assets/og-image.png?v=20261130_322" />
+  <meta property="og:image" content="https://on-tap.nghiaedu.workers.dev/assets/og-image.png?v=20261130_323" />
+  <meta property="og:image:secure_url" content="https://on-tap.nghiaedu.workers.dev/assets/og-image.png?v=20261130_323" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="TinHocHub - Cùng học Tin Học" />
-  <meta property="og:image" content="https://on-tap.nghiaedu.workers.dev/assets/logo.png?v=20261130_322" />
+  <meta property="og:image" content="https://on-tap.nghiaedu.workers.dev/assets/logo.png?v=20261130_323" />
   <meta property="og:image:width" content="512" />
   <meta property="og:image:height" content="512" />
 
@@ -28,31 +28,33 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="TinHocHub - Cùng học Tin Học" />
   <meta name="twitter:description" content="Nền tảng học tập thông minh môn Tin học THPT với ngân hàng câu hỏi chọn lọc, bài giảng video tương tác và hệ thống thi trực tuyến hiện đại." />
-  <meta name="twitter:image" content="https://on-tap.nghiaedu.workers.dev/assets/og-image.png?v=20261130_322" />
+  <meta name="twitter:image" content="https://on-tap.nghiaedu.workers.dev/assets/og-image.png?v=20261130_323" />
 
   <!-- Schema.org / Microdata -->
   <meta itemprop="name" content="TinHocHub - Cùng học Tin Học" />
   <meta itemprop="description" content="Nền tảng học tập thông minh môn Tin học THPT với ngân hàng câu hỏi chọn lọc, bài giảng video tương tác và hệ thống thi trực tuyến hiện đại." />
-  <meta itemprop="image" content="https://on-tap.nghiaedu.workers.dev/assets/og-image.png?v=20261130_322" />
+  <meta itemprop="image" content="https://on-tap.nghiaedu.workers.dev/assets/og-image.png?v=20261130_323" />
 
   <!-- Favicon & App Icons -->
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon.png?v=20261130_322" />
-  <link rel="icon" type="image/x-icon" href="favicon.ico?v=20261130_322" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=20261130_322" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon.png?v=20261130_323" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=20261130_323" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=20261130_323" />
   <link rel="manifest" href="site.webmanifest" />
 
-  <!-- Preconnect to video CDN (Archive.org & Google CDN) to accelerate media stream buffering -->
+  <!-- Kết nối sớm tới máy chủ Firebase SDK & thư viện biểu tượng -->
+  <link rel="preconnect" href="https://www.gstatic.com" />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
 
   <!-- Tailwind CSS Compiled & Font Awesome -->
-  <link rel="stylesheet" href="css/tailwind.css?v=20261130_322" />
+  <link rel="stylesheet" href="css/tailwind.css?v=20261130_323" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   
-  <!-- Canvas Confetti -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <!-- Canvas Confetti được nạp trễ khi cần qua js/lazy-libs.js (fireConfetti) -->
 
   <!-- Firebase App & Firebase Authentication SDK (Google Sign-In) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <!-- defer: không chặn hiển thị; vẫn chạy theo đúng thứ tự và TRƯỚC module js/app.js -->
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 
   <!-- Google Identity Services (GIS - Fallback) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -60,12 +62,12 @@
   <!-- SheetJS & Mammoth được nạp trễ tự động theo nhu cầu qua js/lazy-libs.js -->
 
   <!-- Custom CSS -->
-  <link rel="stylesheet" href="css/style.css?v=20261130_322" />
+  <link rel="stylesheet" href="css/style.css?v=20261130_323" />
 
     <!-- Auto Cache Buster & Purge Engine -->
   <script>
     (function() {
-      var CURRENT_BUILD = '20261130_322';
+      var CURRENT_BUILD = '20261130_323';
       try {
         var lastBuild = localStorage.getItem('tinhoc_build_ver');
         if (lastBuild && lastBuild !== CURRENT_BUILD) {
@@ -198,7 +200,7 @@
         });
 
         // Nạp động module Auth để mở Google Popup ngay lập tức
-        import('./js/auth.js?v=20261130_322').then(function(mod) {
+        import('./js/auth.js?v=20261130_323').then(function(mod) {
           if (mod && mod.Auth) {
             window.Auth = mod.Auth;
             mod.Auth.signInWithGoogleFirebase();
@@ -344,7 +346,7 @@
       
       <!-- Brand Logo -->
       <a href="#" data-tab-target="home" class="flex items-center gap-2 sm:gap-2.5 group shrink-0">
-        <img src="assets/logo-icon.png?v=20261130_322" alt="TinHocHub Logo" class="w-8 h-8 sm:w-9 sm:h-9 xl:w-10 xl:h-10 rounded-xl object-contain bg-white shadow-md shadow-blue-500/15 border border-slate-200/70 dark:border-slate-700 group-hover:scale-105 transition p-0.5" />
+        <img src="assets/logo-icon.png?v=20261130_323" alt="TinHocHub Logo" class="w-8 h-8 sm:w-9 sm:h-9 xl:w-10 xl:h-10 rounded-xl object-contain bg-white shadow-md shadow-blue-500/15 border border-slate-200/70 dark:border-slate-700 group-hover:scale-105 transition p-0.5" />
         <div>
           <span class="text-base sm:text-lg font-black tracking-tight text-blue-700 dark:text-blue-400 block leading-none">
             TinHoc<span class="text-emerald-500 dark:text-emerald-400">Hub</span>
@@ -911,7 +913,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           
           <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+            <label for="practice-grade-select" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
               Khối lớp
             </label>
             <select id="practice-grade-select" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500">
@@ -922,7 +924,7 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+            <label for="practice-topic-select" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
               Chủ đề kiến thức
             </label>
             <select id="practice-topic-select" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500">
@@ -931,7 +933,7 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+            <label for="practice-lesson-select" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
               Bài học cụ thể
             </label>
             <select id="practice-lesson-select" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500" disabled>
@@ -940,7 +942,7 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+            <label for="practice-level-select" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
               Mức độ nhận thức
             </label>
             <select id="practice-level-select" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500">
@@ -994,7 +996,7 @@
           <h3 class="text-sm font-bold text-slate-800 dark:text-white">Lựa chọn Khối Lớp Kiểm Tra</h3>
           <p class="text-xs text-slate-400">Đề thi sẽ được tạo ngẫu nhiên từ ngân hàng câu hỏi của khối này</p>
         </div>
-        <select id="exam-cfg-grade" class="px-5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+        <select id="exam-cfg-grade" aria-label="Khối lớp" class="px-5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500">
           <option value="12">Khối 12 (Trọng tâm tốt nghiệp)</option>
           <option value="11">Khối 11 (Cơ sở dữ liệu & mạng)</option>
           <option value="10">Khối 10 (Lập trình Python & đồ họa)</option>
@@ -1148,7 +1150,7 @@
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="md:col-span-2">
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label for="exam-topic-select" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 Chọn Chủ Đề Cần Trộn Đề <span class="text-rose-500">*</span>
               </label>
               <select id="exam-topic-select" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -1157,7 +1159,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label for="exam-topic-count" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 Số lượng câu hỏi
               </label>
               <select id="exam-topic-count" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
@@ -1173,7 +1175,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label for="exam-topic-duration" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 Thời gian làm bài
               </label>
               <select id="exam-topic-duration" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
@@ -1186,7 +1188,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label for="exam-topic-custom-title" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 Tiêu đề bài kiểm tra (Tùy chọn)
               </label>
               <input type="text" id="exam-topic-custom-title" placeholder="Ví dụ: Kiểm tra Chủ đề Mạng máy tính" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -1222,7 +1224,7 @@
           <div id="lesson-submode-single-box" class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label for="exam-lesson-topic-select" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                   1. Chọn Chủ Đề <span class="text-rose-500">*</span>
                 </label>
                 <select id="exam-lesson-topic-select" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500">
@@ -1231,7 +1233,7 @@
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label for="exam-lesson-select" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                   2. Chọn Bài Học Cụ Thể <span class="text-rose-500">*</span>
                 </label>
                 <select id="exam-lesson-select" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500">
@@ -1245,7 +1247,7 @@
           <div id="lesson-submode-multi-box" class="hidden space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label for="exam-lesson-multi-topic-filter" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                   Lọc bài học theo Chủ đề (hoặc Toàn khối)
                 </label>
                 <select id="exam-lesson-multi-topic-filter" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500">
@@ -1309,7 +1311,7 @@
           <!-- 4. SỐ LƯỢNG CÂU & THỜI GIAN LÀM BÀI -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label for="exam-lesson-count" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 Số lượng câu hỏi <span class="text-rose-500">*</span>
               </label>
               <select id="exam-lesson-count" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-teal-500">
@@ -1318,7 +1320,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label for="exam-lesson-duration" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 Thời gian làm bài
               </label>
               <select id="exam-lesson-duration" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-teal-500">
@@ -1335,7 +1337,7 @@
 
           <!-- 5. TIÊU ĐỀ BÀI KIỂM TRA (TÙY CHỌN) -->
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label for="exam-lesson-custom-title" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               Tiêu đề bài ôn tập / thi thử (Tùy chọn)
             </label>
             <input type="text" id="exam-lesson-custom-title" placeholder="Hệ thống tự động đặt tên theo bài học (hoặc tự nhập tiêu đề riêng)" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
@@ -1357,7 +1359,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label for="exam-matrix-level" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 Lọc Cấp Độ Nhận Thức
               </label>
               <select id="exam-matrix-level" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
@@ -1371,7 +1373,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label for="exam-matrix-count" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 Số Lượng Câu Hỏi
               </label>
               <select id="exam-matrix-count" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
@@ -1384,7 +1386,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label for="exam-matrix-duration" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 Thời Gian Làm Bài
               </label>
               <select id="exam-matrix-duration" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
@@ -1460,7 +1462,7 @@
           <!-- Form nhập mã & mật khẩu -->
           <div class="bg-white/10 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-white/20 w-full lg:w-auto lg:min-w-[360px] space-y-3 shrink-0">
             <div>
-              <label class="block text-[11px] font-bold text-blue-200 uppercase tracking-wider mb-1">Mã phòng thi</label>
+              <label for="input-enter-room-id" class="block text-[11px] font-bold text-blue-200 uppercase tracking-wider mb-1">Mã phòng thi</label>
               <div class="relative">
                 <i class="fa-solid fa-hashtag absolute left-3.5 top-3 text-blue-300 text-xs"></i>
                 <input type="text" id="input-enter-room-id" placeholder="Ví dụ: TIN12-HK1" class="w-full pl-9 pr-4 py-2.5 bg-black/30 border border-white/20 rounded-xl text-xs font-mono font-bold text-white uppercase placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-blue-400" />
@@ -1468,7 +1470,7 @@
             </div>
 
             <div>
-              <label class="block text-[11px] font-bold text-blue-200 uppercase tracking-wider mb-1">Mật khẩu phòng thi (Password)</label>
+              <label for="input-enter-room-pwd" class="block text-[11px] font-bold text-blue-200 uppercase tracking-wider mb-1">Mật khẩu phòng thi (Password)</label>
               <div class="relative">
                 <i class="fa-solid fa-key absolute left-3.5 top-3 text-amber-300 text-xs"></i>
                 <input type="password" id="input-enter-room-pwd" placeholder="Nhập mật khẩu vào thi..." class="w-full pl-9 pr-4 py-2.5 bg-black/30 border border-white/20 rounded-xl text-xs text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-amber-400" />
@@ -1527,18 +1529,18 @@
 
         <div class="space-y-4">
           <div>
-            <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Tiêu đề đề thi</label>
+            <label for="print-cfg-title" class="block text-xs font-bold text-slate-500 mb-1 uppercase">Tiêu đề đề thi</label>
             <input type="text" id="print-cfg-title" value="ĐỀ KIỂM TRA ĐỊNH KỲ MÔN TIN HỌC" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold" />
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Tên đơn vị / Trường</label>
+            <label for="print-cfg-school" class="block text-xs font-bold text-slate-500 mb-1 uppercase">Tên đơn vị / Trường</label>
             <input type="text" id="print-cfg-school" value="SỞ GD&ĐT .................... - TRƯỜNG THPT ...................." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold" />
           </div>
 
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Khối lớp</label>
+              <label for="print-cfg-grade" class="block text-xs font-bold text-slate-500 mb-1 uppercase">Khối lớp</label>
               <select id="print-cfg-grade" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold">
                 <option value="12">Khối 12</option>
                 <option value="11">Khối 11</option>
@@ -1547,7 +1549,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Số câu hỏi</label>
+              <label for="print-cfg-count" class="block text-xs font-bold text-slate-500 mb-1 uppercase">Số câu hỏi</label>
               <select id="print-cfg-count" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold">
                 <option value="28" selected>28 câu / 50 phút (Chuẩn Bộ GD&ĐT 2025)</option>
                 <option value="40">40 câu (Đề tổng ôn kiến thức)</option>
@@ -1560,7 +1562,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-slate-700/60">
             <div>
-              <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Thời gian (phút)</label>
+              <label for="print-cfg-duration" class="block text-xs font-bold text-slate-500 mb-1 uppercase">Thời gian (phút)</label>
               <input type="number" id="print-cfg-duration" value="50" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold" />
             </div>
 
@@ -1683,7 +1685,7 @@
 
       <!-- Header thương hiệu TinHocHub -->
       <div class="text-center mb-6">
-        <img src="assets/logo.png?v=20261130_322" alt="TinHocHub - Cùng học Tin Học" class="w-20 h-20 rounded-2xl object-contain bg-white mx-auto mb-3 shadow-lg shadow-blue-500/15 border border-slate-200/70 dark:border-slate-700 p-1" />
+        <img src="assets/logo.png?v=20261130_323" alt="TinHocHub - Cùng học Tin Học" class="w-20 h-20 rounded-2xl object-contain bg-white mx-auto mb-3 shadow-lg shadow-blue-500/15 border border-slate-200/70 dark:border-slate-700 p-1" />
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[10px] font-black uppercase tracking-wider mb-2">
           <i class="fa-solid fa-shield-halved text-[9px]"></i> Yêu cầu xác thực tài khoản
         </div>
@@ -1727,7 +1729,7 @@
         <!-- Form Đăng nhập bảo mật bằng Email/Tài khoản + Mật khẩu -->
         <form id="form-login-direct" class="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-700/80 space-y-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="login-input-identity" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Email hoặc Tên tài khoản: <span class="text-rose-500">*</span>
             </label>
             <div class="relative">
@@ -1738,7 +1740,7 @@
 
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
+              <label for="login-input-password" class="block text-xs font-bold text-slate-700 dark:text-slate-300">
                 Mật khẩu: <span class="text-rose-500">*</span>
               </label>
               <button type="button" id="btn-forgot-password" class="text-[11px] text-blue-600 dark:text-blue-400 hover:underline font-medium">
@@ -1804,14 +1806,14 @@
 
         <form id="form-register-account" class="space-y-3.5">
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="reg-input-fullname" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Họ và Tên <span class="text-rose-500">*</span>
             </label>
             <input type="text" id="reg-input-fullname" required placeholder="Ví dụ: Nguyễn Văn An" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="reg-input-school" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Trường Học <span class="text-rose-500">*</span>
             </label>
             <select id="reg-input-school" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -1821,12 +1823,12 @@
               <option value="TT GDNN GDTX Chu Văn An">TT GDNN GDTX Chu Văn An</option>
               <option value="__other__">Trường khác (Tự nhập)...</option>
             </select>
-            <input type="text" id="reg-input-school-custom" placeholder="Nhập tên trường của bạn..." class="hidden mt-2 w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input type="text" id="reg-input-school-custom" aria-label="Tên trường (nhập khác)" placeholder="Nhập tên trường của bạn..." class="hidden mt-2 w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="reg-input-grade" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Khối Lớp <span class="text-rose-500">*</span>
               </label>
               <select id="reg-input-grade" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -1836,18 +1838,18 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="reg-input-class" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Lớp Học <span class="text-rose-500">*</span>
               </label>
               <select id="reg-input-class" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <option value="">-- Vui lòng chọn trường trước --</option>
               </select>
-              <input type="text" id="reg-input-class-custom" placeholder="Nhập tên lớp..." class="hidden mt-2 w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input type="text" id="reg-input-class-custom" aria-label="Tên lớp (nhập khác)" placeholder="Nhập tên lớp..." class="hidden mt-2 w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="reg-input-email" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Email hoặc Tên tài khoản đăng nhập (Duy nhất) <span class="text-rose-500">*</span>
             </label>
             <input type="text" id="reg-input-email" required placeholder="Ví dụ: hocsinh@gmail.com" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -1856,7 +1858,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="reg-input-password" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Mật khẩu cá nhân <span class="text-rose-500">*</span>
               </label>
               <div class="relative">
@@ -1867,7 +1869,7 @@
               </div>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="reg-input-password-confirm" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Xác nhận Mật khẩu <span class="text-rose-500">*</span>
               </label>
               <input type="password" id="reg-input-password-confirm" required placeholder="Nhập lại mật khẩu..." class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -1875,7 +1877,7 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="reg-input-role" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Vai Trò Tham Gia
             </label>
             <select id="reg-input-role" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
@@ -1887,7 +1889,7 @@
 
           <!-- Ô nhập mã xác thực bí mật nếu chọn Giáo viên hoặc Admin -->
           <div id="reg-secret-code-wrapper" class="hidden p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 rounded-xl space-y-1.5">
-            <label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200">
+            <label for="reg-input-secret" class="block text-[11px] font-bold text-amber-900 dark:text-amber-200">
               Mã xác thực quyền Giáo viên / Quản trị viên <span class="text-rose-500">*</span>
             </label>
             <input type="password" id="reg-input-secret" placeholder="Nhập mã xác thực vai trò..." class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 rounded-lg text-xs font-mono font-bold text-slate-800 dark:text-white" />
@@ -1941,7 +1943,7 @@
       <!-- Tab 1: Kích hoạt nhanh bằng mã bí mật qua Worker API -->
       <form id="form-activate-role-code" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Mã kích hoạt Giáo viên / Quản trị viên <span class="text-rose-500">*</span></label>
+          <label for="input-role-activation-code" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Mã kích hoạt Giáo viên / Quản trị viên <span class="text-rose-500">*</span></label>
           <div class="relative">
             <input type="password" id="input-role-activation-code" required placeholder="Nhập mã bí mật được cấp bởi BQT..." class="w-full px-4 py-2.5 pr-10 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
             <button type="button" id="btn-toggle-role-code" aria-label="Hiện hoặc ẩn mã kích hoạt" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs">
@@ -1963,7 +1965,7 @@
       <!-- Tab 2: Gửi yêu cầu duyệt lên BQT (ẩn mặc định) -->
       <form id="form-upgrade-role" class="hidden space-y-3.5">
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Vai trò mong muốn <span class="text-rose-500">*</span></label>
+          <label for="input-upgrade-requested-role" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Vai trò mong muốn <span class="text-rose-500">*</span></label>
           <select id="input-upgrade-requested-role" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="teacher">Giáo viên (GV) - Tạo đề, phòng thi & sổ điểm</option>
             <option value="admin">Quản trị viên (Admin) - Toàn quyền hệ thống</option>
@@ -1971,12 +1973,12 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Trường học / Đơn vị công tác</label>
+          <label for="input-upgrade-school" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Trường học / Đơn vị công tác</label>
           <input type="text" id="input-upgrade-school" placeholder="Ví dụ: THPT Chu Văn An" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ghi chú xác minh</label>
+          <label for="input-upgrade-reason" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ghi chú xác minh</label>
           <textarea id="input-upgrade-reason" rows="2" placeholder="Ví dụ: Giáo viên bộ môn Tin học khối 12..." class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
 
@@ -2027,14 +2029,14 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label for="profile-input-fullname" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Họ và Tên Học Sinh <span class="text-rose-500">*</span>
           </label>
           <input type="text" id="profile-input-fullname" required placeholder="Ví dụ: Nguyễn Văn An" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label for="profile-input-school" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Trường Học <span class="text-rose-500">*</span>
           </label>
           <select id="profile-input-school" required class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -2044,12 +2046,12 @@
             <option value="TT GDNN GDTX Chu Văn An">TT GDNN GDTX Chu Văn An</option>
             <option value="__other__">Trường khác (Tự nhập)...</option>
           </select>
-          <input type="text" id="profile-input-school-custom" placeholder="Nhập tên trường của bạn..." class="hidden mt-2 w-full px-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input type="text" id="profile-input-school-custom" aria-label="Tên trường (nhập khác)" placeholder="Nhập tên trường của bạn..." class="hidden mt-2 w-full px-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="profile-input-grade" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Khối Lớp <span class="text-rose-500">*</span>
             </label>
             <select id="profile-input-grade" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500">
@@ -2060,13 +2062,13 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="profile-input-class" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Lớp <span class="text-rose-500">*</span>
             </label>
             <select id="profile-input-class" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="">-- Vui lòng chọn trường trước --</option>
             </select>
-            <input type="text" id="profile-input-class-custom" placeholder="Nhập tên lớp..." class="hidden mt-2 w-full px-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input type="text" id="profile-input-class-custom" aria-label="Tên lớp (nhập khác)" placeholder="Nhập tên lớp..." class="hidden mt-2 w-full px-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
         </div>
 
@@ -2116,7 +2118,7 @@
 
       <form id="form-firebase-auth-cfg" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label for="input-firebase-api-key" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Firebase Web API Key <span class="text-rose-500">*</span>
           </label>
           <div class="flex gap-2">
@@ -2130,17 +2132,17 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Project ID</label>
+            <label for="input-firebase-project-id" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Project ID</label>
             <input type="text" id="input-firebase-project-id" placeholder="Ví dụ: tinhoc-thpt" class="w-full px-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-800 dark:text-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Auth Domain</label>
+            <label for="input-firebase-auth-domain" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Auth Domain</label>
             <input type="text" id="input-firebase-auth-domain" placeholder="Ví dụ: tinhoc-thpt.firebaseapp.com" class="w-full px-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-800 dark:text-white" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label for="input-firebase-config-json" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Hoặc dán toàn bộ đoạn mã firebaseConfig (tùy chọn)
           </label>
           <textarea id="input-firebase-config-json" rows="2" placeholder="Dán đoạn const firebaseConfig = { apiKey: '...', ... } tại đây..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-[11px] font-mono text-slate-800 dark:text-white"></textarea>
@@ -2192,7 +2194,7 @@
 
       <div class="space-y-4 text-xs">
         <div>
-          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label for="room-input-title" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
             Tên bài kiểm tra / Đợt thi <span class="text-rose-500">*</span>
           </label>
           <input type="text" id="room-input-title" placeholder="Ví dụ: Kiểm tra 1 tiết Tin học 12 - Học kỳ I" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -2200,14 +2202,14 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="room-input-id" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
               Mã phòng thi (Access Code) <span class="text-rose-500">*</span>
             </label>
             <input type="text" id="room-input-id" placeholder="Ví dụ: TIN12-HK1" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-mono font-bold uppercase text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="room-input-pwd" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
               Mật khẩu vào thi (Password)
             </label>
             <input type="text" id="room-input-pwd" placeholder="Mật khẩu vào phòng (vd: 1234)" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-mono font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -2224,7 +2226,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="room-input-target-school" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                 1. Giao cho Trường Học
               </label>
               <select id="room-input-target-school" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-emerald-500">
@@ -2234,11 +2236,11 @@
                 <option value="TT GDNN GDTX Chu Văn An">TT GDNN GDTX Chu Văn An</option>
                 <option value="__other__">Trường khác (Tự nhập)...</option>
               </select>
-              <input type="text" id="room-input-target-school-custom" placeholder="Nhập tên trường..." class="hidden mt-1.5 w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs" />
+              <input type="text" id="room-input-target-school-custom" aria-label="Trường áp dụng (nhập khác)" placeholder="Nhập tên trường..." class="hidden mt-1.5 w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs" />
             </div>
 
             <div>
-              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="room-input-grade" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                 2. Khối Lớp <span class="text-rose-500">*</span>
               </label>
               <select id="room-input-grade" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-emerald-500">
@@ -2249,13 +2251,13 @@
             </div>
 
             <div>
-              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="room-input-target-class" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                 3. Lớp Học Áp Dụng
               </label>
               <select id="room-input-target-class" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-emerald-500">
                 <option value="all">Tất cả các lớp thuộc khối</option>
               </select>
-              <input type="text" id="room-input-target-class-custom" placeholder="Nhập lớp (vd: 12A1)..." class="hidden mt-1.5 w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs" />
+              <input type="text" id="room-input-target-class-custom" aria-label="Lớp áp dụng (nhập khác)" placeholder="Nhập lớp (vd: 12A1)..." class="hidden mt-1.5 w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs" />
             </div>
           </div>
         </div>
@@ -2269,7 +2271,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Hình thức đề thi</label>
+              <label for="room-input-type" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Hình thức đề thi</label>
               <select id="room-input-type" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white">
                 <option value="bgd_2025">🏛️ Đề chuẩn Bộ GD&ĐT 2025 (28 câu = 10đ)</option>
                 <option value="by_topic">📁 Trộn đề theo Chủ đề</option>
@@ -2279,7 +2281,7 @@
             </div>
 
             <div>
-              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="room-input-duration" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Thời gian làm bài (Phút) <span class="text-rose-500">*</span>
               </label>
               <input type="number" id="room-input-duration" value="50" min="5" max="180" class="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white" />
@@ -2432,17 +2434,17 @@
               <!-- Thanh bộ lọc & tìm kiếm câu hỏi -->
               <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
                 <div>
-                  <select id="room-qpick-filter-topic" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium">
+                  <select id="room-qpick-filter-topic" aria-label="Lọc câu hỏi theo chủ đề" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium">
                     <option value="all">Tất cả chủ đề</option>
                   </select>
                 </div>
                 <div>
-                  <select id="room-qpick-filter-lesson" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium">
+                  <select id="room-qpick-filter-lesson" aria-label="Lọc câu hỏi theo bài học" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium">
                     <option value="all">Tất cả bài học</option>
                   </select>
                 </div>
                 <div>
-                  <select id="room-qpick-filter-level" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium">
+                  <select id="room-qpick-filter-level" aria-label="Lọc câu hỏi theo mức độ" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium">
                     <option value="all">Tất cả mức độ</option>
                     <option value="1">Mức 1: Nhận biết</option>
                     <option value="2">Mức 2: Thông hiểu</option>
@@ -2453,7 +2455,7 @@
                 </div>
                 <div class="relative">
                   <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-[10px] text-slate-400"></i>
-                  <input type="text" id="room-qpick-search" placeholder="Tìm nội dung câu hỏi..." class="w-full pl-7 pr-2.5 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium" />
+                  <input type="text" id="room-qpick-search" aria-label="Tìm nội dung câu hỏi" placeholder="Tìm nội dung câu hỏi..." class="w-full pl-7 pr-2.5 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium" />
                 </div>
               </div>
 
@@ -2509,7 +2511,7 @@
                   <span id="label-import-word-filename" class="text-slate-400 italic w-full sm:w-auto break-all">hoặc dán nội dung văn bản đề thi vào khung bên dưới:</span>
                 </div>
 
-                <textarea id="textarea-room-import-word" rows="6" placeholder="Dán nội dung đề thi từ Word vào đây...
+                <textarea id="textarea-room-import-word" aria-label="Nội dung đề thi dán từ Word" rows="6" placeholder="Dán nội dung đề thi từ Word vào đây...
 Ví dụ:
 Câu 1: Thiết bị nào sau đây dùng để kết nối mạng Internet?
 A. Chuột
@@ -2554,7 +2556,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
                   <span id="label-import-excel-filename" class="text-slate-400 italic w-full sm:w-auto break-all">hoặc sao chép các hàng từ Excel rồi dán vào ô bên dưới:</span>
                 </div>
 
-                <textarea id="textarea-room-import-excel" rows="6" placeholder="Dán các dòng copy từ bảng Excel vào đây (phân cách bằng dấu Tab)..." class="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-mono text-xs focus:ring-2 focus:ring-emerald-500"></textarea>
+                <textarea id="textarea-room-import-excel" aria-label="Các dòng câu hỏi dán từ Excel" rows="6" placeholder="Dán các dòng copy từ bảng Excel vào đây (phân cách bằng dấu Tab)..." class="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-mono text-xs focus:ring-2 focus:ring-emerald-500"></textarea>
 
                 <div class="flex items-center justify-between gap-2">
                   <button type="button" id="btn-parse-excel-text" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm">
@@ -2612,14 +2614,14 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="room-input-start" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
               Thời gian Mở đề (Bắt đầu)
             </label>
             <input type="datetime-local" id="room-input-start" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="room-input-end" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
               Thời gian Đóng đề (Kết thúc)
             </label>
             <input type="datetime-local" id="room-input-end" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -2684,7 +2686,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-[11px] text-slate-600 dark:text-slate-400 border-t border-indigo-100 dark:border-indigo-900/60">
             <div>
-              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Số lần cảnh báo vi phạm tối đa</label>
+              <label for="room-input-max-violations" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Số lần cảnh báo vi phạm tối đa</label>
               <select id="room-input-max-violations" class="w-full px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg font-bold text-slate-800 dark:text-white">
                 <option value="1">1 lần (Nghiêm ngặt nhất - Khóa ngay)</option>
                 <option value="2">2 lần cảnh báo</option>
@@ -2752,7 +2754,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">2. Mức Độ Nhận Thức GDPT 2018</label>
+            <label for="manual-q-level" class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">2. Mức Độ Nhận Thức GDPT 2018</label>
             <select id="manual-q-level" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white">
               <option value="1">Mức 1: Nhận biết (0.25đ)</option>
               <option value="2" selected>Mức 2: Thông hiểu (0.25đ)</option>
@@ -2765,18 +2767,18 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
         <!-- 2. Chủ đề & Bài học -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Chủ Đề</label>
+            <label for="manual-q-topic" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Chủ Đề</label>
             <input type="text" id="manual-q-topic" placeholder="Ví dụ: Chủ đề 1. Máy tính và xã hội tri thức" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-800 dark:text-white" />
           </div>
           <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Bài Học / Chuyên Đề</label>
+            <label for="manual-q-lesson" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Bài Học / Chuyên Đề</label>
             <input type="text" id="manual-q-lesson" placeholder="Ví dụ: Bài 01. Giới thiệu Trí tuệ nhân tạo (AI)" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-800 dark:text-white" />
           </div>
         </div>
 
         <!-- 3. Nội dung câu hỏi -->
         <div>
-          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label for="manual-q-content" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
             Nội Dung Câu Hỏi <span class="text-rose-500">*</span>
           </label>
           <textarea id="manual-q-content" required rows="3" placeholder="Nhập nội dung câu hỏi đề thi (hỗ trợ xuống dòng, công thức, mã code)..." class="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-800 dark:text-white focus:ring-2 focus:ring-emerald-500 resize-y leading-relaxed"></textarea>
@@ -2799,7 +2801,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
                 <input type="radio" name="manual-mcq-correct" value="A" checked class="text-emerald-600 focus:ring-emerald-500 w-4 h-4" />
                 <span>A.</span>
               </label>
-              <input type="text" id="manual-opt-a" placeholder="Nội dung phương án A..." class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white font-medium" />
+              <input type="text" id="manual-opt-a" aria-label="Nội dung phương án A" placeholder="Nội dung phương án A..." class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white font-medium" />
             </div>
 
             <div class="flex items-center gap-2">
@@ -2807,7 +2809,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
                 <input type="radio" name="manual-mcq-correct" value="B" class="text-emerald-600 focus:ring-emerald-500 w-4 h-4" />
                 <span>B.</span>
               </label>
-              <input type="text" id="manual-opt-b" placeholder="Nội dung phương án B..." class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white font-medium" />
+              <input type="text" id="manual-opt-b" aria-label="Nội dung phương án B" placeholder="Nội dung phương án B..." class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white font-medium" />
             </div>
 
             <div class="flex items-center gap-2">
@@ -2815,7 +2817,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
                 <input type="radio" name="manual-mcq-correct" value="C" class="text-emerald-600 focus:ring-emerald-500 w-4 h-4" />
                 <span>C.</span>
               </label>
-              <input type="text" id="manual-opt-c" placeholder="Nội dung phương án C..." class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white font-medium" />
+              <input type="text" id="manual-opt-c" aria-label="Nội dung phương án C" placeholder="Nội dung phương án C..." class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white font-medium" />
             </div>
 
             <div class="flex items-center gap-2">
@@ -2823,7 +2825,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
                 <input type="radio" name="manual-mcq-correct" value="D" class="text-emerald-600 focus:ring-emerald-500 w-4 h-4" />
                 <span>D.</span>
               </label>
-              <input type="text" id="manual-opt-d" placeholder="Nội dung phương án D..." class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white font-medium" />
+              <input type="text" id="manual-opt-d" aria-label="Nội dung phương án D" placeholder="Nội dung phương án D..." class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white font-medium" />
             </div>
           </div>
         </div>
@@ -2840,8 +2842,8 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
           <div class="space-y-2">
             <div class="flex items-center gap-2">
               <span class="font-bold text-slate-700 dark:text-slate-300 w-7 shrink-0">a)</span>
-              <input type="text" id="manual-ds-text-a" placeholder="Nội dung nhận định a..." class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white font-medium" />
-              <select id="manual-ds-ans-a" class="w-24 px-2 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs">
+              <input type="text" id="manual-ds-text-a" aria-label="Nội dung nhận định a" placeholder="Nội dung nhận định a..." class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white font-medium" />
+              <select id="manual-ds-ans-a" aria-label="Đáp án nhận định a (Đúng/Sai)" class="w-24 px-2 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs">
                 <option value="true" selected>🟢 Đúng</option>
                 <option value="false">🔴 Sai</option>
               </select>
@@ -2849,8 +2851,8 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
 
             <div class="flex items-center gap-2">
               <span class="font-bold text-slate-700 dark:text-slate-300 w-7 shrink-0">b)</span>
-              <input type="text" id="manual-ds-text-b" placeholder="Nội dung nhận định b..." class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white font-medium" />
-              <select id="manual-ds-ans-b" class="w-24 px-2 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs">
+              <input type="text" id="manual-ds-text-b" aria-label="Nội dung nhận định b" placeholder="Nội dung nhận định b..." class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white font-medium" />
+              <select id="manual-ds-ans-b" aria-label="Đáp án nhận định b (Đúng/Sai)" class="w-24 px-2 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs">
                 <option value="true">🟢 Đúng</option>
                 <option value="false" selected>🔴 Sai</option>
               </select>
@@ -2858,8 +2860,8 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
 
             <div class="flex items-center gap-2">
               <span class="font-bold text-slate-700 dark:text-slate-300 w-7 shrink-0">c)</span>
-              <input type="text" id="manual-ds-text-c" placeholder="Nội dung nhận định c..." class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white font-medium" />
-              <select id="manual-ds-ans-c" class="w-24 px-2 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs">
+              <input type="text" id="manual-ds-text-c" aria-label="Nội dung nhận định c" placeholder="Nội dung nhận định c..." class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white font-medium" />
+              <select id="manual-ds-ans-c" aria-label="Đáp án nhận định c (Đúng/Sai)" class="w-24 px-2 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs">
                 <option value="true" selected>🟢 Đúng</option>
                 <option value="false">🔴 Sai</option>
               </select>
@@ -2867,8 +2869,8 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
 
             <div class="flex items-center gap-2">
               <span class="font-bold text-slate-700 dark:text-slate-300 w-7 shrink-0">d)</span>
-              <input type="text" id="manual-ds-text-d" placeholder="Nội dung nhận định d..." class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white font-medium" />
-              <select id="manual-ds-ans-d" class="w-24 px-2 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs">
+              <input type="text" id="manual-ds-text-d" aria-label="Nội dung nhận định d" placeholder="Nội dung nhận định d..." class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white font-medium" />
+              <select id="manual-ds-ans-d" aria-label="Đáp án nhận định d (Đúng/Sai)" class="w-24 px-2 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs">
                 <option value="true">🟢 Đúng</option>
                 <option value="false" selected>🔴 Sai</option>
               </select>
@@ -2878,7 +2880,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
 
         <!-- Panel 4C: Trả lời ngắn (TLN) -->
         <div id="manual-q-panel-tln" class="hidden space-y-3 p-4 bg-slate-50 dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-700">
-          <label class="block font-bold text-slate-800 dark:text-white">
+          <label for="manual-tln-answer" class="block font-bold text-slate-800 dark:text-white">
             <i class="fa-solid fa-keyboard text-purple-600 mr-1"></i> Đáp Án Ngắn Chuẩn Xác *
           </label>
           <input type="text" id="manual-tln-answer" placeholder="Nhập đáp án chính xác (ví dụ: 15 hoặc CPU)..." class="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white text-xs" />
@@ -2887,7 +2889,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
 
         <!-- 5. Hướng dẫn giải / Giải thích -->
         <div>
-          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label for="manual-q-explanation" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
             💡 Lời Giải Thích / Hướng Dẫn Giải Chi Tiết (Tùy chọn)
           </label>
           <textarea id="manual-q-explanation" rows="2" placeholder="Hiển thị cho học sinh sau khi nộp bài để củng cố kiến thức..." class="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-800 dark:text-white text-xs resize-y"></textarea>
@@ -3109,7 +3111,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
           <!-- Mốc dừng, Thời gian & Cấp độ -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="vqe-input-stop-sec" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Mốc dừng (giây hoặc mm:ss) *
               </label>
               <div class="flex items-center gap-2">
@@ -3121,7 +3123,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="vqe-input-time-limit" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Thời gian trả lời (Countdown)
               </label>
               <select id="vqe-input-time-limit" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white">
@@ -3135,7 +3137,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="vqe-input-level" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Cấp độ câu hỏi
               </label>
               <select id="vqe-input-level" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white">
@@ -3150,7 +3152,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
 
           <!-- Nội dung câu hỏi -->
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="vqe-input-question-text" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Nội dung câu hỏi dừng *
             </label>
             <textarea id="vqe-input-question-text" rows="2" placeholder="Nhập câu hỏi tương tác muốn học sinh trả lời tại mốc này..." class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white resize-none" required></textarea>
@@ -3166,28 +3168,28 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
               <div class="flex items-center gap-2 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <input type="radio" name="vqe-correct-choice" value="A" id="vqe-radio-A" checked class="w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer" />
                 <label for="vqe-radio-A" class="font-black text-xs text-slate-700 dark:text-slate-300 w-5">A</label>
-                <input type="text" id="vqe-opt-A" placeholder="Nội dung phương án A" class="flex-1 bg-transparent border-0 text-xs text-slate-800 dark:text-white focus:ring-0 p-0" required />
+                <input type="text" id="vqe-opt-A" aria-label="Nội dung phương án A" placeholder="Nội dung phương án A" class="flex-1 bg-transparent border-0 text-xs text-slate-800 dark:text-white focus:ring-0 p-0" required />
               </div>
 
               <!-- B -->
               <div class="flex items-center gap-2 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <input type="radio" name="vqe-correct-choice" value="B" id="vqe-radio-B" class="w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer" />
                 <label for="vqe-radio-B" class="font-black text-xs text-slate-700 dark:text-slate-300 w-5">B</label>
-                <input type="text" id="vqe-opt-B" placeholder="Nội dung phương án B" class="flex-1 bg-transparent border-0 text-xs text-slate-800 dark:text-white focus:ring-0 p-0" required />
+                <input type="text" id="vqe-opt-B" aria-label="Nội dung phương án B" placeholder="Nội dung phương án B" class="flex-1 bg-transparent border-0 text-xs text-slate-800 dark:text-white focus:ring-0 p-0" required />
               </div>
 
               <!-- C -->
               <div class="flex items-center gap-2 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <input type="radio" name="vqe-correct-choice" value="C" id="vqe-radio-C" class="w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer" />
                 <label for="vqe-radio-C" class="font-black text-xs text-slate-700 dark:text-slate-300 w-5">C</label>
-                <input type="text" id="vqe-opt-C" placeholder="Nội dung phương án C" class="flex-1 bg-transparent border-0 text-xs text-slate-800 dark:text-white focus:ring-0 p-0" required />
+                <input type="text" id="vqe-opt-C" aria-label="Nội dung phương án C" placeholder="Nội dung phương án C" class="flex-1 bg-transparent border-0 text-xs text-slate-800 dark:text-white focus:ring-0 p-0" required />
               </div>
 
               <!-- D -->
               <div class="flex items-center gap-2 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <input type="radio" name="vqe-correct-choice" value="D" id="vqe-radio-D" class="w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer" />
                 <label for="vqe-radio-D" class="font-black text-xs text-slate-700 dark:text-slate-300 w-5">D</label>
-                <input type="text" id="vqe-opt-D" placeholder="Nội dung phương án D" class="flex-1 bg-transparent border-0 text-xs text-slate-800 dark:text-white focus:ring-0 p-0" required />
+                <input type="text" id="vqe-opt-D" aria-label="Nội dung phương án D" placeholder="Nội dung phương án D" class="flex-1 bg-transparent border-0 text-xs text-slate-800 dark:text-white focus:ring-0 p-0" required />
               </div>
             </div>
           </div>
@@ -3246,7 +3248,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
 
       <form id="form-custom-video-url" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label for="input-custom-video-url" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Đường dẫn Video MP4 (Direct Link) *
           </label>
           <input type="url" id="input-custom-video-url" placeholder="https://.../video.mp4" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-800 dark:text-white" required />
@@ -3295,7 +3297,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
         <input type="hidden" id="admin-user-edit-orig-id" value="" />
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label for="admin-user-edit-name" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Họ và tên thí sinh / giáo viên <span class="text-rose-500">*</span>
           </label>
           <input type="text" id="admin-user-edit-name" required placeholder="Ví dụ: Nguyễn Văn An" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -3303,13 +3305,13 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="admin-user-edit-email" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Email / Tên tài khoản <span class="text-rose-500">*</span>
             </label>
             <input type="text" id="admin-user-edit-email" required placeholder="an.nguyen@emasi.edu.vn" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="admin-user-edit-role" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Vai trò hệ thống <span class="text-rose-500">*</span>
             </label>
             <select id="admin-user-edit-role" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -3322,16 +3324,16 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="admin-user-edit-school" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Trường học <span class="text-rose-500">*</span>
             </label>
             <select id="admin-user-edit-school" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="">-- Chọn trường học --</option>
             </select>
-            <input type="text" id="admin-user-edit-school-custom" placeholder="Nhập tên trường khác..." class="hidden mt-1.5 w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input type="text" id="admin-user-edit-school-custom" aria-label="Tên trường (nhập khác)" placeholder="Nhập tên trường khác..." class="hidden mt-1.5 w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="admin-user-edit-grade" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Khối lớp <span class="text-rose-500">*</span>
             </label>
             <select id="admin-user-edit-grade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -3341,13 +3343,13 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="admin-user-edit-class" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Lớp học <span class="text-rose-500">*</span>
             </label>
             <select id="admin-user-edit-class" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="">-- Chọn lớp học --</option>
             </select>
-            <input type="text" id="admin-user-edit-class-custom" placeholder="Nhập tên lớp khác..." class="hidden mt-1.5 w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input type="text" id="admin-user-edit-class-custom" aria-label="Tên lớp (nhập khác)" placeholder="Nhập tên lớp khác..." class="hidden mt-1.5 w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
         </div>
 
@@ -3396,7 +3398,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
         <input type="hidden" id="admin-result-edit-id" value="" />
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label for="admin-result-edit-name" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Họ và tên thí sinh <span class="text-rose-500">*</span>
           </label>
           <input type="text" id="admin-result-edit-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
@@ -3404,16 +3406,16 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="admin-result-edit-school" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Trường học <span class="text-rose-500">*</span>
             </label>
             <select id="admin-result-edit-school" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
               <option value="">-- Chọn trường học --</option>
             </select>
-            <input type="text" id="admin-result-edit-school-custom" placeholder="Nhập tên trường khác..." class="hidden mt-1.5 w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs text-slate-800 dark:text-white" />
+            <input type="text" id="admin-result-edit-school-custom" aria-label="Tên trường (nhập khác)" placeholder="Nhập tên trường khác..." class="hidden mt-1.5 w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs text-slate-800 dark:text-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="admin-result-edit-grade" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Khối lớp <span class="text-rose-500">*</span>
             </label>
             <select id="admin-result-edit-grade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
@@ -3423,32 +3425,32 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label for="admin-result-edit-class" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Lớp học <span class="text-rose-500">*</span>
             </label>
             <select id="admin-result-edit-class" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
               <option value="">-- Chọn lớp học --</option>
             </select>
-            <input type="text" id="admin-result-edit-class-custom" placeholder="Nhập tên lớp khác..." class="hidden mt-1.5 w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs text-slate-800 dark:text-white" />
+            <input type="text" id="admin-result-edit-class-custom" aria-label="Tên lớp (nhập khác)" placeholder="Nhập tên lớp khác..." class="hidden mt-1.5 w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs text-slate-800 dark:text-white" />
           </div>
         </div>
 
         <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 space-y-3">
           <div class="grid grid-cols-3 gap-3">
             <div>
-              <label class="block text-[11px] font-bold text-amber-800 dark:text-amber-300 mb-1">
+              <label for="admin-result-edit-score" class="block text-[11px] font-bold text-amber-800 dark:text-amber-300 mb-1">
                 Điểm số (0 - 10) <span class="text-rose-500">*</span>
               </label>
               <input type="number" id="admin-result-edit-score" step="0.05" min="0" max="10" required class="w-full px-3 py-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-800 text-sm font-black text-amber-600 dark:text-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="admin-result-edit-correct" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Số câu đúng
               </label>
               <input type="number" id="admin-result-edit-correct" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="admin-result-edit-total" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Tổng số câu
               </label>
               <input type="number" id="admin-result-edit-total" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
@@ -3457,7 +3459,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-amber-200/60 dark:border-amber-800/40">
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="admin-result-edit-violations" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Số lần vi phạm giám sát
               </label>
               <input type="number" id="admin-result-edit-violations" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
@@ -3472,7 +3474,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label for="admin-result-edit-note" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Ghi chú điều chỉnh / Phúc khảo
           </label>
           <input type="text" id="admin-result-edit-note" placeholder="Ví dụ: Đã phúc khảo cộng 0.5đ câu 12 do lỗi đề..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
@@ -3494,7 +3496,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
   <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-8 no-print transition-colors">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-4 text-xs text-slate-500 dark:text-slate-400">
       <div class="flex items-center gap-2">
-        <img src="assets/logo-icon.png?v=20261130_322" alt="TinHocHub" class="w-6 h-6 rounded-lg object-contain bg-white border border-slate-200 dark:border-slate-700 p-0.5" />
+        <img src="assets/logo-icon.png?v=20261130_323" alt="TinHocHub" class="w-6 h-6 rounded-lg object-contain bg-white border border-slate-200 dark:border-slate-700 p-0.5" />
         <span><strong>TinHocHub - Cùng học Tin Học</strong> • Nền tảng học tập & luyện thi Tin học THPT</span>
       </div>
 
@@ -3516,7 +3518,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
   </div>
 
   <!-- Main Application Script (ES Modules) -->
-  <script type="module" src="js/app.js?v=20261130_322"></script>
+  <script type="module" src="js/app.js?v=20261130_323"></script>
 </body>
 </html>
 

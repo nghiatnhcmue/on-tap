@@ -3,11 +3,11 @@
  * Quản lý tính năng Ôn tập chuyên đề, luyện tập trắc nghiệm, đúng/sai, trả lời ngắn
  */
 
-import { Storage } from './storage.js?v=20261130_322';
-import { Auth } from './auth.js?v=20261130_322';
-import { escapeHtml, shuffle, shuffleInPlace } from './utils.js?v=20261130_322';
-import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer, LEVEL_LABELS } from './core/question.js?v=20261130_322';
-import { promptDialog } from './ui/dialog.js?v=20261130_322';
+import { Storage } from './storage.js?v=20261130_323';
+import { Auth } from './auth.js?v=20261130_323';
+import { escapeHtml, shuffle, shuffleInPlace } from './utils.js?v=20261130_323';
+import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer, LEVEL_LABELS } from './core/question.js?v=20261130_323';
+import { promptDialog } from './ui/dialog.js?v=20261130_323';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };
@@ -414,7 +414,7 @@ export const Practice = {
         </p>
 
         <div class="flex items-center gap-3">
-          <input type="text" data-tln-input="${escapeHtml(q.id)}" ${isAnswered ? 'disabled' : ''} value="${escapeHtml(userAns ? userAns.input : (this.tempTlnInputs?.[q.id] || ''))}" placeholder="Nhập câu trả lời của bạn..." class="flex-1 px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input aria-label="Câu trả lời của em" type="text" data-tln-input="${escapeHtml(q.id)}" ${isAnswered ? 'disabled' : ''} value="${escapeHtml(userAns ? userAns.input : (this.tempTlnInputs?.[q.id] || ''))}" placeholder="Nhập câu trả lời của bạn..." class="flex-1 px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           
           ${!isAnswered ? `
             <button data-check-tln="${escapeHtml(q.id)}" class="btn-check-tln px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-md shadow-blue-500/20 transition">

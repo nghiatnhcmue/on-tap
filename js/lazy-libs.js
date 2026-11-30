@@ -6,6 +6,7 @@
 
 let xlsxPromise = null;
 let mammothPromise = null;
+let confettiPromise = null;
 
 export function ensureXLSX() {
   if (typeof window !== 'undefined' && window.XLSX) {
@@ -45,4 +46,35 @@ export function ensureMammoth() {
     });
   }
   return mammothPromise;
+}
+
+/**
+ * Pháo hoa chúc mừng (canvas-confetti ~10KB) — chỉ tải khi thật sự cần, không chặn lần tải trang đầu.
+ * Lỗi mạng thì bỏ qua (hiệu ứng trang trí, không ảnh hưởng chức năng).
+ */
+export function ensureConfetti() {
+  if (typeof window !== 'undefined' && typeof window.confetti === 'function') {
+    return Promise.resolve(window.confetti);
+  }
+  if (typeof document === 'undefined') return Promise.resolve(null);
+  if (!confettiPromise) {
+    confettiPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js';
+      script.async = true;
+      script.onload = () => resolve(window.confetti);
+      script.onerror = () => {
+        confettiPromise = null;
+        reject(new Error('Không tải được hiệu ứng pháo hoa.'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return confettiPromise;
+}
+
+export function fireConfetti(options) {
+  ensureConfetti()
+    .then(fn => { if (typeof fn === 'function') fn(options); })
+    .catch(() => {});
 }

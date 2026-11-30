@@ -1,14 +1,14 @@
-﻿import { ensureXLSX } from './lazy-libs.js?v=20261130_322';
+﻿import { ensureXLSX } from './lazy-libs.js?v=20261130_323';
 /**
  * tinhoc-hub: Questions Manager (Quản Lý Câu Hỏi)
  * Dành cho Giáo viên (GV) & Quản trị viên (Admin)
  * Cho phép: Thêm, Sửa, Xóa câu hỏi trong ngân hàng đề, lọc và tìm kiếm trực quan.
  */
 
-import { Storage } from './storage.js?v=20261130_322';
-import { Auth } from './auth.js?v=20261130_322';
-import { escapeHtml, genId } from './utils.js?v=20261130_322';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_322';
+import { Storage } from './storage.js?v=20261130_323';
+import { Auth } from './auth.js?v=20261130_323';
+import { escapeHtml, genId } from './utils.js?v=20261130_323';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_323';
 
 export const QuestionsManager = {
   container: null,
@@ -271,7 +271,7 @@ export const QuestionsManager = {
 
         <!-- Tiêu đề bộ câu hỏi -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label for="qm-excel-package-title" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Đặt tên cho Bộ câu hỏi / Đề thi này <span class="text-rose-500">*</span>
           </label>
           <input type="text" id="qm-excel-package-title" value="${escapeHtml(packageData.title)}" placeholder="Ví dụ: Đề cương ôn tập HK1 môn Tin học 12..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-emerald-500" />
@@ -635,7 +635,7 @@ ${mainTabContentHtml}
             
             <!-- Khối lớp -->
             <div>
-              <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase">Khối lớp</label>
+              <label for="qm-filter-grade" class="block text-[11px] font-bold text-slate-500 mb-1 uppercase">Khối lớp</label>
               <select id="qm-filter-grade" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
                 <option value="12" ${this.currentGrade === '12' ? 'selected' : ''}>Khối 12</option>
                 <option value="11" ${this.currentGrade === '11' ? 'selected' : ''}>Khối 11</option>
@@ -645,7 +645,7 @@ ${mainTabContentHtml}
 
             <!-- Mức độ -->
             <div>
-              <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase">Loại / Mức độ</label>
+              <label for="qm-filter-level" class="block text-[11px] font-bold text-slate-500 mb-1 uppercase">Loại / Mức độ</label>
               <select id="qm-filter-level" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
                 <option value="all" ${this.currentLevel === 'all' ? 'selected' : ''}>Tất cả mức độ</option>
                 <option value="1" ${this.currentLevel === '1' ? 'selected' : ''}>Mức 1 (Nhận biết)</option>
@@ -658,7 +658,7 @@ ${mainTabContentHtml}
 
             <!-- Chủ đề -->
             <div>
-              <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase">Chủ đề</label>
+              <label for="qm-filter-topic" class="block text-[11px] font-bold text-slate-500 mb-1 uppercase">Chủ đề</label>
               <select id="qm-filter-topic" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
                 <option value="all">Tất cả chủ đề</option>
                 ${topicsList.map(t => `<option value="${escapeHtml(t)}" ${this.currentTopic === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
@@ -667,7 +667,7 @@ ${mainTabContentHtml}
 
             <!-- Tìm kiếm từ khóa -->
             <div>
-              <label class="block text-[11px] font-bold text-slate-500 mb-1 uppercase">Tìm kiếm từ khóa</label>
+              <label for="qm-filter-keyword" class="block text-[11px] font-bold text-slate-500 mb-1 uppercase">Tìm kiếm từ khóa</label>
               <div class="relative">
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                 <input type="text" id="qm-filter-keyword" value="${escapeHtml(this.searchKeyword)}" placeholder="Nội dung, bài học..." class="w-full pl-8 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -736,7 +736,7 @@ ${mainTabContentHtml}
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Khối lớp *</label>
+                <label for="qm-input-grade" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Khối lớp *</label>
                 <select id="qm-input-grade" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
                   <option value="12">Khối 12</option>
                   <option value="11">Khối 11</option>
@@ -745,7 +745,7 @@ ${mainTabContentHtml}
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Dạng câu hỏi *</label>
+                <label for="qm-input-level" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Dạng câu hỏi *</label>
                 <select id="qm-input-level" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
                   <option value="1">1 - Nhận biết (MCQ)</option>
                   <option value="2">2 - Thông hiểu (MCQ)</option>
@@ -756,18 +756,18 @@ ${mainTabContentHtml}
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Chủ đề</label>
+                <label for="qm-input-topic" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Chủ đề</label>
                 <input type="text" id="qm-input-topic" placeholder="Ví dụ: 7. ỨNG DỤNG TIN HỌC" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white" />
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tên bài học</label>
+              <label for="qm-input-lesson" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tên bài học</label>
               <input type="text" id="qm-input-lesson" placeholder="Ví dụ: Bài 25. Phần thân và chân trang web" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white" />
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nội dung câu hỏi *</label>
+              <label for="qm-input-question" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nội dung câu hỏi *</label>
               <textarea id="qm-input-question" required rows="3" placeholder="Nhập câu hỏi tại đây..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
             </div>
 
@@ -777,7 +777,7 @@ ${mainTabContentHtml}
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Giải thích / Ghi chú</label>
+              <label for="qm-input-note" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Giải thích / Ghi chú</label>
               <input type="text" id="qm-input-note" placeholder="Lời giải thích ngắn gọn khi xem đáp án..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white" />
             </div>
 
@@ -901,7 +901,7 @@ ${mainTabContentHtml}
                 <input type="radio" name="qm-mcq-correct" value="${letter}" ${curAns === letter ? 'checked' : ''} class="w-3.5 h-3.5 text-blue-600" />
                 <span>${letter}</span>
               </label>
-              <input type="text" id="qm-opt-${idx}" required value="${escapeHtml(opts[idx] || '')}" placeholder="Nội dung phương án ${letter}..." class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white" />
+              <input aria-label="Nội dung phương án ${letter}" type="text" id="qm-opt-${idx}" required value="${escapeHtml(opts[idx] || '')}" placeholder="Nội dung phương án ${letter}..." class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white" />
             </div>
           `).join('')}
         </div>
@@ -917,8 +917,8 @@ ${mainTabContentHtml}
           ${['a', 'b', 'c', 'd'].map((letter, idx) => `
             <div class="flex items-center gap-2">
               <span class="w-6 text-xs font-bold text-blue-600 text-center">${letter})</span>
-              <input type="text" id="qm-ds-opt-${idx}" required value="${escapeHtml(opts[idx] || '')}" placeholder="Nội dung ý ${letter}..." class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white" />
-              <select id="qm-ds-val-${idx}" class="px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold">
+              <input aria-label="Nội dung ý ${letter}" type="text" id="qm-ds-opt-${idx}" required value="${escapeHtml(opts[idx] || '')}" placeholder="Nội dung ý ${letter}..." class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white" />
+              <select aria-label="Đáp án ý ${letter} (Đúng/Sai)" id="qm-ds-val-${idx}" class="px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold">
                 <option value="Đ" ${ansArr[idx] === 'Đ' ? 'selected' : ''}>Đúng</option>
                 <option value="S" ${ansArr[idx] === 'S' ? 'selected' : ''}>Sai</option>
               </select>
@@ -929,7 +929,7 @@ ${mainTabContentHtml}
     } else if (level === 'TLN') {
       const curAns = existingQ?.answer || '';
       container.innerHTML = `
-        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+        <label for="qm-tln-ans" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
           Đáp án ngắn:
         </label>
         <input type="text" id="qm-tln-ans" required value="${escapeHtml(curAns)}" placeholder="Ví dụ: 1024, print, True..." class="w-full px-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white" />

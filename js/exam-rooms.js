@@ -1,16 +1,16 @@
-﻿import { ensureXLSX, ensureMammoth } from './lazy-libs.js?v=20261130_322';
+﻿import { ensureXLSX, ensureMammoth } from './lazy-libs.js?v=20261130_323';
 /**
  * TIN HỌC HUB - EXAM ROOMS & ASSIGNMENT CONTROLLER
  * Quản lý giao đề thi theo khung giờ, trường học, lớp học, mật khẩu và chống gian lận cho Giáo viên & Admin
  */
 
-import { Storage } from './storage.js?v=20261130_322';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261130_322';
-import { escapeHtml, genId, shuffle } from './utils.js?v=20261130_322';
-import { loadGrade } from './core/grade-data.js?v=20261130_322';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_322';
-import { apiJson } from './api.js?v=20261130_322';
-import { normalizeQuestionForGrading, parseTrueFalseAnswer } from './core/question.js?v=20261130_322';
+import { Storage } from './storage.js?v=20261130_323';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261130_323';
+import { escapeHtml, genId, shuffle } from './utils.js?v=20261130_323';
+import { loadGrade } from './core/grade-data.js?v=20261130_323';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_323';
+import { apiJson } from './api.js?v=20261130_323';
+import { normalizeQuestionForGrading, parseTrueFalseAnswer } from './core/question.js?v=20261130_323';
 
 /**
  * Cấu hình đề thi cho học sinh vào phòng — NGUỒN DUY NHẤT (trước đây 2 handler tự ghép và
@@ -293,7 +293,7 @@ export const ExamRooms = {
             <!-- Lọc theo Khối -->
             <div class="flex items-center gap-1.5">
               <span class="text-slate-400 font-bold">Khối:</span>
-              <select id="rooms-filter-grade" class="px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-700 dark:text-slate-300">
+              <select aria-label="Lọc phòng thi theo khối" id="rooms-filter-grade" class="px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-700 dark:text-slate-300">
                 <option value="all" ${this.filterGrade === 'all' ? 'selected' : ''}>Tất cả khối</option>
                 <option value="12" ${this.filterGrade === '12' ? 'selected' : ''}>Khối 12</option>
                 <option value="11" ${this.filterGrade === '11' ? 'selected' : ''}>Khối 11</option>
@@ -304,7 +304,7 @@ export const ExamRooms = {
             <!-- Lọc theo Trường -->
             <div class="flex items-center gap-1.5">
               <span class="text-slate-400 font-bold">Trường:</span>
-              <select id="rooms-filter-school" class="px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-700 dark:text-slate-300">
+              <select aria-label="Lọc phòng thi theo trường" id="rooms-filter-school" class="px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-700 dark:text-slate-300">
                 <option value="all" ${this.filterSchool === 'all' ? 'selected' : ''}>Tất cả trường</option>
                 ${(hasAssignments ? assignedSchools : Object.keys(Storage.getSchoolsData())).map(s => `
                   <option value="${escapeHtml(s)}" ${this.filterSchool === s ? 'selected' : ''}>${escapeHtml(s)}</option>
@@ -315,7 +315,7 @@ export const ExamRooms = {
             <!-- Tìm kiếm -->
             <div class="relative flex-1 min-w-[180px]">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-              <input type="text" id="rooms-filter-search" value="${escapeHtml(this.filterSearch)}" placeholder="Tìm theo tên bài hoặc mã phòng..." class="w-full pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input aria-label="Tìm phòng thi" type="text" id="rooms-filter-search" value="${escapeHtml(this.filterSearch)}" placeholder="Tìm theo tên bài hoặc mã phòng..." class="w-full pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
           </div>
 

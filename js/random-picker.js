@@ -12,12 +12,13 @@
  * 9. 👥 Chia Nhóm Tự Động (Group / Team Generator with Random Mascot Names)
  */
 
-import { Storage } from './storage.js?v=20261130_322';
-import { escapeHtml, shuffle } from './utils.js?v=20261130_322';
-import { AVATARS, renderAvatar } from './avatars.js?v=20261130_322';
-import { loadGrade } from './core/grade-data.js?v=20261130_322';
-import { getAudioContext, playTone, playSequence } from './core/audio.js?v=20261130_322';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261130_322';
+import { Storage } from './storage.js?v=20261130_323';
+import { escapeHtml, shuffle } from './utils.js?v=20261130_323';
+import { fireConfetti } from './lazy-libs.js?v=20261130_323';
+import { AVATARS, renderAvatar } from './avatars.js?v=20261130_323';
+import { loadGrade } from './core/grade-data.js?v=20261130_323';
+import { getAudioContext, playTone, playSequence } from './core/audio.js?v=20261130_323';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261130_323';
 
 
 // ============================================================================
@@ -280,7 +281,7 @@ export const RandomPicker = {
 
               <!-- CHỌN PRESET LỚP CÓ SẴN HOẶC ĐÃ LƯU -->
               <div class="space-y-1.5">
-                <label class="text-[11px] font-bold text-slate-500">Nạp nhanh theo Lớp học:</label>
+                <label for="rp-select-preset" class="text-[11px] font-bold text-slate-500">Nạp nhanh theo Lớp học:</label>
                 <div class="flex items-center gap-2">
                   <select id="rp-select-preset" class="flex-1 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-white">
                     ${Storage.getClassroomPresets().map(p => `
@@ -303,7 +304,7 @@ export const RandomPicker = {
                     <button id="rp-btn-clear" class="text-rose-500 hover:underline font-bold" title="Xóa trắng danh sách">Xóa</button>
                   </div>
                 </div>
-                <textarea id="rp-textarea-names" rows="7" class="w-full p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-mono text-slate-800 dark:text-white focus:ring-2 focus:ring-purple-500 outline-hidden transition" placeholder="Nhập tên học sinh vào đây...">${this.rawNames.join('\n')}</textarea>
+                <textarea aria-label="Danh sách tên học sinh" id="rp-textarea-names" rows="7" class="w-full p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-mono text-slate-800 dark:text-white focus:ring-2 focus:ring-purple-500 outline-hidden transition" placeholder="Nhập tên học sinh vào đây...">${this.rawNames.join('\n')}</textarea>
               </div>
 
               <!-- CÀI ĐẶT LUẬT CHƠI & THỜI GIAN -->
@@ -313,7 +314,7 @@ export const RandomPicker = {
                 <!-- SỐ LƯỢNG GỌI MỖI LƯỢT -->
                 <div class="flex items-center justify-between text-xs">
                   <span class="font-bold text-slate-700 dark:text-slate-300">Gọi cùng lúc:</span>
-                  <select id="rp-select-pick-count" class="p-1.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold text-xs">
+                  <select aria-label="Số học sinh cần chọn" id="rp-select-pick-count" class="p-1.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold text-xs">
                     <option value="1" ${this.pickCount === 1 ? 'selected' : ''}>1 bạn (Đơn)</option>
                     <option value="2" ${this.pickCount === 2 ? 'selected' : ''}>2 bạn cùng lúc</option>
                     <option value="3" ${this.pickCount === 3 ? 'selected' : ''}>3 bạn cùng lúc</option>
@@ -331,7 +332,7 @@ export const RandomPicker = {
                 <!-- ĐỒNG HỒ SUY NGHĨ -->
                 <div class="flex items-center justify-between text-xs">
                   <span class="font-bold text-slate-700 dark:text-slate-300">Đồng hồ suy nghĩ:</span>
-                  <select id="rp-select-thinking-time" class="p-1.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold text-xs">
+                  <select aria-label="Thời gian suy nghĩ" id="rp-select-thinking-time" class="p-1.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold text-xs">
                     <option value="0" ${this.thinkingTimerSec === 0 ? 'selected' : ''}>Tắt</option>
                     <option value="15" ${this.thinkingTimerSec === 15 ? 'selected' : ''}>15 giây</option>
                     <option value="30" ${this.thinkingTimerSec === 30 ? 'selected' : ''}>30 giây</option>
@@ -349,7 +350,7 @@ export const RandomPicker = {
                   </label>
                   <div id="rp-question-grade-wrap" class="${this.includeQuestion ? '' : 'hidden'} pl-6 flex items-center gap-2 text-xs">
                     <span class="text-slate-400">Chọn khối:</span>
-                    <select id="rp-select-question-grade" class="p-1 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold text-xs">
+                    <select aria-label="Khối lớp của câu hỏi" id="rp-select-question-grade" class="p-1 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold text-xs">
                       <option value="12" ${this.questionGrade === '12' ? 'selected' : ''}>Khối 12 (1.479 câu)</option>
                       <option value="11" ${this.questionGrade === '11' ? 'selected' : ''}>Khối 11 (1.240 câu)</option>
                       <option value="10" ${this.questionGrade === '10' ? 'selected' : ''}>Khối 10 (1.379 câu)</option>
@@ -1161,11 +1162,11 @@ export const RandomPicker = {
         <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Chia theo:</span>
-            <select id="rp-teams-mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold">
+            <select aria-label="Cách chia nhóm" id="rp-teams-mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold">
               <option value="by_groups">Số lượng nhóm</option>
               <option value="by_members">Số bạn mỗi nhóm</option>
             </select>
-            <input type="number" id="rp-teams-count" min="2" max="12" value="4" class="w-16 p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-black text-center font-mono">
+            <input aria-label="Số nhóm" type="number" id="rp-teams-count" min="2" max="12" value="4" class="w-16 p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-black text-center font-mono">
           </div>
 
           <div class="flex items-center gap-2">
@@ -1306,9 +1307,7 @@ export const RandomPicker = {
       if (count >= maxCount) {
         clearInterval(interval);
         SoundFX.playFanfare();
-        if (typeof window.confetti === 'function') {
-          window.confetti({ particleCount: 80, spread: 70, origin: { y: 0.5 } });
-        }
+        fireConfetti({ particleCount: 80, spread: 70, origin: { y: 0.5 } });
         alertDialog(`🎉 NHÓM ĐẠI DIỆN ĐƯỢC CHỌN:
 Nhóm ${chosen.id} - ${chosen.mascot.name} (${chosen.members.length} bạn)!`);
       }
@@ -1337,9 +1336,7 @@ Nhóm ${chosen.id} - ${chosen.mascot.name} (${chosen.members.length} bạn)!`);
     SoundFX.playFanfare();
 
     // Hiệu ứng pháo hoa Confetti
-    if (typeof window.confetti === 'function') {
-      window.confetti({ particleCount: 120, spread: 80, origin: { y: 0.5 } });
-    }
+    fireConfetti({ particleCount: 120, spread: 80, origin: { y: 0.5 } });
 
     // Nếu bật loại trừ: gỡ các bạn chiến thắng khỏi activeNames
     if (this.eliminationMode) {

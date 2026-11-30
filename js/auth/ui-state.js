@@ -2,7 +2,7 @@
  * js/auth/ui-state.js — phần `AuthUiState` của Auth (ghép tại js/auth.js).
  * Phương thức dùng `this` = Auth, gọi chéo được sang các phần khác.
  */
-import { showToast } from '../ui/toast.js?v=20261130_322';
+import { showToast } from '../ui/toast.js?v=20261130_323';
 
 export const AuthUiState = {
   currentUser: null,

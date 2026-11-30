@@ -2,13 +2,13 @@
  * js/arena/create-modal.js — phần `ArenaCreateModal` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261130_322';
-import { Storage } from '../storage.js?v=20261130_322';
-import { Auth } from '../auth.js?v=20261130_322';
-import { CloudSync } from '../cloud-sync.js?v=20261130_322';
-import { escapeHtml, shuffle } from '../utils.js?v=20261130_322';
-import { loadGrade } from '../core/grade-data.js?v=20261130_322';
-import { alertDialog } from '../ui/dialog.js?v=20261130_322';
+import defaultGameEngine from '../game-engine.js?v=20261130_323';
+import { Storage } from '../storage.js?v=20261130_323';
+import { Auth } from '../auth.js?v=20261130_323';
+import { CloudSync } from '../cloud-sync.js?v=20261130_323';
+import { escapeHtml, shuffle } from '../utils.js?v=20261130_323';
+import { loadGrade } from '../core/grade-data.js?v=20261130_323';
+import { alertDialog } from '../ui/dialog.js?v=20261130_323';
 
 export const ArenaCreateModal = {
   // ==========================================
@@ -58,7 +58,7 @@ export const ArenaCreateModal = {
         <form id="form-create-arena-submit" class="space-y-5 text-xs">
           <!-- Tên trận đấu -->
           <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Tên Trận Đấu / Đấu Trường *</label>
+            <label for="arena-create-title" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Tên Trận Đấu / Đấu Trường *</label>
             <input type="text" id="arena-create-title" required placeholder="Ví dụ: Đấu Trường Rương Báu Tin Học 12 - Ôn Thi Giữa Kỳ" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-amber-500" />
           </div>
 
@@ -75,7 +75,7 @@ export const ArenaCreateModal = {
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Ngân Hàng Câu Hỏi *</label>
+                <label for="arena-create-source" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Ngân Hàng Câu Hỏi *</label>
                 <select id="arena-create-source" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white">
                   <option value="grade_12" selected>Khối 12 (Ngân hàng chuẩn 1.479 câu)</option>
                   <option value="grade_11">Khối 11 (Ngân hàng chuẩn 1.240 câu)</option>
@@ -87,7 +87,7 @@ export const ArenaCreateModal = {
               </div>
 
               <div>
-                <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Số Lượng Câu Hỏi Trộn *</label>
+                <label for="arena-create-qcount" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Số Lượng Câu Hỏi Trộn *</label>
                 <select id="arena-create-qcount" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white">
                   <option value="10">10 câu hỏi (Nhanh 5-7 phút)</option>
                   <option value="15" selected>15 câu hỏi (Tiêu chuẩn 10-12 phút)</option>
@@ -123,7 +123,7 @@ export const ArenaCreateModal = {
 
               <!-- Panel: Theo Chủ đề -->
               <div id="arena-panel-by-topic" class="hidden p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
-                <label class="block font-bold text-slate-700 dark:text-slate-300 text-[11px]">Chọn chủ đề kiểm tra:</label>
+                <label for="arena-select-topic" class="block font-bold text-slate-700 dark:text-slate-300 text-[11px]">Chọn chủ đề kiểm tra:</label>
                 <select id="arena-select-topic" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-800 dark:text-white">
                   <!-- Đổ động các chủ đề -->
                 </select>
@@ -166,15 +166,15 @@ export const ArenaCreateModal = {
                 <!-- Bộ lọc tìm kiếm câu hỏi -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
-                    <input type="text" id="arena-qpick-search" placeholder="Tìm theo từ khóa câu hỏi..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[11px] text-slate-800 dark:text-white" />
+                    <input aria-label="Tìm câu hỏi" type="text" id="arena-qpick-search" placeholder="Tìm theo từ khóa câu hỏi..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[11px] text-slate-800 dark:text-white" />
                   </div>
                   <div>
-                    <select id="arena-qpick-filter-lesson" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[11px] text-slate-800 dark:text-white">
+                    <select aria-label="Lọc câu hỏi theo bài học" id="arena-qpick-filter-lesson" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[11px] text-slate-800 dark:text-white">
                       <option value="all">Tất cả bài học</option>
                     </select>
                   </div>
                   <div>
-                    <select id="arena-qpick-filter-level" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[11px] text-slate-800 dark:text-white">
+                    <select aria-label="Lọc câu hỏi theo mức độ" id="arena-qpick-filter-level" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-[11px] text-slate-800 dark:text-white">
                       <option value="all">Tất cả mức độ</option>
                       <option value="1">Mức 1 (Nhận biết)</option>
                       <option value="2">Mức 2 (Thông hiểu)</option>
@@ -240,7 +240,7 @@ export const ArenaCreateModal = {
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Thời Gian / Câu</label>
+                <label for="arena-create-timer" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Thời Gian / Câu</label>
                 <select id="arena-create-timer" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white">
                   <option value="15">15 giây (Rất nhanh)</option>
                   <option value="20" selected>20 giây (Chuẩn cân đối)</option>
@@ -250,7 +250,7 @@ export const ArenaCreateModal = {
               </div>
 
               <div>
-                <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Mục Tiêu Kết Thúc (Goal Cap)</label>
+                <label for="arena-create-goal-cap" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Mục Tiêu Kết Thúc (Goal Cap)</label>
                 <select id="arena-create-goal-cap" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white">
                   <option value="0" selected>Thi hết số câu trong đề</option>
                   <option value="500">Cán mốc 500 Vàng / Điểm</option>
@@ -260,7 +260,7 @@ export const ArenaCreateModal = {
               </div>
 
               <div>
-                <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Tần Suất Rương / Power-up</label>
+                <label for="arena-create-powerup-freq" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Tần Suất Rương / Power-up</label>
                 <select id="arena-create-powerup-freq" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white">
                   <option value="low">Thấp (Tập trung lý thuyết)</option>
                   <option value="normal" selected>Tiêu chuẩn (Cân đối)</option>
@@ -270,7 +270,7 @@ export const ArenaCreateModal = {
             </div>
 
             <div>
-              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Giao Cho Lớp (Tự Lưu Sổ Điểm LMS)</label>
+              <label for="arena-create-target-class" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Giao Cho Lớp (Tự Lưu Sổ Điểm LMS)</label>
               <select id="arena-create-target-class" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white">
                 <option value="all" selected>Tất cả các lớp / Tự do</option>
                 ${schoolsList.map(s => {

@@ -10,18 +10,18 @@
  * - HỖ TRỢ THIẾT LẬP CÂU HỎI & MỐC DỪNG (Question & Checkpoint Editor): Cho phép Giáo viên & Admin tạo, sửa, xóa mốc dừng và câu hỏi trực tiếp trên web, tự động đồng bộ đám mây realtime!
  */
 
-import { Storage } from './storage.js?v=20261130_322';
-import { Auth } from './auth.js?v=20261130_322';
-import { escapeHtml, genId, formatMMSS, safeUrl } from './utils.js?v=20261130_322';
-import { Proctor } from './proctor.js?v=20261130_322';
-import { loadGrade, loadManifest } from './core/grade-data.js?v=20261130_322';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261130_322';
-import { resolveVideoUrl, normalizeStreamingUrl } from './core/video-url.js?v=20261130_322';
+import { Storage } from './storage.js?v=20261130_323';
+import { Auth } from './auth.js?v=20261130_323';
+import { escapeHtml, genId, formatMMSS, safeUrl } from './utils.js?v=20261130_323';
+import { Proctor } from './proctor.js?v=20261130_323';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261130_323';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261130_323';
+import { resolveVideoUrl, normalizeStreamingUrl } from './core/video-url.js?v=20261130_323';
 
 async function getLiveVideo() {
   if (typeof window !== 'undefined' && window.LiveVideo) return window.LiveVideo;
   try {
-    const mod = await import('./live-video.js?v=20261130_322');
+    const mod = await import('./live-video.js?v=20261130_323');
     if (typeof window !== 'undefined') window.LiveVideo = mod.LiveVideo;
     return mod.LiveVideo;
   } catch (err) {
@@ -407,7 +407,7 @@ export const InteractiveVideo = {
           <div class="w-full sm:w-auto flex-1 flex flex-col sm:flex-row items-center gap-3">
             <!-- Topic Filter -->
             <div class="w-full sm:w-72">
-              <select id="video-filter-topic" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
+              <select aria-label="Lọc bài giảng theo chủ đề" id="video-filter-topic" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
                 <option value="all">Tất cả chủ đề (${videos.length} bài)</option>
                 ${topics.map(t => `<option value="${escapeHtml(t)}" ${this.selectedTopic === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
               </select>
@@ -416,7 +416,7 @@ export const InteractiveVideo = {
             <!-- Search input -->
             <div class="w-full sm:flex-1 relative">
               <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input type="text" id="video-search-input" value="${escapeHtml(this.searchQuery)}" placeholder="Tìm kiếm bài giảng..." class="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white" />
+              <input aria-label="Tìm bài giảng" type="text" id="video-search-input" value="${escapeHtml(this.searchQuery)}" placeholder="Tìm kiếm bài giảng..." class="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white" />
             </div>
           </div>
 
@@ -1315,7 +1315,7 @@ export const InteractiveVideo = {
                   <i class="fa-solid fa-check"></i> Đã lưu
                 </span>
               </div>
-              <textarea id="player-student-notes" placeholder="Ghi chú lại những ý trọng tâm Thầy Cô giảng bài tại đây (tự động lưu vào máy)..." class="w-full h-24 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition resize-none leading-relaxed">${escapeHtml(savedNotes)}</textarea>
+              <textarea aria-label="Ghi chú bài giảng" id="player-student-notes" placeholder="Ghi chú lại những ý trọng tâm Thầy Cô giảng bài tại đây (tự động lưu vào máy)..." class="w-full h-24 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition resize-none leading-relaxed">${escapeHtml(savedNotes)}</textarea>
             </div>
 
             <!-- Card 3: Công Cụ Video & Quy Chế Giám Sát -->
@@ -3138,7 +3138,7 @@ export const InteractiveVideo = {
           <form id="form-create-teacher-video" class="space-y-4 text-xs">
             <!-- 1. Tên bài giảng -->
             <div>
-              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="tv-input-title" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Tiêu đề bài giảng / Video <span class="text-rose-500">*</span>
               </label>
               <input type="text" id="tv-input-title" required placeholder="Ví dụ: Chuyên đề Lập trình Game Flappy Bird với Python" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-rose-500" />
@@ -3147,7 +3147,7 @@ export const InteractiveVideo = {
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <!-- 2. Môn học / Lĩnh vực -->
               <div>
-                <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Môn học / Lĩnh vực *</label>
+                <label for="tv-input-subject" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Môn học / Lĩnh vực *</label>
                 <select id="tv-input-subject" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white">
                   <option value="Tin học" selected>Tin học</option>
                   <option value="Toán học">Toán học</option>
@@ -3159,12 +3159,12 @@ export const InteractiveVideo = {
                   <option value="Trí tuệ nhân tạo (AI)">Trí tuệ nhân tạo (AI)</option>
                   <option value="__other__">Môn học khác (Tự nhập)...</option>
                 </select>
-                <input type="text" id="tv-input-subject-other" placeholder="Nhập tên môn học..." class="hidden w-full mt-1.5 px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium" />
+                <input aria-label="Tên môn học khác" type="text" id="tv-input-subject-other" placeholder="Nhập tên môn học..." class="hidden w-full mt-1.5 px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium" />
               </div>
 
               <!-- 3. Khối lớp -->
               <div>
-                <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Khối lớp</label>
+                <label for="tv-input-grade" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Khối lớp</label>
                 <select id="tv-input-grade" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white">
                   <option value="12">Khối 12</option>
                   <option value="11">Khối 11</option>
@@ -3175,14 +3175,14 @@ export const InteractiveVideo = {
 
               <!-- 4. Chủ đề -->
               <div>
-                <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Chủ đề / Chuyên đề</label>
+                <label for="tv-input-topic" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Chủ đề / Chuyên đề</label>
                 <input type="text" id="tv-input-topic" placeholder="Ví dụ: Lập trình Pygame" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-800 dark:text-white" />
               </div>
             </div>
 
             <!-- 5. Đường dẫn video URL -->
             <div>
-              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="tv-input-url" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Đường dẫn Video (URL) <span class="text-rose-500">*</span>
               </label>
               <input type="url" id="tv-input-url" required placeholder="Dán link YouTube (youtube.com/watch?v=...), Google Drive hoặc link video MP4..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-800 dark:text-white focus:ring-2 focus:ring-rose-500" />
@@ -3193,7 +3193,7 @@ export const InteractiveVideo = {
 
             <!-- 6. Mô tả bài giảng -->
             <div>
-              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Mô tả bài học & Mục tiêu</label>
+              <label for="tv-input-desc" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Mô tả bài học & Mục tiêu</label>
               <textarea id="tv-input-desc" rows="2" placeholder="Tóm tắt ngắn gọn nội dung bài giảng để học sinh nắm bắt..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-medium text-slate-800 dark:text-white"></textarea>
             </div>
 

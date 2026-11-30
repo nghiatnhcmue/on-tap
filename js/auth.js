@@ -4,18 +4,18 @@
  * Hỗ trợ: Đăng nhập Google Popup, Đồng bộ Firebase Realtime Database, Hồ sơ học sinh.
  */
 
-import { AuthUiState } from './auth/ui-state.js?v=20261130_322';
-import { AuthSession } from './auth/session.js?v=20261130_322';
-import { AuthRoles } from './auth/roles.js?v=20261130_322';
-import { AuthProfileCheck } from './auth/profile-check.js?v=20261130_322';
-import { AuthFirebaseSignIn } from './auth/firebase-signin.js?v=20261130_322';
-import { AuthCredentials } from './auth/credentials.js?v=20261130_322';
-import { AuthProfile } from './auth/profile.js?v=20261130_322';
-import { AuthSchoolAliases } from './auth/school-aliases.js?v=20261130_322';
-import { AuthModals } from './auth/modals.js?v=20261130_322';
-import { AuthTeacherAssignments } from './auth/teacher-assignments.js?v=20261130_322';
-export { getSchoolsData, SCHOOLS_DATA } from './auth/shared.js?v=20261130_322';
-import { setAuth } from './auth/self.js?v=20261130_322';
+import { AuthUiState } from './auth/ui-state.js?v=20261130_323';
+import { AuthSession } from './auth/session.js?v=20261130_323';
+import { AuthRoles } from './auth/roles.js?v=20261130_323';
+import { AuthProfileCheck } from './auth/profile-check.js?v=20261130_323';
+import { AuthFirebaseSignIn } from './auth/firebase-signin.js?v=20261130_323';
+import { AuthCredentials } from './auth/credentials.js?v=20261130_323';
+import { AuthProfile } from './auth/profile.js?v=20261130_323';
+import { AuthSchoolAliases } from './auth/school-aliases.js?v=20261130_323';
+import { AuthModals } from './auth/modals.js?v=20261130_323';
+import { AuthTeacherAssignments } from './auth/teacher-assignments.js?v=20261130_323';
+export { getSchoolsData, SCHOOLS_DATA } from './auth/shared.js?v=20261130_323';
+import { setAuth } from './auth/self.js?v=20261130_323';
 
 // Mã thực tế nằm trong js/auth/*.js; file này ghép các phần theo đúng thứ tự cũ.
 export const Auth = Object.assign(

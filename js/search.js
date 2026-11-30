@@ -3,8 +3,8 @@
  * Tra cứu nhanh từ khóa trong toàn bộ 4.400+ câu hỏi ngân hàng đề Tin học
  */
 
-import { Storage } from './storage.js?v=20261130_322';
-import { escapeHtml } from './utils.js?v=20261130_322';
+import { Storage } from './storage.js?v=20261130_323';
+import { escapeHtml } from './utils.js?v=20261130_323';
 
 export const Search = {
   allQuestions: [],
@@ -77,7 +77,7 @@ export const Search = {
         <div class="max-w-3xl mx-auto space-y-4">
           <div class="relative">
             <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-            <input type="text" id="search-input" value="${escapeHtml(this.currentQuery)}" placeholder="Tìm kiếm từ khóa (ví dụ: Python, HTML, nhị phân, thuật toán, biến...)" class="w-full pl-11 pr-4 py-3.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl text-sm font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-inner" />
+            <input aria-label="Tìm kiếm câu hỏi" type="text" id="search-input" value="${escapeHtml(this.currentQuery)}" placeholder="Tìm kiếm từ khóa (ví dụ: Python, HTML, nhị phân, thuật toán, biến...)" class="w-full pl-11 pr-4 py-3.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl text-sm font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-inner" />
             ${this.currentQuery ? `
               <button id="btn-clear-search" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
                 <i class="fa-solid fa-xmark"></i>
@@ -88,7 +88,7 @@ export const Search = {
           <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
             <div class="flex flex-wrap items-center gap-3">
               <!-- Lọc khối -->
-              <select id="search-grade-select" class="px-3.5 py-2 bg-slate-100 dark:bg-slate-700 border-none rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-blue-500">
+              <select aria-label="Lọc theo khối" id="search-grade-select" class="px-3.5 py-2 bg-slate-100 dark:bg-slate-700 border-none rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-blue-500">
                 <option value="all" ${this.currentGrade === 'all' ? 'selected' : ''}>Tất cả các khối</option>
                 <option value="10" ${this.currentGrade === '10' ? 'selected' : ''}>Tin học Lớp 10</option>
                 <option value="11" ${this.currentGrade === '11' ? 'selected' : ''}>Tin học Lớp 11</option>
@@ -96,7 +96,7 @@ export const Search = {
               </select>
 
               <!-- Lọc mức độ -->
-              <select id="search-level-select" class="px-3.5 py-2 bg-slate-100 dark:bg-slate-700 border-none rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-blue-500">
+              <select aria-label="Lọc theo mức độ" id="search-level-select" class="px-3.5 py-2 bg-slate-100 dark:bg-slate-700 border-none rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-blue-500">
                 <option value="all" ${this.currentLevel === 'all' ? 'selected' : ''}>Tất cả mức độ</option>
                 <option value="1" ${this.currentLevel === '1' ? 'selected' : ''}>Nhận biết</option>
                 <option value="2" ${this.currentLevel === '2' ? 'selected' : ''}>Thông hiểu</option>

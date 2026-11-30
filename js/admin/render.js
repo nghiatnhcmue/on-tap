@@ -2,10 +2,10 @@
  * js/admin/render.js — phần `AdminRender` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261130_322';
-import { Auth } from '../auth.js?v=20261130_322';
-import { escapeHtml, toNum, safeUrl } from '../utils.js?v=20261130_322';
-import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261130_322';
+import { Storage } from '../storage.js?v=20261130_323';
+import { Auth } from '../auth.js?v=20261130_323';
+import { escapeHtml, toNum, safeUrl } from '../utils.js?v=20261130_323';
+import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261130_323';
 
 export const AdminRender = {
   render() {
@@ -227,10 +227,10 @@ export const AdminRender = {
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 text-xs">
             <div class="sm:col-span-6 relative">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
-              <input type="text" id="admin-search-users" value="${escapeHtml(this.userSearchQuery || '')}" placeholder="Tìm theo tên, email, tên tài khoản, lớp..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input aria-label="Tìm tài khoản" type="text" id="admin-search-users" value="${escapeHtml(this.userSearchQuery || '')}" placeholder="Tìm theo tên, email, tên tài khoản, lớp..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
             <div class="sm:col-span-3">
-              <select id="admin-filter-user-role" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <select aria-label="Lọc tài khoản theo vai trò" id="admin-filter-user-role" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <option value="all" ${this.userRoleFilter === 'all' ? 'selected' : ''}>Tất cả vai trò</option>
                 <option value="student" ${this.userRoleFilter === 'student' ? 'selected' : ''}>Chỉ Học sinh</option>
                 <option value="teacher" ${this.userRoleFilter === 'teacher' ? 'selected' : ''}>Chỉ Giáo viên</option>
@@ -238,7 +238,7 @@ export const AdminRender = {
               </select>
             </div>
             <div class="sm:col-span-3">
-              <select id="admin-filter-user-school" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <select aria-label="Lọc tài khoản theo trường" id="admin-filter-user-school" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <option value="all">Tất cả các trường</option>
                 ${Object.keys(schoolsData).map(k => `
                   <option value="${escapeHtml(schoolsData[k].name)}" ${this.userSchoolFilter === schoolsData[k].name ? 'selected' : ''}>${escapeHtml(schoolsData[k].name)}</option>
@@ -320,7 +320,7 @@ export const AdminRender = {
                         </td>
                         <td class="py-3 px-3">${badge}</td>
                         <td class="py-3 px-3 text-center">
-                          <select data-user-role-select="${escapeHtml(userKey)}" class="px-2 py-1 bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-bold text-slate-800 dark:text-white">
+                          <select aria-label="Vai trò của tài khoản" data-user-role-select="${escapeHtml(userKey)}" class="px-2 py-1 bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-bold text-slate-800 dark:text-white">
                             <option value="student" ${user.role === 'student' ? 'selected' : ''}>Học sinh</option>
                             <option value="teacher" ${user.role === 'teacher' ? 'selected' : ''}>Giáo viên</option>
                             <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Admin</option>
@@ -387,15 +387,15 @@ export const AdminRender = {
               </h5>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Mã Trường (Key viết tắt) *</label>
+                  <label for="admin-new-school-key" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Mã Trường (Key viết tắt) *</label>
                   <input type="text" id="admin-new-school-key" placeholder="VD: THPT-LeQuyDon" required class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500" />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tên Trường Đầy Đủ *</label>
+                  <label for="admin-new-school-name" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tên Trường Đầy Đủ *</label>
                   <input type="text" id="admin-new-school-name" placeholder="VD: Trường THPT Lê Quý Đôn" required class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500" />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tên Gọi Khác / Aliases (cách nhau bởi dấu phẩy)</label>
+                  <label for="admin-new-school-aliases" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tên Gọi Khác / Aliases (cách nhau bởi dấu phẩy)</label>
                   <input type="text" id="admin-new-school-aliases" placeholder="VD: THPT Lê Quý Đôn, Lê Quý Đôn, LQD" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500" />
                 </div>
               </div>
@@ -458,7 +458,7 @@ export const AdminRender = {
                           `).join('')}
                         </div>
                         <div class="flex items-center gap-1.5 pt-1.5">
-                          <input type="text" id="admin-input-add-class-${escapeHtml(sKey)}-10" placeholder="Tên lớp (vd: 10A1)" class="w-full px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs uppercase font-bold text-slate-800 dark:text-white" />
+                          <input aria-label="Tên lớp mới khối 10" type="text" id="admin-input-add-class-${escapeHtml(sKey)}-10" placeholder="Tên lớp (vd: 10A1)" class="w-full px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs uppercase font-bold text-slate-800 dark:text-white" />
                           <button type="button" data-admin-add-class="${escapeHtml(sKey)}|10" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition shrink-0">
                             + Thêm
                           </button>
@@ -479,7 +479,7 @@ export const AdminRender = {
                           `).join('')}
                         </div>
                         <div class="flex items-center gap-1.5 pt-1.5">
-                          <input type="text" id="admin-input-add-class-${escapeHtml(sKey)}-11" placeholder="Tên lớp (vd: 11A1)" class="w-full px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs uppercase font-bold text-slate-800 dark:text-white" />
+                          <input aria-label="Tên lớp mới khối 11" type="text" id="admin-input-add-class-${escapeHtml(sKey)}-11" placeholder="Tên lớp (vd: 11A1)" class="w-full px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs uppercase font-bold text-slate-800 dark:text-white" />
                           <button type="button" data-admin-add-class="${escapeHtml(sKey)}|11" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition shrink-0">
                             + Thêm
                           </button>
@@ -500,7 +500,7 @@ export const AdminRender = {
                           `).join('')}
                         </div>
                         <div class="flex items-center gap-1.5 pt-1.5">
-                          <input type="text" id="admin-input-add-class-${escapeHtml(sKey)}-12" placeholder="Tên lớp (vd: 12A1)" class="w-full px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs uppercase font-bold text-slate-800 dark:text-white" />
+                          <input aria-label="Tên lớp mới khối 12" type="text" id="admin-input-add-class-${escapeHtml(sKey)}-12" placeholder="Tên lớp (vd: 12A1)" class="w-full px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs uppercase font-bold text-slate-800 dark:text-white" />
                           <button type="button" data-admin-add-class="${escapeHtml(sKey)}|12" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition shrink-0">
                             + Thêm
                           </button>
@@ -536,7 +536,7 @@ export const AdminRender = {
             </div>
 
             <form id="admin-form-add-subject" class="flex flex-wrap items-center gap-2 max-w-md">
-              <input type="text" id="admin-input-new-subject" placeholder="Tên môn mới (vd: Chuyên đề Tin học)..." required class="flex-1 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-amber-500" />
+              <input aria-label="Tên môn học mới" type="text" id="admin-input-new-subject" placeholder="Tên môn mới (vd: Chuyên đề Tin học)..." required class="flex-1 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-amber-500" />
               <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition shadow-sm">
                 + Thêm Môn
               </button>
@@ -557,7 +557,7 @@ export const AdminRender = {
             <!-- Điều Khiển Chọn Giáo Viên & Môn Học -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label for="admin-select-teacher-assign" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                   <i class="fa-solid fa-chalkboard-user text-indigo-500 mr-1"></i> Chọn Giáo Viên Cần Phân Công *
                 </label>
                 <select id="admin-select-teacher-assign" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500">
@@ -571,7 +571,7 @@ export const AdminRender = {
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label for="admin-select-subject-assign" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                   <i class="fa-solid fa-book text-amber-500 mr-1"></i> Môn Học Phụ Trách
                 </label>
                 <select id="admin-select-subject-assign" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500">
@@ -967,10 +967,10 @@ export const AdminRender = {
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 text-xs">
             <div class="sm:col-span-5 relative">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
-              <input type="text" id="admin-search-results" value="${escapeHtml(this.resultSearchQuery || '')}" placeholder="Tìm theo tên học sinh, đề thi, mã đề, phòng..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <input aria-label="Tìm kết quả thi" type="text" id="admin-search-results" value="${escapeHtml(this.resultSearchQuery || '')}" placeholder="Tìm theo tên học sinh, đề thi, mã đề, phòng..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
             </div>
             <div class="sm:col-span-2">
-              <select id="admin-filter-result-grade" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <select aria-label="Lọc kết quả theo khối" id="admin-filter-result-grade" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 <option value="all" ${this.resultGradeFilter === 'all' ? 'selected' : ''}>Tất cả khối</option>
                 <option value="12" ${this.resultGradeFilter === '12' ? 'selected' : ''}>Khối 12</option>
                 <option value="11" ${this.resultGradeFilter === '11' ? 'selected' : ''}>Khối 11</option>
@@ -978,7 +978,7 @@ export const AdminRender = {
               </select>
             </div>
             <div class="sm:col-span-3">
-              <select id="admin-filter-result-school" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <select aria-label="Lọc kết quả theo trường" id="admin-filter-result-school" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 <option value="all">Tất cả các trường</option>
                 ${Object.keys(schoolsData).map(k => `
                   <option value="${escapeHtml(schoolsData[k].name)}" ${this.resultSchoolFilter === schoolsData[k].name ? 'selected' : ''}>${escapeHtml(schoolsData[k].name)}</option>
@@ -986,7 +986,7 @@ export const AdminRender = {
               </select>
             </div>
             <div class="sm:col-span-2">
-              <select id="admin-filter-result-status" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <select aria-label="Lọc kết quả theo trạng thái" id="admin-filter-result-status" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 <option value="all" ${this.resultStatusFilter === 'all' ? 'selected' : ''}>Tất cả vi phạm</option>
                 <option value="clean" ${this.resultStatusFilter === 'clean' ? 'selected' : ''}>0 vi phạm (Chuẩn)</option>
                 <option value="warn" ${this.resultStatusFilter === 'warn' ? 'selected' : ''}>Có cảnh báo</option>
@@ -1147,7 +1147,7 @@ export const AdminRender = {
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label for="cloud-cfg-url" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   URL Cơ Sở Dữ Liệu Đám Mây (Google Firebase Realtime Database) *
                 </label>
                 <div class="flex gap-2">
@@ -1162,7 +1162,7 @@ export const AdminRender = {
               </div>
 
               <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label for="cloud-cfg-api-key" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Firebase Web API Key (Bắt buộc để kích hoạt Google Sign-In)
                 </label>
                 <input type="text" id="cloud-cfg-api-key" value="${escapeHtml(Storage.getFirebaseAuthConfig ? Storage.getFirebaseAuthConfig().apiKey : '')}" placeholder="Ví dụ: AIzaSyA1B2C3D4E5..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-amber-500" />
@@ -1172,7 +1172,7 @@ export const AdminRender = {
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label for="cloud-cfg-interval" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Tần suất tự động đồng bộ ngầm
                 </label>
                 <select id="cloud-cfg-interval" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
@@ -1359,7 +1359,7 @@ export const AdminRender = {
             <!-- Search box -->
             <div class="relative">
               <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input type="text" id="input-archive-search" value="${escapeHtml(this.videoSearchQuery)}" placeholder="Tìm kiếm theo bài học, tên file (vd: TIN10-BAI1, K12Bai01)..." class="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white" />
+              <input aria-label="Tìm video bài giảng" type="text" id="input-archive-search" value="${escapeHtml(this.videoSearchQuery)}" placeholder="Tìm kiếm theo bài học, tên file (vd: TIN10-BAI1, K12Bai01)..." class="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white" />
             </div>
           </div>
 

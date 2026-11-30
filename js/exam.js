@@ -3,14 +3,15 @@
  * Hỗ trợ đề chuẩn Bộ GD&ĐT 2025, kiểm tra định kỳ 15p, 45p và tùy biến đề thi
  */
 
-import { Storage } from './storage.js?v=20261130_322';
-import { Auth } from './auth.js?v=20261130_322';
-import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261130_322';
-import { Proctor } from './proctor.js?v=20261130_322';
-import { apiJson } from './api.js?v=20261130_322';
-import { renderMath, hasMathDelimiters, normalizeQuestionForGrading } from './core/question.js?v=20261130_322';
-import { gradeSubmission } from './core/grading-core.js?v=20261130_322';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_322';
+import { Storage } from './storage.js?v=20261130_323';
+import { Auth } from './auth.js?v=20261130_323';
+import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261130_323';
+import { fireConfetti } from './lazy-libs.js?v=20261130_323';
+import { Proctor } from './proctor.js?v=20261130_323';
+import { apiJson } from './api.js?v=20261130_323';
+import { renderMath, hasMathDelimiters, normalizeQuestionForGrading } from './core/question.js?v=20261130_323';
+import { gradeSubmission } from './core/grading-core.js?v=20261130_323';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_323';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };
@@ -968,7 +969,7 @@ export const Exam = {
       return `
         <div class="space-y-3 w-full">
           <p class="text-xs text-slate-500 italic mb-2">Nhập kết quả ngắn gọn vào ô bên dưới:</p>
-          <input type="text" id="exam-tln-input" value="${escapeHtml(currentVal)}" placeholder="Điền đáp án của bạn..." class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800 dark:text-white" />
+          <input aria-label="Đáp án trả lời ngắn" type="text" id="exam-tln-input" value="${escapeHtml(currentVal)}" placeholder="Điền đáp án của bạn..." class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800 dark:text-white" />
         </div>
       `;
     }
@@ -1576,10 +1577,8 @@ export const Exam = {
       }
 
       // Kích hoạt pháo hoa chúc mừng nếu đạt điểm cao và không bị đình chỉ
-      if (!isDisqualified && totalScore >= 8.0 && window.confetti) {
-        try {
-          window.confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-        } catch (e) {}
+      if (!isDisqualified && totalScore >= 8.0) {
+        fireConfetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
       }
 
       this.renderResultView();

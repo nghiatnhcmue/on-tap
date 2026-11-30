@@ -10,18 +10,19 @@
  * - Tổng kết buổi học: Bục vinh danh Podium Top 1-2-3, lưu vào Sổ điểm lớp (Gradebook) và xuất Excel BOM tiếng Việt.
  */
 
-import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261130_322';
-import { getFirebaseUser } from './api.js?v=20261130_322';
-import { Storage } from './storage.js?v=20261130_322';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261130_322';
-import { escapeHtml, formatMMSS, toNum } from './utils.js?v=20261130_322';
-import { Proctor } from './proctor.js?v=20261130_322';
-import { Gradebook } from './gradebook.js?v=20261130_322';
-import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261130_322';
-import { loadGrade, loadManifest } from './core/grade-data.js?v=20261130_322';
-import { showToast } from './ui/toast.js?v=20261130_322';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261130_322';
-import { resolveVideoUrl } from './core/video-url.js?v=20261130_322';
+import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261130_323';
+import { getFirebaseUser } from './api.js?v=20261130_323';
+import { Storage } from './storage.js?v=20261130_323';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261130_323';
+import { escapeHtml, formatMMSS, toNum } from './utils.js?v=20261130_323';
+import { fireConfetti } from './lazy-libs.js?v=20261130_323';
+import { Proctor } from './proctor.js?v=20261130_323';
+import { Gradebook } from './gradebook.js?v=20261130_323';
+import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261130_323';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261130_323';
+import { showToast } from './ui/toast.js?v=20261130_323';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261130_323';
+import { resolveVideoUrl } from './core/video-url.js?v=20261130_323';
 
 export const LiveVideo = {
   manifest: null,
@@ -884,13 +885,16 @@ export const LiveVideo = {
 
       // Kiểm tra đối tượng tham gia (Trường & Lớp) - CHỈ áp dụng cho Học sinh, Admin & Giáo viên vào thẳng không hỏi!
       if (!isPrivileged) {
-        if (roomData.school !== 'all' && user.school && roomData.school.toLowerCase() !== user.school.toLowerCase()) {
-          const confirmJoin = await confirmDialog(`Phòng học này được Thầy/Cô giao riêng cho trường "${roomData.school}".\nTài khoản của em đang thuộc trường "${user.school}".\nEm có chắc chắn muốn tham gia không?`);
+        // Phòng tạo từ bản cũ có thể thiếu school/className -> coi như "tất cả"
+        const roomSchool = String(roomData.school || 'all');
+        const roomClass = String(roomData.className || 'all');
+        if (roomSchool !== 'all' && user.school && roomSchool.toLowerCase() !== String(user.school).toLowerCase()) {
+          const confirmJoin = await confirmDialog(`Phòng học này được Thầy/Cô giao riêng cho trường "${roomSchool}".\nTài khoản của em đang thuộc trường "${user.school}".\nEm có chắc chắn muốn tham gia không?`);
           if (!confirmJoin) return;
         }
 
-        if (roomData.className !== 'all' && user.className && roomData.className.toLowerCase() !== user.className.toLowerCase()) {
-          const confirmJoin = await confirmDialog(`Phòng học này được Thầy/Cô giao cho lớp "${roomData.className}".\nLớp của em là "${user.className}".\nEm có muốn tiếp tục tham gia không?`);
+        if (roomClass !== 'all' && user.className && roomClass.toLowerCase() !== String(user.className).toLowerCase()) {
+          const confirmJoin = await confirmDialog(`Phòng học này được Thầy/Cô giao cho lớp "${roomClass}".\nLớp của em là "${user.className}".\nEm có muốn tiếp tục tham gia không?`);
           if (!confirmJoin) return;
         }
       }
@@ -2426,9 +2430,9 @@ export const LiveVideo = {
             <div class="text-xl sm:text-2xl mb-1">🎉 CHÍNH XÁC! (+100 ĐIỂM MỐC #${(q.index || 0) + 1})</div>
             <div class="text-xs font-medium text-emerald-200">Em đã chọn đúng đáp án <strong>${escapeHtml(normAns)}</strong>. Giỏi lắm!</div>
           `;
-          if (typeof window.confetti === 'function' && !this.confettiPlayedForQ) {
+          if (!this.confettiPlayedForQ) {
             this.confettiPlayedForQ = true;
-            window.confetti({ particleCount: 60, spread: 60, origin: { y: 0.6 } });
+            fireConfetti({ particleCount: 60, spread: 60, origin: { y: 0.6 } });
           }
         } else if (myAnswer) {
           resultBadge.className = 'p-4 rounded-2xl text-center font-black text-base sm:text-lg bg-rose-600/30 text-rose-300 border border-rose-500/40 shadow-xl';
@@ -3283,9 +3287,7 @@ export const LiveVideo = {
     const top2 = students[1];
     const top3 = students[2];
 
-    if (typeof window.confetti === 'function') {
-      window.confetti({ particleCount: 100, spread: 80, origin: { y: 0.5 } });
-    }
+    fireConfetti({ particleCount: 100, spread: 80, origin: { y: 0.5 } });
 
     cinema.innerHTML = `
       <div class="min-h-screen bg-slate-950 text-white p-4 sm:p-8 flex flex-col items-center justify-start space-y-6 animate-fadeIn overflow-y-auto">
@@ -4577,9 +4579,7 @@ export const LiveVideo = {
     const top2 = students[1];
     const top3 = students[2];
 
-    if (typeof window.confetti === 'function') {
-      window.confetti({ particleCount: 90, spread: 75, origin: { y: 0.5 } });
-    }
+    fireConfetti({ particleCount: 90, spread: 75, origin: { y: 0.5 } });
 
     container.innerHTML = `
       <div class="space-y-6 animate-fadeIn pb-12">
@@ -5200,7 +5200,7 @@ export const LiveVideo = {
             
             <!-- Tiêu đề buổi học -->
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="live-input-title" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Tên Tiết Học / Buổi Học Trực Tuyến *
               </label>
               <input type="text" id="live-input-title" placeholder="Ví dụ: Tiết 12 - Ôn tập Trí tuệ nhân tạo (Lớp 12E)" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white focus:ring-2 focus:ring-rose-500" />
@@ -5208,7 +5208,7 @@ export const LiveVideo = {
 
             <!-- Mã phòng -->
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="live-input-room-code" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Mã Phòng Live (Học sinh dùng mã này để vào hàng đợi phòng Live) *
               </label>
               <input type="text" id="live-input-room-code" placeholder="LIVE-892" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-black font-mono tracking-wider text-rose-600 dark:text-rose-400 uppercase focus:ring-2 focus:ring-rose-500" />
@@ -5217,7 +5217,7 @@ export const LiveVideo = {
             <!-- Trường & Khối Lớp -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label for="live-input-school" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Trường Học Áp Dụng
                 </label>
                 <select id="live-input-school" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
@@ -5226,7 +5226,7 @@ export const LiveVideo = {
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label for="live-input-grade" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Khối Lớp
                 </label>
                 <select id="live-input-grade" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
@@ -5239,7 +5239,7 @@ export const LiveVideo = {
 
             <!-- Lớp Học Cụ Thể -->
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="live-input-class" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Lớp Học Cụ Thể
               </label>
               <select id="live-input-class" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
@@ -5249,7 +5249,7 @@ export const LiveVideo = {
 
             <!-- Bài học video -->
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="live-input-lesson" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Chọn Bài Giảng Video *
               </label>
               <select id="live-input-lesson" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white focus:ring-2 focus:ring-rose-500">
@@ -5259,7 +5259,7 @@ export const LiveVideo = {
 
             <!-- Cài đặt thời gian làm câu hỏi -->
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label for="live-input-countdown" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Thời Gian Làm Mỗi Câu Hỏi Tương Tác
               </label>
               <select id="live-input-countdown" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white">
@@ -5322,7 +5322,7 @@ export const LiveVideo = {
           </div>
 
           <div class="space-y-3">
-            <input type="text" id="live-join-input-code" placeholder="VD: LIVE-892" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-2xl text-center text-base font-black font-mono tracking-widest text-rose-600 dark:text-rose-400 uppercase focus:ring-4 focus:ring-rose-500/20 focus:border-rose-500 outline-none" />
+            <input aria-label="Mã phòng học trực tuyến" type="text" id="live-join-input-code" placeholder="VD: LIVE-892" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-2xl text-center text-base font-black font-mono tracking-widest text-rose-600 dark:text-rose-400 uppercase focus:ring-4 focus:ring-rose-500/20 focus:border-rose-500 outline-none" />
 
             <button type="button" id="btn-confirm-join-live-room" class="w-full py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-black transition shadow-lg shadow-rose-600/30 flex items-center justify-center gap-2">
               <i class="fa-solid fa-arrow-right-to-bracket"></i> Vào Hàng Đợi Phòng Live

@@ -4,10 +4,10 @@
  * đánh giá xu hướng tiến độ (Đang tiến bộ 🚀 / Cần cố gắng ⚠️ / Xuất sắc 🏆), và xuất file Excel chuẩn.
  */
 
-import { Storage } from './storage.js?v=20261130_322';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261130_322';
-import { escapeHtml } from './utils.js?v=20261130_322';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_322';
+import { Storage } from './storage.js?v=20261130_323';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261130_323';
+import { escapeHtml } from './utils.js?v=20261130_323';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_323';
 
 export const Gradebook = {
   container: null,
@@ -423,7 +423,7 @@ export const Gradebook = {
             <!-- Tìm kiếm tên học sinh -->
             <div class="relative w-full sm:w-64">
               <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
-              <input type="text" id="gb-input-search" value="${escapeHtml(this.searchQuery)}" placeholder="Tìm theo tên học sinh, email..." class="w-full pl-9 pr-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input aria-label="Tìm học sinh trong sổ điểm" type="text" id="gb-input-search" value="${escapeHtml(this.searchQuery)}" placeholder="Tìm theo tên học sinh, email..." class="w-full pl-9 pr-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
           </div>
 
@@ -431,7 +431,7 @@ export const Gradebook = {
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
             <!-- 1. Lọc Trường -->
             <div>
-              <label class="block text-[11px] font-bold text-slate-400 mb-1">Trường học</label>
+              <label for="gb-select-school" class="block text-[11px] font-bold text-slate-400 mb-1">Trường học</label>
               <select id="gb-select-school" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-700 dark:text-slate-300">
                 <option value="all">Tất cả các trường</option>
                 ${schools.map(s => `<option value="${escapeHtml(s)}" ${this.filterSchool === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
@@ -440,7 +440,7 @@ export const Gradebook = {
 
             <!-- 2. Lọc Khối -->
             <div>
-              <label class="block text-[11px] font-bold text-slate-400 mb-1">Khối lớp</label>
+              <label for="gb-select-grade" class="block text-[11px] font-bold text-slate-400 mb-1">Khối lớp</label>
               <select id="gb-select-grade" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-700 dark:text-slate-300">
                 <option value="all">Tất cả khối</option>
                 <option value="12" ${this.filterGrade === '12' ? 'selected' : ''}>Khối 12</option>
@@ -451,7 +451,7 @@ export const Gradebook = {
 
             <!-- 3. Lọc Lớp -->
             <div>
-              <label class="block text-[11px] font-bold text-slate-400 mb-1">Lớp học</label>
+              <label for="gb-select-class" class="block text-[11px] font-bold text-slate-400 mb-1">Lớp học</label>
               <select id="gb-select-class" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-700 dark:text-slate-300">
                 <option value="all">Tất cả các lớp</option>
                 ${classes.map(c => `<option value="${escapeHtml(c)}" ${this.filterClass === c ? 'selected' : ''}>Lớp ${escapeHtml(c)}</option>`).join('')}
@@ -460,7 +460,7 @@ export const Gradebook = {
 
             <!-- 4. Lọc Phòng thi -->
             <div>
-              <label class="block text-[11px] font-bold text-slate-400 mb-1">Phòng thi</label>
+              <label for="gb-select-room" class="block text-[11px] font-bold text-slate-400 mb-1">Phòng thi</label>
               <select id="gb-select-room" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-700 dark:text-slate-300 font-mono">
                 <option value="all">Tất cả phòng & tự do</option>
                 ${roomsList.map(r => `<option value="${escapeHtml(r)}" ${this.filterRoom === r ? 'selected' : ''}>Phòng: ${escapeHtml(r)}</option>`).join('')}
@@ -469,7 +469,7 @@ export const Gradebook = {
 
             <!-- 5. Lọc Tiến độ -->
             <div>
-              <label class="block text-[11px] font-bold text-slate-400 mb-1">Đánh giá tiến độ</label>
+              <label for="gb-select-trend" class="block text-[11px] font-bold text-slate-400 mb-1">Đánh giá tiến độ</label>
               <select id="gb-select-trend" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-700 dark:text-slate-300">
                 <option value="all">Mọi trạng thái</option>
                 <option value="improving" ${this.filterTrend === 'improving' ? 'selected' : ''}>🚀 Đang tiến bộ</option>
@@ -629,7 +629,7 @@ export const Gradebook = {
 
           <div class="flex items-center gap-2 self-start md:self-auto">
             <span class="text-xs font-bold text-blue-200">Chọn lớp khác:</span>
-            <select id="class-analytics-switcher" class="px-3 py-2 bg-black/40 border border-white/20 rounded-xl text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-blue-400">
+            <select aria-label="Chọn lớp để xem thống kê" id="class-analytics-switcher" class="px-3 py-2 bg-black/40 border border-white/20 rounded-xl text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-blue-400">
               <option value="all" ${targetClass === 'all' ? 'selected' : ''}>Tất cả các lớp</option>
               ${allClasses.map(c => `<option value="${escapeHtml(c)}" ${targetClass === c ? 'selected' : ''}>Lớp ${escapeHtml(c)}</option>`).join('')}
             </select>

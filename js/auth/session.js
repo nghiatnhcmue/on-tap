@@ -2,8 +2,8 @@
  * js/auth/session.js — phần `AuthSession` của Auth (ghép tại js/auth.js).
  * Phương thức dùng `this` = Auth, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261130_322';
-import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261130_322';
+import { Storage } from '../storage.js?v=20261130_323';
+import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261130_323';
 
 export const AuthSession = {
   init() {

@@ -2,13 +2,13 @@
  * js/arena/main-view.js — phần `ArenaMainView` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261130_322';
-import { getDbBaseUrl } from '../core/db.js?v=20261130_322';
-import { Auth } from '../auth.js?v=20261130_322';
-import { CloudSync } from '../cloud-sync.js?v=20261130_322';
-import { escapeHtml } from '../utils.js?v=20261130_322';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261130_322';
-import { Arena } from './self.js?v=20261130_322';
+import { Storage } from '../storage.js?v=20261130_323';
+import { getDbBaseUrl } from '../core/db.js?v=20261130_323';
+import { Auth } from '../auth.js?v=20261130_323';
+import { CloudSync } from '../cloud-sync.js?v=20261130_323';
+import { escapeHtml } from '../utils.js?v=20261130_323';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261130_323';
+import { Arena } from './self.js?v=20261130_323';
 
 export const ArenaMainView = {
   // ==========================================
@@ -122,7 +122,7 @@ export const ArenaMainView = {
             <form id="form-join-arena" class="space-y-4">
               <!-- Mã PIN -->
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Mã PIN Trận Đấu *</label>
+                <label for="arena-input-pin" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Mã PIN Trận Đấu *</label>
                 <div class="relative">
                   <input type="text" id="arena-input-pin" required maxlength="6" placeholder="Ví dụ: 829104" class="w-full text-center tracking-[0.35em] text-2xl font-black px-4 py-3 bg-purple-50 dark:bg-purple-950/30 border-2 border-purple-300 dark:border-purple-700 rounded-2xl text-purple-700 dark:text-purple-300 focus:ring-4 focus:ring-purple-500/20 uppercase" />
                   <div class="absolute right-3.5 top-1/2 -translate-y-1/2 text-purple-400 pointer-events-none">
@@ -133,7 +133,7 @@ export const ArenaMainView = {
 
               <!-- Tên Hiển Thị -->
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Tên / Biệt Danh Của Em *</label>
+                <label for="arena-input-name" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Tên / Biệt Danh Của Em *</label>
                 <input type="text" id="arena-input-name" required value="${escapeHtml(currentUser?.fullName || savedPlayer.name || '')}" placeholder="Nhập họ tên (Ví dụ: Nguyễn Minh Khôi)" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-purple-500" />
               </div>
 
