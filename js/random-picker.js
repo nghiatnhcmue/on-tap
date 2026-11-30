@@ -12,12 +12,12 @@
  * 9. 👥 Chia Nhóm Tự Động (Group / Team Generator with Random Mascot Names)
  */
 
-import { Storage } from './storage.js?v=20261130_321';
-import { escapeHtml, shuffle } from './utils.js?v=20261130_321';
-import { AVATARS, renderAvatar } from './avatars.js?v=20261130_321';
-import { loadGrade } from './core/grade-data.js?v=20261130_321';
-import { getAudioContext, playTone, playSequence } from './core/audio.js?v=20261130_321';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261130_321';
+import { Storage } from './storage.js?v=20261130_322';
+import { escapeHtml, shuffle } from './utils.js?v=20261130_322';
+import { AVATARS, renderAvatar } from './avatars.js?v=20261130_322';
+import { loadGrade } from './core/grade-data.js?v=20261130_322';
+import { getAudioContext, playTone, playSequence } from './core/audio.js?v=20261130_322';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261130_322';
 
 
 // ============================================================================

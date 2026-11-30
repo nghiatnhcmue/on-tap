@@ -151,14 +151,51 @@
     "live_video_rooms": {
       ".read": "auth != null",
       "$roomId": {
-        ".write": "auth != null"
+        ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')",
+        "students": {
+          "$studentId": {
+            ".write": "auth != null && $studentId === auth.uid",
+            "queueStatus": {
+              ".validate": "newData.isString() && ((root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin') || newData.val() === data.val() || (data.val() !== 'kicked' && (newData.val() === 'pending' || (newData.val() === 'admitted' && (data.val() === 'admitted' || root.child('live_video_rooms').child($roomId).child('requireApproval').val() !== true)))))"
+            }
+          }
+        },
+        "responses": {
+          "$questionKey": {
+            "$studentId": {
+              ".write": "auth != null && $studentId === auth.uid"
+            }
+          }
+        }
       }
     },
 
     "arena_rooms": {
       ".read": "auth != null",
       "$roomId": {
-        ".write": "auth != null"
+        ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')",
+        "players": {
+          "$playerId": {
+            ".write": "auth != null && $playerId === auth.uid",
+            "metadata": {
+              "gold": {
+                ".write": "auth != null && root.child('arena_rooms').child($roomId).child('players').child(auth.uid).exists()",
+                ".validate": "newData.isNumber() && newData.val() >= 0 && (auth.uid === $playerId || (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin') || newData.val() <= data.val())"
+              },
+              "shields": {
+                ".write": "auth != null && root.child('arena_rooms').child($roomId).child('players').child(auth.uid).exists()",
+                ".validate": "newData.isNumber() && newData.val() >= 0 && (auth.uid === $playerId || (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin') || newData.val() <= data.val())"
+              },
+              "$field": { ".validate": "auth.uid === $playerId || (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')" }
+            }
+          }
+        },
+        "metadata": {
+          "bossCurrentHp": {
+            ".write": "auth != null && root.child('arena_rooms').child($roomId).child('players').child(auth.uid).exists()",
+            ".validate": "newData.isNumber() && newData.val() >= 0 && ((root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin') || !data.exists() || newData.val() <= data.val())"
+          }
+        }
       }
     },
 

@@ -10,17 +10,18 @@
  * - Tổng kết buổi học: Bục vinh danh Podium Top 1-2-3, lưu vào Sổ điểm lớp (Gradebook) và xuất Excel BOM tiếng Việt.
  */
 
-import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261130_321';
-import { Storage } from './storage.js?v=20261130_321';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261130_321';
-import { escapeHtml, genId, formatMMSS, toNum } from './utils.js?v=20261130_321';
-import { Proctor } from './proctor.js?v=20261130_321';
-import { Gradebook } from './gradebook.js?v=20261130_321';
-import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261130_321';
-import { loadGrade, loadManifest } from './core/grade-data.js?v=20261130_321';
-import { showToast } from './ui/toast.js?v=20261130_321';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261130_321';
-import { resolveVideoUrl } from './core/video-url.js?v=20261130_321';
+import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261130_322';
+import { getFirebaseUser } from './api.js?v=20261130_322';
+import { Storage } from './storage.js?v=20261130_322';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261130_322';
+import { escapeHtml, formatMMSS, toNum } from './utils.js?v=20261130_322';
+import { Proctor } from './proctor.js?v=20261130_322';
+import { Gradebook } from './gradebook.js?v=20261130_322';
+import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261130_322';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261130_322';
+import { showToast } from './ui/toast.js?v=20261130_322';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261130_322';
+import { resolveVideoUrl } from './core/video-url.js?v=20261130_322';
 
 export const LiveVideo = {
   manifest: null,
@@ -907,21 +908,15 @@ export const LiveVideo = {
         return;
       }
 
-      // Đăng ký học sinh vào Hàng Đợi Truy Cập (Waiting Queue) trên Firebase - Chống trùng lặp học sinh
-      let studentUid = (user.uid || user.email || user.username || '').replace(/[.#$\[\]\/]/g, '_');
-      if (!studentUid) {
-        let tempUid = null;
-        try {
-          tempUid = sessionStorage.getItem('tinhoc_temp_student_uid');
-        } catch (e) {}
-        if (!tempUid) {
-          tempUid = genId('hs');
-          try {
-            sessionStorage.setItem('tinhoc_temp_student_uid', tempUid);
-          } catch (e) {}
-        }
-        studentUid = tempUid;
+      // Đăng ký học sinh vào Hàng Đợi Truy Cập (Waiting Queue) trên Firebase - Chống trùng lặp học sinh.
+      // Khóa = Firebase uid: Rules chỉ cho mỗi em ghi vào students/<uid của mình> và responses/<câu>/<uid của mình>.
+      const fbUser = getFirebaseUser();
+      if (!fbUser) {
+        alertDialog('Em cần đăng nhập tài khoản để tham gia phòng học trực tuyến nhé!');
+        if (typeof window.openLoginModal === 'function') window.openLoginModal('login');
+        return;
       }
+      const studentUid = fbUser.uid;
 
       const existingStudents = (roomData.students && typeof roomData.students === 'object') ? roomData.students : {};
       const prevStudent = existingStudents[studentUid];

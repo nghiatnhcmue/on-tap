@@ -37,8 +37,17 @@ try {
   }
 } catch {}
 
-// Không gửi request thật tới Firebase production: mọi fetch trả 401 như khi chưa đăng nhập
-globalThis.fetch = async () => ({ ok: false, status: 401, json: async () => null, text: async () => '' });
+// Không gửi request thật tới Firebase production: mọi fetch trả 401 như khi chưa đăng nhập.
+// Ghi lại các lệnh ghi (PUT/PATCH/DELETE) để kiểm tra chế độ tự luyện không ghi gì lên Cloud.
+const cloudWrites = [];
+globalThis.fetch = async (url, opts = {}) => {
+  const method = String(opts.method || 'GET').toUpperCase();
+  if (method !== 'GET') cloudWrites.push({ method, url: String(url), body: opts.body });
+  return { ok: false, status: 401, json: async () => null, text: async () => '' };
+};
+// Phiên Firebase giả lập: khóa người chơi trên Cloud là Firebase uid (Rules: players/$uid === auth.uid)
+let fbCurrentUser = null;
+globalThis.firebase = { auth: () => ({ currentUser: fbCurrentUser }) };
 
 // Import Arena, Storage, Auth
 const { Storage } = await import('../js/storage.js');
@@ -122,12 +131,23 @@ let student1State, student2State;
 
 {
   console.log('\n▶ TEST 2: 2 Học sinh nhập mã PIN tham gia đấu trường');
+  // Chưa có phiên Firebase -> không vào được phòng của lớp (Rules sẽ từ chối)
+  const guestArena = Object.create(Arena);
+  guestArena.container = createContainerMock();
+  fbCurrentUser = null;
+  await guestArena.joinArenaByPin(hostRoomPin, 'Khách', 'bot');
+  assert.ok(!guestArena.playerInfo, 'không có phiên Firebase thì không vào phòng');
+  await new Promise(r => setTimeout(r, 550));
+
   const studentArena1 = Object.create(Arena);
   studentArena1.container = createContainerMock();
 
   // Học sinh 1: Minh Khôi (Cyber Bot)
+  fbCurrentUser = { uid: 'fb_hs1', email: 'hs1@example.test' };
   await studentArena1.joinArenaByPin(hostRoomPin, 'Nguyễn Minh Khôi', 'bot');
   assert.ok(studentArena1.playerInfo, 'playerInfo must be created');
+  assert.strictEqual(studentArena1.playerInfo.uid, 'fb_hs1', 'khóa người chơi = Firebase uid');
+  assert.ok(cloudWrites.some(w => w.method === 'PUT' && w.url.includes(`arena_rooms/${hostRoomPin}/players/fb_hs1`)), 'ghi đúng players/<uid>');
   assert.strictEqual(studentArena1.playerInfo.name, 'Nguyễn Minh Khôi');
   assert.strictEqual(studentArena1.playerInfo.blookId, 'bot');
   assert.strictEqual(studentArena1.activeRole, 'player');
@@ -138,7 +158,9 @@ let student1State, student2State;
   await new Promise(r => setTimeout(r, 550));
   const studentArena2 = Object.create(Arena);
   studentArena2.container = createContainerMock();
+  fbCurrentUser = { uid: 'fb_hs2', email: 'hs2@example.test' };
   await studentArena2.joinArenaByPin(hostRoomPin, 'Trần Bảo An', 'cat');
+  assert.strictEqual(studentArena2.playerInfo.uid, 'fb_hs2');
   assert.ok(studentArena2.playerInfo, 'playerInfo must be created');
   assert.strictEqual(studentArena2.playerInfo.name, 'Trần Bảo An');
   assert.strictEqual(studentArena2.playerInfo.blookId, 'cat');
@@ -360,5 +382,24 @@ let student1State, student2State;
   console.log('  ✔ Classic Kahoot: Vận hành mượt mà');
 }
 
-console.log('\n🎉 TOÀN BỘ 8/8 KỊCH BẢN GIÁO VIÊN & HỌC SINH ĐÃ VƯỢT QUA 100% THÀNH CÔNG!');
+// ----------------------------------------------------------------------------
+// TEST 9: TỰ LUYỆN (SOLO) KHÔNG GHI GÌ LÊN CLOUD
+// ----------------------------------------------------------------------------
+{
+  console.log('\n▶ TEST 9: Tự luyện solo chỉ chạy trên máy (không ghi arena_rooms)');
+  await new Promise(r => setTimeout(r, 550));
+  const soloArena = Object.create(Arena);
+  soloArena.container = createContainerMock();
+  soloArena.loadGradeFn = async () => mockQuestions;
+  const before = cloudWrites.length;
+  await soloArena.startSoloArenaGame('resource_quest', 'bot', 'Tự luyện');
+  assert.ok(soloArena.activeRoom && soloArena.activeRoom.isSoloPractice, 'tạo phiên tự luyện');
+  soloArena.syncRoomToCloud(soloArena.activeRoom);
+  assert.strictEqual(soloArena.isCloudRoom(soloArena.activeRoom), false);
+  const soloWrites = cloudWrites.slice(before).filter(w => w.url.includes('arena_rooms/SOLO'));
+  assert.deepStrictEqual(soloWrites, [], 'không ghi phòng SOLO lên Cloud');
+  console.log('  ✔ Phiên tự luyện không tạo bản ghi rác trên Cloud');
+}
+
+console.log('\n🎉 TOÀN BỘ 9/9 KỊCH BẢN GIÁO VIÊN & HỌC SINH ĐÃ VƯỢT QUA 100% THÀNH CÔNG!');
 process.exit(0);

@@ -5,11 +5,11 @@
  * `GET /api/leaderboard` để học sinh vẫn thấy đầy đủ thứ hạng lớp/trường dù không đọc được /exam_history.
  */
 
-import { Storage } from './storage.js?v=20261130_321';
-import { apiJson } from './api.js?v=20261130_321';
-import { getCurrentSchoolYearLabel } from './core/leaderboard-core.js?v=20261130_321';
-import { escapeHtml } from './utils.js?v=20261130_321';
-import { getAvatarDataUrl } from './avatars.js?v=20261130_321';
+import { Storage } from './storage.js?v=20261130_322';
+import { apiJson } from './api.js?v=20261130_322';
+import { getCurrentSchoolYearLabel } from './core/leaderboard-core.js?v=20261130_322';
+import { escapeHtml } from './utils.js?v=20261130_322';
+import { getAvatarDataUrl } from './avatars.js?v=20261130_322';
 
 export const Leaderboard = {
   container: null,

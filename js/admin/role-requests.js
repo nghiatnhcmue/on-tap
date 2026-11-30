@@ -2,11 +2,11 @@
  * js/admin/role-requests.js — phần `AdminRoleRequests` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261130_321';
-import { Auth } from '../auth.js?v=20261130_321';
-import { dbGet, dbPut, dbDelete } from '../core/db.js?v=20261130_321';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261130_321';
-import { AdminManager } from './self.js?v=20261130_321';
+import { Storage } from '../storage.js?v=20261130_322';
+import { Auth } from '../auth.js?v=20261130_322';
+import { dbGet, dbPut, dbDelete } from '../core/db.js?v=20261130_322';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261130_322';
+import { AdminManager } from './self.js?v=20261130_322';
 
 export const AdminRoleRequests = {
   async loadRoleRequests() {

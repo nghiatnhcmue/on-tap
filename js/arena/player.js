@@ -2,13 +2,14 @@
  * js/arena/player.js — phần `ArenaPlayer` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261130_321';
-import { Storage } from '../storage.js?v=20261130_321';
-import { dbGet, dbPut, dbPatch, dbDelete } from '../core/db.js?v=20261130_321';
-import { Auth } from '../auth.js?v=20261130_321';
-import { escapeHtml, shuffle } from '../utils.js?v=20261130_321';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261130_321';
-import { AVATAR_CATEGORIES, RARITY, randomAvatarId } from '../avatars.js?v=20261130_321';
+import defaultGameEngine from '../game-engine.js?v=20261130_322';
+import { Storage } from '../storage.js?v=20261130_322';
+import { dbGet, dbPut, dbPatch, dbDelete } from '../core/db.js?v=20261130_322';
+import { getFirebaseUser } from '../api.js?v=20261130_322';
+import { Auth } from '../auth.js?v=20261130_322';
+import { escapeHtml, shuffle } from '../utils.js?v=20261130_322';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261130_322';
+import { AVATAR_CATEGORIES, RARITY, randomAvatarId } from '../avatars.js?v=20261130_322';
 
 export const ArenaPlayer = {
   // ==========================================
@@ -65,9 +66,16 @@ export const ArenaPlayer = {
     room.players = room.players || {};
     room.pin = room.pin || cleanPin;
 
+    // Khóa người chơi trên Cloud = Firebase uid (Rules chỉ cho mỗi em ghi vào players/<uid của mình>)
+    const fbUser = getFirebaseUser();
+    if (!fbUser) {
+      alertDialog('Em cần đăng nhập tài khoản để tham gia đấu trường cùng lớp nhé!');
+      if (typeof window !== 'undefined' && typeof window.openLoginModal === 'function') window.openLoginModal('login');
+      return;
+    }
     const currentUser = typeof Auth !== 'undefined' ? Auth.getCurrentUser() : null;
     const finalName = studentName || currentUser?.fullName || 'Học sinh ẩn danh';
-    const uid = (currentUser?.email || currentUser?.username || `player_${Date.now()}`).replace(/[.#$\[\]\/]/g, '_');
+    const uid = fbUser.uid;
 
     // Khởi tạo PlayerState thông qua GameEngine (Universal + Extensible Metadata)
     const playerState = defaultGameEngine.joinPlayer(room, {
@@ -77,7 +85,7 @@ export const ArenaPlayer = {
       blookId
     });
     playerState.uid = uid;
-    playerState.email = currentUser?.email || '';
+    playerState.email = currentUser?.email || fbUser.email || '';
     playerState.school = currentUser?.school || '';
     playerState.className = currentUser?.className || '';
 
@@ -94,12 +102,17 @@ export const ArenaPlayer = {
 
     // Đăng ký người chơi vào Firebase
     try {
-      await dbPut(`arena_rooms/${pin}/players/${uid}`, this.playerInfo);
+      await dbPut(`arena_rooms/${room.pin}/players/${uid}`, this.playerInfo);
     } catch {}
 
     // Lắng nghe cập nhật phòng
-    this.listenToRoomUpdates(pin);
+    this.listenToRoomUpdates(room.pin);
     this.renderPlayerLobby();
+  },
+
+  /** Phòng có đồng bộ lên Cloud không (chế độ tự luyện solo chỉ chạy trên máy). */
+  isCloudRoom(room) {
+    return Boolean(room && room.pin && !room.isSoloPractice);
   },
 
   async leaveRoom(confirmRequired = true) {
@@ -549,8 +562,8 @@ export const ArenaPlayer = {
     if (isCorrect) {
       this.playChime();
 
-      // Đẩy cập nhật lên Firebase
-      try {
+      // Đẩy cập nhật lên Firebase (chế độ tự luyện chỉ chạy trên máy)
+      if (this.isCloudRoom(room)) try {
         await dbPatch(`arena_rooms/${room.pin}/players/${this.playerInfo.uid}`, {
             score: this.playerInfo.score,
             streak: this.playerInfo.streak,
@@ -574,7 +587,7 @@ export const ArenaPlayer = {
 
     } else {
       this.playWrong();
-      try {
+      if (this.isCloudRoom(room)) try {
         await dbPatch(`arena_rooms/${room.pin}/players/${this.playerInfo.uid}`, {
             streak: 0,
             currentAnswer: ansIdx
@@ -640,7 +653,7 @@ export const ArenaPlayer = {
       Storage.saveArenaRoom(room);
     }
 
-    try {
+    if (this.isCloudRoom(room)) try {
       await dbPatch(`arena_rooms/${room.pin}/players/${this.playerInfo.uid}`, {
           score: this.playerInfo.score,
           metadata: this.playerInfo.metadata
@@ -705,11 +718,13 @@ export const ArenaPlayer = {
           Storage.saveArenaRoom(room);
         }
 
-        try {
-          // Cập nhật cả 2 người chơi atomic lên Firebase
+        if (this.isCloudRoom(room)) try {
+          // Người cướp ghi metadata của chính mình; nạn nhân chỉ bị cập nhật đúng các trường
+          // engine thay đổi (gold khi cướp được, shields khi bị khiên chặn) — Rules chỉ cho phép giảm
           await dbPut(`arena_rooms/${room.pin}/players/${this.playerInfo.uid}/metadata`, this.playerInfo.metadata);
-          if (room.players[targetId]) {
-            await dbPut(`arena_rooms/${room.pin}/players/${targetId}/metadata`, room.players[targetId].metadata);
+          const victimDelta = delta?.playerDeltas?.[targetId]?.metadataDelta;
+          if (room.players[targetId] && victimDelta && Object.keys(victimDelta).length > 0) {
+            await dbPatch(`arena_rooms/${room.pin}/players/${targetId}/metadata`, victimDelta);
           }
         } catch {}
 

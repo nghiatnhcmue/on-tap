@@ -3,11 +3,11 @@
  * Quản lý tính năng Ôn tập chuyên đề, luyện tập trắc nghiệm, đúng/sai, trả lời ngắn
  */
 
-import { Storage } from './storage.js?v=20261130_321';
-import { Auth } from './auth.js?v=20261130_321';
-import { escapeHtml, shuffle, shuffleInPlace } from './utils.js?v=20261130_321';
-import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer, LEVEL_LABELS } from './core/question.js?v=20261130_321';
-import { promptDialog } from './ui/dialog.js?v=20261130_321';
+import { Storage } from './storage.js?v=20261130_322';
+import { Auth } from './auth.js?v=20261130_322';
+import { escapeHtml, shuffle, shuffleInPlace } from './utils.js?v=20261130_322';
+import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer, LEVEL_LABELS } from './core/question.js?v=20261130_322';
+import { promptDialog } from './ui/dialog.js?v=20261130_322';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };

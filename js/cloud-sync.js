@@ -10,22 +10,22 @@
  * 5. Cơ chế Local-First an toàn: Mất mạng vẫn làm bài bình thường, khi có mạng tự động đẩy dữ liệu lên đám mây.
  */
 
-import { Storage } from './storage.js?v=20261130_321';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_321';
-import { normalizeVideoBaseUrl } from './core/video-url.js?v=20261130_321';
-import { getFirebaseUser, authedFetch } from './api.js?v=20261130_321';
-import { showToast } from './ui/toast.js?v=20261130_321';
+import { Storage } from './storage.js?v=20261130_322';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_322';
+import { normalizeVideoBaseUrl } from './core/video-url.js?v=20261130_322';
+import { getFirebaseUser, authedFetch } from './api.js?v=20261130_322';
+import { showToast } from './ui/toast.js?v=20261130_322';
 import {
   CLOUD_CONFIG_KEY, getDbBaseUrl, normalizeDbBaseUrl, firebaseKey,
   dbGet, dbPut, dbPatch, dbDelete, dbSoftDelete
-} from './core/db.js?v=20261130_321';
+} from './core/db.js?v=20261130_322';
 import {
   FIREBASE_DB_URL as DEFAULT_FIREBASE_DB_URL,
   FIREBASE_PROJECT_ID as DEFAULT_FIREBASE_PROJECT_ID,
   FIREBASE_AUTH_DOMAIN as DEFAULT_FIREBASE_AUTH_DOMAIN,
   FIREBASE_API_KEY as DEFAULT_FIREBASE_API_KEY,
   cleanFirebaseApiKey, isFirebaseApiKey
-} from './core/firebase-config.js?v=20261130_321';
+} from './core/firebase-config.js?v=20261130_322';
 
 // Giữ các tên export cũ để không vỡ module đang import từ cloud-sync.js
 export { DEFAULT_FIREBASE_DB_URL, DEFAULT_FIREBASE_PROJECT_ID, DEFAULT_FIREBASE_AUTH_DOMAIN, DEFAULT_FIREBASE_API_KEY };
@@ -1754,6 +1754,8 @@ export const CloudSync = {
 
   // --- ĐẤU TRƯỜNG ARENA SYNC (BLOOKET & WAYGROUND) ---
   async syncArenaRooms(baseUrl = null) {
+    // Chỉ giáo viên/quản trị cần danh sách phòng đã tạo; học sinh vào phòng bằng mã PIN (đọc đúng 1 phòng)
+    if (!this.isCurrentUserPrivileged()) return;
     const url = baseUrl || this.getBaseUrl();
     try {
       const remoteDataRaw = await dbGet(`arena_rooms`, { base: url });
@@ -1783,7 +1785,13 @@ export const CloudSync = {
     if (!room || !room.pin) return;
     const url = baseUrl || this.getBaseUrl();
     try {
-      await dbPut(`arena_rooms/${room.pin}`, room, { base: url });
+      const res = await dbPut(`arena_rooms/${room.pin}`, room, { base: url });
+      if (res && !res.ok) {
+        console.warn('Cloud từ chối lưu phòng đấu trường:', res.status);
+        if (res.status === 401 || res.status === 403) {
+          showToast('Phòng đấu trường mới chỉ lưu trên máy này: tài khoản của thầy/cô chưa được cấp quyền Giáo viên trên hệ thống nên học sinh chưa vào được. Vui lòng gửi "Yêu cầu cấp quyền" cho Quản trị viên.', 'warning', { duration: 9000 });
+        }
+      }
     } catch (e) {
       console.warn('CloudSync: Lỗi đẩy phòng arena lên cloud:', e);
     }
