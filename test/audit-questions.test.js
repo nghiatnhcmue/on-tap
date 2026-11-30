@@ -24,6 +24,10 @@ assert.ok(has(mcq('Kết quả là gì đây vậy?', ['1. Một', '2) Hai', 'Ba
 assert.ok(has(mcq('Lệnh nào in ra chữ?', ['print("abc)', 'b', 'c', 'd']), 'UNBALANCED_QUOTES'));
 assert.ok(has(mcq('Đáp án nào đúng nhất?', ['Đây là đáp án đúng', 'b', 'c', 'd']), 'OPTION_REVEALS_ANSWER'));
 assert.ok(has(mcq('Tính $x^2 khi x = 2?', ['4', '2', '8', '0']), 'UNBALANCED_MATH'));
+assert.ok(has(mcq('Trang chủ bị thay đổi liên tụBạn nên làm gì?', ['a', 'b', 'c', 'd']), 'TEXT_GLUED'));
+assert.ok(has(mcq('Bảng HOC_SINH liên kết với bảng LOP_HOKhóa ngoại là gì?', ['a', 'b', 'c', 'd']), 'TEXT_GLUED'));
+assert.ok(has(mcq('Muốn sao lưu vào USBước nào an toàn?', ['a', 'b', 'c', 'd']), 'TEXT_GLUED'));
+assert.ok(has(mcq('Thiết bị nào thuộc nhóm thiết bị vào?', ['Cả phương án 1 và 3 đều đúng', 'b', 'c', 'd']), 'ALL_OF_ABOVE_NOT_LAST'));
 console.log('  ✔ vẫn bắt lỗi thật');
 
 // --- 2. Không báo nhầm (mẫu thật trong kho đề 30/11/2026) ---
@@ -37,6 +41,8 @@ assert.ok(!has(mcq('Tốc độ khung hình chuẩn?', ['10 - 15 fps', '100 - 20
 assert.ok(!has(mcq('Kết quả của "1 OR 0" là gì?', ['2 (Không hợp lệ).', '0 (Sai).', '1 (Đúng).', 'null (Trống).'], 'C'), 'OPTION_REVEALS_ANSWER'));
 assert.ok(!has(mcq("Lỗi 'Uncaught ReferenceError: $ is not defined' do đâu?", ['Chưa nạp jQuery', 'b', 'c', 'd']), 'UNBALANCED_MATH'));
 assert.ok(!has(mcq('Tính $x^2$ khi x = 2?', ['4', '2', '8', '0']), 'UNBALANCED_MATH'));
+assert.ok(!has(mcq('Ứng dụng PowerPoint, YouTube, iPhone, macOS và LibreOffice là gì?', ['a', 'b', 'c', 'd']), 'TEXT_GLUED'));
+assert.ok(!has(mcq('Hệ quản trị CSDL MySQL dùng ngôn ngữ nào? Thông tư 09/2021/TT-BGDĐT', ['a', 'b', 'c', 'd']), 'TEXT_GLUED'));
 console.log('  ✔ không báo nhầm các mẫu hợp lệ');
 
 // --- 3. Kho đề hiện tại: không còn lỗi mức "error" ---

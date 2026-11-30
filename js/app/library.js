@@ -1,15 +1,15 @@
 /**
  * js/app/library.js — nhóm phương thức `AppLibrary` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261130_319';
-import { Practice } from '../practice.js?v=20261130_319';
-import { Exam } from '../exam.js?v=20261130_319';
-import { Search } from '../search.js?v=20261130_319';
-import { PrintManager } from '../print.js?v=20261130_319';
-import { Auth } from '../auth.js?v=20261130_319';
-import { escapeHtml, shuffle } from '../utils.js?v=20261130_319';
-import { Gradebook } from '../gradebook.js?v=20261130_319';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261130_319';
+import { Storage } from '../storage.js?v=20261130_320';
+import { Practice } from '../practice.js?v=20261130_320';
+import { Exam } from '../exam.js?v=20261130_320';
+import { Search } from '../search.js?v=20261130_320';
+import { PrintManager } from '../print.js?v=20261130_320';
+import { Auth } from '../auth.js?v=20261130_320';
+import { escapeHtml, shuffle } from '../utils.js?v=20261130_320';
+import { Gradebook } from '../gradebook.js?v=20261130_320';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261130_320';
 
 export const AppLibrary = {
   async initSearchView() {

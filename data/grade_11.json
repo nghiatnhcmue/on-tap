@@ -1006,7 +1006,7 @@
     "topic": "Chủ đề 1: Máy tính và xã hội tri thức",
     "lesson": "Bài 2: Thực hành sử dụng hệ điều hành",
     "level": "2",
-    "question": "Tại sao khi tạo tên tệp tin, hệ điều hành thường không cho phép chứa ký tự * hay ??",
+    "question": "Vì sao hệ điều hành Windows không cho phép dùng các kí tự \"*\" và \"?\" khi đặt tên tệp tin?",
     "options": [
       "Vì các ký tự này được dùng làm ký tự đại diện khi tìm kiếm",
       "Vì các ký tự này chiếm quá nhiều bộ nhớ",
@@ -1266,11 +1266,11 @@
     "topic": "Chủ đề 1: Máy tính và xã hội tri thức",
     "lesson": "Bài 2: Thực hành sử dụng hệ điều hành",
     "level": "3",
-    "question": "Khi USB bị đầy, bạn xóa tệp nhưng dung lượng trống không tăng lên. Bạn cần làm gì tiếp theo?",
+    "question": "Ổ đĩa D bị đầy, bạn xóa bớt tệp nhưng dung lượng trống không tăng lên. Bạn cần làm gì tiếp theo?",
     "options": [
       "Khởi động lại máy tính",
-      "Định dạng lại USB (Format)",
-      "Cắm USB vào cổng khác",
+      "Định dạng lại ổ đĩa D (Format)",
+      "Chống phân mảnh ổ đĩa (Defragment)",
       "Làm rỗng thùng rác (Empty Recycle Bin)"
     ],
     "answer": "D",
@@ -1406,7 +1406,7 @@
     "topic": "Chủ đề 1: Máy tính và xã hội tri thức",
     "lesson": "Bài 2: Thực hành sử dụng hệ điều hành",
     "level": "4",
-    "question": "Bạn thực hiện chia ổ cứng thành 2 phân vùng C và Việc lưu dữ liệu cá nhân ở ổ D thay vì ổ C (ổ hệ thống) có lợi ích gì?",
+    "question": "Bạn thực hiện chia ổ cứng thành 2 phân vùng C và D. Việc lưu dữ liệu cá nhân ở ổ D thay vì ổ C (ổ hệ thống) có lợi ích gì?",
     "options": [
       "Ổ D không bao giờ bị nhiễm virus",
       "Dữ liệu không bị mất khi cài lại hệ điều hành (Format ổ C)",
@@ -1546,7 +1546,7 @@
     "topic": "Chủ đề 1: Máy tính và xã hội tri thức",
     "lesson": "Bài 2: Thực hành sử dụng hệ điều hành",
     "level": "4",
-    "question": "Khi máy tính bị nhiễm mã độc quảng cáo, trang chủ trình duyệt bị thay đổi liên tụBạn nên làm gì đầu tiên?",
+    "question": "Khi máy tính bị nhiễm mã độc quảng cáo, trang chủ trình duyệt bị thay đổi liên tục. Bạn nên làm gì đầu tiên?",
     "options": [
       "Dùng công cụ Recovery/Reset hệ điều hành hoặc quét phần mềm độc hại",
       "Mua một chiếc màn hình mới",
@@ -1566,7 +1566,7 @@
     "topic": "Chủ đề 1: Máy tính và xã hội tri thức",
     "lesson": "Bài 2: Thực hành sử dụng hệ điều hành",
     "level": "4",
-    "question": "Bạn muốn tạo một file sao lưu (Backup) toàn bộ hệ thống để đề phòng hỏng hóBạn nên dùng tính năng nào?",
+    "question": "Bạn muốn tạo một file sao lưu (Backup) toàn bộ hệ thống để đề phòng hỏng hóc. Bạn nên dùng tính năng nào?",
     "options": [
       "System Image Backup",
       "System Restore Point",
@@ -1686,12 +1686,12 @@
     "topic": "Chủ đề 1: Máy tính và xã hội tri thức",
     "lesson": "Bài 3: Phần mềm nguồn mở và phần mềm chạy trên Internet",
     "level": "1",
-    "question": "Trình duyệt web (Google Chrome, Firefox) thuộc loại phần mềm nào?",
+    "question": "Trình duyệt web (Google Chrome, Firefox) có vai trò gì đối với phần mềm chạy trên Internet?",
     "options": [
-      "Phần mềm chạy trên Internet",
-      "Phần mềm hệ thống điều khiển ổ cứng",
-      "Phần mềm lập trình ngôn ngữ máy",
-      "Phần mềm quản trị cơ sở dữ liệu"
+      "Là phần mềm giúp người dùng truy cập và sử dụng các phần mềm chạy trên Internet",
+      "Là phần mềm hệ thống dùng để điều khiển ổ cứng",
+      "Là phần mềm dùng để lập trình bằng ngôn ngữ máy",
+      "Là phần mềm quản trị cơ sở dữ liệu của trang web"
     ],
     "answer": "A",
     "video": "",
@@ -4746,7 +4746,7 @@
     "topic": "Chủ đề 2. Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
     "lesson": "Bài 6. Lưu trữ và chia sẻ tệp tin trên Internet",
     "level": "4",
-    "question": "Một tệp tin quan trọng biến mất khỏi Drive dù bạn không xóBạn sẽ phân tích những nguyên nhân nào?",
+    "question": "Một tệp tin quan trọng biến mất khỏi Drive dù bạn không xóa. Bạn sẽ phân tích những nguyên nhân nào?",
     "options": [
       "Có thể người sở hữu tệp đã thu hồi quyền hoặc tệp bị vi phạm chính sách của dịch vụ",
       "Do tệp tin đã tự động di chuyển sang một tài khoản của người lạ",
@@ -5088,7 +5088,7 @@
     "level": "2",
     "question": "Tại sao kết quả tìm kiếm của cùng một từ khóa lại khác nhau giữa hai người dùng?",
     "options": [
-      "Do lịch sử tìm kiếm, vị trí địa lý và sở hữu cá nhân hóa",
+      "Do lịch sử tìm kiếm, vị trí địa lý và việc cá nhân hóa kết quả",
       "Do một người dùng dùng chuột, người kia dùng bàn phím",
       "Do tốc độ gõ phím của mỗi người khác nhau",
       "Do màu sắc của vỏ máy tính khác nhau"
@@ -5368,7 +5368,7 @@
     "level": "3",
     "question": "Để tìm thông tin về đội tuyển bóng đá Việt Nam nhưng loại trừ các bài viết về AFF Cup, bạn gõ?",
     "options": [
-      "\"đội tuyển bóng đá Việt Nam\" - \"AFF Cup\"",
+      "\"đội tuyển bóng đá Việt Nam\" -\"AFF Cup\"",
       "\"đội tuyển bóng đá Việt Nam\" + \"AFF Cup\"",
       "\"đội tuyển bóng đá Việt Nam\" OR \"AFF Cup\"",
       "\"đội tuyển bóng đá Việt Nam\" NOT \"AFF Cup\""
@@ -9326,9 +9326,9 @@
     "topic": "Chủ đề 4. Giới thiệu các hệ cơ sở dữ liệu",
     "lesson": "Bài 12. Hệ quản trị cơ sở dữ liệu và hệ cơ sở dữ liệu",
     "level": "3",
-    "question": "Trong thực tế, khi nâng cấp ổ cứng mới cho máy chủ, tại sao dữ liệu vẫn an toàn?",
+    "question": "Khi chuyển CSDL sang ổ cứng mới của máy chủ, vì sao các phần mềm ứng dụng vẫn hoạt động bình thường mà không phải viết lại?",
     "options": [
-      "Do Hệ quản trị CSDL quản lý cấu trúc logic tách biệt vật lý",
+      "Do Hệ quản trị CSDL tách biệt cấu trúc logic với cách lưu trữ vật lý (tính độc lập dữ liệu)",
       "Do dữ liệu tự động được gửi lên vệ tinh khi tháo ổ cứng",
       "Do người quản trị đã chép dữ liệu ra sổ tay",
       "Do ổ cứng mới tự động nhận diện được dữ liệu cũ"
@@ -9346,7 +9346,7 @@
     "topic": "Chủ đề 4. Giới thiệu các hệ cơ sở dữ liệu",
     "lesson": "Bài 12. Hệ quản trị cơ sở dữ liệu và hệ cơ sở dữ liệu",
     "level": "3",
-    "question": "Một công ty có 1000 nhân viên truy cập dữ liệu cùng lúHệ quản trị CSDL giúp gì?",
+    "question": "Một công ty có 1000 nhân viên truy cập dữ liệu cùng lúc. Hệ quản trị CSDL giúp gì?",
     "options": [
       "Cấp phát tài nguyên và quản lý hàng đợi truy cập",
       "Tự động tăng tốc độ xử lý của CPU lên 1000 lần",
@@ -11028,7 +11028,7 @@
     "level": "4",
     "question": "Làm thế nào để lấy ra danh sách 3 sản phẩm có giá cao nhất từ bảng SAN_PHAM?",
     "options": [
-      "SELECT TOP 3 * FROM SAN_PHAM ORDER BY Gia DESC",
+      "SELECT * FROM SAN_PHAM ORDER BY Gia DESC LIMIT 3",
       "SELECT * FROM SAN_PHAM ORDER BY Gia LIMIT 3",
       "SELECT 3 * FROM SAN_PHAM ORDER BY Gia DESC",
       "SELECT * FROM SAN_PHAM WHERE Gia = MAX(3)"
@@ -12706,7 +12706,7 @@
     "topic": "Chủ đề 5. Hướng nghiệp với tin học",
     "lesson": "Bài 16. Công việc quản trị cơ sở dữ liệu",
     "level": "4",
-    "question": "Giả sử bạn quản lý CSDL cho một ứng dụng có hàng triệu người dùng cùng lúChiến lược nào giúp giảm tải cho CSDL chính?",
+    "question": "Giả sử bạn quản lý CSDL cho một ứng dụng có hàng triệu người dùng cùng lúc. Chiến lược nào giúp giảm tải cho CSDL chính?",
     "options": [
       "Sử dụng cơ chế lưu trữ đệm (Caching)",
       "Tăng kích thước font chữ trong CSDL",
@@ -13246,7 +13246,7 @@
     "topic": "Chủ đề 6: Thực hành tạo và khai thác cơ sở dữ liệu",
     "lesson": "Bài 17. Quản trị cơ sở dữ liệu trên máy tính",
     "level": "3",
-    "question": "Hệ thống báo ổ đĩa C đầy, bạn muốn di chuyển file dữ liệu CSDL sang ổ Bạn nên làm gì?",
+    "question": "Hệ thống báo ổ đĩa C đầy, bạn muốn di chuyển file dữ liệu CSDL sang ổ D. Bạn nên làm gì?",
     "options": [
       "Xóa bớt một nửa dữ liệu trong bảng để lấy chỗ trống",
       "Ngắt kết nối CSDL, di chuyển file, rồi khai báo lại đường dẫn",
@@ -13668,7 +13668,7 @@
     "level": "1",
     "question": "Một bảng dữ liệu có thể có tối đa bao nhiêu khóa chính?",
     "options": [
-      "True",
+      "1",
       "2",
       "3",
       "Không giới hạn"
@@ -14026,7 +14026,7 @@
     "topic": "Chủ đề 6: Thực hành tạo và khai thác cơ sở dữ liệu",
     "lesson": "Bài 18. Thực hành xác định cấu trúc bảng và các trường khoá",
     "level": "3",
-    "question": "Bảng HOC_SINH liên kết với bảng LOP_HOKhóa ngoại trong bảng HOC_SINH nên là trường nào?",
+    "question": "Bảng HOC_SINH liên kết với bảng LOP_HOC. Khóa ngoại trong bảng HOC_SINH nên là trường nào?",
     "options": [
       "Sĩ số lớp",
       "Tên lớp",
@@ -16491,7 +16491,7 @@
       "INSERT INTO LOP (MaLop, TenLop) VALUES ('11A1', 'Lớp 11A1')",
       "INSERT ('11A1', 'Lớp 11A1') INTO LOP",
       "ADD TO LOP VALUES ('11A1', 'Lớp 11A1')",
-      "INSERT INTO LOP SET MaLop = '11A1', TenLop = 'Lớp 11A1'"
+      "INSERT LOP VALUES MaLop = '11A1', TenLop = 'Lớp 11A1'"
     ],
     "answer": "A",
     "video": "",
@@ -16630,8 +16630,8 @@
     "options": [
       "SELECT * FROM KET_QUA WHERE Diem = MAX(5)",
       "SELECT 5 * FROM KET_QUA SORT BY Diem",
-      "SELECT TOP 5 * FROM KET_QUA ORDER BY Diem DESC",
-      "SELECT * FROM KET_QUA ORDER BY Diem LIMIT 5 (trong MySQL)"
+      "SELECT * FROM KET_QUA ORDER BY Diem DESC LIMIT 5",
+      "SELECT * FROM KET_QUA ORDER BY Diem LIMIT 5"
     ],
     "answer": "C",
     "video": "TIN11-BAI21.mp4",
@@ -18066,7 +18066,7 @@
     "topic": "Chủ đề 6: Thực hành tạo và khai thác cơ sở dữ liệu",
     "lesson": "Bài 23. Thực hành truy xuất dữ liệu qua liên kết các bảng",
     "level": "3",
-    "question": "Bạn có 3 bảng: KhachHang, HoaDon, ChiTietHĐể tính tổng tiền của một khách hàng, bạn cần liên kết tối thiểu mấy bảng?",
+    "question": "Bạn có 3 bảng: KhachHang, HoaDon, ChiTietHD. Để tính tổng tiền của một khách hàng, bạn cần liên kết tối thiểu mấy bảng?",
     "options": [
       "3 bảng",
       "1 bảng",
@@ -18290,8 +18290,8 @@
     "options": [
       "Liên kết HocSinh và Diem bằng LEFT JOIN, tìm bản ghi có MaDiem là NULL",
       "Liên kết HocSinh và Diem bằng INNER JOIN",
-      "SELECT * FROM HocSinh WHERE MaHS NOT IN (SELECT MaHS FROM Diem)",
-      "Cả phương án 1 và 3 đều có thể áp dụng tùy ngữ cảnh SQL"
+      "SELECT * FROM HocSinh WHERE MaHS IN (SELECT MaHS FROM Diem)",
+      "Liên kết HocSinh và Diem bằng INNER JOIN rồi lọc bản ghi có DiemThi = 0"
     ],
     "answer": "A",
     "video": "",
@@ -18966,7 +18966,7 @@
     "topic": "Chủ đề 6: Thực hành tạo và khai thác cơ sở dữ liệu",
     "lesson": "Bài 24. Thực hành sao lưu dữ liệu",
     "level": "3",
-    "question": "Bạn có dữ liệu cực kỳ nhạy cảm cần sao lưu vào USBước nào sau đây giúp tăng tính an toàn?",
+    "question": "Bạn có dữ liệu cực kỳ nhạy cảm cần sao lưu vào USB. Bước nào sau đây giúp tăng tính an toàn?",
     "options": [
       "Mã hóa dữ liệu hoặc đặt mật khẩu cho tệp sao lưu",
       "Dán băng dính vào đầu cắm của USB",
@@ -19746,7 +19746,7 @@
     "topic": "Chủ đề 7: Phần mềm chỉnh sửa ảnh và làm video",
     "lesson": "Bài 25. Phần mềm chỉnh sửa ảnh",
     "level": "3",
-    "question": "Khi xuất ảnh để in bạt quảng cáo lớn, thông số PPI (DPI) tối thiểu thường nên là bao nhiêu?",
+    "question": "Khi xuất ảnh để in ấn chất lượng cao xem ở khoảng cách gần (ảnh, tờ rơi, sách), độ phân giải thường nên là bao nhiêu?",
     "options": [
       "300 PPI",
       "72 PPI",
@@ -22226,7 +22226,7 @@
     "topic": "Chủ đề 7: Phần mềm chỉnh sửa ảnh và làm video",
     "lesson": "Bài 28. Tạo ảnh động",
     "level": "4",
-    "question": "Bạn muốn tạo một ảnh động mượt mà như thật nhưng dung lượng phải cực nhỏ cho weGiải pháp nào tối ưu?",
+    "question": "Bạn muốn tạo một ảnh động mượt mà như thật nhưng dung lượng phải cực nhỏ cho web. Giải pháp nào tối ưu?",
     "options": [
       "Sử dụng ít khung hình nhưng tối ưu hóa bằng chế độ \"Combine\"",
       "Giữ nguyên mọi khung hình và lưu ở định dạng không nén",
@@ -22806,7 +22806,7 @@
     "topic": "Chủ đề 7: Phần mềm chỉnh sửa ảnh và làm video",
     "lesson": "Bài 29. Khám phá phần mềm làm phim",
     "level": "3",
-    "question": "Bạn có 1 file video và 1 file nhạLàm thế nào để tạo video ca nhạc đơn giản?",
+    "question": "Bạn có 1 file video và 1 file nhạc. Làm thế nào để tạo video ca nhạc đơn giản?",
     "options": [
       "Chỉ cần mở file video bằng phần mềm làm phim là xong",
       "Chuyển file nhạc thành file ảnh rồi mới đưa vào",
@@ -22866,7 +22866,7 @@
     "topic": "Chủ đề 7: Phần mềm chỉnh sửa ảnh và làm video",
     "lesson": "Bài 29. Khám phá phần mềm làm phim",
     "level": "3",
-    "question": "Trong khi biên tập, bạn thấy một đoạn video quá dài và nhàm chán ở giữBạn xử lý thế nào?",
+    "question": "Trong khi biên tập, bạn thấy một đoạn video quá dài và nhàm chán ở giữa. Bạn xử lý thế nào?",
     "options": [
       "Tăng tốc độ chạy của toàn bộ bộ phim lên gấp đôi",
       "Dùng công cụ Crop để cắt nhỏ khung hình lại",

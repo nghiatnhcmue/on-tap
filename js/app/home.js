@@ -1,16 +1,16 @@
 /**
  * js/app/home.js — nhóm phương thức `AppHome` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261130_319';
-import { dbGet } from '../core/db.js?v=20261130_319';
-import { Practice } from '../practice.js?v=20261130_319';
-import { Exam } from '../exam.js?v=20261130_319';
-import { Auth } from '../auth.js?v=20261130_319';
-import { escapeHtml, toNum } from '../utils.js?v=20261130_319';
-import { CloudSync } from '../cloud-sync.js?v=20261130_319';
-import { confirmDialog } from '../ui/dialog.js?v=20261130_319';
-import { showToast } from '../ui/toast.js?v=20261130_319';
-import { getLiveVideo } from './lazy-modules.js?v=20261130_319';
+import { Storage } from '../storage.js?v=20261130_320';
+import { dbGet } from '../core/db.js?v=20261130_320';
+import { Practice } from '../practice.js?v=20261130_320';
+import { Exam } from '../exam.js?v=20261130_320';
+import { Auth } from '../auth.js?v=20261130_320';
+import { escapeHtml, toNum } from '../utils.js?v=20261130_320';
+import { CloudSync } from '../cloud-sync.js?v=20261130_320';
+import { confirmDialog } from '../ui/dialog.js?v=20261130_320';
+import { showToast } from '../ui/toast.js?v=20261130_320';
+import { getLiveVideo } from './lazy-modules.js?v=20261130_320';
 
 export const AppHome = {
   renderHome() {

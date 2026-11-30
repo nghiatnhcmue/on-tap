@@ -38,6 +38,7 @@ const RULES = {
   VIDEO_STOP_INVALID: 'error',
   EXCEL_DATE_CORRUPTION: 'error',
   UNBALANCED_QUOTES: 'error',
+  TEXT_GLUED: 'error',
   // --- warn: nên xem lại ---
   DUPLICATE_QUESTION: 'warn',
   PLACEHOLDER_TEXT: 'warn',
@@ -56,10 +57,15 @@ const MOJIBAKE_RE = /(Ã.|Æ°|á»|áº|Ä‘|�|â€|&amp;|&lt;|&gt;|&quot;|
 // Cả trường chỉ là giá trị rác do lỗi chương trình nhập liệu
 const JUNK_VALUE_RE = /^\s*(undefined|null|NaN|\[object Object\])\s*$/;
 const PREFIX_RE = /^\s*(?:[A-Da-d]\s*[.):]|[1-4]\s*[.)])\s+\S/;
+// Công cụ nhập đề từng cắt mất chuỗi "x. " giữa câu: "liên tục. Bạn" -> "liên tụBạn", "LOP_HOC. Khóa" -> "LOP_HOKhóa"
+const VI_LOWER = 'a-zàáảãạăắằẳẵặâấầẩẫậèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵđ';
+const VI_UPPER = 'A-ZĐÀÁẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬÈÉẺẼẸÊẾỀỂỄỆÌÍỈĨỊÒÓỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÙÚỦŨỤƯỨỪỬỮỰỲÝỶỸỴ';
+const GLUED_RE = new RegExp(`(?:[${VI_LOWER}][${VI_UPPER}][${VI_LOWER}]*[^\\x00-\\x7f]|[^\\x00-\\x7f][${VI_LOWER}]*[${VI_UPPER}][${VI_LOWER}]|[A-Z_]{2,}[${VI_UPPER}](?=[${VI_LOWER}]*[^\\x00-\\x7f])[${VI_LOWER}]+)`);
+const isGlued = t => String(t || '').split(/\s+/).some(w => GLUED_RE.test(w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')));
 const PLACEHOLDER_RE = /^(phương án|đáp án|lựa chọn|option)\s*[A-D1-4]?\s*$|^\.{2,}$|^(tbd|todo|xxx)$/i;
 const MCQ_STEM_RE = /(chọn (đáp án|phương án|câu trả lời)|phương án nào|đáp án nào|nào sau đây (là )?(đúng|sai)\s*\??$)/i;
 // Phương án "tất cả/cả A, B, C" tham chiếu phương án khác (đảo vị trí sẽ sai). "Tất cả các thẻ <h1>..." thì không.
-const ALL_ABOVE_RE = /^(tất cả (các |những )?(đáp án|phương án|ý|câu trả lời|lựa chọn|phát biểu|điều)( (trên|đã nêu|nêu trên|kể trên))?( đều (đúng|sai))?\s*\.?$|tất cả (các ý |các phương án |các đáp án )?(trên )?đều (đúng|sai)|cả [a-d], [a-d] và [a-d]|cả [a-d] và [a-d]|cả (hai|ba|bốn)( ý| phương án| đáp án)?( (trên|đều (đúng|sai)))?\s*\.?$)/i;
+const ALL_ABOVE_RE = /^(tất cả (các |những )?(đáp án|phương án|ý|câu trả lời|lựa chọn|phát biểu|điều)( (trên|đã nêu|nêu trên|kể trên))?( đều (đúng|sai))?\s*\.?$|tất cả (các ý |các phương án |các đáp án )?(trên )?đều (đúng|sai)|cả [a-d], [a-d] và [a-d]|cả [a-d] và [a-d]|cả (hai )?(phương án|đáp án|ý) [a-d1-4](, [a-d1-4])* và [a-d1-4]|cả (hai|ba|bốn)( ý| phương án| đáp án)?( (trên|đều (đúng|sai)))?\s*\.?$)/i;
 // Đã kiểm tay: cảnh báo không phải lỗi (id -> mã cảnh báo được bỏ qua)
 const REVIEWED = {
   q_10_1134: ['DS_ALL_SAME'], // X=[7,8,9]: cả 4 lệnh đều cho kết quả như phát biểu
@@ -78,6 +84,7 @@ export function auditQuestion(q, ctx = {}) {
   if (!MCQ_LEVELS.has(level) && level !== 'DS' && level !== 'TLN') add('UNKNOWN_LEVEL', level);
   if (question.length < 8) add('EMPTY_QUESTION', question);
   if (MOJIBAKE_RE.test(question) || JUNK_VALUE_RE.test(question)) add('MOJIBAKE', 'question');
+  if (isGlued(q.question)) add('TEXT_GLUED', 'question');
 
   if (level === 'TLN') {
     if (!answer) add('MCQ_BAD_ANSWER', 'TLN không có đáp án');
@@ -110,7 +117,8 @@ export function auditQuestion(q, ctx = {}) {
     if (COUNT_RE.test(question) && !ENUM_RE.test(String(q.question))) add('COUNT_QUESTION_NO_ITEMS', question.slice(0, 120));
     const texts = options.map(norm);
     texts.forEach((t, i) => {
-      if (ALL_ABOVE_RE.test(t) && i !== 3) add('ALL_OF_ABOVE_NOT_LAST', `${LETTERS[i]}: ${t}`);
+      // js/exam.js đảo cả 4 phương án -> "Tất cả các đáp án trên"/"Cả A và B" sai ở MỌI vị trí
+      if (ALL_ABOVE_RE.test(t)) add('ALL_OF_ABOVE_NOT_LAST', `${LETTERS[i]}: ${t}`);
     });
     if (/^[A-D]$/.test(answer)) {
       const correct = texts[LETTERS.indexOf(answer)] || '';
