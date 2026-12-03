@@ -2,14 +2,14 @@
  * js/arena/player.js — phần `ArenaPlayer` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261203_336';
-import { Storage } from '../storage.js?v=20261203_336';
-import { dbGet, dbPut, dbPatch, dbDelete } from '../core/db.js?v=20261203_336';
-import { getFirebaseUser } from '../api.js?v=20261203_336';
-import { Auth } from '../auth.js?v=20261203_336';
-import { escapeHtml, shuffle } from '../utils.js?v=20261203_336';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261203_336';
-import { AVATAR_CATEGORIES, RARITY, randomAvatarId } from '../avatars.js?v=20261203_336';
+import defaultGameEngine from '../game-engine.js?v=20261203_337';
+import { Storage } from '../storage.js?v=20261203_337';
+import { dbGet, dbPut, dbPatch, dbDelete } from '../core/db.js?v=20261203_337';
+import { getFirebaseUser } from '../api.js?v=20261203_337';
+import { Auth } from '../auth.js?v=20261203_337';
+import { escapeHtml, shuffle } from '../utils.js?v=20261203_337';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261203_337';
+import { AVATAR_CATEGORIES, RARITY, randomAvatarId } from '../avatars.js?v=20261203_337';
 
 export const ArenaPlayer = {
   // ==========================================

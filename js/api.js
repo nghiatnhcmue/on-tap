@@ -4,6 +4,9 @@
  * Tuân thủ chuẩn ES Modules thuần.
  */
 
+import { BUILD } from './version.js?v=20261203_337';
+import { VersionGuard } from './core/version-guard.js?v=20261203_337';
+
 /** Người dùng Firebase đang đăng nhập ({uid, email}) hoặc null (tài khoản cục bộ / chưa đăng nhập). */
 export function getFirebaseUser() {
   try {
@@ -67,25 +70,36 @@ export async function authedFetch(url, options = {}) {
     }
   }
 
-  // 2. Tự động đính kèm Bearer ID Token vào các request gửi tới Cloudflare Worker API (/api/...)
+  // 2. Tự động đính kèm Bearer ID Token & phiên bản client vào các request gửi tới Cloudflare Worker API (/api/...)
   const finalOptions = { ...options };
   if (isWorkerApiUrl(finalUrl)) {
-    if (token) {
-      if (typeof Headers !== 'undefined' && finalOptions.headers instanceof Headers) {
-        if (!finalOptions.headers.has('Authorization')) {
-          finalOptions.headers.set('Authorization', `Bearer ${token}`);
-        }
-      } else {
-        const headers = { ...(finalOptions.headers || {}) };
-        if (!headers['Authorization'] && !headers['authorization']) {
-          headers['Authorization'] = `Bearer ${token}`;
-        }
-        finalOptions.headers = headers;
+    if (typeof Headers !== 'undefined' && finalOptions.headers instanceof Headers) {
+      if (token && !finalOptions.headers.has('Authorization')) {
+        finalOptions.headers.set('Authorization', `Bearer ${token}`);
       }
+      if (!finalOptions.headers.has('X-Client-Build')) {
+        finalOptions.headers.set('X-Client-Build', BUILD);
+      }
+    } else {
+      const headers = { ...(finalOptions.headers || {}) };
+      if (token && !headers['Authorization'] && !headers['authorization']) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      if (!headers['X-Client-Build'] && !headers['x-client-build']) {
+        headers['X-Client-Build'] = BUILD;
+      }
+      finalOptions.headers = headers;
     }
   }
 
-  return fetch(finalUrl, finalOptions);
+  const res = await fetch(finalUrl, finalOptions);
+  if (isWorkerApiUrl(finalUrl) && typeof window !== 'undefined' && window.location?.protocol?.startsWith('http')) {
+    const serverBuild = res?.headers?.get?.('X-App-Build');
+    if (serverBuild) {
+      VersionGuard.notifyServerBuild(serverBuild);
+    }
+  }
+  return res;
 }
 
 /**

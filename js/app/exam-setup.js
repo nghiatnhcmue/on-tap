@@ -1,13 +1,14 @@
 /**
  * js/app/exam-setup.js — nhóm phương thức `AppExamSetup` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261203_336';
-import { Exam } from '../exam.js?v=20261203_336';
-import { Auth } from '../auth.js?v=20261203_336';
-import { escapeHtml } from '../utils.js?v=20261203_336';
-import { CloudSync } from '../cloud-sync.js?v=20261203_336';
-import { getLevelLabel } from '../core/question.js?v=20261203_336';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261203_336';
+import { Storage } from '../storage.js?v=20261203_337';
+import { Exam } from '../exam.js?v=20261203_337';
+import { Auth } from '../auth.js?v=20261203_337';
+import { escapeHtml } from '../utils.js?v=20261203_337';
+import { CloudSync } from '../cloud-sync.js?v=20261203_337';
+import { getLevelLabel } from '../core/question.js?v=20261203_337';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261203_337';
+import { VersionGuard } from '../core/version-guard.js?v=20261203_337';
 
 export const AppExamSetup = {
   renderMockExamSetup() {
@@ -697,6 +698,10 @@ export const AppExamSetup = {
   },
 
   async startExam(config) {
+    // Kiểm tra phiên bản mới nhất trước khi bắt đầu làm bài thi
+    const verCheck = await VersionGuard.checkNow({ force: true, timeoutMs: 2500 });
+    if (verCheck?.outdated) return false;
+
     // Chỉ bắt buộc đăng nhập khi vào phòng kiểm tra chính thức của Giáo viên (có roomId);
     // Các đề thi thử tự do & bộ đề EMASI mở không giới hạn cho tất cả học sinh.
     if (config.roomId) {

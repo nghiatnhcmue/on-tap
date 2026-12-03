@@ -2,7 +2,7 @@
  * js/storage/exam-rooms.js — phần `ExamRoomsStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261203_336';
+import { STORAGE_KEYS } from './constants.js?v=20261203_337';
 
 function isLegacyDemoRoom(r) {
   return Boolean(r && r.id === 'TIN12-HK1' && r.password === '123' && !r.cloudSyncedAt &&

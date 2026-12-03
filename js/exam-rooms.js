@@ -1,16 +1,17 @@
-﻿import { ensureXLSX, ensureMammoth } from './lazy-libs.js?v=20261203_336';
+﻿import { ensureXLSX, ensureMammoth } from './lazy-libs.js?v=20261203_337';
 /**
  * TIN HỌC HUB - EXAM ROOMS & ASSIGNMENT CONTROLLER
  * Quản lý giao đề thi theo khung giờ, trường học, lớp học, mật khẩu và chống gian lận cho Giáo viên & Admin
  */
 
-import { Storage } from './storage.js?v=20261203_336';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261203_336';
-import { escapeHtml, genId, shuffle } from './utils.js?v=20261203_336';
-import { loadGrade } from './core/grade-data.js?v=20261203_336';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261203_336';
-import { apiJson } from './api.js?v=20261203_336';
-import { normalizeQuestionForGrading, parseTrueFalseAnswer, filterIndependentQuestions } from './core/question.js?v=20261203_336';
+import { Storage, CURRENT_BUILD } from './storage.js?v=20261203_337';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261203_337';
+import { escapeHtml, genId, shuffle } from './utils.js?v=20261203_337';
+import { loadGrade } from './core/grade-data.js?v=20261203_337';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261203_337';
+import { apiJson } from './api.js?v=20261203_337';
+import { normalizeQuestionForGrading, parseTrueFalseAnswer, filterIndependentQuestions } from './core/question.js?v=20261203_337';
+import { VersionGuard } from './core/version-guard.js?v=20261203_337';
 
 /**
  * Cấu hình đề thi cho học sinh vào phòng — NGUỒN DUY NHẤT (trước đây 2 handler tự ghép và
@@ -132,6 +133,7 @@ export const ExamRooms = {
             body: {
               roomId: sanitizedPin,
               password: pwd,
+              clientBuild: CURRENT_BUILD,
               studentProfile: {
                 grade: currentUser?.grade || '',
                 school: currentUser?.school || '',
@@ -148,6 +150,9 @@ export const ExamRooms = {
                 ? { fixedQuestions: serverRes.data.fixedQuestions }
                 : {})
             };
+          } else if (serverRes && (serverRes.status === 426 || serverRes.data?.code === 'OUTDATED_CLIENT')) {
+            await VersionGuard.handleOutdatedBuild(serverRes.data?.serverBuild);
+            return;
           } else if (serverRes && serverRes.status === 401) {
             alertDialog('Phiên đăng nhập máy chủ đã hết hạn hoặc chưa sẵn sàng.\nEm hãy đăng xuất rồi đăng nhập lại (Google hoặc Email/Mật khẩu) trước khi vào phòng thi nhé!');
             return;

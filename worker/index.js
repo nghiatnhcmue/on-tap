@@ -18,6 +18,7 @@ import { verifyFirebaseIdToken } from './auth.js';
 import { gradeSubmission, normalizeQuestionForGrading } from './grading.js';
 import { answerStore } from './data/answer_store.js';
 import { computeLeaderboard, enrichHistoryWithAccounts, getCurrentSchoolYearLabel } from '../js/core/leaderboard-core.js';
+import { BUILD } from '../js/version.js';
 import {
   hasAdminRtdbAuth,
   adminRtdbFetch,
@@ -37,7 +38,8 @@ import {
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With, X-Filename, X-Lesson-Title',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With, X-Filename, X-Lesson-Title, X-Client-Build',
+  'Access-Control-Expose-Headers': 'X-App-Build',
   'Access-Control-Max-Age': '86400'
 };
 
@@ -263,6 +265,8 @@ function jsonResponse(data, status = 200, extraHeaders = {}) {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      'X-App-Build': BUILD,
       ...CORS_HEADERS,
       ...extraHeaders
     }
@@ -438,6 +442,7 @@ export default {
         newHeaders.set('Cache-Control', 'no-cache, no-store, must-revalidate');
         newHeaders.set('Pragma', 'no-cache');
         newHeaders.set('Expires', '0');
+        newHeaders.set('X-App-Build', BUILD);
         return new Response(assetRes.body, {
           status: assetRes.status,
           statusText: assetRes.statusText,
@@ -474,8 +479,22 @@ export default {
           status: 'ok',
           service: 'tinhoc-hub-worker-api',
           version: '2.4.0',
+          build: BUILD,
           environment: env.ENVIRONMENT || 'production',
           adminRtdbConfigured: hasAdminRtdbAuth(env),
+          timestamp: new Date().toISOString()
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // ENDPOINT 1b: GET /api/version (Kiểm tra phiên bản mới nhất phía client)
+      // -----------------------------------------------------------------------
+      if (path === '/api/version') {
+        if (method !== 'GET') {
+          return jsonResponse({ error: 'Method Not Allowed' }, 405);
+        }
+        return jsonResponse({
+          build: BUILD,
           timestamp: new Date().toISOString()
         });
       }
@@ -531,6 +550,20 @@ export default {
           body = await request.json();
         } catch (e) {
           return jsonResponse({ valid: false, reason: 'BAD_REQUEST', message: 'Dữ liệu yêu cầu không hợp lệ.' }, 400);
+        }
+
+        // Bắt buộc trình duyệt đang mở bản cũ tải lại trang trước khi vào phòng thi
+        const clientBuild = String(body?.clientBuild || request.headers.get('X-Client-Build') || '').trim();
+        const hasBrowserOrigin = Boolean(request.headers.get('Origin') || request.headers.get('Referer'));
+        if ((hasBrowserOrigin || clientBuild) && clientBuild !== BUILD) {
+          return jsonResponse({
+            valid: false,
+            reason: 'OUTDATED_CLIENT',
+            code: 'OUTDATED_CLIENT',
+            error: 'Upgrade Required',
+            serverBuild: BUILD,
+            message: 'Trình duyệt của em đang mở phiên bản cũ. Vui lòng tải lại trang (F5 hoặc kéo xuống để làm mới) rồi vào lại phòng thi nhé!'
+          }, 426);
         }
 
         const rawRoomId = String(body?.roomId || '').trim();

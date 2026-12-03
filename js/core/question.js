@@ -82,4 +82,4 @@ export function filterIndependentQuestions(questions) {
 
 // Chấm Đúng/Sai & trả lời ngắn: dùng CHUNG lõi với Worker (js/core/grading-core.js) để chấm
 // dự phòng ở client và chấm trên máy chủ luôn cho cùng kết quả.
-export { DS_POINT_MAP, scoreTrueFalse, normalizeShortAnswer, checkShortAnswer, parseTrueFalseAnswer, normalizeQuestionForGrading } from './grading-core.js?v=20261203_336';
+export { DS_POINT_MAP, scoreTrueFalse, normalizeShortAnswer, checkShortAnswer, parseTrueFalseAnswer, normalizeQuestionForGrading } from './grading-core.js?v=20261203_337';
