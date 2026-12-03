@@ -15,7 +15,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI1.mp4",
-    "video_stop": 88,
+    "video_stop": 112,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -35,7 +35,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI1.mp4",
-    "video_stop": 88,
+    "video_stop": 112,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -55,7 +55,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI1.mp4",
-    "video_stop": 88,
+    "video_stop": 112,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -75,8 +75,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI1.mp4",
-    "video_stop": 88,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -95,7 +95,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI1.mp4",
-    "video_stop": 177,
+    "video_stop": 160,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -115,7 +115,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI1.mp4",
-    "video_stop": 177,
+    "video_stop": 160,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -135,7 +135,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI1.mp4",
-    "video_stop": 177,
+    "video_stop": 160,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -155,7 +155,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI1.mp4",
-    "video_stop": 177,
+    "video_stop": 160,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -175,7 +175,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI1.mp4",
-    "video_stop": 265,
+    "video_stop": 232,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -195,7 +195,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI1.mp4",
-    "video_stop": 265,
+    "video_stop": 232,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -215,7 +215,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI1.mp4",
-    "video_stop": 265,
+    "video_stop": 232,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -235,7 +235,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI1.mp4",
-    "video_stop": 265,
+    "video_stop": 232,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -255,7 +255,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI1.mp4",
-    "video_stop": 343,
+    "video_stop": 350,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -275,7 +275,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI1.mp4",
-    "video_stop": 343,
+    "video_stop": 350,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -295,8 +295,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI1.mp4",
-    "video_stop": 343,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -315,8 +315,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI1.mp4",
-    "video_stop": 343,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -334,9 +334,9 @@
       "Khoảng 16 MB."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI1.mp4",
+    "video_stop": 350,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -534,9 +534,9 @@
       "Máy tính bảng."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI1.mp4",
+    "video_stop": 350,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -574,9 +574,9 @@
       "Biểu đồ."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI1.mp4",
+    "video_stop": 112,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -895,7 +895,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": 104,
+    "video_stop": 140,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -915,8 +915,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": 104,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -935,7 +935,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": 104,
+    "video_stop": 140,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -955,8 +955,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": 104,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -975,8 +975,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": 207,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -995,7 +995,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": 207,
+    "video_stop": 223,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -1015,8 +1015,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": 207,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -1035,7 +1035,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": 207,
+    "video_stop": 297,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -1055,7 +1055,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": 311,
+    "video_stop": 223,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -1075,7 +1075,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": 311,
+    "video_stop": 223,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -1095,7 +1095,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": 311,
+    "video_stop": 411,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -1115,8 +1115,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": 311,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -1135,7 +1135,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": 404,
+    "video_stop": 297,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -1155,8 +1155,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": 404,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -1175,7 +1175,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": 404,
+    "video_stop": 297,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -1195,7 +1195,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": 404,
+    "video_stop": 297,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -1395,8 +1395,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 223,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -1455,8 +1455,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 140,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -1575,8 +1575,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 411,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -1675,8 +1675,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 140,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -1715,8 +1715,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 411,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -1755,8 +1755,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI2.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 411,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -1775,9 +1775,10 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": 108,
+    "video_stop": 117,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_10_102",
@@ -1795,7 +1796,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": 108,
+    "video_stop": 117,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -1815,7 +1816,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": 108,
+    "video_stop": 117,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -1835,7 +1836,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": 108,
+    "video_stop": 117,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -1855,7 +1856,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": 216,
+    "video_stop": 212,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -1875,7 +1876,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": 216,
+    "video_stop": 212,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -1895,7 +1896,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": 216,
+    "video_stop": 212,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -1915,7 +1916,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": 216,
+    "video_stop": 212,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -1935,7 +1936,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": 323,
+    "video_stop": 317,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -1955,8 +1956,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": 323,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -1975,7 +1976,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": 323,
+    "video_stop": 317,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -1995,8 +1996,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": 323,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -2015,7 +2016,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": 421,
+    "video_stop": 317,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -2035,7 +2036,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": 421,
+    "video_stop": 428,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -2055,7 +2056,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": 421,
+    "video_stop": 317,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -2075,8 +2076,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": 421,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -2156,7 +2157,7 @@
     "answer": "Đ,Đ,S,Đ",
     "video": "TIN10-BAI3.mp4",
     "video_stop": null,
-    "video_quiz": "1",
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -2216,7 +2217,7 @@
     "answer": "S,Đ,Đ,S",
     "video": "TIN10-BAI3.mp4",
     "video_stop": null,
-    "video_quiz": "1",
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -2295,8 +2296,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 428,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -2355,8 +2356,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 428,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -2416,7 +2417,7 @@
     "answer": "A",
     "video": "TIN10-BAI3.mp4",
     "video_stop": null,
-    "video_quiz": "1",
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -2515,8 +2516,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI3.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 428,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -2575,7 +2576,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI4.mp4",
-    "video_stop": 115,
+    "video_stop": 111,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -2595,8 +2596,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI4.mp4",
-    "video_stop": 115,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -2615,7 +2616,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI4.mp4",
-    "video_stop": 115,
+    "video_stop": 455,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -2635,7 +2636,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI4.mp4",
-    "video_stop": 115,
+    "video_stop": 352,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -2655,7 +2656,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI4.mp4",
-    "video_stop": 229,
+    "video_stop": 111,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -2675,7 +2676,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI4.mp4",
-    "video_stop": 229,
+    "video_stop": 111,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -2695,8 +2696,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI4.mp4",
-    "video_stop": 229,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -2715,7 +2716,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI4.mp4",
-    "video_stop": 229,
+    "video_stop": 111,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -2735,7 +2736,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI4.mp4",
-    "video_stop": 344,
+    "video_stop": 240,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -2755,8 +2756,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI4.mp4",
-    "video_stop": 344,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -2775,8 +2776,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI4.mp4",
-    "video_stop": 344,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -2795,8 +2796,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI4.mp4",
-    "video_stop": 344,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -2815,8 +2816,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI4.mp4",
-    "video_stop": 448,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -2835,7 +2836,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI4.mp4",
-    "video_stop": 448,
+    "video_stop": 240,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -2855,8 +2856,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI4.mp4",
-    "video_stop": 448,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -2875,7 +2876,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI4.mp4",
-    "video_stop": 448,
+    "video_stop": 240,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -3014,9 +3015,9 @@
       "Kết quả là 1001."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI4.mp4",
+    "video_stop": 455,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -3054,9 +3055,9 @@
       "Đó là số thập phân."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI4.mp4",
+    "video_stop": 240,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -3074,9 +3075,9 @@
       "Kết quả là 11."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI4.mp4",
+    "video_stop": 352,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -3114,9 +3115,9 @@
       "Tín hiệu sóng vô tuyến analog."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI4.mp4",
+    "video_stop": 455,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -3174,9 +3175,9 @@
       "Mã nhị phân chiếm nhiều không gian ổ cứng."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI4.mp4",
+    "video_stop": 455,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -3234,9 +3235,9 @@
       "Bằng giá trị 11."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI4.mp4",
+    "video_stop": 352,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -3274,9 +3275,9 @@
       "Không thể xác định được."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI4.mp4",
+    "video_stop": 352,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -3475,7 +3476,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI5.mp4",
-    "video_stop": 87,
+    "video_stop": 76,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -3495,7 +3496,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI5.mp4",
-    "video_stop": 87,
+    "video_stop": 76,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -3515,7 +3516,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI5.mp4",
-    "video_stop": 87,
+    "video_stop": 76,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -3535,7 +3536,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI5.mp4",
-    "video_stop": 87,
+    "video_stop": 76,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -3555,7 +3556,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI5.mp4",
-    "video_stop": 174,
+    "video_stop": 143,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -3575,7 +3576,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI5.mp4",
-    "video_stop": 174,
+    "video_stop": 143,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -3595,8 +3596,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI5.mp4",
-    "video_stop": 174,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -3615,8 +3616,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI5.mp4",
-    "video_stop": 174,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -3635,7 +3636,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI5.mp4",
-    "video_stop": 261,
+    "video_stop": 143,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -3655,7 +3656,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI5.mp4",
-    "video_stop": 261,
+    "video_stop": 143,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -3675,8 +3676,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI5.mp4",
-    "video_stop": 261,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -3695,8 +3696,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI5.mp4",
-    "video_stop": 261,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -3715,7 +3716,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI5.mp4",
-    "video_stop": 338,
+    "video_stop": 240,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -3735,8 +3736,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI5.mp4",
-    "video_stop": 338,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 25
   },
   {
@@ -3755,7 +3756,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI5.mp4",
-    "video_stop": 338,
+    "video_stop": 240,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -3775,8 +3776,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI5.mp4",
-    "video_stop": 338,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -3794,7 +3795,7 @@
       "Mệnh đề này vừa Đúng lại vừa là Sai."
     ],
     "answer": "A",
-    "video": "",
+    "video": "TIN10-BAI5.mp4",
     "video_stop": null,
     "video_quiz": null,
     "video_time": 60
@@ -3834,9 +3835,9 @@
       "Kết quả tính được của biểu thức là 2."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI5.mp4",
+    "video_stop": 240,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -3854,9 +3855,9 @@
       "Kết quả tính được của biểu thức là 2."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI5.mp4",
+    "video_stop": 240,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -3874,9 +3875,9 @@
       "Kết quả tính được của biểu thức là 2."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI5.mp4",
+    "video_stop": 345,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -3894,9 +3895,9 @@
       "Phép toán NOT (phép toán phủ định)."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI5.mp4",
+    "video_stop": 345,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -3954,9 +3955,9 @@
       "Giá trị biểu thức sẽ thay đổi liên tục."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI5.mp4",
+    "video_stop": 345,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -3974,9 +3975,9 @@
       "Trong các loại cáp quang truyền dẫn mạng."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI5.mp4",
+    "video_stop": 345,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -4195,8 +4196,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": 127,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -4215,8 +4216,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": 127,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -4235,7 +4236,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": 127,
+    "video_stop": 132,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -4255,7 +4256,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": 127,
+    "video_stop": 132,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -4275,7 +4276,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": 254,
+    "video_stop": 132,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -4295,8 +4296,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": 254,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -4315,7 +4316,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": 254,
+    "video_stop": 243,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -4335,7 +4336,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": 254,
+    "video_stop": 132,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -4355,8 +4356,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": 380,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -4375,8 +4376,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": 380,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -4395,7 +4396,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": 380,
+    "video_stop": 243,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -4415,8 +4416,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": 380,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -4435,8 +4436,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 243,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -4455,8 +4456,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 243,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -4495,8 +4496,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 504,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -4675,7 +4676,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": 497,
+    "video_stop": 504,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -4695,8 +4696,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 354,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -4735,8 +4736,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": 497,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -4755,7 +4756,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": 497,
+    "video_stop": 354,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -4795,8 +4796,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 354,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -4815,8 +4816,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 354,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -4875,8 +4876,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 504,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -4935,7 +4936,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI6.mp4",
-    "video_stop": 497,
+    "video_stop": 504,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -4995,7 +4996,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": 100,
+    "video_stop": 135,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5015,7 +5016,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": 100,
+    "video_stop": 135,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5035,8 +5036,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": 100,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -5055,8 +5056,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": 100,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -5075,7 +5076,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": 199,
+    "video_stop": 135,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5095,7 +5096,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": 199,
+    "video_stop": 395,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5115,7 +5116,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": 199,
+    "video_stop": 135,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5135,8 +5136,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": 199,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -5155,7 +5156,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": 299,
+    "video_stop": 232,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5175,7 +5176,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": 299,
+    "video_stop": 329,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5195,8 +5196,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": 299,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -5215,8 +5216,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": 299,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -5235,8 +5236,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 232,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -5275,8 +5276,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 232,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -5315,8 +5316,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 395,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -5335,7 +5336,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": 388,
+    "video_stop": 395,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5375,7 +5376,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": 388,
+    "video_stop": 329,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5455,7 +5456,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": 388,
+    "video_stop": 329,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5495,8 +5496,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 329,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -5535,8 +5536,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 232,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -5555,7 +5556,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI7.mp4",
-    "video_stop": 388,
+    "video_stop": 395,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5795,8 +5796,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": 101,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -5815,8 +5816,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": 101,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -5835,8 +5836,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": 101,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -5855,7 +5856,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": 101,
+    "video_stop": 90,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5875,7 +5876,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": 203,
+    "video_stop": 171,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5895,7 +5896,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": 203,
+    "video_stop": 171,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5915,7 +5916,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": 203,
+    "video_stop": 171,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -5935,7 +5936,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": 203,
+    "video_stop": 171,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5955,7 +5956,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": 304,
+    "video_stop": 402,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5975,7 +5976,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": 304,
+    "video_stop": 305,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -5995,7 +5996,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": 304,
+    "video_stop": 402,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -6015,7 +6016,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": 304,
+    "video_stop": 305,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -6035,8 +6036,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": 395,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -6055,8 +6056,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": 395,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -6075,7 +6076,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": 395,
+    "video_stop": 305,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -6095,8 +6096,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": 395,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -6115,8 +6116,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 90,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -6175,7 +6176,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": null,
+    "video_stop": 402,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -6195,8 +6196,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 402,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -6255,8 +6256,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 90,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -6275,8 +6276,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 90,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -6355,8 +6356,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI8.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 305,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -6595,7 +6596,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI9.mp4",
-    "video_stop": 108,
+    "video_stop": 430,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -6615,7 +6616,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI9.mp4",
-    "video_stop": 108,
+    "video_stop": 430,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -6635,7 +6636,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI9.mp4",
-    "video_stop": 108,
+    "video_stop": 430,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -6655,7 +6656,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI9.mp4",
-    "video_stop": 108,
+    "video_stop": 130,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -6675,7 +6676,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI9.mp4",
-    "video_stop": 217,
+    "video_stop": 335,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -6695,8 +6696,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI9.mp4",
-    "video_stop": 217,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -6715,7 +6716,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI9.mp4",
-    "video_stop": 217,
+    "video_stop": 335,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -6735,8 +6736,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI9.mp4",
-    "video_stop": 217,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -6755,7 +6756,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI9.mp4",
-    "video_stop": 325,
+    "video_stop": 130,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -6775,8 +6776,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI9.mp4",
-    "video_stop": 325,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -6795,7 +6796,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI9.mp4",
-    "video_stop": 325,
+    "video_stop": 130,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -6815,8 +6816,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI9.mp4",
-    "video_stop": 325,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -6835,8 +6836,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI9.mp4",
-    "video_stop": 423,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -6855,7 +6856,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI9.mp4",
-    "video_stop": 423,
+    "video_stop": 229,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -6875,7 +6876,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI9.mp4",
-    "video_stop": 423,
+    "video_stop": 229,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -6895,7 +6896,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI9.mp4",
-    "video_stop": 423,
+    "video_stop": 229,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -6994,9 +6995,9 @@
       "Hệ điều hành mã nguồn mở được chia sẻ rộng rãi trên internet."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI9.mp4",
+    "video_stop": 335,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -7014,9 +7015,9 @@
       "Mua các dòng máy tính xách tay đời mới nhất có cấu hình thật mạnh."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI9.mp4",
+    "video_stop": 430,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -7034,9 +7035,9 @@
       "Vì việc tải tệp xuống sẽ làm tiêu tốn rất nhiều dung lượng mạng di động."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI9.mp4",
+    "video_stop": 335,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -7094,9 +7095,9 @@
       "Màn hình điện thoại hoặc máy tính sẽ lập tức bị khóa không thể thao tác."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI9.mp4",
+    "video_stop": 130,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -7174,9 +7175,9 @@
       "Có khả năng tự động xóa toàn bộ dữ liệu trên ổ cứng ngay khi vừa khởi động."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI9.mp4",
+    "video_stop": 229,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -7395,7 +7396,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": 119,
+    "video_stop": 171,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -7415,7 +7416,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": 119,
+    "video_stop": 171,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -7435,7 +7436,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": 119,
+    "video_stop": 266,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -7455,7 +7456,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": 119,
+    "video_stop": 171,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -7475,8 +7476,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": 238,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -7495,8 +7496,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": 238,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -7515,8 +7516,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": 238,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -7535,7 +7536,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": 238,
+    "video_stop": 266,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -7555,8 +7556,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": 356,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -7575,7 +7576,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": 356,
+    "video_stop": 472,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -7595,7 +7596,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": 356,
+    "video_stop": 472,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -7615,7 +7616,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": 356,
+    "video_stop": 266,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -7635,7 +7636,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": 465,
+    "video_stop": 371,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -7655,7 +7656,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": 465,
+    "video_stop": 371,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -7675,7 +7676,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": 465,
+    "video_stop": 371,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -7695,7 +7696,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": 465,
+    "video_stop": 371,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -7715,8 +7716,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 472,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -7895,8 +7896,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 171,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -7935,8 +7936,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 266,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -7975,8 +7976,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI10.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 472,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -8195,7 +8196,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI11.mp4",
-    "video_stop": 119,
+    "video_stop": 472,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -8215,7 +8216,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI11.mp4",
-    "video_stop": 119,
+    "video_stop": 472,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -8235,7 +8236,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI11.mp4",
-    "video_stop": 119,
+    "video_stop": 160,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -8255,7 +8256,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI11.mp4",
-    "video_stop": 119,
+    "video_stop": 472,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -8275,8 +8276,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI11.mp4",
-    "video_stop": 238,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -8295,7 +8296,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI11.mp4",
-    "video_stop": 238,
+    "video_stop": 370,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -8315,8 +8316,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI11.mp4",
-    "video_stop": 238,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -8335,8 +8336,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI11.mp4",
-    "video_stop": 238,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -8355,7 +8356,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI11.mp4",
-    "video_stop": 356,
+    "video_stop": 370,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -8375,7 +8376,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI11.mp4",
-    "video_stop": 356,
+    "video_stop": 273,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -8395,7 +8396,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI11.mp4",
-    "video_stop": 356,
+    "video_stop": 160,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -8415,8 +8416,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI11.mp4",
-    "video_stop": 356,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -8435,7 +8436,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI11.mp4",
-    "video_stop": 465,
+    "video_stop": 370,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -8455,8 +8456,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI11.mp4",
-    "video_stop": 465,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -8475,7 +8476,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI11.mp4",
-    "video_stop": 465,
+    "video_stop": 472,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -8495,8 +8496,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI11.mp4",
-    "video_stop": 465,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -8554,9 +8555,9 @@
       "Gửi email công việc cho đối tác khách hàng."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI11.mp4",
+    "video_stop": 273,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -8574,9 +8575,9 @@
       "Quyền được truyền đạt tác phẩm đến công chúng bằng mạng internet."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI11.mp4",
+    "video_stop": 273,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -8594,9 +8595,9 @@
       "Quyền ngăn chặn người khác xuyên tạc nội dung tác phẩm."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI11.mp4",
+    "video_stop": 273,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -8614,9 +8615,9 @@
       "Thực thi quyền tự do lập hội."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI11.mp4",
+    "video_stop": 160,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -8634,9 +8635,9 @@
       "Được pháp luật bảo hộ nhằm tiết kiệm chi phí cho người dùng."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI11.mp4",
+    "video_stop": 370,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -8774,9 +8775,9 @@
       "Đăng tải những dòng trạng thái tiêu cực để thu hút sự chú ý và thương hại từ người khác."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI11.mp4",
+    "video_stop": 160,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -8995,7 +8996,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": 131,
+    "video_stop": 154,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9015,8 +9016,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": 131,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -9035,7 +9036,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": 131,
+    "video_stop": 388,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9055,8 +9056,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": 131,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -9075,7 +9076,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": 262,
+    "video_stop": 154,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9095,8 +9096,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": 262,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -9115,7 +9116,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": 262,
+    "video_stop": 261,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9135,7 +9136,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": 262,
+    "video_stop": 154,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9155,7 +9156,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": 393,
+    "video_stop": 261,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9175,7 +9176,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": 393,
+    "video_stop": 261,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9195,7 +9196,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": 393,
+    "video_stop": 261,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9215,8 +9216,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": 393,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -9235,7 +9236,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": 514,
+    "video_stop": 521,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9255,7 +9256,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": 514,
+    "video_stop": 388,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9275,7 +9276,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": 514,
+    "video_stop": 521,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9295,7 +9296,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": 514,
+    "video_stop": 388,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9555,8 +9556,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 154,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -9595,8 +9596,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 388,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -9635,8 +9636,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 521,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -9755,8 +9756,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI12.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 521,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -9795,7 +9796,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": 103,
+    "video_stop": 134,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9815,8 +9816,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": 103,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -9835,8 +9836,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": 103,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -9855,7 +9856,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": 103,
+    "video_stop": 330,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9875,7 +9876,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": 206,
+    "video_stop": 134,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9895,7 +9896,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": 206,
+    "video_stop": 409,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9915,7 +9916,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": 206,
+    "video_stop": 330,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9935,7 +9936,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": 206,
+    "video_stop": 409,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9955,7 +9956,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": 309,
+    "video_stop": 134,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9975,7 +9976,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": 309,
+    "video_stop": 134,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -9995,8 +9996,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": 309,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -10015,8 +10016,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": 309,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -10035,7 +10036,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": 402,
+    "video_stop": 409,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -10055,7 +10056,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": 402,
+    "video_stop": 208,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -10075,7 +10076,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": 402,
+    "video_stop": 208,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -10095,7 +10096,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": 402,
+    "video_stop": 208,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -10155,8 +10156,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 330,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -10275,8 +10276,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 330,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -10295,8 +10296,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 409,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -10335,8 +10336,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI13.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 208,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -10595,7 +10596,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": 139,
+    "video_stop": 168,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -10615,8 +10616,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": 139,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -10635,7 +10636,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": 139,
+    "video_stop": 168,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -10655,7 +10656,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": 139,
+    "video_stop": 168,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -10675,7 +10676,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": 279,
+    "video_stop": 168,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -10695,8 +10696,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": 279,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -10715,8 +10716,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": 279,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -10735,8 +10736,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": 279,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -10755,7 +10756,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": 418,
+    "video_stop": 284,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -10775,8 +10776,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": 418,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -10795,7 +10796,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": 418,
+    "video_stop": 554,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -10815,8 +10816,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": 418,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -10835,7 +10836,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": 547,
+    "video_stop": 284,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -10855,7 +10856,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": 547,
+    "video_stop": 284,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -10875,8 +10876,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": 547,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -10895,7 +10896,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": 547,
+    "video_stop": 284,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -10915,8 +10916,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 409,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -10935,8 +10936,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 409,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -10955,8 +10956,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 409,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -11055,8 +11056,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 554,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -11075,8 +11076,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 554,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -11095,8 +11096,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 554,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -11155,8 +11156,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI14.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 409,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -11435,7 +11436,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": 97,
+    "video_stop": 111,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -11455,8 +11456,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": 97,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -11475,7 +11476,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": 97,
+    "video_stop": 111,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -11495,7 +11496,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": 97,
+    "video_stop": 111,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -11515,7 +11516,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": 193,
+    "video_stop": 383,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -11535,8 +11536,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": 193,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -11555,7 +11556,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": 193,
+    "video_stop": 287,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -11575,7 +11576,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": 193,
+    "video_stop": 201,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -11595,8 +11596,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": 290,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -11615,7 +11616,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": 290,
+    "video_stop": 287,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -11635,8 +11636,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": 290,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -11655,8 +11656,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": 290,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -11675,7 +11676,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": 376,
+    "video_stop": 201,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -11695,7 +11696,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": 376,
+    "video_stop": 201,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -11715,7 +11716,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": 376,
+    "video_stop": 201,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -11735,8 +11736,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": 376,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -11895,8 +11896,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 383,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -11935,8 +11936,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 287,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -11955,8 +11956,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 287,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -11975,8 +11976,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 111,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -12015,8 +12016,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 383,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -12035,8 +12036,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI15.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 383,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -12195,7 +12196,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": 117,
+    "video_stop": 104,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -12215,7 +12216,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": 117,
+    "video_stop": 104,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -12235,7 +12236,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": 117,
+    "video_stop": 104,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -12255,7 +12256,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": 117,
+    "video_stop": 104,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -12275,7 +12276,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": 234,
+    "video_stop": 229,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -12295,7 +12296,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": 234,
+    "video_stop": 466,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -12315,8 +12316,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": 234,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -12335,7 +12336,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": 234,
+    "video_stop": 229,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -12355,7 +12356,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": 351,
+    "video_stop": 466,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -12375,7 +12376,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": 351,
+    "video_stop": 229,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -12395,8 +12396,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": 351,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -12415,8 +12416,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": 351,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -12435,7 +12436,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": 458,
+    "video_stop": 466,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -12455,7 +12456,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": 458,
+    "video_stop": 229,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -12475,7 +12476,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": 458,
+    "video_stop": 350,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -12495,7 +12496,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": 458,
+    "video_stop": 350,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -12535,8 +12536,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 466,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -12715,8 +12716,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 350,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -12755,8 +12756,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI16.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 350,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -12995,7 +12996,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": 113,
+    "video_stop": 126,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -13015,7 +13016,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": 113,
+    "video_stop": 126,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -13035,8 +13036,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": 113,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -13055,8 +13056,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": 113,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -13075,7 +13076,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": 226,
+    "video_stop": 126,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -13095,8 +13096,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": 226,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -13115,8 +13116,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": 226,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -13135,7 +13136,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": 226,
+    "video_stop": 126,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -13155,7 +13156,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": 339,
+    "video_stop": 314,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -13175,8 +13176,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": 339,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -13195,8 +13196,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": 339,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -13215,7 +13216,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": 339,
+    "video_stop": 314,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -13235,8 +13236,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": 442,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -13255,8 +13256,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": 442,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -13275,7 +13276,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": 442,
+    "video_stop": 195,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -13295,7 +13296,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": 442,
+    "video_stop": 314,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -13515,8 +13516,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 449,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -13555,8 +13556,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 195,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -13595,8 +13596,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 449,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -13615,8 +13616,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 314,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -13675,8 +13676,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 449,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -13715,8 +13716,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 195,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -13735,8 +13736,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 195,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -13775,8 +13776,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI17.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 449,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -13795,7 +13796,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": 80,
+    "video_stop": 108,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -13815,7 +13816,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": 80,
+    "video_stop": 108,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -13835,7 +13836,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": 80,
+    "video_stop": 172,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -13855,7 +13856,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": 80,
+    "video_stop": 108,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -13875,8 +13876,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": 160,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -13895,8 +13896,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": 160,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -13915,7 +13916,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": 160,
+    "video_stop": 108,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -13935,8 +13936,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": 160,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -13955,7 +13956,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": 239,
+    "video_stop": 172,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -13975,8 +13976,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": 239,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -13995,8 +13996,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": 239,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -14015,7 +14016,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": 239,
+    "video_stop": 172,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -14035,7 +14036,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": 309,
+    "video_stop": 172,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -14055,8 +14056,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": 309,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -14075,7 +14076,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": 309,
+    "video_stop": 230,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -14095,7 +14096,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": 309,
+    "video_stop": 230,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -14115,8 +14116,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 316,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -14175,8 +14176,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 230,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -14215,8 +14216,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 316,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -14275,8 +14276,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 316,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -14395,8 +14396,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 230,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -14495,8 +14496,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI18.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 316,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -14695,7 +14696,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": 114,
+    "video_stop": 126,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -14715,7 +14716,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": 114,
+    "video_stop": 126,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -14735,7 +14736,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": 114,
+    "video_stop": 126,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -14755,7 +14756,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": 114,
+    "video_stop": 126,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -14815,8 +14816,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": 228,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -14835,8 +14836,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": 228,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -14855,7 +14856,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": 342,
+    "video_stop": 228,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -14875,7 +14876,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": 342,
+    "video_stop": 228,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -14895,8 +14896,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": 342,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -14915,8 +14916,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": 342,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -14935,7 +14936,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": 446,
+    "video_stop": 328,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -14955,7 +14956,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": 446,
+    "video_stop": 328,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -14975,8 +14976,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": 446,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -14995,7 +14996,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": 446,
+    "video_stop": 328,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -15235,8 +15236,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 328,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -15255,8 +15256,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 453,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -15355,8 +15356,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 453,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -15395,8 +15396,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 453,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -15435,8 +15436,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI19.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 453,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -15495,7 +15496,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": 89,
+    "video_stop": 142,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -15515,8 +15516,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": 89,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -15535,7 +15536,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": 89,
+    "video_stop": 142,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -15555,7 +15556,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": 89,
+    "video_stop": 142,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -15575,7 +15576,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": 179,
+    "video_stop": 300,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -15595,8 +15596,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": 179,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -15615,7 +15616,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": 179,
+    "video_stop": 300,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -15635,8 +15636,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": 179,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -15655,8 +15656,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": 268,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -15675,7 +15676,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": 268,
+    "video_stop": 142,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -15695,7 +15696,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": 268,
+    "video_stop": 354,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -15715,8 +15716,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": 268,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -15735,7 +15736,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": 347,
+    "video_stop": 210,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -15755,7 +15756,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": 347,
+    "video_stop": 210,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -15775,7 +15776,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": 347,
+    "video_stop": 210,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -15795,7 +15796,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": 347,
+    "video_stop": 210,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -16055,8 +16056,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 354,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -16075,8 +16076,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 300,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -16095,8 +16096,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 354,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -16235,8 +16236,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 354,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -16275,8 +16276,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI20.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 300,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -16295,7 +16296,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": 94,
+    "video_stop": 90,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -16315,7 +16316,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": 94,
+    "video_stop": 90,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -16335,7 +16336,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": 94,
+    "video_stop": 90,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -16355,8 +16356,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": 94,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -16375,7 +16376,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": 188,
+    "video_stop": 194,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -16395,7 +16396,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": 188,
+    "video_stop": 194,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -16415,8 +16416,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": 188,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -16435,7 +16436,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": 188,
+    "video_stop": 194,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -16455,7 +16456,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": 281,
+    "video_stop": 194,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -16475,8 +16476,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": 281,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -16495,8 +16496,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": 281,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -16515,8 +16516,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": 281,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -16535,7 +16536,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": 365,
+    "video_stop": 263,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -16555,7 +16556,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": 365,
+    "video_stop": 263,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -16575,7 +16576,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": 365,
+    "video_stop": 263,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -16595,8 +16596,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": 365,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -16615,8 +16616,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 371,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -16635,8 +16636,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 371,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -16655,8 +16656,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 263,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -16795,8 +16796,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 371,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -16815,8 +16816,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 371,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -16835,8 +16836,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI21.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 90,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -17155,7 +17156,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": 116,
+    "video_stop": 118,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -17175,7 +17176,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": 116,
+    "video_stop": 118,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -17195,7 +17196,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": 116,
+    "video_stop": 118,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -17215,7 +17216,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": 116,
+    "video_stop": 118,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -17235,7 +17236,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": 232,
+    "video_stop": 217,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -17255,8 +17256,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": 232,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -17275,7 +17276,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": 232,
+    "video_stop": 217,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -17295,8 +17296,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": 232,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -17315,8 +17316,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": 348,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -17335,7 +17336,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": 348,
+    "video_stop": 217,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -17355,8 +17356,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": 348,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -17375,7 +17376,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": 348,
+    "video_stop": 217,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -17395,7 +17396,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": 454,
+    "video_stop": 326,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -17415,7 +17416,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": 454,
+    "video_stop": 326,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -17435,7 +17436,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": 454,
+    "video_stop": 326,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -17455,7 +17456,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": 454,
+    "video_stop": 326,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -17715,8 +17716,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 462,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -17855,8 +17856,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 462,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -17895,8 +17896,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 462,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -17935,8 +17936,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI22.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 462,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -17955,7 +17956,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": 92,
+    "video_stop": 108,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -17975,7 +17976,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": 92,
+    "video_stop": 108,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -17995,8 +17996,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": 92,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -18015,8 +18016,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": 92,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -18035,7 +18036,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": 184,
+    "video_stop": 108,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -18055,7 +18056,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": 184,
+    "video_stop": 108,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -18075,8 +18076,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": 184,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -18095,8 +18096,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": 184,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -18115,7 +18116,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": 275,
+    "video_stop": 224,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -18135,7 +18136,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": 275,
+    "video_stop": 364,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -18155,7 +18156,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": 275,
+    "video_stop": 224,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -18175,8 +18176,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": 275,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -18195,7 +18196,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": 357,
+    "video_stop": 224,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -18215,7 +18216,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": 357,
+    "video_stop": 288,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -18235,8 +18236,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": 357,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -18255,8 +18256,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": 357,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 25
   },
   {
@@ -18475,8 +18476,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 288,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -18535,8 +18536,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 288,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -18555,8 +18556,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 224,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -18575,8 +18576,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 364,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -18635,8 +18636,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 288,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -18655,8 +18656,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 364,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -18695,8 +18696,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI23.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 364,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -18715,7 +18716,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": 89,
+    "video_stop": 74,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -18735,7 +18736,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": 89,
+    "video_stop": 74,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -18755,7 +18756,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": 89,
+    "video_stop": 74,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -18775,7 +18776,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": 89,
+    "video_stop": 74,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -18795,7 +18796,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": 178,
+    "video_stop": 159,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -18815,7 +18816,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": 178,
+    "video_stop": 159,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -18835,8 +18836,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": 178,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -18855,8 +18856,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": 178,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -18875,7 +18876,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": 266,
+    "video_stop": 159,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -18895,7 +18896,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": 266,
+    "video_stop": 352,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -18915,7 +18916,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": 266,
+    "video_stop": 159,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -18935,8 +18936,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": 266,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -18955,7 +18956,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": 345,
+    "video_stop": 260,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -18975,7 +18976,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": 345,
+    "video_stop": 260,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -18995,7 +18996,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": 345,
+    "video_stop": 260,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -19015,7 +19016,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": 345,
+    "video_stop": 260,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -19235,8 +19236,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 352,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -19335,8 +19336,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 352,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -19375,8 +19376,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI24.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 352,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -19515,7 +19516,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": 91,
+    "video_stop": 112,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -19535,7 +19536,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": 91,
+    "video_stop": 112,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -19555,7 +19556,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": 91,
+    "video_stop": 112,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -19575,7 +19576,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": 91,
+    "video_stop": 112,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -19595,7 +19596,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": 183,
+    "video_stop": 166,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -19615,7 +19616,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": 183,
+    "video_stop": 166,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -19635,8 +19636,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": 183,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -19655,7 +19656,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": 183,
+    "video_stop": 362,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -19675,7 +19676,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": 274,
+    "video_stop": 166,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -19695,7 +19696,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": 274,
+    "video_stop": 166,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -19715,8 +19716,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": 274,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -19735,8 +19736,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": 274,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -19755,7 +19756,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": 355,
+    "video_stop": 241,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -19775,7 +19776,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": 355,
+    "video_stop": 241,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -19795,7 +19796,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": 355,
+    "video_stop": 241,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -19815,7 +19816,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": 355,
+    "video_stop": 241,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -19835,8 +19836,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 362,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -19995,8 +19996,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 362,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -20055,8 +20056,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI25.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 362,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -20315,7 +20316,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": 116,
+    "video_stop": 136,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -20335,7 +20336,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": 116,
+    "video_stop": 136,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -20355,7 +20356,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": 116,
+    "video_stop": 136,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -20375,7 +20376,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": 116,
+    "video_stop": 136,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -20395,7 +20396,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": 233,
+    "video_stop": 231,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -20415,7 +20416,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": 233,
+    "video_stop": 352,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -20435,7 +20436,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": 233,
+    "video_stop": 352,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -20455,7 +20456,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": 233,
+    "video_stop": 352,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -20475,8 +20476,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": 349,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -20495,8 +20496,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": 349,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -20515,8 +20516,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": 349,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -20535,8 +20536,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": 349,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -20555,7 +20556,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": 455,
+    "video_stop": 462,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -20566,7 +20567,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 26: Hàm trong Python",
     "level": "2",
-    "question": "Theo hướng dẫn tạo hàm, sau từ khóa khởi tạo và tên hàm, ta cần thêm kí tự nào?",
+    "question": "Khi định nghĩa hàm trong Python, sau từ khóa def và tên hàm, ta cần thêm kí tự nào?",
     "options": [
       "Cặp dấu ngoặc nhọn {}.",
       "Dấu chấm phẩy (;).",
@@ -20575,8 +20576,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": 455,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -20595,7 +20596,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": 455,
+    "video_stop": 462,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -20615,7 +20616,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": 455,
+    "video_stop": 231,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -20655,8 +20656,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 231,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -20675,8 +20676,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 462,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -20695,8 +20696,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 352,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -20735,8 +20736,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 462,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -21035,8 +21036,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI26.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 231,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -21115,8 +21116,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": 92,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -21135,7 +21136,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": 92,
+    "video_stop": 102,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -21155,8 +21156,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": 92,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -21175,7 +21176,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": 92,
+    "video_stop": 102,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -21195,7 +21196,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": 185,
+    "video_stop": 173,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -21215,7 +21216,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": 185,
+    "video_stop": 173,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -21235,8 +21236,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": 185,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -21255,7 +21256,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": 185,
+    "video_stop": 102,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -21275,7 +21276,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": 277,
+    "video_stop": 173,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -21295,7 +21296,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": 277,
+    "video_stop": 173,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -21315,8 +21316,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": 277,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -21335,8 +21336,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": 277,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -21355,7 +21356,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": 359,
+    "video_stop": 269,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -21375,7 +21376,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": 359,
+    "video_stop": 269,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -21395,7 +21396,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": 359,
+    "video_stop": 269,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -21415,7 +21416,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": 359,
+    "video_stop": 365,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -21455,8 +21456,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 365,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -21475,8 +21476,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 365,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -21615,8 +21616,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 102,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -21655,8 +21656,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 365,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -21675,8 +21676,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI27.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 269,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -21915,7 +21916,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": 84,
+    "video_stop": 117,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -21935,7 +21936,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": 84,
+    "video_stop": 333,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -21955,7 +21956,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": 84,
+    "video_stop": 117,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -21975,8 +21976,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": 84,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -21995,7 +21996,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": 168,
+    "video_stop": 117,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -22015,8 +22016,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": 168,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -22035,7 +22036,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": 168,
+    "video_stop": 117,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -22055,8 +22056,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": 168,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -22075,8 +22076,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": 252,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -22095,7 +22096,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": 252,
+    "video_stop": 183,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -22115,8 +22116,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": 252,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -22135,7 +22136,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": 252,
+    "video_stop": 183,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -22155,7 +22156,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": 326,
+    "video_stop": 279,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -22175,7 +22176,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": 326,
+    "video_stop": 279,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -22195,7 +22196,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": 326,
+    "video_stop": 183,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -22215,8 +22216,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": 326,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -22275,8 +22276,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 333,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -22295,8 +22296,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 333,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -22475,8 +22476,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 333,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -22575,8 +22576,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 183,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -22595,8 +22596,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 279,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -22615,8 +22616,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI28.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 279,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -22795,7 +22796,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": 107,
+    "video_stop": 116,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -22815,7 +22816,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": 107,
+    "video_stop": 425,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -22835,8 +22836,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": 107,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -22855,7 +22856,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": 107,
+    "video_stop": 116,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -22875,8 +22876,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": 214,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -22895,7 +22896,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": 214,
+    "video_stop": 116,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -22915,8 +22916,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": 214,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -22935,7 +22936,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": 214,
+    "video_stop": 116,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -22955,7 +22956,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": 321,
+    "video_stop": 354,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -22975,7 +22976,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": 321,
+    "video_stop": 354,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -22995,7 +22996,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": 321,
+    "video_stop": 246,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23015,7 +23016,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": 321,
+    "video_stop": 425,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23035,7 +23036,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": 418,
+    "video_stop": 246,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23055,8 +23056,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": 418,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -23075,8 +23076,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": 418,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -23095,7 +23096,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": 418,
+    "video_stop": 425,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23375,8 +23376,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 246,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -23435,8 +23436,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 354,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -23475,8 +23476,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 354,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -23535,8 +23536,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 246,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -23555,8 +23556,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI29.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 425,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -23595,7 +23596,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI30.mp4",
-    "video_stop": 104,
+    "video_stop": 108,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23615,7 +23616,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI30.mp4",
-    "video_stop": 104,
+    "video_stop": 108,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23635,7 +23636,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI30.mp4",
-    "video_stop": 104,
+    "video_stop": 108,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23655,7 +23656,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI30.mp4",
-    "video_stop": 104,
+    "video_stop": 108,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23675,7 +23676,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI30.mp4",
-    "video_stop": 209,
+    "video_stop": 208,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23695,8 +23696,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI30.mp4",
-    "video_stop": 209,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -23715,7 +23716,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI30.mp4",
-    "video_stop": 209,
+    "video_stop": 208,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23735,7 +23736,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI30.mp4",
-    "video_stop": 209,
+    "video_stop": 413,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23755,7 +23756,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI30.mp4",
-    "video_stop": 313,
+    "video_stop": 208,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23775,7 +23776,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI30.mp4",
-    "video_stop": 313,
+    "video_stop": 318,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23795,7 +23796,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI30.mp4",
-    "video_stop": 313,
+    "video_stop": 208,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23815,7 +23816,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI30.mp4",
-    "video_stop": 313,
+    "video_stop": 318,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23835,7 +23836,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI30.mp4",
-    "video_stop": 407,
+    "video_stop": 318,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23855,7 +23856,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI30.mp4",
-    "video_stop": 407,
+    "video_stop": 413,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23875,7 +23876,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI30.mp4",
-    "video_stop": 407,
+    "video_stop": 318,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -23895,8 +23896,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI30.mp4",
-    "video_stop": 407,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -23934,9 +23935,9 @@
       "Khả năng tự động bỏ qua các phép tính phức tạp mất nhiều thì giờ."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI30.mp4",
+    "video_stop": 413,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -23954,9 +23955,9 @@
       "Cố gắng gọi một hàm chưa từng được định nghĩa trong hệ thống."
     ],
     "answer": "A",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
+    "video": "TIN10-BAI30.mp4",
+    "video_stop": 413,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -24386,7 +24387,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 31: Thực hành Python",
     "level": "1",
-    "question": "Trong bài toán phân tích số nguyên tố, số nguyên n cần thoả mãn điều kiện gì để có thể phân tích thành tích các thừa số?",
+    "question": "Trong bài toán phân tích một số nguyên n ra tích các thừa số nguyên tố, số nguyên n cần thoả mãn điều kiện gì?",
     "options": [
       "n nhỏ hơn 0",
       "n lớn hơn 1",
@@ -24395,7 +24396,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": 80,
+    "video_stop": 96,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -24415,8 +24416,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": 80,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -24435,8 +24436,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": 80,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -24455,8 +24456,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": 80,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -24475,7 +24476,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": 159,
+    "video_stop": 96,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -24495,7 +24496,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": 159,
+    "video_stop": 96,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -24515,7 +24516,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": 159,
+    "video_stop": 96,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -24555,7 +24556,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": 239,
+    "video_stop": 159,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -24575,7 +24576,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": 239,
+    "video_stop": 159,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -24595,8 +24596,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": 239,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -24615,7 +24616,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": 239,
+    "video_stop": 315,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -24635,7 +24636,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": 308,
+    "video_stop": 246,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -24646,7 +24647,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 31: Thực hành Python",
     "level": "2",
-    "question": "Theo sơ đồ logic giải phương trình, nếu các hệ số a=0, b=0 và c=0 thì kết luận nào sau đây là đúng?",
+    "question": "Khi giải và biện luận phương trình bậc hai ax² + bx + c = 0, nếu các hệ số a = 0, b = 0 và c = 0 thì kết luận nào sau đây là đúng?",
     "options": [
       "Phương trình có nghiệm kép.",
       "Phương trình vô nghiệm.",
@@ -24655,7 +24656,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": 308,
+    "video_stop": 246,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -24666,7 +24667,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 31: Thực hành Python",
     "level": "2",
-    "question": "Theo sơ đồ logic, phương trình được coi là phương trình bậc nhất khi nào?",
+    "question": "Trong bài toán giải và biện luận phương trình ax² + bx + c = 0, phương trình trở thành phương trình bậc nhất một ẩn khi nào?",
     "options": [
       "Khi cả a, b, c đều khác 0.",
       "Khi a ≠ 0 và b = 0.",
@@ -24675,7 +24676,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": 308,
+    "video_stop": 246,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -24695,7 +24696,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": 308,
+    "video_stop": 246,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -24735,8 +24736,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 315,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -24915,8 +24916,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 159,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -24935,8 +24936,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 315,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -24946,7 +24947,7 @@
     "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
     "lesson": "Bài 31: Thực hành Python",
     "level": "2",
-    "question": "Lệnh append() thường được sử dụng trong bài toán phân tích số nguyên tố để làm gì?",
+    "question": "Trong thuật toán phân tích một số nguyên ra thừa số nguyên tố bằng Python, phương thức append() thường được dùng để làm gì?",
     "options": [
       "Thêm thừa số k vừa tìm được vào danh sách.",
       "Xoá thừa số k khỏi danh sách kết quả.",
@@ -24955,8 +24956,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI31.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 315,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -25195,7 +25196,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": 104,
+    "video_stop": 132,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -25215,7 +25216,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": 104,
+    "video_stop": 411,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -25235,7 +25236,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": 104,
+    "video_stop": 132,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -25255,7 +25256,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": 104,
+    "video_stop": 348,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -25275,7 +25276,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": 207,
+    "video_stop": 411,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -25295,7 +25296,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": 207,
+    "video_stop": 132,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -25315,8 +25316,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": 207,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -25335,7 +25336,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": 207,
+    "video_stop": 348,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -25355,7 +25356,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": 311,
+    "video_stop": 228,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -25375,7 +25376,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": 311,
+    "video_stop": 228,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -25395,7 +25396,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": 311,
+    "video_stop": 228,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -25415,8 +25416,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": 311,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -25435,8 +25436,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": 404,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -25455,7 +25456,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": 404,
+    "video_stop": 411,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -25475,8 +25476,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": 404,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -25495,7 +25496,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": 404,
+    "video_stop": 228,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -25755,8 +25756,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 132,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -25835,8 +25836,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 411,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -25915,8 +25916,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 348,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -25955,8 +25956,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI32.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 348,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -25995,7 +25996,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": 89,
+    "video_stop": 126,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -26015,7 +26016,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": 89,
+    "video_stop": 126,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -26035,8 +26036,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": 89,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -26055,7 +26056,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": 89,
+    "video_stop": 126,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -26075,7 +26076,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": 179,
+    "video_stop": 196,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -26095,8 +26096,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": 179,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -26115,8 +26116,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": 179,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -26135,7 +26136,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": 179,
+    "video_stop": 286,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -26155,7 +26156,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": 268,
+    "video_stop": 196,
     "video_quiz": "1",
     "video_time": 20
   },
@@ -26175,8 +26176,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": 268,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -26195,8 +26196,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": 268,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -26215,8 +26216,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": 268,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 20
   },
   {
@@ -26235,7 +26236,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": 347,
+    "video_stop": 286,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -26255,8 +26256,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": 347,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -26275,8 +26276,8 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": 347,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -26295,7 +26296,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": 347,
+    "video_stop": 126,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -26515,8 +26516,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 196,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -26535,8 +26536,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 354,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -26615,8 +26616,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 196,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -26635,8 +26636,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 286,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -26695,8 +26696,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 286,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -26715,8 +26716,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 354,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -26735,8 +26736,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 354,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -26775,8 +26776,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI33.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 354,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -26875,7 +26876,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": 222,
+    "video_stop": 216,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -26895,8 +26896,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": 222,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -26915,7 +26916,7 @@
     ],
     "answer": "B",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": 222,
+    "video_stop": 216,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -26935,8 +26936,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": 222,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -26955,8 +26956,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": 332,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -26975,7 +26976,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": 332,
+    "video_stop": 216,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -26995,8 +26996,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": 332,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -27015,8 +27016,8 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": 332,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -27035,7 +27036,7 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": 433,
+    "video_stop": 440,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -27055,7 +27056,7 @@
     ],
     "answer": "C",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": 433,
+    "video_stop": 440,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -27075,7 +27076,7 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": 433,
+    "video_stop": 216,
     "video_quiz": "1",
     "video_time": 60
   },
@@ -27095,8 +27096,8 @@
     ],
     "answer": "D",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": 433,
-    "video_quiz": "1",
+    "video_stop": null,
+    "video_quiz": null,
     "video_time": 60
   },
   {
@@ -27355,8 +27356,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 313,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -27395,8 +27396,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 440,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -27495,8 +27496,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 313,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -27515,8 +27516,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 313,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -27535,8 +27536,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 313,
+    "video_quiz": "1",
     "video_time": 60
   },
   {
@@ -27575,8 +27576,8 @@
     ],
     "answer": "A",
     "video": "TIN10-BAI34.mp4",
-    "video_stop": null,
-    "video_quiz": null,
+    "video_stop": 440,
+    "video_quiz": "1",
     "video_time": 60
   }
 ]

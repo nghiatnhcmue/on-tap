@@ -475,13 +475,18 @@ img, svg, i {
    9. PROCTOR & CHỐNG GIAN LẬN THI TRỰC TUYẾN ĐA NỀN TẢNG
    (Windows, macOS, Android, iOS / iPadOS)
    ========================================================= */
+html.in-proctored-exam,
+body.in-proctored-exam {
+  overscroll-behavior: contain;
+  overscroll-behavior-y: none;
+}
+
 body.in-proctored-exam {
   -webkit-user-select: none !important;
   -moz-user-select: none !important;
   -ms-user-select: none !important;
   user-select: none !important;
   -webkit-touch-callout: none !important;
-  overscroll-behavior: contain;
 }
 
 body.in-proctored-exam input,

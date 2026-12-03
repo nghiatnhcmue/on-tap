@@ -3,26 +3,27 @@
  * Hệ thống Ôn tập & Thi thử Tin học THPT - Chuẩn GDPT 2018
  */
 
-import { Storage, CURRENT_BUILD } from './storage.js?v=20261130_323';
-import { Practice } from './practice.js?v=20261130_323';
-import { Exam } from './exam.js?v=20261130_323';
-import { Search } from './search.js?v=20261130_323';
-import { PrintManager } from './print.js?v=20261130_323';
-import { Auth } from './auth.js?v=20261130_323';
-import { Leaderboard } from './leaderboard.js?v=20261130_323';
-import { QuestionsManager } from './questions-manager.js?v=20261130_323';
-import { ExamRooms } from './exam-rooms.js?v=20261130_323';
-import { Proctor } from './proctor.js?v=20261130_323';
-import { Gradebook } from './gradebook.js?v=20261130_323';
-import { CloudSync } from './cloud-sync.js?v=20261130_323';
-import { fetchRawGrade, cleanGradeKey, loadManifest as loadManifestData } from './core/grade-data.js?v=20261130_323';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_323';
-import { getAdminManager, getInteractiveVideo, getLiveVideo, getArena, getRandomPicker } from './app/lazy-modules.js?v=20261130_323';
-import { AppHome } from './app/home.js?v=20261130_323';
-import { AppPracticeSetup } from './app/practice-setup.js?v=20261130_323';
-import { AppExamSetup } from './app/exam-setup.js?v=20261130_323';
-import { AppLibrary } from './app/library.js?v=20261130_323';
-import { AppAuthUi } from './app/auth-ui.js?v=20261130_323';
+import { Storage, CURRENT_BUILD } from './storage.js?v=20261203_333';
+import { Practice } from './practice.js?v=20261203_333';
+import { Exam } from './exam.js?v=20261203_333';
+import { Search } from './search.js?v=20261203_333';
+import { PrintManager } from './print.js?v=20261203_333';
+import { Auth } from './auth.js?v=20261203_333';
+import { Leaderboard } from './leaderboard.js?v=20261203_333';
+import { QuestionsManager } from './questions-manager.js?v=20261203_333';
+import { ExamRooms } from './exam-rooms.js?v=20261203_333';
+import { Proctor } from './proctor.js?v=20261203_333';
+import { Gradebook } from './gradebook.js?v=20261203_333';
+import { CloudSync } from './cloud-sync.js?v=20261203_333';
+import { fetchRawGrade, cleanGradeKey, loadManifest as loadManifestData } from './core/grade-data.js?v=20261203_333';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261203_333';
+import { getAdminManager, getInteractiveVideo, getLiveVideo, getArena, getRandomPicker } from './app/lazy-modules.js?v=20261203_333';
+import { AppHome } from './app/home.js?v=20261203_333';
+import { AppPracticeSetup } from './app/practice-setup.js?v=20261203_333';
+import { AppExamSetup } from './app/exam-setup.js?v=20261203_333';
+import { AppLibrary } from './app/library.js?v=20261203_333';
+import { AppAuthUi } from './app/auth-ui.js?v=20261203_333';
+import { resolveUserGrade } from './core/emasi-exams.js?v=20261203_333';
 
 if (typeof window !== 'undefined') {
   window.CURRENT_BUILD = CURRENT_BUILD;
@@ -96,8 +97,19 @@ class App {
       }
     } catch (e) {}
 
-    // Khóa giao diện và mở modal đăng nhập NGAY LẬP TỨC (không chờ nạp manifest / đề thi)
+    // Khởi tạo Auth xong -> đồng bộ ngay khối lớp của học sinh đang đăng nhập
+    const initialUser = Auth.getCurrentUser();
+    const initialStudentGrade = (initialUser && Auth.isStudent()) ? resolveUserGrade(initialUser) : null;
+    if (initialStudentGrade) {
+      this.currentGrade = initialStudentGrade;
+      this.emasiGradeFilter = initialStudentGrade;
+    }
+
+    // Mở khóa giao diện và hiển thị ngay bộ đề thi thử EMASI (không chờ nạp toàn bộ ngân hàng đề)
     this.enforceAuthentication();
+    if (typeof this.renderEmasiExamsHub === 'function') {
+      this.renderEmasiExamsHub('home-emasi-exams-hub');
+    }
 
     await this.loadManifest();
     await this.switchGrade(this.currentGrade);
@@ -293,14 +305,16 @@ class App {
       Proctor.stop();
     }
 
-    // Kiểm tra đăng nhập bắt buộc khi truy cập các tính năng
-    if (!Auth.isLoggedIn() && tab !== 'home') {
+    // Cho phép truy cập tự do các tính năng ôn tập/thi thử/xem điểm công khai;
+    // Chỉ yêu cầu đăng nhập với các tab nghiệp vụ Giáo viên/Admin
+    const publicTabs = new Set(['home', 'practice', 'exam-room', 'exam-setup', 'leaderboard', 'history', 'bookmarks', 'interactive-video', 'arena']);
+    if (!Auth.isLoggedIn() && !publicTabs.has(tab)) {
       if (typeof window.openLoginModal === 'function') {
         window.openLoginModal('login');
       } else {
         document.getElementById('modal-login')?.classList.remove('hidden');
       }
-      alertDialog('Vui lòng Đăng nhập hoặc Đăng ký tài khoản để sử dụng tính năng này!');
+      alertDialog('Vui lòng Đăng nhập tài khoản Giáo viên / Quản trị viên để sử dụng chức năng này!');
       return false;
     }
 
@@ -407,12 +421,18 @@ class App {
       case 'gradebook':
         document.getElementById('view-gradebook')?.classList.remove('hidden');
         this.renderGradebook();
-        CloudSync.syncHistory().then(() => this.renderGradebook()).catch(() => {});
+        Promise.all([
+          CloudSync.syncAccounts(),
+          CloudSync.syncHistory()
+        ]).then(() => this.renderGradebook()).catch(() => {});
         break;
       case 'leaderboard':
         document.getElementById('view-leaderboard')?.classList.remove('hidden');
         Leaderboard.init(document.getElementById('leaderboard-area'));
-        CloudSync.syncHistory().then(() => Leaderboard.render()).catch(() => {});
+        Promise.all([
+          CloudSync.syncAccounts(),
+          CloudSync.syncHistory()
+        ]).then(() => Leaderboard.render()).catch(() => {});
         break;
       case 'interactive-video':
         document.getElementById('view-interactive-video')?.classList.remove('hidden');
@@ -506,9 +526,7 @@ class App {
       if (closeModalBtn) {
         const modalId = closeModalBtn.getAttribute('data-close-modal');
         if (modalId === 'modal-login') {
-          if (Auth.isLoggedIn() && Auth.isProfileComplete()) {
-            Auth.closeLoginModal();
-          }
+          Auth.closeLoginModal();
           return;
         }
         const m = document.getElementById(modalId);
@@ -532,6 +550,13 @@ class App {
     // Custom nav event
     window.addEventListener('nav-to-tab', (e) => {
       if (e.detail) this.switchTab(e.detail);
+    });
+
+    // Tự động làm mới Sổ điểm / Lịch sử / Vinh danh sau khi CloudSync hoàn tất
+    window.addEventListener('tinhoc-cloud-synced', () => {
+      if (this.currentTab === 'gradebook') this.renderGradebook();
+      else if (this.currentTab === 'history') this.renderHistory();
+      else if (this.currentTab === 'leaderboard') Leaderboard.render();
     });
 
     // Nút tạo phòng live video tại Hub Giáo Viên ở trang chủ

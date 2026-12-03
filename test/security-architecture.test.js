@@ -520,7 +520,104 @@ console.log('\n🧪 HẠNG MỤC 4: Bảng vinh danh toàn hệ thống không l
   // 4c. Kiểm tra nhãn năm học động theo giờ VN
   assert.match(getCurrentSchoolYearLabel(new Date('2026-11-29T10:00:00Z')), /^Năm Học 2026 - 2027$/);
   assert.match(getCurrentSchoolYearLabel(new Date('2027-03-15T10:00:00Z')), /^Năm Học 2026 - 2027$/);
-  console.log('  ✔ GET /api/leaderboard trả đủ thứ hạng toàn hệ thống cho học sinh và ẩn toàn bộ PII');
+
+  // 4d. Đồng bộ Lớp & Trường từ /accounts kể cả khi có bản sao trùng <uid> (12A1 mặc định) và google_<uid> (11E EMASI)
+  clearWorkerCaches();
+  rtdb.accounts.stu_2 = {
+    uid: 'stu_2',
+    firebaseUid: 'stu_2',
+    fullName: 'Van Do',
+    grade: '12',
+    className: '12A1',
+    school: 'TT GDNN GDTX Chu Văn An',
+    email: 'vando100907@gmail.com',
+    lastActive: new Date(Date.now() + 120_000).toISOString()
+  };
+  rtdb.accounts.google_stu_2 = {
+    uid: 'google_stu_2',
+    firebaseUid: '',
+    fullName: 'Van Do',
+    grade: '11',
+    className: '11E',
+    school: 'EMASI',
+    email: 'vando100907@gmail.com',
+    profileCompleted: true
+  };
+  rtdb.exam_history.h_stu2.studentName = 'Van Do';
+  rtdb.exam_history.h_stu2.studentEmail = 'vando100907@gmail.com';
+  rtdb.exam_history.h_stu2.studentClass = '12A1';
+  rtdb.exam_history.h_stu2.studentSchool = 'TT GDNN GDTX Chu Văn An';
+  const lbEnrichedRes = await worker.fetch(new Request('https://example.test/api/leaderboard?timeframe=today&grade=12', {
+    headers: { Authorization: `Bearer ${studentToken}` }
+  }), adminEnv);
+  assert.equal(lbEnrichedRes.status, 200);
+  const lbEnriched = await lbEnrichedRes.json();
+  assert.equal(lbEnriched.entries[0].studentClass, '11E', 'Bảng vinh danh phải ưu tiên 11E thay vì 12A1 mặc định');
+  assert.equal(lbEnriched.entries[0].studentSchool, 'EMASI', 'Bảng vinh danh phải ưu tiên EMASI thay vì Chu Văn An mặc định');
+  assert.equal(lbEnriched.entries[0].uid, undefined, 'không rò uid sau khi enrich');
+
+  // 4e. Nộp bài thi thử EMASI (đăng nhập thiếu lớp/trường + khách không token) vẫn lưu /exam_history để Admin xem ở Sổ điểm
+  clearWorkerCaches();
+  const stuEmasiRes = await worker.fetch(new Request('https://example.test/api/exam/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${studentToken}` },
+    body: JSON.stringify({
+      examConfig: { type: 'bgd_2025', title: 'Đề EMASI 10 - Đề 1', grade: '10', emasiExamId: 'emasi_10_de1' },
+      examQuestions: [{ id: 'emasi_10_de1_q1', level: '1' }],
+      answers: { emasi_10_de1_q1: { chosen: 'A' } },
+      studentName: 'Thí sinh tự do',
+      studentClass: '',
+      studentSchool: ''
+    })
+  }), adminEnv);
+  assert.equal(stuEmasiRes.status, 200);
+  const stuEmasiData = await stuEmasiRes.json();
+  assert.equal(stuEmasiData.isSyncedByWorker, true);
+  assert.equal(rtdb.exam_history[stuEmasiData.submissionId].studentClass, '12A1', 'Tự bổ sung Lớp từ /accounts/$uid khi nộp');
+  assert.equal(rtdb.exam_history[stuEmasiData.submissionId].studentSchool, 'THPT A', 'Tự bổ sung Trường từ /accounts/$uid khi nộp');
+  assert.equal(rtdb.exam_history[stuEmasiData.submissionId].emasiExamId, 'emasi_10_de1');
+
+  const guestEmasiRes = await worker.fetch(new Request('https://example.test/api/exam/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      examConfig: { type: 'bgd_2025', title: 'Đề EMASI 10 - Đề 1', grade: '10', emasiExamId: 'emasi_10_de1' },
+      examQuestions: [{ id: 'emasi_10_de1_q1', level: '1' }],
+      answers: { emasi_10_de1_q1: { chosen: 'A' } },
+      studentName: 'Thí sinh tự do',
+      studentClass: '',
+      studentSchool: ''
+    })
+  }), adminEnv);
+  assert.equal(guestEmasiRes.status, 200);
+  const guestEmasiData = await guestEmasiRes.json();
+  assert.equal(guestEmasiData.isSyncedByWorker, true, 'Bài thi thử EMASI của khách cũng phải lưu RTDB khi Worker có quyền Admin');
+  assert.equal(rtdb.exam_history[guestEmasiData.submissionId].uid, 'guest');
+  assert.equal(rtdb.exam_history[guestEmasiData.submissionId].emasiExamId, 'emasi_10_de1');
+
+  // 4f. Không nhận thành tích của thí sinh tự do (uid='guest' hoặc tên giữ chỗ) lên Bảng vinh danh
+  clearWorkerCaches();
+  const lbNoGuestRes = await worker.fetch(new Request('https://example.test/api/leaderboard?timeframe=today&grade=10', {
+    headers: { Authorization: `Bearer ${studentToken}` }
+  }), adminEnv);
+  assert.equal(lbNoGuestRes.status, 200);
+  const lbNoGuestData = await lbNoGuestRes.json();
+  assert.equal(lbNoGuestData.entries.length, 1, 'chỉ giữ học sinh đã đăng nhập, loại thí sinh tự do (guest)');
+  assert.equal(lbNoGuestData.entries[0].studentName, 'Nguyễn Văn An');
+  assert.deepEqual(
+    computeLeaderboard([
+      { id: 'g1', uid: 'guest', studentName: 'Thí sinh tự do', grade: '10', score: 10, timeSpentSeconds: 60, date: new Date().toISOString() },
+      { id: 'g2', studentName: 'Thí sinh tự do', grade: '10', score: 10, timeSpentSeconds: 50, date: new Date().toISOString() },
+      { id: 'g3', uid: 'guest', studentName: 'Khách tự nhập', grade: '10', score: 10, timeSpentSeconds: 40, date: new Date().toISOString() },
+      { id: 's1', uid: 'stu_1', studentName: 'Nguyễn Văn An', grade: '10', score: 9.5, timeSpentSeconds: 120, date: new Date().toISOString() }
+    ], { timeframe: 'today', grade: '10' }).map(e => e.id),
+    ['s1'],
+    'computeLeaderboard phải loại cả uid=guest lẫn tên Thí sinh tự do'
+  );
+
+  resetRtdb();
+  clearWorkerCaches();
+  console.log('  ✔ GET /api/leaderboard + POST /api/exam/submit đồng bộ Lớp/Trường và lưu kết quả thi thử EMASI vào /exam_history');
 }
 
 // =============================================================================

@@ -1,16 +1,16 @@
-﻿import { ensureXLSX, ensureMammoth } from './lazy-libs.js?v=20261130_323';
+﻿import { ensureXLSX, ensureMammoth } from './lazy-libs.js?v=20261203_333';
 /**
  * TIN HỌC HUB - EXAM ROOMS & ASSIGNMENT CONTROLLER
  * Quản lý giao đề thi theo khung giờ, trường học, lớp học, mật khẩu và chống gian lận cho Giáo viên & Admin
  */
 
-import { Storage } from './storage.js?v=20261130_323';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261130_323';
-import { escapeHtml, genId, shuffle } from './utils.js?v=20261130_323';
-import { loadGrade } from './core/grade-data.js?v=20261130_323';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_323';
-import { apiJson } from './api.js?v=20261130_323';
-import { normalizeQuestionForGrading, parseTrueFalseAnswer } from './core/question.js?v=20261130_323';
+import { Storage } from './storage.js?v=20261203_333';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261203_333';
+import { escapeHtml, genId, shuffle } from './utils.js?v=20261203_333';
+import { loadGrade } from './core/grade-data.js?v=20261203_333';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261203_333';
+import { apiJson } from './api.js?v=20261203_333';
+import { normalizeQuestionForGrading, parseTrueFalseAnswer, filterIndependentQuestions } from './core/question.js?v=20261203_333';
 
 /**
  * Cấu hình đề thi cho học sinh vào phòng — NGUỒN DUY NHẤT (trước đây 2 handler tự ghép và
@@ -748,7 +748,7 @@ export const ExamRooms = {
 
     let data = [];
     try {
-      data = await loadGrade(grade);
+      data = filterIndependentQuestions(await loadGrade(grade));
     } catch (e) {
       data = [];
     }
@@ -758,7 +758,7 @@ export const ExamRooms = {
       try {
         let q12 = this.gradeQuestionsCache['12'];
         if (!q12) {
-          q12 = await loadGrade('12');
+          q12 = filterIndependentQuestions(await loadGrade('12'));
           this.gradeQuestionsCache['12'] = q12;
         }
         const ds12 = (q12 || []).filter(q => q.level === 'DS');

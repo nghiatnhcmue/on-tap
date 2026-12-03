@@ -5,11 +5,11 @@
  * `GET /api/leaderboard` để học sinh vẫn thấy đầy đủ thứ hạng lớp/trường dù không đọc được /exam_history.
  */
 
-import { Storage } from './storage.js?v=20261130_323';
-import { apiJson } from './api.js?v=20261130_323';
-import { getCurrentSchoolYearLabel } from './core/leaderboard-core.js?v=20261130_323';
-import { escapeHtml } from './utils.js?v=20261130_323';
-import { getAvatarDataUrl } from './avatars.js?v=20261130_323';
+import { Storage } from './storage.js?v=20261203_333';
+import { apiJson } from './api.js?v=20261203_333';
+import { getCurrentSchoolYearLabel } from './core/leaderboard-core.js?v=20261203_333';
+import { escapeHtml } from './utils.js?v=20261203_333';
+import { getAvatarDataUrl } from './avatars.js?v=20261203_333';
 
 export const Leaderboard = {
   container: null,
@@ -342,3 +342,10 @@ export const Leaderboard = {
     }
   }
 };
+
+if (typeof window !== 'undefined') {
+  window.Leaderboard = Leaderboard;
+  window.addEventListener('tinhoc-auth-changed', () => {
+    Leaderboard.remoteCache.clear();
+  });
+}

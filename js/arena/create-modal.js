@@ -2,13 +2,14 @@
  * js/arena/create-modal.js — phần `ArenaCreateModal` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261130_323';
-import { Storage } from '../storage.js?v=20261130_323';
-import { Auth } from '../auth.js?v=20261130_323';
-import { CloudSync } from '../cloud-sync.js?v=20261130_323';
-import { escapeHtml, shuffle } from '../utils.js?v=20261130_323';
-import { loadGrade } from '../core/grade-data.js?v=20261130_323';
-import { alertDialog } from '../ui/dialog.js?v=20261130_323';
+import defaultGameEngine from '../game-engine.js?v=20261203_333';
+import { Storage } from '../storage.js?v=20261203_333';
+import { Auth } from '../auth.js?v=20261203_333';
+import { CloudSync } from '../cloud-sync.js?v=20261203_333';
+import { escapeHtml, shuffle } from '../utils.js?v=20261203_333';
+import { loadGrade } from '../core/grade-data.js?v=20261203_333';
+import { filterIndependentQuestions } from '../core/question.js?v=20261203_333';
+import { alertDialog } from '../ui/dialog.js?v=20261203_333';
 
 export const ArenaCreateModal = {
   // ==========================================
@@ -77,9 +78,9 @@ export const ArenaCreateModal = {
               <div>
                 <label for="arena-create-source" class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Ngân Hàng Câu Hỏi *</label>
                 <select id="arena-create-source" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-white">
-                  <option value="grade_12" selected>Khối 12 (Ngân hàng chuẩn 1.479 câu)</option>
+                  <option value="grade_12" selected>Khối 12 (Ngân hàng chuẩn 1.387 câu)</option>
                   <option value="grade_11">Khối 11 (Ngân hàng chuẩn 1.240 câu)</option>
-                  <option value="grade_10">Khối 10 (Ngân hàng chuẩn 1.379 câu)</option>
+                  <option value="grade_10">Khối 10 (Ngân hàng chuẩn 1.378 câu)</option>
                   ${customPackages.map(p => `
                     <option value="pkg_${escapeHtml(p.id)}">Gói Excel: ${escapeHtml(p.packageTitle)} (${Array.isArray(p.questions) ? p.questions.length : 0} câu)</option>
                   `).join('')}
@@ -374,7 +375,7 @@ export const ArenaCreateModal = {
         const g = src.replace('grade_', '');
         currentGrade = g;
         try {
-          loadedQuestions = await (this.loadGradeFn || loadGrade)(g);
+          loadedQuestions = filterIndependentQuestions(await (this.loadGradeFn || loadGrade)(g));
         } catch (e) {
           console.warn('Lỗi nạp câu hỏi cho đấu trường:', e);
           loadedQuestions = [];
@@ -697,7 +698,7 @@ export const ArenaCreateModal = {
     // Arena chỉ chơi câu trắc nghiệm 4 lựa chọn (mức 1–4). Câu Đúng/Sai (đáp án 'Đ,S,…') và trả lời
     // ngắn không có đáp án chữ cái -> trước đây hiện như câu 4 phương án và luôn chấm "A" là đúng.
     if (Array.isArray(candidateQuestions)) {
-      candidateQuestions = candidateQuestions.filter(q =>
+      candidateQuestions = filterIndependentQuestions(candidateQuestions).filter(q =>
         q && !['DS', 'TLN'].includes(String(q.level ?? '').trim().toUpperCase()) &&
         Array.isArray(q.options) && q.options.filter(o => String(o ?? '').trim()).length >= 2 &&
         (Number.isInteger(q.answer) ? (q.answer >= 0 && q.answer <= 3) : /^[A-D]$/i.test(String(q.answer ?? '').trim()))

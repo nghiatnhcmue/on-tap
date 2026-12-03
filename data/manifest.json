@@ -1,11 +1,11 @@
 {
-  "total_questions": 4062,
+  "total_questions": 4005,
   "grades": {
     "10": {
       "name": "Tin học Lớp 10",
-      "total": 1379,
+      "total": 1378,
       "levels": {
-        "1": 318,
+        "1": 317,
         "2": 478,
         "3": 225,
         "4": 41,
@@ -14,7 +14,7 @@
       "topics": {
         "1: Máy tính và xã hội tri thức": {
           "name": "1: Máy tính và xã hội tri thức",
-          "total": 289,
+          "total": 288,
           "lessons": {
             "Bài 1: Thông tin và xử lí thông tin": {
               "name": "Bài 1: Thông tin và xử lí thông tin",
@@ -39,10 +39,10 @@
             },
             "Bài 3: Một số kiểu dữ liệu và dữ liệu văn bản": {
               "name": "Bài 3: Một số kiểu dữ liệu và dữ liệu văn bản",
-              "total": 40,
+              "total": 39,
               "levels": {
-                "1": 4,
                 "2": 13,
+                "1": 3,
                 "3": 9,
                 "4": 4,
                 "DS": 10
@@ -421,10 +421,10 @@
           "lesson": "Bài 1: Thông tin và xử lí thông tin",
           "topic": "1: Máy tính và xã hội tri thức",
           "checkpoints": [
-            88,
-            177,
-            265,
-            343
+            112,
+            160,
+            232,
+            350
           ],
           "duration": 353
         },
@@ -433,10 +433,10 @@
           "lesson": "Bài 2: Vai trò của thiết bị thông minh",
           "topic": "1: Máy tính và xã hội tri thức",
           "checkpoints": [
-            104,
-            207,
-            311,
-            404
+            140,
+            223,
+            297,
+            411
           ],
           "duration": 414
         },
@@ -445,10 +445,10 @@
           "lesson": "Bài 3: Một số kiểu dữ liệu và dữ liệu văn bản",
           "topic": "1: Máy tính và xã hội tri thức",
           "checkpoints": [
-            108,
-            216,
-            323,
-            421
+            117,
+            212,
+            317,
+            428
           ],
           "duration": 431
         },
@@ -457,10 +457,10 @@
           "lesson": "Bài 4: Hệ nhị phân và số nguyên",
           "topic": "1: Máy tính và xã hội tri thức",
           "checkpoints": [
-            115,
-            229,
-            344,
-            448
+            111,
+            240,
+            352,
+            455
           ],
           "duration": 458
         },
@@ -469,10 +469,10 @@
           "lesson": "Bài 5: Dữ liệu lôgic",
           "topic": "1: Máy tính và xã hội tri thức",
           "checkpoints": [
-            87,
-            174,
-            261,
-            338
+            76,
+            143,
+            240,
+            345
           ],
           "duration": 348
         },
@@ -481,10 +481,10 @@
           "lesson": "Bài 6: Dữ liệu âm thanh và hình ảnh",
           "topic": "1: Máy tính và xã hội tri thức",
           "checkpoints": [
-            127,
-            254,
-            380,
-            497
+            132,
+            243,
+            354,
+            504
           ],
           "duration": 507
         },
@@ -493,10 +493,10 @@
           "lesson": "Bài 7: Thực hành sử dụng thiết bị số thông dụng",
           "topic": "1: Máy tính và xã hội tri thức",
           "checkpoints": [
-            100,
-            199,
-            299,
-            388
+            135,
+            232,
+            329,
+            395
           ],
           "duration": 398
         },
@@ -505,10 +505,10 @@
           "lesson": "Bài 8: Mạng máy tính trong cuộc sống hiện đại",
           "topic": "2: Mạng máy tính và Internet",
           "checkpoints": [
-            101,
-            203,
-            304,
-            395
+            90,
+            171,
+            305,
+            402
           ],
           "duration": 405
         },
@@ -517,10 +517,10 @@
           "lesson": "Bài 9: An toàn trên không gian mạng",
           "topic": "3: Đạo đức, pháp luật và văn hoá",
           "checkpoints": [
-            108,
-            217,
-            325,
-            423
+            130,
+            229,
+            335,
+            430
           ],
           "duration": 433
         },
@@ -529,10 +529,10 @@
           "lesson": "Bài 10: Thực hành khai thác tài nguyên trên Internet",
           "topic": "2: Mạng máy tính và Internet",
           "checkpoints": [
-            119,
-            238,
-            356,
-            465
+            171,
+            266,
+            371,
+            472
           ],
           "duration": 475
         },
@@ -541,10 +541,10 @@
           "lesson": "Bài 11: Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền",
           "topic": "3: Đạo đức, pháp luật và văn hoá trong môi trường số",
           "checkpoints": [
-            119,
-            238,
-            356,
-            465
+            160,
+            273,
+            370,
+            472
           ],
           "duration": 475
         },
@@ -553,10 +553,10 @@
           "lesson": "Bài 12: Phần mềm thiết kế đồ hoạ",
           "topic": "4: Ứng dụng tin học",
           "checkpoints": [
-            131,
-            262,
-            393,
-            514
+            154,
+            261,
+            388,
+            521
           ],
           "duration": 524
         },
@@ -565,10 +565,10 @@
           "lesson": "Bài 13: Bổ sung các đối tượng đồ họa",
           "topic": "4: Ứng dụng tin học",
           "checkpoints": [
-            103,
-            206,
-            309,
-            402
+            134,
+            208,
+            330,
+            409
           ],
           "duration": 412
         },
@@ -577,10 +577,10 @@
           "lesson": "Bài 14: Làm việc với đối tượng đường và văn bản",
           "topic": "4: Ứng dụng tin học",
           "checkpoints": [
-            139,
-            279,
-            418,
-            547
+            168,
+            284,
+            409,
+            554
           ],
           "duration": 557
         },
@@ -589,10 +589,10 @@
           "lesson": "Bài 15: Hoàn thiện hình ảnh đồ hoạ",
           "topic": "4: Ứng dụng tin học",
           "checkpoints": [
-            97,
-            193,
-            290,
-            376
+            111,
+            201,
+            287,
+            383
           ],
           "duration": 386
         },
@@ -601,10 +601,10 @@
           "lesson": "Bài 16: Ngôn ngữ lập trình bậc cao và Python",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            117,
-            234,
-            351,
-            458
+            104,
+            229,
+            350,
+            466
           ],
           "duration": 468
         },
@@ -613,10 +613,10 @@
           "lesson": "Bài 17: Biến và lệnh gán",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            113,
-            226,
-            339,
-            442
+            126,
+            195,
+            314,
+            449
           ],
           "duration": 452
         },
@@ -625,10 +625,10 @@
           "lesson": "Bài 18: Các lệnh vào ra đơn giản",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            80,
-            160,
-            239,
-            309
+            108,
+            172,
+            230,
+            316
           ],
           "duration": 319
         },
@@ -637,10 +637,10 @@
           "lesson": "Bài 19: Lệnh rẽ nhánh if",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            114,
+            126,
             228,
-            342,
-            446
+            328,
+            453
           ],
           "duration": 456
         },
@@ -649,10 +649,10 @@
           "lesson": "Bài 20: Câu lệnh lặp for",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            89,
-            179,
-            268,
-            347
+            142,
+            210,
+            300,
+            354
           ],
           "duration": 357
         },
@@ -661,10 +661,10 @@
           "lesson": "Bài 21: Lệnh lặp while",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            94,
-            188,
-            281,
-            365
+            90,
+            194,
+            263,
+            371
           ],
           "duration": 375
         },
@@ -673,10 +673,10 @@
           "lesson": "Bài 22: Kiểu dữ liệu danh sách",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            116,
-            232,
-            348,
-            454
+            118,
+            217,
+            326,
+            462
           ],
           "duration": 464
         },
@@ -685,10 +685,10 @@
           "lesson": "Bài 23: Một số lệnh làm việc với dữ liệu danh sách",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            92,
-            184,
-            275,
-            357
+            108,
+            224,
+            288,
+            364
           ],
           "duration": 367
         },
@@ -697,10 +697,10 @@
           "lesson": "Bài 24: Xâu kí tự",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            89,
-            178,
-            266,
-            345
+            74,
+            159,
+            260,
+            352
           ],
           "duration": 355
         },
@@ -709,10 +709,10 @@
           "lesson": "Bài 25: Một số lệnh làm việc với xâu kí tự",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            91,
-            183,
-            274,
-            355
+            112,
+            166,
+            241,
+            362
           ],
           "duration": 365
         },
@@ -721,10 +721,10 @@
           "lesson": "Bài 26: Hàm trong Python",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            116,
-            233,
-            349,
-            455
+            136,
+            231,
+            352,
+            462
           ],
           "duration": 465
         },
@@ -733,10 +733,10 @@
           "lesson": "Bài 27: Tham số của hàm",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            92,
-            185,
-            277,
-            359
+            102,
+            173,
+            269,
+            365
           ],
           "duration": 369
         },
@@ -745,10 +745,10 @@
           "lesson": "Bài 28: Phạm vi của biến",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            84,
-            168,
-            252,
-            326
+            117,
+            183,
+            279,
+            333
           ],
           "duration": 336
         },
@@ -757,10 +757,10 @@
           "lesson": "Bài 29: Nhận biết lỗi chương trình",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            107,
-            214,
-            321,
-            418
+            116,
+            246,
+            354,
+            425
           ],
           "duration": 428
         },
@@ -769,10 +769,10 @@
           "lesson": "Bài 30: Kiểm thử và gỡ lỗi chương trình",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            104,
-            209,
-            313,
-            407
+            108,
+            208,
+            318,
+            413
           ],
           "duration": 417
         },
@@ -781,10 +781,10 @@
           "lesson": "Bài 31: Thực hành Python",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            80,
+            96,
             159,
-            239,
-            308
+            246,
+            315
           ],
           "duration": 318
         },
@@ -793,10 +793,10 @@
           "lesson": "Bài 32: Ôn tập lập trình Python",
           "topic": "5: Giải quyết vấn đề với sự trợ giúp của máy tính",
           "checkpoints": [
-            104,
-            207,
-            311,
-            404
+            132,
+            228,
+            348,
+            411
           ],
           "duration": 414
         },
@@ -805,10 +805,10 @@
           "lesson": "Bài 33: Nghề thiết kế đồ hoạ máy tính",
           "topic": "6: Hướng nghiệp với Tin học",
           "checkpoints": [
-            89,
-            179,
-            268,
-            347
+            126,
+            196,
+            286,
+            354
           ],
           "duration": 357
         },
@@ -818,9 +818,9 @@
           "topic": "6: Hướng nghiệp với tin học",
           "checkpoints": [
             111,
-            222,
-            332,
-            433
+            216,
+            313,
+            440
           ],
           "duration": 443
         }
@@ -1566,47 +1566,21 @@
     },
     "12": {
       "name": "Tin học Lớp 12",
-      "total": 1443,
+      "total": 1387,
       "levels": {
-        "1": 360,
-        "2": 360,
-        "3": 352,
-        "4": 352,
+        "1": 344,
+        "2": 341,
+        "3": 343,
+        "4": 340,
         "DS": 19
       },
       "topics": {
         "1. MÁY TÍNH VÀ XÃ HỘI TRI THỨC": {
           "name": "1. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
-          "total": 96,
+          "total": 94,
           "lessons": {
             "Bài 01. Làm quen với trí tuệ nhân tạo": {
               "name": "Bài 01. Làm quen với trí tuệ nhân tạo",
-              "total": 48,
-              "levels": {
-                "1": 12,
-                "2": 12,
-                "3": 12,
-                "4": 12
-              }
-            },
-            "Bài 02. Trí tuệ nhân tạo trong khoa học và đời sống": {
-              "name": "Bài 02. Trí tuệ nhân tạo trong khoa học và đời sống",
-              "total": 48,
-              "levels": {
-                "1": 12,
-                "2": 12,
-                "3": 12,
-                "4": 12
-              }
-            }
-          }
-        },
-        "2. MẠNG MÁY TÍNH VÀ INTERNET": {
-          "name": "2. MẠNG MÁY TÍNH VÀ INTERNET",
-          "total": 147,
-          "lessons": {
-            "Bài 03. Một số thiết bị mạng thông dụng": {
-              "name": "Bài 03. Một số thiết bị mạng thông dụng",
               "total": 47,
               "levels": {
                 "1": 12,
@@ -1615,22 +1589,48 @@
                 "4": 12
               }
             },
+            "Bài 02. Trí tuệ nhân tạo trong khoa học và đời sống": {
+              "name": "Bài 02. Trí tuệ nhân tạo trong khoa học và đời sống",
+              "total": 47,
+              "levels": {
+                "1": 12,
+                "2": 11,
+                "3": 12,
+                "4": 12
+              }
+            }
+          }
+        },
+        "2. MẠNG MÁY TÍNH VÀ INTERNET": {
+          "name": "2. MẠNG MÁY TÍNH VÀ INTERNET",
+          "total": 144,
+          "lessons": {
+            "Bài 03. Một số thiết bị mạng thông dụng": {
+              "name": "Bài 03. Một số thiết bị mạng thông dụng",
+              "total": 46,
+              "levels": {
+                "1": 12,
+                "2": 10,
+                "3": 12,
+                "4": 12
+              }
+            },
             "Bài 04. Giao thức mạng": {
               "name": "Bài 04. Giao thức mạng",
-              "total": 48,
+              "total": 47,
               "levels": {
                 "1": 12,
                 "2": 12,
-                "3": 12,
+                "3": 11,
                 "4": 12
               }
             },
             "Bài 05. Thực hành chia sẻ tài nguyên trên mạng": {
               "name": "Bài 05. Thực hành chia sẻ tài nguyên trên mạng",
-              "total": 52,
+              "total": 51,
               "levels": {
                 "1": 13,
-                "2": 13,
+                "2": 12,
                 "3": 13,
                 "4": 13
               }
@@ -1639,14 +1639,14 @@
         },
         "3. ĐẠO ĐỨC PHÁP LUẬT VÀ VĂN HÓA TRONG MÔI TRƯỜNG SỐ": {
           "name": "3. ĐẠO ĐỨC PHÁP LUẬT VÀ VĂN HÓA TRONG MÔI TRƯỜNG SỐ",
-          "total": 52,
+          "total": 50,
           "lessons": {
             "Bài 06. Giao tiếp và ứng xử trong không gian mạng": {
               "name": "Bài 06. Giao tiếp và ứng xử trong không gian mạng",
-              "total": 52,
+              "total": 50,
               "levels": {
-                "1": 13,
-                "2": 13,
+                "1": 12,
+                "2": 12,
                 "3": 13,
                 "4": 13
               }
@@ -1655,7 +1655,7 @@
         },
         "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH": {
           "name": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-          "total": 612,
+          "total": 598,
           "lessons": {
             "Bài 07. HTML và cấu trúc trang web": {
               "name": "Bài 07. HTML và cấu trúc trang web",
@@ -1679,12 +1679,12 @@
             },
             "Bài 09. Tạo danh sách, bảng": {
               "name": "Bài 09. Tạo danh sách, bảng",
-              "total": 48,
+              "total": 45,
               "levels": {
                 "1": 12,
-                "2": 12,
+                "2": 10,
                 "3": 12,
-                "4": 12
+                "4": 11
               }
             },
             "Bài 10. Tạo liên kết": {
@@ -1709,20 +1709,20 @@
             },
             "Bài 12. Tạo biểu mẫu": {
               "name": "Bài 12. Tạo biểu mẫu",
-              "total": 48,
+              "total": 47,
               "levels": {
                 "1": 12,
                 "2": 12,
                 "3": 12,
-                "4": 12
+                "4": 11
               }
             },
             "Bài 13. Khái niệm, vai trò của CSS": {
               "name": "Bài 13. Khái niệm, vai trò của CSS",
-              "total": 56,
+              "total": 55,
               "levels": {
                 "1": 14,
-                "2": 14,
+                "2": 13,
                 "3": 14,
                 "4": 14
               }
@@ -1739,22 +1739,22 @@
             },
             "Bài 15. Tạo màu cho chữ và nền": {
               "name": "Bài 15. Tạo màu cho chữ và nền",
-              "total": 56,
-              "levels": {
-                "1": 14,
-                "2": 14,
-                "3": 14,
-                "4": 14
-              }
-            },
-            "Bài 16. Định dạng khung": {
-              "name": "Bài 16. Định dạng khung",
               "total": 52,
               "levels": {
                 "1": 13,
                 "2": 13,
                 "3": 13,
                 "4": 13
+              }
+            },
+            "Bài 16. Định dạng khung": {
+              "name": "Bài 16. Định dạng khung",
+              "total": 51,
+              "levels": {
+                "1": 13,
+                "2": 13,
+                "3": 13,
+                "4": 12
               }
             },
             "Bài 17. Các mức ưu tiên của bộ chọn": {
@@ -1769,35 +1769,35 @@
             },
             "Bài 18. Thực hành tổng hợp thiết kế trang Web": {
               "name": "Bài 18. Thực hành tổng hợp thiết kế trang Web",
-              "total": 48,
+              "total": 44,
               "levels": {
-                "1": 12,
-                "2": 12,
+                "1": 10,
+                "2": 11,
                 "3": 12,
-                "4": 12
+                "4": 11
               }
             }
           }
         },
         "5. HƯỚNG NGHIỆP VỚI TIN HỌC": {
           "name": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-          "total": 144,
+          "total": 132,
           "lessons": {
             "Bài 19. Dịch vụ sửa chữa và bảo trì máy tính": {
               "name": "Bài 19. Dịch vụ sửa chữa và bảo trì máy tính",
-              "total": 48,
+              "total": 47,
               "levels": {
                 "1": 12,
-                "2": 12,
+                "2": 11,
                 "3": 12,
                 "4": 12
               }
             },
             "Bài 20. Nhóm nghề Quản trị thuộc ngành Công nghệ thông tin": {
               "name": "Bài 20. Nhóm nghề Quản trị thuộc ngành Công nghệ thông tin",
-              "total": 48,
+              "total": 47,
               "levels": {
-                "1": 12,
+                "1": 11,
                 "2": 12,
                 "3": 12,
                 "4": 12
@@ -1805,43 +1805,43 @@
             },
             "Bài 21. Hội thảo hướng nghiệp": {
               "name": "Bài 21. Hội thảo hướng nghiệp",
-              "total": 48,
+              "total": 38,
               "levels": {
-                "1": 12,
-                "2": 12,
-                "3": 12,
-                "4": 12
+                "1": 9,
+                "2": 8,
+                "3": 11,
+                "4": 10
               }
             }
           }
         },
         "6. MÁY TÍNH VÀ XÃ HỘI TRI THỨC": {
           "name": "6. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
-          "total": 48,
+          "total": 47,
           "lessons": {
             "Bài 22. Thực hành kết nối các thiết bị số": {
               "name": "Bài 22. Thực hành kết nối các thiết bị số",
-              "total": 48,
+              "total": 47,
               "levels": {
                 "1": 12,
                 "2": 12,
                 "3": 12,
-                "4": 12
+                "4": 11
               }
             }
           }
         },
         "7. ỨNG DỤNG TIN HỌC": {
           "name": "7. ỨNG DỤNG TIN HỌC",
-          "total": 344,
+          "total": 322,
           "lessons": {
             "Bài 23. Chuẩn bị xây dựng trang web": {
               "name": "Bài 23. Chuẩn bị xây dựng trang web",
-              "total": 48,
+              "total": 41,
               "levels": {
-                "1": 12,
-                "2": 12,
-                "3": 12,
+                "1": 9,
+                "2": 10,
+                "3": 10,
                 "4": 12
               }
             },
@@ -1890,12 +1890,12 @@
             },
             "Bài 28. Thực hành tổng hợp": {
               "name": "Bài 28. Thực hành tổng hợp",
-              "total": 97,
+              "total": 82,
               "levels": {
-                "1": 24,
-                "2": 20,
-                "3": 22,
-                "4": 23,
+                "1": 19,
+                "2": 18,
+                "3": 18,
+                "4": 19,
                 "DS": 8
               }
             }

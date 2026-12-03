@@ -2,9 +2,9 @@
  * js/auth/profile.js — phần `AuthProfile` của Auth (ghép tại js/auth.js).
  * Phương thức dùng `this` = Auth, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261130_323';
-import { CloudSync } from '../cloud-sync.js?v=20261130_323';
-import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261130_323';
+import { Storage } from '../storage.js?v=20261203_333';
+import { CloudSync } from '../cloud-sync.js?v=20261203_333';
+import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261203_333';
 
 export const AuthProfile = {
   updateProfile(profileData) {
@@ -35,12 +35,14 @@ export const AuthProfile = {
     try {
       const userEmail = (this.currentUser.email || '').trim().toLowerCase();
       const userUid = (this.currentUser.uid || '').trim().toLowerCase();
+      const userFbUid = (this.currentUser.firebaseUid || '').trim().toLowerCase();
       const history = Storage.getExamHistory ? Storage.getExamHistory() : [];
       let historyChanged = false;
       history.forEach(h => {
         const hEmail = (h.studentEmail || '').trim().toLowerCase();
-        const hUid = (h.studentUid || '').trim().toLowerCase();
-        if ((userEmail && hEmail === userEmail) || (userUid && hUid === userUid)) {
+        const hUid = (h.uid || h.studentUid || h.firebaseUid || '').trim().toLowerCase();
+        const uidMatches = Boolean(hUid && ((userUid && hUid === userUid) || (userFbUid && hUid === userFbUid)));
+        if ((userEmail && hEmail === userEmail) || uidMatches) {
           const name = newFullName || h.studentName;
           const school = newSchool || h.studentSchool || h.school;
           const cls = newClassName || h.studentClass || h.className;
@@ -62,6 +64,9 @@ export const AuthProfile = {
       });
       if (historyChanged) {
         Storage.setExamHistory(history);
+      }
+      if (typeof window !== 'undefined' && window.Leaderboard?.remoteCache?.clear) {
+        window.Leaderboard.remoteCache.clear();
       }
     } catch (e) {}
 

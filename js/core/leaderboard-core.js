@@ -54,10 +54,188 @@ function toFiniteNumber(val, fallback = 0) {
   return Number.isFinite(n) ? n : fallback;
 }
 
+const EMPTY_CLASS_TOKENS = new Set(['', 'tự do', 'tu do', 'chưa cập nhật', 'chua cap nhat', '-']);
+const EMPTY_SCHOOL_TOKENS = new Set(['', '-', 'tự do', 'tu do', 'chưa cập nhật', 'chua cap nhat']);
+const EMPTY_NAME_TOKENS = new Set(['', 'thí sinh', 'thi sinh', 'thí sinh tự do', 'thi sinh tu do', 'unnamed', 'học sinh']);
+
+function pickNonEmptyValue(val, emptyTokens) {
+  const s = String(val ?? '').trim();
+  return emptyTokens.has(s.toLowerCase()) ? '' : s;
+}
+
+const DEFAULT_SIGNUP_CLASS = '12a1';
+const DEFAULT_SIGNUP_SCHOOL = 'tt gdnn gdtx chu văn an';
+
+function isDefaultTemplateProfile(cls, sch) {
+  return String(cls || '').trim().toLowerCase() === DEFAULT_SIGNUP_CLASS &&
+    String(sch || '').trim().toLowerCase() === DEFAULT_SIGNUP_SCHOOL;
+}
+
+function pickBetterAccount(existing, candidate) {
+  if (!existing) return candidate;
+  const scoreAcc = (a) => {
+    const cls = pickNonEmptyValue(a.className || a.studentClass, EMPTY_CLASS_TOKENS);
+    const sch = pickNonEmptyValue(a.school || a.studentSchool, EMPTY_SCHOOL_TOKENS);
+    let s = 0;
+    if (cls && sch) s += 4;
+    else if (cls || sch) s += 2;
+    if ((cls || sch) && !isDefaultTemplateProfile(cls, sch)) s += 3;
+    if (a.profileCompleted || a.isProfileComplete) s += 2;
+    if (a.profileUpdatedAt) s += 1;
+    return s;
+  };
+  const sOld = scoreAcc(existing);
+  const sNew = scoreAcc(candidate);
+  if (sNew !== sOld) return sNew > sOld ? candidate : existing;
+  const pOld = new Date(existing.profileUpdatedAt || existing.updatedAt || 0).getTime() || 0;
+  const pNew = new Date(candidate.profileUpdatedAt || candidate.updatedAt || 0).getTime() || 0;
+  if (pNew !== pOld) return pNew > pOld ? candidate : existing;
+  const lOld = new Date(existing.lastActive || 0).getTime() || 0;
+  const lNew = new Date(candidate.lastActive || 0).getTime() || 0;
+  return lNew >= lOld ? candidate : existing;
+}
+
+/**
+ * Bổ sung / đồng bộ Họ tên, Lớp, Trường từ danh sách hoặc map `/accounts` vào lịch sử bài thi.
+ * Hợp nhất các bản sao tài khoản cùng người dùng (`<uid>`, `google_<uid>`, `email`) rồi ưu tiên
+ * hồ sơ đầy đủ / không phải mẫu mặc định mới nhất (trừ khi giáo viên sửa tay từng bài thi).
+ *
+ * @param {Array<object>} historyList
+ * @param {Array<object>|Record<string, object>|null} accountsData
+ * @param {object|null} currentUser
+ * @returns {Array<object>}
+ */
+export function enrichHistoryWithAccounts(historyList, accountsData = null, currentUser = null) {
+  if (!Array.isArray(historyList) || historyList.length === 0) return [];
+
+  const byUid = new Map();
+  const byEmail = new Map();
+  const nameBuckets = new Map();
+
+  const collectAliases = (acc, fallbackKey = '') => {
+    const rawUids = [acc.firebaseUid, acc.uid, fallbackKey]
+      .map(v => String(v ?? '').trim().toLowerCase())
+      .filter(Boolean);
+    const uidSet = new Set();
+    rawUids.forEach(u => {
+      uidSet.add(u);
+      const bare = u.startsWith('google_') ? u.slice(7) : u;
+      if (bare) {
+        uidSet.add(bare);
+        uidSet.add(`google_${bare}`);
+      }
+    });
+    const emailKey = String(acc.email ?? '').trim().toLowerCase();
+    return { uids: Array.from(uidSet), emailKey };
+  };
+
+  const registerAcc = (acc, fallbackKey = '', preferCandidate = false) => {
+    if (!acc || typeof acc !== 'object' || acc.isDeleted) return;
+    const { uids, emailKey } = collectAliases(acc, fallbackKey);
+
+    // Tìm bản ghi tốt nhất hiện tại across mọi alias của cùng 1 người
+    let best = acc;
+    if (!preferCandidate) {
+      uids.forEach(k => {
+        if (byUid.has(k)) best = pickBetterAccount(byUid.get(k), best);
+      });
+      if (emailKey && byEmail.has(emailKey)) {
+        best = pickBetterAccount(byEmail.get(emailKey), best);
+      }
+    }
+
+    // Lan truyền bản ghi tốt nhất sang cả các alias của `best` lẫn `acc`
+    const bestAliases = collectAliases(best, fallbackKey);
+    const allUids = new Set([...uids, ...bestAliases.uids]);
+    const allEmails = new Set([emailKey, bestAliases.emailKey].filter(Boolean));
+    allUids.forEach(k => byUid.set(k, best));
+    allEmails.forEach(e => byEmail.set(e, best));
+
+    const nameKey = pickNonEmptyValue(best.fullName || best.name, EMPTY_NAME_TOKENS).toLowerCase();
+    if (nameKey) {
+      if (!nameBuckets.has(nameKey)) nameBuckets.set(nameKey, []);
+      nameBuckets.get(nameKey).push(best);
+    }
+  };
+
+  if (Array.isArray(accountsData)) {
+    accountsData.forEach(acc => registerAcc(acc));
+  } else if (accountsData && typeof accountsData === 'object') {
+    Object.entries(accountsData).forEach(([k, acc]) => registerAcc(acc, k));
+  }
+  if (currentUser && typeof currentUser === 'object') {
+    registerAcc(currentUser, '', true);
+  }
+
+  if (byUid.size === 0 && byEmail.size === 0 && nameBuckets.size === 0) return historyList;
+
+  // Chỉ dùng fallback theo Họ tên khi toàn hệ thống chỉ có 1 tài khoản duy nhất mang tên đó
+  const byUniqueName = new Map();
+  for (const [nameKey, accs] of nameBuckets.entries()) {
+    const distinctPeople = new Set(accs.map(a => String(a.email || a.firebaseUid || a.uid || nameKey).trim().toLowerCase()));
+    if (distinctPeople.size === 1) {
+      byUniqueName.set(nameKey, accs.reduce((best, cur) => pickBetterAccount(best, cur), null));
+    }
+  }
+
+  return historyList.map(item => {
+    if (!item || typeof item !== 'object') return item;
+
+    const rawUid = String(item.uid || item.studentUid || item.firebaseUid || '').trim().toLowerCase();
+    const uidKey = rawUid === 'guest' ? '' : rawUid;
+    const emailKey = String(item.studentEmail || '').trim().toLowerCase();
+    const rawNameKey = pickNonEmptyValue(item.studentName, EMPTY_NAME_TOKENS).toLowerCase();
+    const acc =
+      (uidKey && byUid.get(uidKey)) ||
+      (emailKey && byEmail.get(emailKey)) ||
+      (rawNameKey && byUniqueName.get(rawNameKey)) ||
+      null;
+
+    let nextName = String(item.studentName || '').trim();
+    let nextClass = pickNonEmptyValue(item.studentClass, EMPTY_CLASS_TOKENS) || pickNonEmptyValue(item.className, EMPTY_CLASS_TOKENS);
+    let nextSchool = pickNonEmptyValue(item.studentSchool, EMPTY_SCHOOL_TOKENS) || pickNonEmptyValue(item.school, EMPTY_SCHOOL_TOKENS);
+
+    if (acc && !item.manuallyEditedByTeacher) {
+      const accName = pickNonEmptyValue(acc.fullName || acc.name, EMPTY_NAME_TOKENS);
+      const accClass = pickNonEmptyValue(acc.className || acc.studentClass, EMPTY_CLASS_TOKENS);
+      const accSchool = pickNonEmptyValue(acc.school || acc.studentSchool, EMPTY_SCHOOL_TOKENS);
+
+      if (accName) nextName = accName;
+      if (accClass) nextClass = accClass;
+      if (accSchool) nextSchool = accSchool;
+    }
+
+    const curName = String(item.studentName || '').trim();
+    const curStudentClass = String(item.studentClass || '').trim();
+    const curClassName = String(item.className || '').trim();
+    const curStudentSchool = String(item.studentSchool || '').trim();
+    const curSchool = String(item.school || '').trim();
+
+    if (
+      nextName === curName &&
+      nextClass === curStudentClass &&
+      nextClass === curClassName &&
+      nextSchool === curStudentSchool &&
+      nextSchool === curSchool
+    ) {
+      return item;
+    }
+
+    return {
+      ...item,
+      ...(nextName ? { studentName: nextName } : {}),
+      studentClass: nextClass,
+      className: nextClass,
+      studentSchool: nextSchool,
+      school: nextSchool
+    };
+  });
+}
+
 /**
  * Tổng hợp bảng vinh danh từ danh sách kết quả thi.
  * @param {Array<object>} historyList
- * @param {{timeframe?: string, grade?: string, now?: Date|number, limit?: number, stripPii?: boolean, tzOffsetMinutes?: number}} opts
+ * @param {{timeframe?: string, grade?: string, now?: Date|number, limit?: number, stripPii?: boolean, tzOffsetMinutes?: number, accounts?: Array<object>|Record<string, object>|null, currentUser?: object|null}} opts
  */
 export function computeLeaderboard(historyList, {
   timeframe = 'today',
@@ -65,20 +243,32 @@ export function computeLeaderboard(historyList, {
   now = new Date(),
   limit = 100,
   stripPii = false,
-  tzOffsetMinutes = VIETNAM_TZ_OFFSET_MINUTES
+  tzOffsetMinutes = VIETNAM_TZ_OFFSET_MINUTES,
+  accounts = null,
+  currentUser = null
 } = {}) {
   if (!Array.isArray(historyList) || historyList.length === 0) return [];
+
+  const sourceList = (accounts || currentUser)
+    ? enrichHistoryWithAccounts(historyList, accounts, currentUser)
+    : historyList;
 
   const startMs = getTimeframeStartMs(timeframe, now, tzOffsetMinutes);
   const targetGrade = String(grade || 'all');
 
   const filtered = [];
-  for (const item of historyList) {
+  for (const item of sourceList) {
     if (!item || typeof item !== 'object') continue;
     if (item.isDeleted) continue;
     if (item.isDisqualified) continue;
     if (item.resultDisplayMode === 'hidden') continue;
     if (item.status === 'in_progress') continue;
+
+    // Không ghi nhận thành tích lên Bảng Vinh Danh đối với thí sinh tự do / khách chưa đăng nhập
+    const rawUid = String(item.uid || item.studentUid || item.firebaseUid || '').trim().toLowerCase();
+    if (rawUid === 'guest') continue;
+    const normName = String(item.studentName || '').trim().toLowerCase();
+    if (EMPTY_NAME_TOKENS.has(normName)) continue;
 
     const score = toFiniteNumber(item.score, NaN);
     if (!Number.isFinite(score) || score < 0 || score > 10) continue;

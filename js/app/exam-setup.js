@@ -1,16 +1,17 @@
 /**
  * js/app/exam-setup.js — nhóm phương thức `AppExamSetup` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261130_323';
-import { Exam } from '../exam.js?v=20261130_323';
-import { Auth } from '../auth.js?v=20261130_323';
-import { escapeHtml } from '../utils.js?v=20261130_323';
-import { CloudSync } from '../cloud-sync.js?v=20261130_323';
-import { getLevelLabel } from '../core/question.js?v=20261130_323';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261130_323';
+import { Storage } from '../storage.js?v=20261203_333';
+import { Exam } from '../exam.js?v=20261203_333';
+import { Auth } from '../auth.js?v=20261203_333';
+import { escapeHtml } from '../utils.js?v=20261203_333';
+import { CloudSync } from '../cloud-sync.js?v=20261203_333';
+import { getLevelLabel } from '../core/question.js?v=20261203_333';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261203_333';
 
 export const AppExamSetup = {
   renderMockExamSetup() {
+    this.renderMockExamSetupWithEmasi();
     const gradeSelect = document.getElementById('exam-cfg-grade');
     if (gradeSelect) {
       gradeSelect.value = this.currentGrade;
@@ -97,6 +98,7 @@ export const AppExamSetup = {
           duration: 50,
           count: 28,
           examCode,
+          requireAllAnswered: true,
           shuffleQuestions,
           shuffleOptions,
           antiCheat
@@ -595,6 +597,12 @@ export const AppExamSetup = {
     this.renderExamSetupAssignedTasks();
   },
 
+  renderMockExamSetupWithEmasi() {
+    if (typeof this.renderEmasiExamsHub === 'function') {
+      this.renderEmasiExamsHub('practice-emasi-exams-hub');
+    }
+  },
+
   // --- DANH SÁCH BÀI KIỂM TRA ĐƯỢC GIAO TẠI TAB KIỂM TRA ---
   renderExamSetupAssignedTasks() {
     const container = document.getElementById('exam-setup-assigned-tasks-container');
@@ -689,20 +697,29 @@ export const AppExamSetup = {
   },
 
   async startExam(config) {
-    // Kiểm tra đăng nhập và hồ sơ học sinh bắt buộc
-    if (!Auth.isLoggedIn()) {
-      alertDialog('Quy định: Vui lòng đăng nhập bằng Google để hệ thống ghi nhận Họ tên, Lớp và Trường của bạn!');
-      document.getElementById('modal-login')?.classList.remove('hidden');
-      return;
-    }
-    if (!Auth.isProfileComplete()) {
-      alertDialog('Hồ sơ học sinh chưa hoàn tất! Bạn bắt buộc phải điền Họ và tên, Lớp, Trường để tham gia thi.');
-      Auth.openRequiredProfileModal();
-      return;
+    // Chỉ bắt buộc đăng nhập khi vào phòng kiểm tra chính thức của Giáo viên (có roomId);
+    // Các đề thi thử tự do & bộ đề EMASI mở không giới hạn cho tất cả học sinh.
+    if (config.roomId) {
+      if (!Auth.isLoggedIn()) {
+        alertDialog('Quy định: Vui lòng đăng nhập để hệ thống ghi nhận Họ tên, Lớp và Trường vào phòng thi!');
+        if (typeof window.openLoginModal === 'function') window.openLoginModal('login');
+        else document.getElementById('modal-login')?.classList.remove('hidden');
+        return;
+      }
+      if (!Auth.isProfileComplete()) {
+        alertDialog('Hồ sơ học sinh chưa hoàn tất! Bạn bắt buộc phải điền Họ và tên, Lớp, Trường để tham gia phòng thi.');
+        Auth.openRequiredProfileModal();
+        return;
+      }
     }
 
-    await this.loadGradeData(config.grade);
-    let questions = [...(this.gradeCache[config.grade] || [])];
+    let questions = [];
+    if (Array.isArray(config.fixedQuestions) && config.fixedQuestions.length > 0) {
+      questions = config.fixedQuestions;
+    } else {
+      await this.loadGradeData(config.grade);
+      questions = [...(this.gradeCache[config.grade] || [])];
+    }
 
     // Đối với đề chuẩn Bộ GD&ĐT (BGD 2025): Cần 24 câu MCQ + 4 câu Đúng/Sai.
     // Nếu khối đang chọn thiếu câu Đúng/Sai (ví dụ K11), tự động bổ sung câu Đúng/Sai từ K12/K10.

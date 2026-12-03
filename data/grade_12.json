@@ -917,7 +917,8 @@
     "video": "K12Bai01.mp4",
     "video_stop": 295,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_1747",
@@ -1606,7 +1607,7 @@
     "topic": "1. MÁY TÍNH VÀ XÃ HỘI TRI THỨC",
     "lesson": "Bài 02. Trí tuệ nhân tạo trong khoa học và đời sống",
     "level": "1",
-    "question": "Trong lĩnh vực y tế, hệ thống AI nào được nhắc đến với khả năng hỗ trợ đưa ra phác đồ điều trị ung thư?",
+    "question": "Trong lĩnh vực y tế, hệ thống trí tuệ nhân tạo nào nổi bật với khả năng hỗ trợ đưa ra phác đồ điều trị ung thư?",
     "options": [
       "Tesla Autopilot Medical",
       "Microsoft Healthcare Bot",
@@ -1717,7 +1718,8 @@
     "video": "K12Bai02.mp4",
     "video_stop": 133,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_1787",
@@ -2657,7 +2659,8 @@
     "video": "K12Bai03.mp4",
     "video_stop": 194,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_1834",
@@ -2706,7 +2709,7 @@
     "topic": "2. MẠNG MÁY TÍNH VÀ INTERNET",
     "lesson": "Bài 03. Một số thiết bị mạng thông dụng",
     "level": "1",
-    "question": "Chức năng quan trọng nhất của Router (Bộ định tuyến) được nhắc đến là gì?",
+    "question": "Chức năng quan trọng nhất của thiết bị Router (Bộ định tuyến) trong mạng máy tính là gì?",
     "options": [
       "Phát sóng wifi cho các thiết bị di động",
       "Lưu trữ thông tin truy cập của người dùng",
@@ -3557,7 +3560,8 @@
     "video": "K12Bai04.mp4",
     "video_stop": 90,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_1879",
@@ -4657,7 +4661,8 @@
     "video": "K12Bai05.mp4",
     "video_stop": 168,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_1934",
@@ -4926,7 +4931,7 @@
     "topic": "3. ĐẠO ĐỨC PHÁP LUẬT VÀ VĂN HÓA TRONG MÔI TRƯỜNG SỐ",
     "lesson": "Bài 06. Giao tiếp và ứng xử trong không gian mạng",
     "level": "1",
-    "question": "Quy định pháp luật nào được nhắc đến liên quan đến quy tắc ứng xử trên mạng xã hội?",
+    "question": "Văn bản nào của Bộ Thông tin và Truyền thông ban hành Bộ Quy tắc ứng xử trên mạng xã hội tại Việt Nam?",
     "options": [
       "Quyết định số 874/QĐ-BTTTT",
       "Nghị định 100/2019/NĐ-CP",
@@ -5597,7 +5602,8 @@
     "video": "K12Bai06.mp4",
     "video_stop": 103,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_1981",
@@ -5606,7 +5612,7 @@
     "topic": "3. ĐẠO ĐỨC PHÁP LUẬT VÀ VĂN HÓA TRONG MÔI TRƯỜNG SỐ",
     "lesson": "Bài 06. Giao tiếp và ứng xử trong không gian mạng",
     "level": "2",
-    "question": "Nhược điểm lớn nhất của giao tiếp trực tuyến được nhắc đến là gì?",
+    "question": "Nhược điểm lớn nhất của giao tiếp trực tuyến qua tin nhắn văn bản so với giao tiếp trực tiếp là gì?",
     "options": [
       "Khó tìm kiếm bạn bè",
       "Tốc độ truyền tin chậm",
@@ -5857,7 +5863,8 @@
     "video": "K12Bai06.mp4",
     "video_stop": 196,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_1994",
@@ -8497,7 +8504,8 @@
     "video": "K12Bai09.mp4",
     "video_stop": 82,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2126",
@@ -8537,7 +8545,8 @@
     "video": "K12Bai09.mp4",
     "video_stop": 82,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2128",
@@ -8737,7 +8746,8 @@
     "video": "K12Bai09.mp4",
     "video_stop": 319,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2138",
@@ -11417,7 +11427,8 @@
     "video": "K12Bai12.mp4",
     "video_stop": 94,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2272",
@@ -12312,26 +12323,6 @@
       "Sử dụng càng nhiều hình ảnh động càng tốt.",
       "Gộp chung nội dung và định dạng vào một tệp.",
       "Ưu tiên sử dụng văn bản thuần túy."
-    ],
-    "answer": "A",
-    "video": "K12Bai13.mp4",
-    "video_stop": null,
-    "video_quiz": "1",
-    "video_time": 60
-  },
-  {
-    "id": "q_12_2317",
-    "stt": "617",
-    "grade": "12",
-    "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 13. Khái niệm, vai trò của CSS",
-    "level": "2",
-    "question": "Tại sao video lại so sánh trang Wikipedia và trang chủ Apple?",
-    "options": [
-      "Để minh họa sự khác biệt giữa cấu trúc và giao diện.",
-      "Để cho thấy Apple là công ty lớn hơn.",
-      "Để chứng minh Wikipedia bị lỗi code.",
-      "Để khẳng định web nhiều chữ luôn tốt hơn."
     ],
     "answer": "A",
     "video": "K12Bai13.mp4",
@@ -15117,7 +15108,8 @@
     "video": "K12Bai15.mp4",
     "video_stop": 364,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2457",
@@ -15137,7 +15129,8 @@
     "video": "K12Bai15.mp4",
     "video_stop": 364,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2458",
@@ -15157,7 +15150,8 @@
     "video": "K12Bai15.mp4",
     "video_stop": 364,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2459",
@@ -15177,7 +15171,8 @@
     "video": "K12Bai15.mp4",
     "video_stop": 364,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2460",
@@ -16217,7 +16212,8 @@
     "video": "K12Bai16.mp4",
     "video_stop": 315,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2512",
@@ -17180,33 +17176,13 @@
     "video_time": 60
   },
   {
-    "id": "q_12_2560",
-    "stt": "860",
-    "grade": "12",
-    "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
-    "lesson": "Bài 18. Thực hành tổng hợp thiết kế trang Web",
-    "level": "1",
-    "question": "Mục tiêu chính của dự án trong Bài 18 là xây dựng sản phẩm gì?",
-    "options": [
-      "Website giới thiệu các câu lạc bộ ngoại khóa",
-      "Website bán hàng trực tuyến cho căng tin",
-      "Phần mềm quản lý điểm số học sinh",
-      "Ứng dụng di động điểm danh câu lạc bộ"
-    ],
-    "answer": "A",
-    "video": "K12Bai18.mp4",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
     "id": "q_12_2561",
     "stt": "861",
     "grade": "12",
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 18. Thực hành tổng hợp thiết kế trang Web",
     "level": "1",
-    "question": "Tệp nào đóng vai trò là trang chủ (trang chính) của website trong dự án này?",
+    "question": "Khi xây dựng một website tĩnh gồm nhiều trang HTML, tệp nào theo quy ước mặc định đóng vai trò là trang chủ?",
     "options": [
       "Tệp index.html",
       "Tệp home.css",
@@ -17326,7 +17302,7 @@
     "topic": "4. GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH",
     "lesson": "Bài 18. Thực hành tổng hợp thiết kế trang Web",
     "level": "1",
-    "question": "Thẻ HTML nào thường được dùng kết hợp với class để tạo các khối bố cục trong bài thực hành?",
+    "question": "Thẻ HTML nào thường được dùng kết hợp với thuộc tính class để tạo các khối bố cục trên trang web?",
     "options": [
       "Thẻ <div>",
       "Thẻ <span>",
@@ -17837,7 +17813,8 @@
     "video": "K12Bai18.mp4",
     "video_stop": 86,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2593",
@@ -17857,7 +17834,8 @@
     "video": "K12Bai18.mp4",
     "video_stop": 86,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2594",
@@ -18137,7 +18115,8 @@
     "video": "K12Bai18.mp4",
     "video_stop": 335,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2608",
@@ -18817,7 +18796,8 @@
     "video": "K12Bai19.mp4",
     "video_stop": 71,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2642",
@@ -19757,7 +19737,8 @@
     "video": "K12Bai20.mp4",
     "video_stop": 101,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2689",
@@ -20177,7 +20158,8 @@
     "video": "K12Bai21.mp4",
     "video_stop": 186,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2710",
@@ -20197,7 +20179,8 @@
     "video": "K12Bai21.mp4",
     "video_stop": 186,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2711",
@@ -20237,7 +20220,8 @@
     "video": "K12Bai21.mp4",
     "video_stop": 279,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2713",
@@ -20297,7 +20281,8 @@
     "video": "K12Bai21.mp4",
     "video_stop": 279,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2716",
@@ -20337,7 +20322,8 @@
     "video": "K12Bai21.mp4",
     "video_stop": 362,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2718",
@@ -20377,47 +20363,8 @@
     "video": "K12Bai21.mp4",
     "video_stop": 362,
     "video_quiz": "1",
-    "video_time": 60
-  },
-  {
-    "id": "q_12_2720",
-    "stt": "1020",
-    "grade": "12",
-    "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21. Hội thảo hướng nghiệp",
-    "level": "1",
-    "question": "Mục tiêu chính về kiến thức của bài học \"Hội thảo hướng nghiệp\" là gì?",
-    "options": [
-      "Nhận diện các ngành nghề và nắm bắt nhu cầu nhân lực CNTT",
-      "Học cách lắp ráp và cài đặt phần mềm máy tính chuyên sâu",
-      "Tìm hiểu lịch sử phát triển của các đời máy tính điện tử",
-      "Luyện tập kỹ năng lập trình các ứng dụng quản lý nhân sự"
-    ],
-    "answer": "A",
-    "video": "K12Bai21.mp4",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
-    "id": "q_12_2721",
-    "stt": "1021",
-    "grade": "12",
-    "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21. Hội thảo hướng nghiệp",
-    "level": "1",
-    "question": "Chủ đề gợi ý cho dự án hội thảo trong bài học là gì?",
-    "options": [
-      "Nhân lực công nghệ thông tin: cơ hội và thách thức trong kỉ nguyên số",
-      "Lịch sử phát triển của ngành công nghiệp phần mềm Việt Nam",
-      "Hướng dẫn sử dụng các thiết bị phần cứng trong văn phòng",
-      "Các ngôn ngữ lập trình phổ biến nhất hiện nay cho học sinh"
-    ],
-    "answer": "A",
-    "video": "K12Bai21.mp4",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2722",
@@ -20540,26 +20487,6 @@
     "video_time": 60
   },
   {
-    "id": "q_12_2728",
-    "stt": "1028",
-    "grade": "12",
-    "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21. Hội thảo hướng nghiệp",
-    "level": "2",
-    "question": "Tại sao bài học lại yêu cầu học sinh tổ chức hội thảo thay vì chỉ nghe giảng?",
-    "options": [
-      "Để trang bị kỹ năng tìm kiếm thông tin và giao tiếp nghề nghiệp",
-      "Để giúp học sinh giải trí sau những giờ học căng thẳng",
-      "Để giáo viên giảm bớt khối lượng công việc giảng dạy",
-      "Để học sinh học cách trang trí lớp học đẹp hơn"
-    ],
-    "answer": "A",
-    "video": "K12Bai21.mp4",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
     "id": "q_12_2729",
     "stt": "1029",
     "grade": "12",
@@ -20632,26 +20559,6 @@
       "Để quảng cáo cho các trường đại học tư thục đắt tiền",
       "Để so sánh học phí giữa các trường đại học với nhau",
       "Để chỉ trích các cơ sở đào tạo không đạt chuẩn"
-    ],
-    "answer": "A",
-    "video": "K12Bai21.mp4",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
-    "id": "q_12_2733",
-    "stt": "1033",
-    "grade": "12",
-    "topic": "5. HƯỚNG NGHIỆP VỚI TIN HỌC",
-    "lesson": "Bài 21. Hội thảo hướng nghiệp",
-    "level": "2",
-    "question": "Kỹ năng \"Giao tiếp\" trong mục tiêu bài học được rèn luyện qua hoạt động nào?",
-    "options": [
-      "Tham khảo, trao đổi ý kiến và trình bày trong buổi hội thảo",
-      "Ngồi im lặng lắng nghe và ghi chép đầy đủ nội dung",
-      "Tìm kiếm thông tin trên Google một cách độc lập",
-      "Viết báo cáo cá nhân gửi cho giáo viên chấm điểm"
     ],
     "answer": "A",
     "video": "K12Bai21.mp4",
@@ -21977,7 +21884,8 @@
     "video": "K12Bai22.mp4",
     "video_stop": 367,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2800",
@@ -22120,26 +22028,6 @@
     "video_time": 60
   },
   {
-    "id": "q_12_2807",
-    "stt": "1107",
-    "grade": "12",
-    "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 23. Chuẩn bị xây dựng trang web",
-    "level": "1",
-    "question": "Dự án minh họa \"Việt Nam – Vẻ đẹp tiềm ẩn\" trong bài học có mục đích chính là gì?",
-    "options": [
-      "Giới thiệu vẻ đẹp thiên nhiên, văn hóa, con người Việt Nam đến khách du lịch",
-      "Bán các tour du lịch trọn gói và vé máy bay giá rẻ cho khách quốc tế",
-      "Kêu gọi vốn đầu tư nước ngoài vào các dự án bất động sản nghỉ dưỡng",
-      "Tạo diễn đàn tranh luận về các vấn đề kinh tế xã hội tại Việt Nam"
-    ],
-    "answer": "A",
-    "video": "K12Bai23.mp4",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
     "id": "q_12_2808",
     "stt": "1108",
     "grade": "12",
@@ -22260,26 +22148,6 @@
     "video_time": 60
   },
   {
-    "id": "q_12_2814",
-    "stt": "1114",
-    "grade": "12",
-    "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 23. Chuẩn bị xây dựng trang web",
-    "level": "2",
-    "question": "Mối liên hệ giữa Thanh điều hướng (Header) và Nội dung (Body) trong dự án \"Việt Nam – Vẻ đẹp tiềm ẩn\" là gì?",
-    "options": [
-      "Thanh điều hướng chứa danh sách vùng miền để người xem chọn nội dung hiển thị ở Body",
-      "Thanh điều hướng chứa toàn bộ bài viết, còn Body chỉ chứa hình ảnh minh họa",
-      "Thanh điều hướng và Body hiển thị nội dung hoàn toàn độc lập và không liên quan",
-      "Body chứa danh sách vùng miền để người xem quay lại Thanh điều hướng"
-    ],
-    "answer": "A",
-    "video": "K12Bai23.mp4",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
     "id": "q_12_2815",
     "stt": "1115",
     "grade": "12",
@@ -22372,26 +22240,6 @@
       "Các video ngắn quay cảnh chế biến món ăn hấp dẫn",
       "Hình ảnh chụp cận cảnh các món ăn với độ phân giải cao",
       "Các bài viết mô tả hương vị và địa chỉ quán ăn ngon"
-    ],
-    "answer": "A",
-    "video": "K12Bai23.mp4",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
-    "id": "q_12_2820",
-    "stt": "1120",
-    "grade": "12",
-    "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 23. Chuẩn bị xây dựng trang web",
-    "level": "3",
-    "question": "Trong dự án \"Việt Nam – Vẻ đẹp tiềm ẩn\", nếu muốn thêm một mục về \"Ẩm thực 3 miền\", bạn sẽ cần cập nhật những phần nào?",
-    "options": [
-      "Thêm mục vào Thanh điều hướng (Header) và thêm bài viết/ảnh vào Phần thân trang (Body)",
-      "Chỉ cần thêm hình ảnh món ăn vào Footer là đủ",
-      "Thay đổi toàn bộ Logo và tên của trang web sang chủ đề ẩm thực",
-      "Tạo một trang web mới hoàn toàn vì không thể thêm nội dung vào trang cũ"
     ],
     "answer": "A",
     "video": "K12Bai23.mp4",
@@ -22717,7 +22565,8 @@
     "video": "K12Bai23.mp4",
     "video_stop": 146,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2837",
@@ -22877,7 +22726,8 @@
     "video": "K12Bai23.mp4",
     "video_stop": 282,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2845",
@@ -22897,7 +22747,8 @@
     "video": "K12Bai23.mp4",
     "video_stop": 282,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2846",
@@ -22917,7 +22768,8 @@
     "video": "K12Bai23.mp4",
     "video_stop": 282,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_2847",
@@ -26997,7 +26849,8 @@
     "video": "K12Bai28.mp4",
     "video_stop": 111,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_3098",
@@ -27057,7 +26910,8 @@
     "video": "K12Bai28.mp4",
     "video_stop": 221,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_3101",
@@ -27097,7 +26951,8 @@
     "video": "K12Bai28.mp4",
     "video_stop": 332,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_3103",
@@ -27157,7 +27012,8 @@
     "video": "K12Bai28.mp4",
     "video_stop": 332,
     "video_quiz": "1",
-    "video_time": 60
+    "video_time": 60,
+    "video_only": true
   },
   {
     "id": "q_12_3106",
@@ -27240,46 +27096,6 @@
     "video_time": 60
   },
   {
-    "id": "q_12_3110",
-    "stt": "1410",
-    "grade": "12",
-    "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28. Thực hành tổng hợp",
-    "level": "1",
-    "question": "Mục tiêu chính của Bài thực hành 28 là gì?",
-    "options": [
-      "Học cách lập trình C++",
-      "Hoàn thiện kĩ năng sử dụng Google Sites",
-      "Thiết kế đồ họa chuyên nghiệp",
-      "Sửa chữa phần cứng máy tính"
-    ],
-    "answer": "B",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
-    "id": "q_12_3111",
-    "stt": "1411",
-    "grade": "12",
-    "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28. Thực hành tổng hợp",
-    "level": "1",
-    "question": "Công cụ nào được sử dụng để xây dựng website trong bài học?",
-    "options": [
-      "Google Docs",
-      "Google Sheets",
-      "Google Sites",
-      "Google Slides"
-    ],
-    "answer": "C",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
     "id": "q_12_3112",
     "stt": "1412",
     "grade": "12",
@@ -27354,46 +27170,6 @@
       "5"
     ],
     "answer": "B",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
-    "id": "q_12_3116",
-    "stt": "1416",
-    "grade": "12",
-    "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28. Thực hành tổng hợp",
-    "level": "1",
-    "question": "Số lượng thành viên tối đa trong một nhóm để thực hiện Nhiệm vụ 1 là bao nhiêu?",
-    "options": [
-      "2 người",
-      "3 người",
-      "4 người",
-      "5 người"
-    ],
-    "answer": "B",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
-    "id": "q_12_3117",
-    "stt": "1417",
-    "grade": "12",
-    "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28. Thực hành tổng hợp",
-    "level": "1",
-    "question": "Chủ đề nào sau đây KHÔNG được đề xuất trong Nhiệm vụ 1?",
-    "options": [
-      "Kỉ niệm lớp học",
-      "Môn học yêu thích",
-      "Giới thiệu về quê hương",
-      "Cách bẻ khóa phần mềm"
-    ],
-    "answer": "D",
     "video": "",
     "video_stop": null,
     "video_quiz": null,
@@ -27500,26 +27276,6 @@
     "video_time": 60
   },
   {
-    "id": "q_12_3123",
-    "stt": "1423",
-    "grade": "12",
-    "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28. Thực hành tổng hợp",
-    "level": "2",
-    "question": "Mục đích của việc thiết lập thanh điều hướng trong Nhiệm vụ 3 là gì?",
-    "options": [
-      "Thay đổi phông chữ trang web",
-      "Tổ chức thông tin theo cấu trúc hình cây",
-      "Chèn biểu mẫu tự động",
-      "Tạo hiệu ứng chuyển động"
-    ],
-    "answer": "B",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
     "id": "q_12_3124",
     "stt": "1424",
     "grade": "12",
@@ -27594,26 +27350,6 @@
       "Nội dung phải chiếm 90% không gian màn hình"
     ],
     "answer": "B",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
-    "id": "q_12_3128",
-    "stt": "1428",
-    "grade": "12",
-    "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28. Thực hành tổng hợp",
-    "level": "2",
-    "question": "Favicon được nhắc đến trong bước nào của quá trình thực hiện dự án?",
-    "options": [
-      "Lựa chọn chủ đề",
-      "Thiết kế mĩ thuật",
-      "Chuẩn bị tư liệu",
-      "Thiết lập thanh điều hướng"
-    ],
-    "answer": "C",
     "video": "",
     "video_stop": null,
     "video_quiz": null,
@@ -27700,46 +27436,6 @@
     "video_time": 60
   },
   {
-    "id": "q_12_3133",
-    "stt": "1433",
-    "grade": "12",
-    "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28. Thực hành tổng hợp",
-    "level": "3",
-    "question": "Nhóm học sinh 4 người muốn thực hiện chung một dự án website theo yêu cầu của bài học. Quyết định này là đúng hay sai?",
-    "options": [
-      "Đúng, càng đông càng tốt",
-      "Đúng, nhóm có thể tự do chọn số lượng",
-      "Sai, vì nhóm không được quá 3 người",
-      "Sai, vì bắt buộc phải làm cá nhân"
-    ],
-    "answer": "C",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
-    "id": "q_12_3134",
-    "stt": "1434",
-    "grade": "12",
-    "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28. Thực hành tổng hợp",
-    "level": "3",
-    "question": "Việc thêm liên kết tới một trang Wikipedia để giải thích thuật ngữ trong bài viết thuộc tiêu chí đánh giá nào?",
-    "options": [
-      "Tính tương tác",
-      "Tính kết nối",
-      "Thuyết minh",
-      "Hình thức"
-    ],
-    "answer": "B",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
     "id": "q_12_3135",
     "stt": "1435",
     "grade": "12",
@@ -27774,26 +27470,6 @@
       "Đổi mẫu giao diện"
     ],
     "answer": "B",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
-    "id": "q_12_3137",
-    "stt": "1437",
-    "grade": "12",
-    "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28. Thực hành tổng hợp",
-    "level": "3",
-    "question": "Khẳng định nào phản ánh đúng nhất vai trò của bài thực hành 28?",
-    "options": [
-      "Dạy học sinh lập trình nâng cao",
-      "Giúp học sinh học cách mua tên miền",
-      "Bước tổng kết để tạo website sinh động, chuyên nghiệp",
-      "Dạy cách thiết kế đồ họa vector"
-    ],
-    "answer": "C",
     "video": "",
     "video_stop": null,
     "video_quiz": null,
@@ -27852,26 +27528,6 @@
       "Tích hợp Biểu mẫu (Google Forms)",
       "Chèn video từ YouTube",
       "Chèn mã màu (Color Code)"
-    ],
-    "answer": "B",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
-    "id": "q_12_3141",
-    "stt": "1441",
-    "grade": "12",
-    "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28. Thực hành tổng hợp",
-    "level": "4",
-    "question": "Trong quá trình thiết kế, nếu trang web trông rời rạc, các bài viết không liên quan đến nhau, bạn cần cải thiện khâu nào nhất trong Nhiệm vụ 2?",
-    "options": [
-      "Chuẩn bị tư liệu logo",
-      "Lập dàn ý để tổ chức lại cấu trúc",
-      "Tùy chỉnh màu sắc",
-      "Chọn phông chữ"
     ],
     "answer": "B",
     "video": "",
@@ -27952,26 +27608,6 @@
       "Đáp ứng chính xác bộ nhận diện thương hiệu hoặc ý đồ nghệ thuật riêng",
       "Giúp trang web chạy nhanh hơn",
       "Bắt buộc người dùng tải font chữ mới"
-    ],
-    "answer": "B",
-    "video": "",
-    "video_stop": null,
-    "video_quiz": null,
-    "video_time": 60
-  },
-  {
-    "id": "q_12_3146",
-    "stt": "1446",
-    "grade": "12",
-    "topic": "7. ỨNG DỤNG TIN HỌC",
-    "lesson": "Bài 28. Thực hành tổng hợp",
-    "level": "4",
-    "question": "Để đánh giá mức độ hiểu bài của người xem sau khi đọc bài viết, thao tác phù hợp nhất theo hướng dẫn của Bài 28 là gì?",
-    "options": [
-      "Yêu cầu họ viết email",
-      "Nhúng một bộ câu hỏi trắc nghiệm (biểu mẫu) vào trang",
-      "Gắn liên kết ra trang chủ Google",
-      "Thay đổi giao diện trang web"
     ],
     "answer": "B",
     "video": "",
@@ -28126,7 +27762,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "1",
-    "question": "Trong bài thực hành tổng hợp, công cụ nào được sử dụng để tạo ra một trang web tĩnh đơn giản?",
+    "question": "Công cụ nào sau đây thường được sử dụng để soạn thảo mã tạo một trang web tĩnh đơn giản?",
     "options": [
       "Visual Studio Code",
       "Adobe Photoshop",
@@ -28166,7 +27802,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "1",
-    "question": "Trong bài thực hành, hàm nào được sử dụng để hiển thị thông báo cho người dùng?",
+    "question": "Trong JavaScript, hàm nào được sử dụng để hiển thị hộp thoại thông báo cho người dùng?",
     "options": [
       "alert('Thông báo')",
       "console.log('Thông báo')",
@@ -28206,7 +27842,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "1",
-    "question": "Trong bài thực hành, thuộc tính nào được sử dụng để chỉ định địa chỉ URL của một liên kết?",
+    "question": "Trong thẻ <a> của HTML, thuộc tính nào được sử dụng để chỉ định địa chỉ URL của một liên kết?",
     "options": [
       "href='URL'",
       "src='URL'",
@@ -28246,7 +27882,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "1",
-    "question": "Trong bài thực hành, thuộc tính nào được sử dụng để chỉ định màu nền của một thẻ div?",
+    "question": "Trong HTML/CSS, khai báo nào được sử dụng để chỉ định màu nền của một thẻ <div>?",
     "options": [
       "style='background-color: red'",
       "class='red'",
@@ -28286,7 +27922,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "1",
-    "question": "Trong bài thực hành, thuộc tính nào được sử dụng để chỉ định đường dẫn đến file hình ảnh?",
+    "question": "Trong thẻ <img> của HTML, thuộc tính nào được sử dụng để chỉ định đường dẫn đến tệp hình ảnh?",
     "options": [
       "src='image.jpg'",
       "href='image.jpg'",
@@ -28406,7 +28042,7 @@
     "topic": "7. ỨNG DỤNG TIN HỌC",
     "lesson": "Bài 28. Thực hành tổng hợp",
     "level": "2",
-    "question": "Trong bài thực hành về HTML, bạn cần tạo một liên kết đến trang web khác. Thuộc tính nào được sử dụng để chỉ định địa chỉ URL của trang web?",
+    "question": "Trong HTML, khi bạn cần tạo một liên kết đến trang web khác, thuộc tính nào được sử dụng để chỉ định địa chỉ URL?",
     "options": [
       "src",
       "href",

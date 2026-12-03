@@ -12,13 +12,14 @@
  * 9. 👥 Chia Nhóm Tự Động (Group / Team Generator with Random Mascot Names)
  */
 
-import { Storage } from './storage.js?v=20261130_323';
-import { escapeHtml, shuffle } from './utils.js?v=20261130_323';
-import { fireConfetti } from './lazy-libs.js?v=20261130_323';
-import { AVATARS, renderAvatar } from './avatars.js?v=20261130_323';
-import { loadGrade } from './core/grade-data.js?v=20261130_323';
-import { getAudioContext, playTone, playSequence } from './core/audio.js?v=20261130_323';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261130_323';
+import { Storage } from './storage.js?v=20261203_333';
+import { escapeHtml, shuffle } from './utils.js?v=20261203_333';
+import { fireConfetti } from './lazy-libs.js?v=20261203_333';
+import { AVATARS, renderAvatar } from './avatars.js?v=20261203_333';
+import { loadGrade } from './core/grade-data.js?v=20261203_333';
+import { filterIndependentQuestions } from './core/question.js?v=20261203_333';
+import { getAudioContext, playTone, playSequence } from './core/audio.js?v=20261203_333';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261203_333';
 
 
 // ============================================================================
@@ -351,9 +352,9 @@ export const RandomPicker = {
                   <div id="rp-question-grade-wrap" class="${this.includeQuestion ? '' : 'hidden'} pl-6 flex items-center gap-2 text-xs">
                     <span class="text-slate-400">Chọn khối:</span>
                     <select aria-label="Khối lớp của câu hỏi" id="rp-select-question-grade" class="p-1 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold text-xs">
-                      <option value="12" ${this.questionGrade === '12' ? 'selected' : ''}>Khối 12 (1.479 câu)</option>
+                      <option value="12" ${this.questionGrade === '12' ? 'selected' : ''}>Khối 12 (1.387 câu)</option>
                       <option value="11" ${this.questionGrade === '11' ? 'selected' : ''}>Khối 11 (1.240 câu)</option>
-                      <option value="10" ${this.questionGrade === '10' ? 'selected' : ''}>Khối 10 (1.379 câu)</option>
+                      <option value="10" ${this.questionGrade === '10' ? 'selected' : ''}>Khối 10 (1.378 câu)</option>
                     </select>
                   </div>
                 </div>
@@ -1363,7 +1364,7 @@ Nhóm ${chosen.id} - ${chosen.mascot.name} (${chosen.members.length} bạn)!`);
     let questions = this.cachedQuestions[grade];
     if (!questions) {
       try {
-        questions = await (this.loadGradeFn || loadGrade)(grade);
+        questions = filterIndependentQuestions(await (this.loadGradeFn || loadGrade)(grade));
         if (questions) this.cachedQuestions[grade] = questions;
       } catch (err) {
         console.warn('Lỗi tải câu hỏi random picker:', err);

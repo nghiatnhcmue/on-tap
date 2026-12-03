@@ -41,6 +41,7 @@ const RULES = {
   TEXT_GLUED: 'error',
   TEXT_GAP: 'error',
   AUTOLINK_ARTIFACT: 'error',
+  CONTEXT_DEPENDENT_QUESTION: 'error',
   // --- warn: nên xem lại ---
   DUPLICATE_QUESTION: 'warn',
   PLACEHOLDER_TEXT: 'warn',
@@ -72,6 +73,8 @@ const AUTOLINK_RE = /google\.com\/(search\?q=|url\?sa=)/i;
 const MCQ_STEM_RE = /(chọn (đáp án|phương án|câu trả lời)|phương án nào|đáp án nào|nào sau đây (là )?(đúng|sai)\s*\??$)/i;
 // Phương án "tất cả/cả A, B, C" tham chiếu phương án khác (đảo vị trí sẽ sai). "Tất cả các thẻ <h1>..." thì không.
 const ALL_ABOVE_RE = /^(tất cả (các |những )?(đáp án|phương án|ý|câu trả lời|lựa chọn|phát biểu|điều)( (trên|đã nêu|nêu trên|kể trên))?( đều (đúng|sai))?\s*\.?$|tất cả (các ý |các phương án |các đáp án )?(trên )?đều (đúng|sai)|cả [a-d], [a-d] và [a-d]|cả [a-d] và [a-d]|cả (hai )?(phương án|đáp án|ý) [a-d1-4](, [a-d1-4])* và [a-d1-4]|cả (hai|ba|bốn)( ý| phương án| đáp án)?( (trên|đều (đúng|sai)))?\s*\.?$)/i;
+// Câu hỏi độc lập nhưng lại phụ thuộc ngữ cảnh bài học SGK / video chưa xem ("đầu bài", "nhiệm vụ 1", "video so sánh...")
+const CONTEXT_DEPENDENT_RE = /(đầu bài|phần đầu bài học|mục tiêu[^?]*bài học|trong bài học|bài học[^?]*gợi ý|nhiệm vụ\s*[1-4]\b|trạm\s*(?:thứ\s*)?[1-4]\b|chìa khóa thành công|vẻ đẹp tiềm ẩn|của video|trong video này|video (?:so sánh|ví von|ví như|đặt ra|đánh giá|gợi ý)|trong demo|theo sơ đồ phân loại|bài thực hành \d+)/i;
 // Đã kiểm tay: cảnh báo không phải lỗi (id -> mã cảnh báo được bỏ qua)
 const REVIEWED = {
   q_10_1134: ['DS_ALL_SAME'], // X=[7,8,9]: cả 4 lệnh đều cho kết quả như phát biểu
@@ -92,6 +95,7 @@ export function auditQuestion(q, ctx = {}) {
   if (MOJIBAKE_RE.test(question) || JUNK_VALUE_RE.test(question)) add('MOJIBAKE', 'question');
   if (isGlued(q.question)) add('TEXT_GLUED', 'question');
   if (GAP_RE.test(String(q.question ?? '').trim())) add('TEXT_GAP', 'question');
+  if (!q.video_only && CONTEXT_DEPENDENT_RE.test(question)) add('CONTEXT_DEPENDENT_QUESTION', question.slice(0, 120));
   [q.question, ...options].forEach((t, i) => { if (AUTOLINK_RE.test(String(t ?? ''))) add('AUTOLINK_ARTIFACT', i ? `option ${LETTERS[i - 1]}` : 'question'); });
 
   if (level === 'TLN') {

@@ -1,14 +1,15 @@
 /**
  * js/app/auth-ui.js — nhóm phương thức `AppAuthUi` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261130_323';
-import { getAvatarDataUrl, resolveAvatarSrc } from '../avatars.js?v=20261130_323';
-import { Auth } from '../auth.js?v=20261130_323';
-import { escapeHtml } from '../utils.js?v=20261130_323';
-import { CloudSync } from '../cloud-sync.js?v=20261130_323';
-import { roleOf } from '../core/roles.js?v=20261130_323';
-import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261130_323';
-import { getLiveVideo } from './lazy-modules.js?v=20261130_323';
+import { Storage } from '../storage.js?v=20261203_333';
+import { getAvatarDataUrl, resolveAvatarSrc } from '../avatars.js?v=20261203_333';
+import { Auth } from '../auth.js?v=20261203_333';
+import { escapeHtml } from '../utils.js?v=20261203_333';
+import { CloudSync } from '../cloud-sync.js?v=20261203_333';
+import { roleOf } from '../core/roles.js?v=20261203_333';
+import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261203_333';
+import { getLiveVideo } from './lazy-modules.js?v=20261203_333';
+import { resolveUserGrade } from '../core/emasi-exams.js?v=20261203_333';
 
 export const AppAuthUi = {
   initAuthUI() {
@@ -61,6 +62,26 @@ export const AppAuthUi = {
 
       this.updateRolePermissionsUI(user);
       this.enforceAuthentication();
+
+      // Tự động lọc đề thi thử EMASI và khối mặc định theo đúng lớp của học sinh khi đăng nhập
+      this._emasiFilterManual = false;
+      const studentGrade = (user && roleOf(user) === 'student') ? resolveUserGrade(user) : null;
+      if (studentGrade) {
+        this.emasiGradeFilter = studentGrade;
+        if (this.currentGrade !== studentGrade && typeof this.switchGrade === 'function' && this.manifest) {
+          this.switchGrade(studentGrade);
+        } else {
+          this.currentGrade = studentGrade;
+        }
+      } else {
+        this.emasiGradeFilter = 'all';
+      }
+      if (this.currentTab === 'home' && typeof this.renderHome === 'function') {
+        this.renderHome();
+      } else if (typeof this.renderEmasiExamsHub === 'function') {
+        this.renderEmasiExamsHub('home-emasi-exams-hub');
+        this.renderEmasiExamsHub('practice-emasi-exams-hub');
+      }
     });
 
     // Mở modal đăng nhập
@@ -202,12 +223,12 @@ export const AppAuthUi = {
       });
     }
 
-    // Đóng các modal (ngăn không cho đóng nếu chưa xác thực)
+    // Đóng các modal (cho phép đóng modal đăng nhập tự do; chỉ giữ bắt buộc hoàn tất hồ sơ khi đã đăng nhập)
     document.querySelectorAll('[data-close-modal]').forEach(btn => {
       btn.addEventListener('click', () => {
         const modalId = btn.getAttribute('data-close-modal');
-        if (modalId === 'modal-login' && !Auth.isLoggedIn()) {
-          alertDialog('Hệ thống yêu cầu Đăng ký hoặc Đăng nhập để truy cập trang web!');
+        if (modalId === 'modal-login') {
+          Auth.closeLoginModal();
           return;
         }
         if (modalId === 'modal-required-profile') {
@@ -222,12 +243,12 @@ export const AppAuthUi = {
       });
     });
 
-    // Ngăn chặn tắt modal khi click ra backdrop nếu chưa đăng nhập
+    // Cho phép bấm ra ngoài backdrop để đóng modal đăng nhập
     const modalLoginEl = document.getElementById('modal-login');
     if (modalLoginEl) {
       modalLoginEl.addEventListener('click', (e) => {
-        if (e.target === modalLoginEl && !Auth.isLoggedIn()) {
-          e.stopPropagation();
+        if (e.target === modalLoginEl) {
+          Auth.closeLoginModal();
         }
       });
     }
@@ -606,7 +627,7 @@ export const AppAuthUi = {
     }
   },
 
-  // --- BẮT BUỘC ĐĂNG KÝ / ĐĂNG NHẬP TRƯỚC KHI VÀO TRANG ---
+  // --- MỞ CỬA TỰ DO CHO HỌC SINH KHI CHƯA ĐĂNG NHẬP; CHỈ BẮT BUỘC HOÀN TẤT HỒ SƠ KHI ĐÃ ĐĂNG NHẬP ---
   enforceAuthentication() {
     const mainEl = document.getElementById('app-main');
     const headerEl = document.getElementById('app-header');
@@ -620,30 +641,23 @@ export const AppAuthUi = {
     if (!Auth.isLoggedIn()) {
       document.documentElement.classList.remove('is-authenticated');
       document.documentElement.classList.remove('has-incomplete-profile');
-      // Chưa đăng nhập -> KHÔNG khóa header để nút Đăng nhập trên navbar luôn bấm được!
       if (headerEl) headerEl.classList.remove('pointer-events-none');
       if (authBtnLogin) authBtnLogin.classList.remove('hidden');
 
-      // Vô hiệu hóa thanh điều hướng tab trang
+      // Mở tự do thanh điều hướng và nội dung chính ngay khi mở web
       if (desktopNav) {
         desktopNav.querySelectorAll('button').forEach(b => {
-          b.classList.add('pointer-events-none', 'opacity-40');
+          b.classList.remove('pointer-events-none', 'opacity-40');
         });
       }
-      if (mobileBarEl) mobileBarEl.classList.add('hidden');
-      if (closeBtn) closeBtn.classList.add('hidden');
-
-      // Khóa vùng nội dung chính
-      if (mainEl) mainEl.classList.add('pointer-events-none', 'select-none', 'filter', 'blur-sm');
-
-      // Hiển thị modal đăng nhập và thanh nhắc nhở
+      if (mobileBarEl) mobileBarEl.classList.remove('hidden');
+      if (closeBtn) closeBtn.classList.remove('hidden');
+      if (mainEl) mainEl.classList.remove('pointer-events-none', 'select-none', 'filter', 'blur-sm');
       if (loginModal) {
-        loginModal.classList.remove('hidden');
-        loginModal.style.setProperty('display', 'flex', 'important');
-        this.renderSavedAccountsInLoginModal();
-        Auth.initGoogleIdentity();
+        loginModal.classList.add('hidden');
+        loginModal.style.setProperty('display', 'none', 'important');
       }
-      if (gatekeeperOverlay) gatekeeperOverlay.classList.remove('hidden');
+      if (gatekeeperOverlay) gatekeeperOverlay.classList.add('hidden');
     } else if (!Auth.isProfileComplete()) {
       document.documentElement.classList.remove('is-authenticated');
       document.documentElement.classList.add('has-incomplete-profile');
@@ -716,72 +730,11 @@ export const AppAuthUi = {
   },
 
   renderSavedAccountsInLoginModal() {
+    // Ẩn danh sách tài khoản trên thiết bị trong hộp thoại đăng nhập để bảo vệ quyền riêng tư.
     const section = document.getElementById('saved-accounts-section');
     const listEl = document.getElementById('saved-accounts-list');
-    if (!section || !listEl) return;
-
-    const rawAccounts = Storage.getAccountsList();
-    if (rawAccounts.length === 0) {
-      section.classList.add('hidden');
-      return;
-    }
-
-    // Sắp xếp ưu tiên tài khoản Admin và Giáo viên lên đầu danh sách
-    const accounts = [...rawAccounts].sort((a, b) => {
-      const rank = { admin: 3, teacher: 2, student: 1 };
-      const scoreA = rank[roleOf(a)];
-      const scoreB = rank[roleOf(b)];
-      return scoreB - scoreA;
-    });
-
-    section.classList.remove('hidden');
-    listEl.innerHTML = accounts.slice(0, 15).map(acc => {
-      const avatar = resolveAvatarSrc(acc.avatar, acc.fullName || 'HS', acc.role);
-      let roleLabel = 'Học sinh';
-      let roleBg = 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300';
-      if (roleOf(acc) === 'admin') {
-        roleLabel = 'Admin';
-        roleBg = 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
-      } else if (acc.role === 'teacher') {
-        roleLabel = 'Giáo viên';
-        roleBg = 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300';
-      }
-
-      const idAttr = acc.uid ? `data-login-uid="${escapeHtml(acc.uid)}"` : `data-login-email="${escapeHtml(acc.email)}"`;
-
-      return `
-        <button type="button" ${idAttr} class="w-full p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 bg-white dark:bg-slate-800 text-left flex items-center justify-between gap-3 transition shadow-sm hover:scale-[1.01]">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <img src="${escapeHtml(avatar)}" alt="avatar" class="w-8 h-8 rounded-xl object-cover shrink-0" />
-            <div class="min-w-0">
-              <span class="block text-xs font-bold text-slate-800 dark:text-white truncate">${escapeHtml(acc.fullName)}</span>
-              <span class="block text-[10px] text-slate-400 truncate">${escapeHtml(acc.className ? `Lớp ${acc.className}` : '')} ${escapeHtml(acc.school ? `• ${acc.school}` : '')}</span>
-            </div>
-          </div>
-          <div class="shrink-0 flex items-center gap-1.5">
-            <span class="text-[9px] font-bold px-2 py-0.5 rounded ${roleBg}">${roleLabel}</span>
-            <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
-          </div>
-        </button>
-      `;
-    }).join('');
-
-    listEl.querySelectorAll('[data-login-uid], [data-login-email]').forEach(btn => {
-      btn.onclick = () => {
-        const uid = btn.getAttribute('data-login-uid');
-        const email = btn.getAttribute('data-login-email');
-        const identity = Auth.getSavedAccountIdentity(uid || email);
-        const identityInput = document.getElementById('login-input-identity');
-        const passwordInput = document.getElementById('login-input-password');
-        if (identity && identityInput) {
-          identityInput.value = identity;
-          if (passwordInput) {
-            passwordInput.value = '';
-            passwordInput.focus();
-          }
-        }
-      };
-    });
+    if (section) section.classList.add('hidden');
+    if (listEl) listEl.innerHTML = '';
   },
 
   updateRolePermissionsUI(user) {

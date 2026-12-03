@@ -2,9 +2,9 @@
  * js/arena/state.js — phần `ArenaState` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261130_323';
-import { AVATARS, renderAvatar } from '../avatars.js?v=20261130_323';
-import { Arena } from './self.js?v=20261130_323';
+import defaultGameEngine from '../game-engine.js?v=20261203_333';
+import { AVATARS, renderAvatar } from '../avatars.js?v=20261203_333';
+import { Arena } from './self.js?v=20261203_333';
 
 export const ArenaState = {
   engine: defaultGameEngine,

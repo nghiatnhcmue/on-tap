@@ -3,15 +3,15 @@
  * Hỗ trợ đề chuẩn Bộ GD&ĐT 2025, kiểm tra định kỳ 15p, 45p và tùy biến đề thi
  */
 
-import { Storage } from './storage.js?v=20261130_323';
-import { Auth } from './auth.js?v=20261130_323';
-import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261130_323';
-import { fireConfetti } from './lazy-libs.js?v=20261130_323';
-import { Proctor } from './proctor.js?v=20261130_323';
-import { apiJson } from './api.js?v=20261130_323';
-import { renderMath, hasMathDelimiters, normalizeQuestionForGrading } from './core/question.js?v=20261130_323';
-import { gradeSubmission } from './core/grading-core.js?v=20261130_323';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_323';
+import { Storage } from './storage.js?v=20261203_333';
+import { Auth } from './auth.js?v=20261203_333';
+import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261203_333';
+import { fireConfetti } from './lazy-libs.js?v=20261203_333';
+import { Proctor } from './proctor.js?v=20261203_333';
+import { apiJson } from './api.js?v=20261203_333';
+import { renderMath, hasMathDelimiters, normalizeQuestionForGrading, filterIndependentQuestions } from './core/question.js?v=20261203_333';
+import { gradeSubmission } from './core/grading-core.js?v=20261203_333';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261203_333';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };
@@ -45,7 +45,7 @@ export const Exam = {
 
   init(containerEl, allQuestions, manifest) {
     this.container = containerEl;
-    this.allQuestions = Array.isArray(allQuestions) ? allQuestions : [];
+    this.allQuestions = filterIndependentQuestions(allQuestions);
     this.manifest = manifest;
     if (!this._beforeUnloadHandler) {
       this._beforeUnloadHandler = () => {
@@ -139,12 +139,29 @@ export const Exam = {
     let selectedQuestions = [];
 
     if (hasFixedQuestions) {
-      // 📝 CHẾ ĐỘ ĐỀ THI DO GIÁO VIÊN ĐỌC VÀ CHỌN ĐÍCH DANH / NHẬP TỪ WORD, EXCEL
-      selectedQuestions = config.fixedQuestions.map(q => ({ ...q }));
-      if (shouldShuffleQuestions) {
-        selectedQuestions = shuffle(selectedQuestions);
+      // 📝 CHẾ ĐỘ ĐỀ THI CỐ ĐỊNH (Đề GV chọn / Bộ đề thi thử EMASI)
+      const cloned = config.fixedQuestions.map(q => ({ ...q }));
+      if (config.preservePartOrder || config.type === 'bgd_2025') {
+        const mcqs = cloned.filter(q => ['1', '2', '3', '4'].includes(String(q.level)));
+        const dss = cloned.filter(q => String(q.level).toUpperCase() === 'DS');
+        const others = cloned.filter(q => !['1', '2', '3', '4'].includes(String(q.level)) && String(q.level).toUpperCase() !== 'DS');
+        selectedQuestions = [
+          ...(shouldShuffleQuestions ? shuffle(mcqs) : mcqs),
+          ...(shouldShuffleQuestions ? shuffle(dss) : dss),
+          ...(shouldShuffleQuestions ? shuffle(others) : others)
+        ];
+      } else {
+        selectedQuestions = shouldShuffleQuestions ? shuffle(cloned) : cloned;
       }
-      this.totalSeconds = (config.duration || 45) * 60;
+      if (config.duration === 0) {
+        this.totalSeconds = 0;
+        this.isUnlimitedTime = true;
+        this.elapsedSeconds = 0;
+        this.remainingSeconds = 0;
+      } else {
+        this.totalSeconds = (config.duration || 45) * 60;
+        this.isUnlimitedTime = false;
+      }
     } else if (config.selectedLessons && Array.isArray(config.selectedLessons) && config.selectedLessons.length > 0) {
       // 🎯 CHẾ ĐỘ MA TRẬN BÀI HỌC & TỈ LỆ ĐƯỢC THIẾT LẬP CỦA PHÒNG THI / GIÁO VIÊN
       const selectedLessons = config.selectedLessons;
@@ -703,7 +720,7 @@ export const Exam = {
             <!-- Nút mở bảng câu hỏi trên điện thoại -->
             <button id="btn-open-mobile-palette" class="lg:hidden px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 shadow-sm">
               <i class="fa-solid fa-table-cells"></i>
-              <span>${Object.keys(this.userAnswers).length}/${total}</span>
+              <span>${this.getCompletedCount()}/${total}</span>
             </button>
 
             <!-- Đồng hồ bấm giờ -->
@@ -746,13 +763,13 @@ export const Exam = {
                 <span id="proctor-violation-badge" class="text-[11px] font-mono px-3 py-1 rounded-xl ${Proctor.violationCount > 0 ? 'bg-rose-600 text-white font-bold animate-pulse' : 'bg-white/10 text-slate-300'}">
                   Vi phạm: <strong class="text-white">${Proctor.violationCount}</strong>/${this.maxViolations || 3}
                 </span>
-                ${Proctor.platform?.supportsFullscreen ? `
+                ${Proctor.platform?.shouldEnforceFullscreen ? `
                   <button type="button" id="btn-toggle-fullscreen" class="px-2.5 py-1 bg-white/10 hover:bg-white/20 text-slate-200 rounded-xl text-xs font-semibold transition border border-white/10 flex items-center gap-1">
                     <i class="fa-solid fa-expand text-[10px]"></i> Toàn màn hình
                   </button>
                 ` : `
                   <span class="px-2.5 py-1 bg-emerald-500/20 text-emerald-300 rounded-xl text-[10px] font-bold border border-emerald-500/30 flex items-center gap-1">
-                    <i class="fa-solid fa-lock text-[9px]"></i> Khung hình iOS An toàn
+                    <i class="fa-solid fa-lock text-[9px]"></i> ${Proctor.platform?.deviceType === 'Tablet' ? 'Chế độ Tablet An toàn' : 'Khung hình Di động An toàn'}
                   </span>
                 `}
               </div>
@@ -804,7 +821,7 @@ export const Exam = {
         <div class="hidden lg:block lg:col-span-1 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 sticky top-36">
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center justify-between">
             <span>Danh sách câu hỏi</span>
-            <span class="text-blue-600 font-mono">${Object.keys(this.userAnswers).length}/${total}</span>
+            <span class="text-blue-600 font-mono">${this.getCompletedCount()}/${total}</span>
           </h4>
 
           <!-- Chú giải -->
@@ -839,7 +856,7 @@ export const Exam = {
               <h4 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
                 <i class="fa-solid fa-list-ol text-blue-600"></i> Bảng điều hướng (${total} câu)
               </h4>
-              <span class="text-[11px] text-slate-400">Đã làm: ${Object.keys(this.userAnswers).length}/${total}</span>
+              <span class="text-[11px] text-slate-400">Đã làm: ${this.getCompletedCount()}/${total}</span>
             </div>
             <button id="btn-close-mobile-palette" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 hover:text-slate-800 flex items-center justify-center text-xs">
               <i class="fa-solid fa-xmark"></i>
@@ -857,10 +874,45 @@ export const Exam = {
     renderMath(this.container);
   },
 
+  isQuestionAnsweredComplete(q) {
+    if (!q || !q.id) return false;
+    const ans = this.userAnswers ? this.userAnswers[q.id] : null;
+    if (!ans) return false;
+    const lvl = String(q.level || '1').trim().toUpperCase();
+    if (lvl === 'DS') {
+      return Array.isArray(ans.choices) && [0, 1, 2, 3].every(i => ans.choices[i] === 'Đ' || ans.choices[i] === 'S');
+    }
+    if (lvl === 'TLN') {
+      return Boolean(ans.input && String(ans.input).trim());
+    }
+    return Boolean(ans.chosen && String(ans.chosen).trim());
+  },
+
+  getCompletedCount() {
+    return (this.examQuestions || []).reduce((cnt, q) => cnt + (this.isQuestionAnsweredComplete(q) ? 1 : 0), 0);
+  },
+
+  getIncompleteQuestions() {
+    const out = [];
+    (this.examQuestions || []).forEach((q, idx) => {
+      if (!this.isQuestionAnsweredComplete(q)) {
+        const lvl = String(q.level || '1').trim().toUpperCase();
+        const ans = this.userAnswers ? this.userAnswers[q.id] : null;
+        let partialNote = '';
+        if (lvl === 'DS' && Array.isArray(ans?.choices)) {
+          const done = [0, 1, 2, 3].filter(i => ans.choices[i] === 'Đ' || ans.choices[i] === 'S').length;
+          if (done > 0 && done < 4) partialNote = ` (${done}/4 ý)`;
+        }
+        out.push({ index: idx, number: idx + 1, q, partialNote });
+      }
+    });
+    return out;
+  },
+
   updatePaletteButtonStatus(idx) {
     const q = this.examQuestions[idx];
     if (!q) return;
-    const isAnswered = !!this.userAnswers[q.id];
+    const isAnswered = this.isQuestionAnsweredComplete(q);
     const flagged = this.flaggedQuestions.has(q.id);
     const isCurrent = (idx === this.currentIndex);
 
@@ -875,7 +927,7 @@ export const Exam = {
 
   updateAnsweredCounter() {
     const total = this.examQuestions.length;
-    const answeredCount = Object.keys(this.userAnswers).length;
+    const answeredCount = this.getCompletedCount();
     const countStr = `${answeredCount}/${total}`;
 
     const mobileBtnSpan = this.container.querySelector('#btn-open-mobile-palette span');
@@ -890,7 +942,7 @@ export const Exam = {
 
   renderPaletteButtons() {
     return this.examQuestions.map((q, idx) => {
-      const isAnswered = !!this.userAnswers[q.id];
+      const isAnswered = this.isQuestionAnsweredComplete(q);
       const isCurrent = (idx === this.currentIndex);
       const flagged = this.flaggedQuestions.has(q.id);
 
@@ -1005,16 +1057,16 @@ export const Exam = {
   showSubmitConfirmationModal() {
     if (this.isSubmitting || this.hasSubmitted) return;
 
-    // Chống Modal Spam: Nếu modal xác nhận đã mở, không chèn thêm backdrop trùng lặp
+    // Chống Modal Spam: luôn làm mới theo trạng thái câu đã chọn mới nhất
     const existing = document.getElementById('exam-confirm-submit-modal');
-    if (existing) {
-      existing.classList.remove('hidden');
-      return;
-    }
+    if (existing) existing.remove();
 
     const total = this.examQuestions.length;
-    const answeredCount = Object.keys(this.userAnswers).length;
-    const unansweredCount = total - answeredCount;
+    const incompleteList = this.getIncompleteQuestions();
+    const answeredCount = total - incompleteList.length;
+    const unansweredCount = incompleteList.length;
+    const mustCompleteAll = Boolean(this.examConfig?.requireAllAnswered);
+    const blockedByIncomplete = mustCompleteAll && unansweredCount > 0;
 
     const modal = document.createElement('div');
     modal.id = 'exam-confirm-submit-modal';
@@ -1022,12 +1074,12 @@ export const Exam = {
     modal.innerHTML = `
       <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4">
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl ${unansweredCount > 0 ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400' : 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400'} flex items-center justify-center text-xl shrink-0">
-            <i class="fa-solid ${unansweredCount > 0 ? 'fa-triangle-exclamation' : 'fa-clipboard-check'}"></i>
+          <div class="w-12 h-12 rounded-2xl ${unansweredCount > 0 ? (blockedByIncomplete ? 'bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400' : 'bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400') : 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400'} flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid ${unansweredCount > 0 ? (blockedByIncomplete ? 'fa-ban' : 'fa-triangle-exclamation') : 'fa-clipboard-check'}"></i>
           </div>
           <div>
             <h3 class="text-base font-bold text-slate-800 dark:text-white">
-              Xác nhận nộp bài thi
+              ${blockedByIncomplete ? 'Chưa thể nộp bài thi' : 'Xác nhận nộp bài thi'}
             </h3>
             <p class="text-xs text-slate-500 dark:text-slate-400">
               Mã đề: <span class="font-mono font-bold">${escapeHtml(this.examCode || '101')}</span> • ${total} câu hỏi
@@ -1035,22 +1087,35 @@ export const Exam = {
           </div>
         </div>
 
-        <div class="p-3.5 bg-slate-50 dark:bg-slate-700/50 rounded-2xl border border-slate-100 dark:border-slate-700 text-xs space-y-1.5">
+        <div class="p-3.5 bg-slate-50 dark:bg-slate-700/50 rounded-2xl border border-slate-100 dark:border-slate-700 text-xs space-y-2">
           <div class="flex justify-between items-center text-slate-700 dark:text-slate-200">
-            <span>Đã hoàn thành:</span>
+            <span>Đã hoàn thành đủ:</span>
             <span class="font-bold font-mono text-emerald-600 dark:text-emerald-400">${answeredCount} / ${total} câu</span>
           </div>
           ${unansweredCount > 0 ? `
             <div class="flex justify-between items-center text-rose-600 dark:text-rose-400 font-bold">
-              <span>Chưa trả lời:</span>
+              <span>Chưa chọn / chưa đủ ý:</span>
               <span class="font-mono">${unansweredCount} câu</span>
             </div>
-            <p class="text-[11px] text-amber-600 dark:text-amber-400 pt-1 border-t border-slate-200 dark:border-slate-600 italic">
-              <i class="fa-solid fa-circle-info mr-1"></i> Các câu chưa trả lời sẽ không được tính điểm. Bạn có chắc chắn muốn nộp bài ngay bây giờ?
-            </p>
+            ${blockedByIncomplete ? `
+              <p class="text-[11px] text-rose-600 dark:text-rose-400 pt-1.5 border-t border-slate-200 dark:border-slate-600 font-semibold leading-relaxed">
+                <i class="fa-solid fa-circle-exclamation mr-1"></i> Quy định thi thử: Em phải chọn đáp án cho <b>tất cả ${total} câu</b> (đủ cả 4 ý a, b, c, d với câu Đúng/Sai) mới có thể nộp bài. Bấm vào câu bên dưới để làm tiếp:
+              </p>
+              <div class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pt-1">
+                ${incompleteList.map(item => `
+                  <button type="button" data-jump-missing-idx="${item.index}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/80 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px] font-bold transition">
+                    Câu ${item.number}${escapeHtml(item.partialNote)}
+                  </button>
+                `).join('')}
+              </div>
+            ` : `
+              <p class="text-[11px] text-amber-600 dark:text-amber-400 pt-1 border-t border-slate-200 dark:border-slate-600 italic">
+                <i class="fa-solid fa-circle-info mr-1"></i> Các câu chưa trả lời sẽ không được tính điểm. Bạn có chắc chắn muốn nộp bài ngay bây giờ?
+              </p>
+            `}
           ` : `
             <p class="text-[11px] text-emerald-600 dark:text-emerald-400 pt-1 border-t border-slate-200 dark:border-slate-600">
-              <i class="fa-solid fa-circle-check mr-1"></i> Bạn đã trả lời tất cả câu hỏi!
+              <i class="fa-solid fa-circle-check mr-1"></i> Bạn đã hoàn thành tất cả ${total} câu hỏi!
             </p>
           `}
         </div>
@@ -1059,15 +1124,27 @@ export const Exam = {
           <button type="button" id="btn-cancel-submit-exam" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold transition">
             Quay lại làm tiếp
           </button>
-          <button type="button" id="btn-confirm-submit-exam" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-500/20 transition flex items-center gap-1.5">
-            <i class="fa-solid fa-cloud-arrow-up"></i>
-            <span>Nộp bài ngay</span>
+          <button type="button" id="btn-confirm-submit-exam" ${blockedByIncomplete ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl ${blockedByIncomplete ? 'bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-500/20'} text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid ${blockedByIncomplete ? 'fa-lock' : 'fa-cloud-arrow-up'}"></i>
+            <span>${blockedByIncomplete ? 'Chọn đủ câu để nộp' : 'Nộp bài ngay'}</span>
           </button>
         </div>
       </div>
     `;
 
     document.body.appendChild(modal);
+
+    modal.querySelectorAll('[data-jump-missing-idx]').forEach(btn => {
+      btn.onclick = () => {
+        const idx = parseInt(btn.getAttribute('data-jump-missing-idx'), 10);
+        this.closeSubmitConfirmationModal();
+        if (Number.isFinite(idx) && idx >= 0 && idx < this.examQuestions.length) {
+          this.currentIndex = idx;
+          this.saveCurrentSession();
+          this.renderExamInterface();
+        }
+      };
+    });
 
     const cancelBtn = modal.querySelector('#btn-cancel-submit-exam');
     const confirmBtn = modal.querySelector('#btn-confirm-submit-exam');
@@ -1079,7 +1156,7 @@ export const Exam = {
       };
     }
 
-    if (confirmBtn) {
+    if (confirmBtn && !blockedByIncomplete) {
       confirmBtn.onclick = async () => {
         if (this.isSubmitting || this.hasSubmitted) return;
         confirmBtn.disabled = true;
@@ -1304,6 +1381,10 @@ export const Exam = {
     if (this.hasSubmitted || this.isSubmitting) {
       return;
     }
+    if (!isForced && this.examConfig?.requireAllAnswered && this.getIncompleteQuestions().length > 0) {
+      this.showSubmitConfirmationModal();
+      return;
+    }
     this.isSubmitting = true;
 
     if (this._saveTimer) {
@@ -1363,7 +1444,12 @@ export const Exam = {
     const disqualifiedReason = isDisqualified ? (this.disqualifiedReason || forceReason || '') : '';
     const violationLogs = forcedLogs || (this.isProctored ? Proctor.violationLogs : []);
     const violationCount = this.isProctored ? Proctor.violationCount : 0;
-    const user = (typeof Auth !== 'undefined') ? Auth.currentUser : null;
+    const user = (typeof Auth !== 'undefined')
+      ? (typeof Auth.getCurrentUser === 'function' ? Auth.getCurrentUser() : Auth.currentUser)
+      : null;
+    const studentNameVal = user?.fullName || 'Thí sinh tự do';
+    const studentClassVal = user?.className || user?.studentClass || '';
+    const studentSchoolVal = user?.school || user?.studentSchool || '';
 
     let totalScore = 0;
     let rawScore = 0;
@@ -1416,17 +1502,23 @@ export const Exam = {
         isDisqualified,
         disqualifiedReason
       },
-      studentName: user?.fullName || 'Thí sinh tự do',
-      studentClass: user?.className || '',
-      studentSchool: user?.school || ''
+      studentName: studentNameVal,
+      studentClass: studentClassVal,
+      className: studentClassVal,
+      studentSchool: studentSchoolVal,
+      school: studentSchoolVal
     };
 
+    let serverProfile = null;
     try {
       // 10s timeout bảo vệ chống treo spinner nhưng đủ thời gian trên mạng 3G/4G
       const res = await apiJson('/api/exam/submit', { method: 'POST', body: payload, timeoutMs: 10000 });
 
       if (res && res.ok) {
         const sRes = res.data;
+        if (sRes?.resolvedProfile && typeof sRes.resolvedProfile === 'object') {
+          serverProfile = sRes.resolvedProfile;
+        }
         const serverMissingAnswers = Array.isArray(sRes?.unknownIds) && sRes.unknownIds.length > 0 && !sRes.isSyncedByWorker;
         if (sRes && sRes.success && sRes.resultHidden) {
           submissionId = sRes.submissionId;
@@ -1536,6 +1628,7 @@ export const Exam = {
       this.examResult = {
         _batchRecorded: true,
         id: submissionId || (genId('exam', 4)),
+        emasiExamId: this.examConfig?.emasiExamId || null,
         title: this.examConfig?.title || 'Đề thi thử Tin học',
         type: this.examConfig?.type || 'bgd_2025',
         grade: this.examConfig?.grade || '12',
@@ -1553,10 +1646,13 @@ export const Exam = {
         totalQuestions: this.examQuestions.length,
         correctCount: Math.round(correctCount),
         timeSpentSeconds: timeSpent,
-        studentName: user?.fullName || 'Thí sinh tự do',
-        studentClass: user?.className || '',
-        studentSchool: user?.school || '',
+        studentName: serverProfile?.studentName || studentNameVal,
+        studentClass: serverProfile?.studentClass || studentClassVal,
+        className: serverProfile?.studentClass || studentClassVal,
+        studentSchool: serverProfile?.studentSchool || studentSchoolVal,
+        school: serverProfile?.studentSchool || studentSchoolVal,
         studentEmail: user?.email || '',
+        ...(user?.firebaseUid ? { uid: user.firebaseUid } : {}),
         roomId: this.examConfig?.roomId || null,
         roomTitle: this.examConfig?.roomTitle || null,
         isProctored: this.isProctored,
@@ -1568,6 +1664,11 @@ export const Exam = {
         ...(scoreHiddenByServer ? { scoreHiddenByServer: true } : {}),
         details
       };
+
+      // Xóa cache Bảng vinh danh phía client để lần mở tiếp theo luôn cập nhật điểm/lớp mới
+      if (typeof window !== 'undefined' && window.Leaderboard?.remoteCache?.clear) {
+        window.Leaderboard.remoteCache.clear();
+      }
 
       // Lưu vào LocalStorage an toàn
       try {
@@ -2017,6 +2118,12 @@ export const Exam = {
               <div>Đáp án chính xác: <b class="text-emerald-600">${escapeHtml(item.correctAnswer || q.answer || '')}</b></div>
             </div>
           `)}
+          ${q.explanation ? `
+            <div class="mt-3 p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-900/50 text-xs text-slate-700 dark:text-slate-300 flex items-start gap-2">
+              <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5 shrink-0"></i>
+              <div><strong class="text-blue-700 dark:text-blue-300">Giải thích:</strong> ${escapeHtml(q.explanation)}</div>
+            </div>
+          ` : ''}
         </div>
       `;
     }).join('');

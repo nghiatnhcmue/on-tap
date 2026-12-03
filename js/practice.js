@@ -3,11 +3,11 @@
  * Quản lý tính năng Ôn tập chuyên đề, luyện tập trắc nghiệm, đúng/sai, trả lời ngắn
  */
 
-import { Storage } from './storage.js?v=20261130_323';
-import { Auth } from './auth.js?v=20261130_323';
-import { escapeHtml, shuffle, shuffleInPlace } from './utils.js?v=20261130_323';
-import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer, LEVEL_LABELS } from './core/question.js?v=20261130_323';
-import { promptDialog } from './ui/dialog.js?v=20261130_323';
+import { Storage } from './storage.js?v=20261203_333';
+import { Auth } from './auth.js?v=20261203_333';
+import { escapeHtml, shuffle, shuffleInPlace } from './utils.js?v=20261203_333';
+import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer, LEVEL_LABELS, filterIndependentQuestions } from './core/question.js?v=20261203_333';
+import { promptDialog } from './ui/dialog.js?v=20261203_333';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };
@@ -37,7 +37,7 @@ export const Practice = {
 
   init(containerEl, allQuestions, manifest) {
     this.container = containerEl;
-    this.allQuestions = Array.isArray(allQuestions) ? allQuestions : [];
+    this.allQuestions = filterIndependentQuestions(allQuestions);
     this.manifest = manifest || null;
     this.sessionStats = { answered: 0, correct: 0, wrong: 0 };
     this.userAnswers = {};
@@ -69,7 +69,7 @@ export const Practice = {
   },
 
   setQuestions(questions) {
-    this.questions = Array.isArray(questions) ? questions : [];
+    this.questions = filterIndependentQuestions(questions);
     this.rawFilteredQuestions = [...this.questions];
     this.applyShuffle();
     this.currentIndex = 0;

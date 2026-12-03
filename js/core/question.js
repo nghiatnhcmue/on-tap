@@ -75,6 +75,11 @@ export function answerToIndex(answer) {
   return 0;
 }
 
+/** Loại bỏ các câu chỉ dùng khi đang xem video tương tác khỏi chế độ làm bài độc lập. */
+export function filterIndependentQuestions(questions) {
+  return Array.isArray(questions) ? questions.filter(q => q && !q.video_only) : [];
+}
+
 // Chấm Đúng/Sai & trả lời ngắn: dùng CHUNG lõi với Worker (js/core/grading-core.js) để chấm
 // dự phòng ở client và chấm trên máy chủ luôn cho cùng kết quả.
-export { DS_POINT_MAP, scoreTrueFalse, normalizeShortAnswer, checkShortAnswer, parseTrueFalseAnswer, normalizeQuestionForGrading } from './grading-core.js?v=20261130_323';
+export { DS_POINT_MAP, scoreTrueFalse, normalizeShortAnswer, checkShortAnswer, parseTrueFalseAnswer, normalizeQuestionForGrading } from './grading-core.js?v=20261203_333';

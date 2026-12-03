@@ -3,8 +3,8 @@
  * Hệ thống giám sát thi trực tuyến đa nền tảng: Windows, macOS, Android, iOS (iPhone / iPadOS)
  */
 
-import { escapeHtml } from './utils.js?v=20261130_323';
-import { getAudioContext } from './core/audio.js?v=20261130_323';
+import { escapeHtml } from './utils.js?v=20261203_333';
+import { getAudioContext } from './core/audio.js?v=20261203_333';
 
 export const Proctor = {
   active: false,
@@ -21,11 +21,25 @@ export const Proctor = {
     os: 'Desktop',
     deviceType: 'Desktop',
     isIOS: false,
+    isIPad: false,
     isAndroid: false,
     isMac: false,
     isWindows: false,
     isTouch: false,
-    supportsFullscreen: false
+    isTouchDevice: false,
+    supportsFullscreen: false,
+    shouldEnforceFullscreen: false
+  },
+  TIMING: {
+    cooldownMs: 1800,
+    resizeDebounceMs: 600,
+    touchVisibilityGraceMs: 500,
+    touchBlurGraceMs: 2500,
+    desktopBlurGraceMs: 300,
+    recentActivityGraceMs: 1500,
+    inputBlurGraceMs: 1500,
+    multiTouchSwipeMaxMs: 800,
+    multiTouchSwipeMinDy: 75
   },
   violationCount: 0,
   violationLogs: [],
@@ -33,6 +47,15 @@ export const Proctor = {
   audioCtx: null,
   wakeLockSentinel: null,
   resizeTimer: null,
+  blurTimer: null,
+  visibilityTimer: null,
+  privacyShieldTimer: null,
+  hiddenAt: 0,
+  lastScrollTime: 0,
+  lastTouchTime: 0,
+  lastResizeTime: 0,
+  lastInputBlurTime: 0,
+  _multiTouchStart: null,
 
   callbacks: {
     onViolation: null,
@@ -42,16 +65,34 @@ export const Proctor = {
   detectPlatform() {
     const ua = navigator.userAgent || '';
     const platformStr = navigator.platform || '';
+    const uaData = navigator.userAgentData || null;
+    const uaDataPlatform = uaData?.platform || '';
+    const uaDataMobile = !!uaData?.mobile;
     const maxTouch = navigator.maxTouchPoints || 0;
 
     const isIOS = /iPad|iPhone|iPod/.test(ua) || (platformStr === 'MacIntel' && maxTouch > 1);
     const isIPad = /iPad/.test(ua) || (platformStr === 'MacIntel' && maxTouch > 1);
-    const isAndroid = /Android/i.test(ua);
+    const isAndroid = /Android/i.test(ua) || /Android/i.test(uaDataPlatform);
     const isMac = !isIOS && /Mac/i.test(platformStr || ua);
     const isWindows = /Win/i.test(platformStr || ua);
     const isTouch = ('ontouchstart' in window) || maxTouch > 0;
 
-    const docEl = document.documentElement;
+    const matchMediaSafe = (q) => {
+      try {
+        return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(q).matches;
+      } catch {
+        return false;
+      }
+    };
+    const isCoarsePointer = matchMediaSafe('(pointer: coarse)');
+    const hasNoHover = matchMediaSafe('(hover: none)');
+    const isTouchPrimary = isTouch && (isCoarsePointer || hasNoHover || uaDataMobile);
+    const screenMax = Math.max(
+      window.screen?.availWidth || window.screen?.width || window.innerWidth || 0,
+      window.screen?.availHeight || window.screen?.height || window.innerHeight || 0
+    );
+
+    const docEl = document.documentElement || {};
     const supportsFullscreen = !!(
       docEl.requestFullscreen ||
       docEl.webkitRequestFullscreen ||
@@ -69,6 +110,14 @@ export const Proctor = {
     let deviceType = 'Desktop';
     if (isIPad || (isAndroid && !/Mobile/i.test(ua))) deviceType = 'Tablet';
     else if (isIOS || isAndroid) deviceType = 'Mobile';
+    else if (isTouchPrimary) {
+      deviceType = screenMax >= 768 ? 'Tablet' : 'Mobile';
+      os = screenMax >= 768 ? 'Máy tính bảng' : 'Thiết bị di động';
+    }
+
+    const isTouchDevice = Boolean(isIOS || isAndroid || deviceType === 'Tablet' || deviceType === 'Mobile' || isTouchPrimary);
+    // Không ép Fullscreen trên Tablet/Mobile vì thao tác vuốt cuộn hoặc bàn phím ảo dễ tự thoát Fullscreen
+    const shouldEnforceFullscreen = Boolean(supportsFullscreen && !isTouchDevice);
 
     this.platform = {
       os,
@@ -79,10 +128,23 @@ export const Proctor = {
       isMac,
       isWindows,
       isTouch,
-      supportsFullscreen
+      isTouchDevice,
+      supportsFullscreen,
+      shouldEnforceFullscreen
     };
 
     return this.platform;
+  },
+
+  clearTimers() {
+    clearTimeout(this.resizeTimer);
+    clearTimeout(this.blurTimer);
+    clearTimeout(this.visibilityTimer);
+    clearTimeout(this.privacyShieldTimer);
+    this.resizeTimer = null;
+    this.blurTimer = null;
+    this.visibilityTimer = null;
+    this.privacyShieldTimer = null;
   },
 
   isProctoredSessionActive() {
@@ -94,6 +156,8 @@ export const Proctor = {
   },
 
   init(config = {}, onViolation = null, onDisqualify = null) {
+    this.clearTimers();
+    this.unbindEvents();
     this.detectPlatform();
     this.config = {
       enabled: config.enabled ?? true,
@@ -109,6 +173,12 @@ export const Proctor = {
     this.violationCount = config.initialViolationCount || 0;
     this.violationLogs = Array.isArray(config.initialViolationLogs) ? [...config.initialViolationLogs] : [];
     this.lastViolationTime = 0;
+    this.hiddenAt = 0;
+    this.lastScrollTime = 0;
+    this.lastTouchTime = 0;
+    this.lastResizeTime = 0;
+    this.lastInputBlurTime = 0;
+    this._multiTouchStart = null;
     this.active = false;
   },
 
@@ -121,18 +191,26 @@ export const Proctor = {
       return;
     }
     this.detectPlatform();
+    this.clearTimers();
     this.active = true;
     this.lastViolationTime = Date.now(); // Tránh báo lỗi giả ngay giây đầu tiên khi vừa mở phòng thi
+    this.hiddenAt = 0;
+    this.lastScrollTime = 0;
+    this.lastTouchTime = 0;
+    this.lastResizeTime = 0;
+    this.lastInputBlurTime = 0;
+    this._multiTouchStart = null;
 
-    document.body.classList.add('in-proctored-exam');
+    document.documentElement?.classList?.add('in-proctored-exam');
+    document.body?.classList?.add('in-proctored-exam');
     this.setPrivacyShield(false);
 
     // Khởi tạo âm thanh cảnh báo và giữ màn hình luôn sáng (Wake Lock cho Android/iOS)
     this.initAudio();
     this.acquireWakeLock();
 
-    // Bắt buộc toàn màn hình nếu thiết bị hỗ trợ (Windows, macOS, Android, iPad)
-    if (this.config.enforceFullscreen && this.platform.supportsFullscreen) {
+    // Chỉ bắt buộc toàn màn hình trên máy tính (Desktop), không ép trên Tablet/Mobile
+    if (this.config.enforceFullscreen && this.platform.shouldEnforceFullscreen) {
       this.requestFullscreen();
     }
 
@@ -142,10 +220,49 @@ export const Proctor = {
 
   setPrivacyShield(enabled) {
     if (enabled && !this.isProctoredSessionActive()) {
-      document.body.classList.remove('proctor-privacy-shield');
+      document.body?.classList?.remove('proctor-privacy-shield');
       return;
     }
-    document.body.classList.toggle('proctor-privacy-shield', !!enabled);
+    if (!enabled) {
+      clearTimeout(this.privacyShieldTimer);
+      this.privacyShieldTimer = null;
+    }
+    document.body?.classList?.toggle('proctor-privacy-shield', !!enabled);
+  },
+
+  syncPrivacyShield() {
+    if (!document.hidden && !document.getElementById('proctor-warning-modal')) {
+      this.setPrivacyShield(false);
+    }
+  },
+
+  getExpectedScreenDimensions() {
+    const rawW = window.screen?.availWidth || window.screen?.width || window.innerWidth || 0;
+    const rawH = window.screen?.availHeight || window.screen?.height || window.innerHeight || 0;
+    const curW = window.innerWidth || 0;
+    const curH = window.innerHeight || 0;
+
+    const orientType = window.screen?.orientation?.type || '';
+    if (orientType.startsWith('landscape')) {
+      return { expectedW: Math.max(rawW, rawH), expectedH: Math.min(rawW, rawH) };
+    }
+    if (orientType.startsWith('portrait')) {
+      return { expectedW: Math.min(rawW, rawH), expectedH: Math.max(rawW, rawH) };
+    }
+
+    if (typeof window.orientation === 'number') {
+      const isLandscape = Math.abs(window.orientation) === 90;
+      return isLandscape
+        ? { expectedW: Math.max(rawW, rawH), expectedH: Math.min(rawW, rawH) }
+        : { expectedW: Math.min(rawW, rawH), expectedH: Math.max(rawW, rawH) };
+    }
+
+    // Safari trên iPadOS giữ availWidth/availHeight cố định theo chiều dọc ngay cả khi xoay ngang
+    if (this.platform.isIOS && curW > curH && rawW < rawH) {
+      return { expectedW: rawH, expectedH: rawW };
+    }
+
+    return { expectedW: rawW, expectedH: rawH };
   },
 
   async acquireWakeLock() {
@@ -271,6 +388,37 @@ export const Proctor = {
   },
 
   bindEvents() {
+    this.unbindEvents();
+
+    // Theo dõi hoạt động cuộn / chạm / rời ô nhập liệu để tránh bắt nhầm khi dùng máy tính bảng
+    this._onScroll = () => {
+      if (!this.active || !this.isProctoredSessionActive()) return;
+      this.lastScrollTime = Date.now();
+      clearTimeout(this.blurTimer);
+      this.blurTimer = null;
+    };
+
+    this._onPointerDown = () => {
+      if (!this.active || !this.isProctoredSessionActive()) return;
+      this.lastTouchTime = Date.now();
+      clearTimeout(this.blurTimer);
+      this.blurTimer = null;
+      this.syncPrivacyShield();
+    };
+
+    this._onFocusOut = (e) => {
+      if (!this.active || !this.isProctoredSessionActive()) return;
+      const el = e?.target;
+      if (!el) return;
+      const tag = (el.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || el.isContentEditable) {
+        const type = (el.getAttribute?.('type') || 'text').toLowerCase();
+        if (!['radio', 'checkbox', 'button', 'submit'].includes(type)) {
+          this.lastInputBlurTime = Date.now();
+        }
+      }
+    };
+
     // 1. Phát hiện chuyển tab / ẩn trình duyệt / vuốt Home trên Android & iOS
     this._onVisibilityChange = () => {
       if (!this.active || !this.isProctoredSessionActive()) {
@@ -278,37 +426,95 @@ export const Proctor = {
         return;
       }
       if (document.hidden) {
+        clearTimeout(this.blurTimer);
+        this.blurTimer = null;
         this.setPrivacyShield(true);
         if (this.config.preventTabSwitch) {
-          const msg = (this.platform.isIOS || this.platform.isAndroid)
+          const msg = this.platform.isTouchDevice
             ? `Rời màn hình thi hoặc chuyển ứng dụng trên ${this.platform.os}`
             : `Chuyển sang tab khác hoặc thu nhỏ trình duyệt (${this.platform.os})`;
-          this.triggerViolation(msg);
+          if (this.platform.isTouchDevice) {
+            this.hiddenAt = Date.now();
+            clearTimeout(this.visibilityTimer);
+            this.visibilityTimer = setTimeout(() => {
+              this.visibilityTimer = null;
+              if (!this.active || !this.isProctoredSessionActive() || !document.hidden) return;
+              this.hiddenAt = 0;
+              this.triggerViolation(msg);
+            }, this.TIMING.touchVisibilityGraceMs);
+          } else {
+            this.triggerViolation(msg);
+          }
         }
       } else {
-        // Khi quay lại tab, khôi phục WakeLock
-        this.acquireWakeLock();
-        if (!document.getElementById('proctor-warning-modal')) {
-          this.setPrivacyShield(false);
+        if (this.hiddenAt > 0) {
+          const elapsed = Date.now() - this.hiddenAt;
+          clearTimeout(this.visibilityTimer);
+          this.visibilityTimer = null;
+          this.hiddenAt = 0;
+          if (elapsed >= this.TIMING.touchVisibilityGraceMs && this.config.preventTabSwitch) {
+            this.triggerViolation(`Rời màn hình thi hoặc chuyển ứng dụng trên ${this.platform.os}`);
+          }
         }
+        // Khi quay lại tab, khôi phục WakeLock và đồng bộ lại màn chắn
+        this.acquireWakeLock();
+        this.syncPrivacyShield();
       }
     };
 
-    // 2. Phát hiện mất tiêu điểm cửa sổ (Click sang cửa sổ khác, kéo Control Center / Notification trên iOS/Android)
+    // 2. Phát hiện mất tiêu điểm cửa sổ (phân biệt cử chỉ cuộn/thanh địa chỉ trên Tablet với rời cửa sổ thật)
     this._onWindowBlur = () => {
       if (!this.active || !this.isProctoredSessionActive()) {
         if (this.active) this.stop();
         return;
       }
-      // Bỏ qua nếu đang mở hộp thoại cảnh báo của chính hệ thống
-      if (document.getElementById('proctor-warning-modal')) return;
-      this.setPrivacyShield(true);
-      if (this.config.preventTabSwitch) {
-        const msg = (this.platform.isIOS || this.platform.isAndroid)
-          ? `Mở thanh điều khiển / thông báo hoặc chuyển sang cửa sổ ứng dụng khác (${this.platform.os})`
-          : `Rời khỏi cửa sổ thi (click sang ứng dụng khác trên ${this.platform.os})`;
-        this.triggerViolation(msg);
+      // Bỏ qua nếu đang mở hộp thoại cảnh báo, tab đã ẩn (xử lý bởi visibilitychange), hoặc không bật chống chuyển tab
+      if (document.getElementById('proctor-warning-modal') || document.hidden || !this.config.preventTabSwitch) {
+        return;
       }
+
+      const blurAt = Date.now();
+      clearTimeout(this.blurTimer);
+
+      if (this.platform.isTouchDevice) {
+        // Trên tablet/điện thoại, thao tác lướt lên làm hiện thanh địa chỉ hoặc đóng bàn phím ảo có thể gây blur thoáng qua
+        if (
+          this.isVirtualKeyboardOpen() ||
+          (blurAt - this.lastScrollTime < this.TIMING.recentActivityGraceMs) ||
+          (blurAt - this.lastTouchTime < this.TIMING.recentActivityGraceMs) ||
+          (blurAt - this.lastResizeTime < this.TIMING.recentActivityGraceMs) ||
+          (blurAt - this.lastInputBlurTime < this.TIMING.inputBlurGraceMs)
+        ) {
+          return;
+        }
+        this.blurTimer = setTimeout(() => {
+          this.blurTimer = null;
+          if (!this.active || !this.isProctoredSessionActive()) return;
+          if (document.hidden || document.getElementById('proctor-warning-modal')) return;
+          if (typeof document.hasFocus === 'function' && document.hasFocus()) return;
+          if (
+            this.lastScrollTime >= blurAt ||
+            this.lastTouchTime >= blurAt ||
+            this.lastResizeTime >= blurAt
+          ) {
+            return;
+          }
+          this.triggerViolation(`Mở thanh điều khiển / thông báo hoặc chuyển sang cửa sổ ứng dụng khác (${this.platform.os})`);
+        }, this.TIMING.touchBlurGraceMs);
+        return;
+      }
+
+      this.setPrivacyShield(true);
+      this.blurTimer = setTimeout(() => {
+        this.blurTimer = null;
+        if (!this.active || !this.isProctoredSessionActive()) return;
+        if (document.hidden || document.getElementById('proctor-warning-modal')) return;
+        if (typeof document.hasFocus === 'function' && document.hasFocus()) {
+          this.syncPrivacyShield();
+          return;
+        }
+        this.triggerViolation(`Rời khỏi cửa sổ thi (click sang ứng dụng khác trên ${this.platform.os})`);
+      }, this.TIMING.desktopBlurGraceMs);
     };
 
     this._onWindowFocus = () => {
@@ -316,18 +522,18 @@ export const Proctor = {
         if (this.active) this.stop();
         return;
       }
-      if (!document.getElementById('proctor-warning-modal')) {
-        this.setPrivacyShield(false);
-      }
+      clearTimeout(this.blurTimer);
+      this.blurTimer = null;
+      this.syncPrivacyShield();
     };
 
-    // 3. Phát hiện thoát Toàn màn hình (chỉ áp dụng cho thiết bị hỗ trợ Fullscreen API)
+    // 3. Phát hiện thoát Toàn màn hình (chỉ áp dụng cho Desktop)
     this._onFullscreenChange = () => {
       if (!this.active || !this.isProctoredSessionActive()) {
         if (this.active) this.stop();
         return;
       }
-      if (this.config.enforceFullscreen && this.platform.supportsFullscreen && !this.isInFullscreen()) {
+      if (this.config.enforceFullscreen && this.platform.shouldEnforceFullscreen && !this.isInFullscreen()) {
         this.triggerViolation(`Thoát chế độ Toàn màn hình trong khi thi (${this.platform.os})`);
       }
     };
@@ -338,23 +544,30 @@ export const Proctor = {
         if (this.active && !this.isProctoredSessionActive()) this.stop();
         return;
       }
+      this.lastResizeTime = Date.now();
       clearTimeout(this.resizeTimer);
       this.resizeTimer = setTimeout(() => {
+        this.resizeTimer = null;
         if (!this.active || !this.isProctoredSessionActive() || this.isVirtualKeyboardOpen()) return;
-        const availW = window.screen?.availWidth || window.innerWidth;
-        const availH = window.screen?.availHeight || window.innerHeight;
+        if (Date.now() - this.lastInputBlurTime < this.TIMING.inputBlurGraceMs) return;
+        if (window.visualViewport && typeof window.visualViewport.scale === 'number' && window.visualViewport.scale > 1.05) {
+          return;
+        }
+
+        const { expectedW, expectedH } = this.getExpectedScreenDimensions();
         const curW = window.innerWidth;
         const curH = window.innerHeight;
+        const heightThreshold = this.platform.isTouchDevice ? 0.48 : 0.52;
 
         // Nếu chiều rộng bị thu hẹp dưới 62% màn hình (Split-Screen ngang hoặc thu nhỏ cửa sổ)
-        // hoặc chiều cao dưới 52% màn hình khi không mở bàn phím ảo (Split-Screen dọc trên điện thoại)
-        const isWidthSplit = availW > 320 && (curW / availW) < 0.62;
-        const isHeightSplit = availH > 480 && (curH / availH) < 0.52;
+        // hoặc chiều cao dưới ngưỡng cho phép khi không mở bàn phím ảo
+        const isWidthSplit = expectedW > 320 && (curW / expectedW) < 0.62;
+        const isHeightSplit = expectedH > 480 && (curH / expectedH) < heightThreshold;
 
         if (isWidthSplit || isHeightSplit) {
           this.triggerViolation(`Phát hiện chia đôi màn hình (Split-Screen) hoặc thu nhỏ cửa sổ thi (${this.platform.os})`);
         }
-      }, 600);
+      }, this.TIMING.resizeDebounceMs);
     };
 
     // 5. Chặn menu chuột phải & nhấn giữ (Long-press callout) trên iOS / Android / Desktop
@@ -393,15 +606,68 @@ export const Proctor = {
       return false;
     };
 
-    // 7. Phát hiện cử chỉ 3-4 ngón tay trên điện thoại/máy tính bảng (Chụp màn hình 3 ngón hoặc vuốt chuyển app)
+    // 7. Phát hiện cử chỉ vuốt 3 ngón tay đồng bộ xuống dưới (chụp màn hình) thay vì chạm tì viền
     this._onTouchStart = (e) => {
       if (!this.active || !this.isProctoredSessionActive()) {
         if (this.active) this.stop();
         return;
       }
+      this.lastTouchTime = Date.now();
+      clearTimeout(this.blurTimer);
+      this.blurTimer = null;
+      this.syncPrivacyShield();
+
       if (e.touches && e.touches.length >= 3) {
-        this.setPrivacyShield(true);
-        this.triggerViolation(`Sử dụng cử chỉ đa điểm (${e.touches.length} ngón tay - chụp màn hình/chuyển ứng dụng)`);
+        const points = {};
+        for (let i = 0; i < 3; i++) {
+          const t = e.touches[i];
+          const id = t.identifier ?? i;
+          points[id] = { x: t.clientX, y: t.clientY };
+        }
+        this._multiTouchStart = { time: Date.now(), points };
+      }
+    };
+
+    this._onTouchMove = (e) => {
+      if (!this.active || !this.isProctoredSessionActive()) return;
+      this.lastTouchTime = Date.now();
+      clearTimeout(this.blurTimer);
+      this.blurTimer = null;
+
+      if (!this._multiTouchStart || !e.touches || e.touches.length < 3) return;
+      if (Date.now() - this._multiTouchStart.time > this.TIMING.multiTouchSwipeMaxMs) {
+        this._multiTouchStart = null;
+        return;
+      }
+
+      const startPoints = this._multiTouchStart.points;
+      if (Object.keys(startPoints).length < 3) return;
+
+      let matchedCount = 0;
+      let allSwipedDown = true;
+      for (let i = 0; i < e.touches.length; i++) {
+        const t = e.touches[i];
+        const id = String(t.identifier ?? i);
+        if (startPoints[id]) {
+          matchedCount++;
+          const dy = t.clientY - startPoints[id].y;
+          if (dy < this.TIMING.multiTouchSwipeMinDy) {
+            allSwipedDown = false;
+            break;
+          }
+        }
+      }
+
+      if (matchedCount >= 3 && allSwipedDown) {
+        this._multiTouchStart = null;
+        this.triggerViolation('Sử dụng cử chỉ vuốt 3 ngón tay (chụp màn hình)');
+      }
+    };
+
+    this._onTouchEnd = (e) => {
+      this.lastTouchTime = Date.now();
+      if (!e.touches || e.touches.length < 3) {
+        this._multiTouchStart = null;
       }
     };
 
@@ -474,6 +740,11 @@ export const Proctor = {
       // Chặn chụp màn hình macOS (Cmd + Shift + 3 / 4 / 5) và Windows (Win + Shift + S)
       if ((e.metaKey && e.shiftKey && ['3', '4', '5', 's'].includes(keyLower)) || key === 'PrintScreen') {
         this.setPrivacyShield(true);
+        clearTimeout(this.privacyShieldTimer);
+        this.privacyShieldTimer = setTimeout(() => {
+          this.privacyShieldTimer = null;
+          this.syncPrivacyShield();
+        }, 800);
         e.preventDefault();
         this.triggerViolation(`Cố ý chụp ảnh màn hình đề thi (${this.platform.os})`);
         return false;
@@ -502,11 +773,19 @@ export const Proctor = {
       }
       if (e.key === 'PrintScreen') {
         this.setPrivacyShield(true);
+        clearTimeout(this.privacyShieldTimer);
+        this.privacyShieldTimer = setTimeout(() => {
+          this.privacyShieldTimer = null;
+          this.syncPrivacyShield();
+        }, 800);
         try { navigator.clipboard?.writeText(''); } catch (err) {}
         this.triggerViolation(`Chụp màn hình bằng phím PrintScreen (${this.platform.os})`);
       }
     };
 
+    window.addEventListener('scroll', this._onScroll, { passive: true });
+    document.addEventListener('pointerdown', this._onPointerDown, { passive: true });
+    document.addEventListener('focusout', this._onFocusOut, true);
     document.addEventListener('visibilitychange', this._onVisibilityChange);
     window.addEventListener('blur', this._onWindowBlur);
     window.addEventListener('focus', this._onWindowFocus);
@@ -517,11 +796,38 @@ export const Proctor = {
     document.addEventListener('selectstart', this._onSelectStart);
     document.addEventListener('dragstart', this._onDragStart);
     document.addEventListener('touchstart', this._onTouchStart, { passive: true });
+    document.addEventListener('touchmove', this._onTouchMove, { passive: true });
+    document.addEventListener('touchend', this._onTouchEnd, { passive: true });
     document.addEventListener('copy', this._onCopy);
     document.addEventListener('paste', this._onPaste);
     document.addEventListener('cut', this._onCut);
     window.addEventListener('keydown', this._onKeyDown);
     window.addEventListener('keyup', this._onKeyUp);
+  },
+
+  unbindEvents() {
+    if (this._onScroll) window.removeEventListener('scroll', this._onScroll);
+    if (this._onPointerDown) document.removeEventListener('pointerdown', this._onPointerDown);
+    if (this._onFocusOut) document.removeEventListener('focusout', this._onFocusOut, true);
+    if (this._onVisibilityChange) document.removeEventListener('visibilitychange', this._onVisibilityChange);
+    if (this._onWindowBlur) window.removeEventListener('blur', this._onWindowBlur);
+    if (this._onWindowFocus) window.removeEventListener('focus', this._onWindowFocus);
+    if (this._onFullscreenChange) {
+      document.removeEventListener('fullscreenchange', this._onFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', this._onFullscreenChange);
+    }
+    if (this._onResize) window.removeEventListener('resize', this._onResize);
+    if (this._onContextMenu) document.removeEventListener('contextmenu', this._onContextMenu);
+    if (this._onSelectStart) document.removeEventListener('selectstart', this._onSelectStart);
+    if (this._onDragStart) document.removeEventListener('dragstart', this._onDragStart);
+    if (this._onTouchStart) document.removeEventListener('touchstart', this._onTouchStart);
+    if (this._onTouchMove) document.removeEventListener('touchmove', this._onTouchMove);
+    if (this._onTouchEnd) document.removeEventListener('touchend', this._onTouchEnd);
+    if (this._onCopy) document.removeEventListener('copy', this._onCopy);
+    if (this._onPaste) document.removeEventListener('paste', this._onPaste);
+    if (this._onCut) document.removeEventListener('cut', this._onCut);
+    if (this._onKeyDown) window.removeEventListener('keydown', this._onKeyDown);
+    if (this._onKeyUp) window.removeEventListener('keyup', this._onKeyUp);
   },
 
   requestFullscreen() {
@@ -546,9 +852,9 @@ export const Proctor = {
       return;
     }
 
-    // Cooldown debounce (1.8 giây) để tránh 1 thao tác chuyển tab/ứng dụng kích hoạt kép blur + visibilitychange
+    // Cooldown debounce để tránh 1 thao tác chuyển tab/ứng dụng kích hoạt kép blur + visibilitychange
     const now = Date.now();
-    if (now - this.lastViolationTime < 1800) {
+    if (now - this.lastViolationTime < this.TIMING.cooldownMs) {
       return;
     }
     this.lastViolationTime = now;
@@ -638,7 +944,7 @@ export const Proctor = {
         modal.remove();
         this.setPrivacyShield(false);
         this.lastViolationTime = Date.now();
-        if (this.config.enforceFullscreen && this.platform.supportsFullscreen && !this.isInFullscreen()) {
+        if (this.config.enforceFullscreen && this.platform.shouldEnforceFullscreen && !this.isInFullscreen()) {
           this.requestFullscreen();
         }
       });
@@ -710,27 +1016,13 @@ export const Proctor = {
 
   stop() {
     this.active = false;
-    clearTimeout(this.resizeTimer);
-    document.body.classList.remove('in-proctored-exam', 'proctor-privacy-shield');
+    this.clearTimers();
+    this.unbindEvents();
+    this.hiddenAt = 0;
+    this._multiTouchStart = null;
+    document.documentElement?.classList?.remove('in-proctored-exam');
+    document.body?.classList?.remove('in-proctored-exam', 'proctor-privacy-shield');
     this.releaseWakeLock();
-
-    if (this._onVisibilityChange) document.removeEventListener('visibilitychange', this._onVisibilityChange);
-    if (this._onWindowBlur) window.removeEventListener('blur', this._onWindowBlur);
-    if (this._onWindowFocus) window.removeEventListener('focus', this._onWindowFocus);
-    if (this._onFullscreenChange) {
-      document.removeEventListener('fullscreenchange', this._onFullscreenChange);
-      document.removeEventListener('webkitfullscreenchange', this._onFullscreenChange);
-    }
-    if (this._onResize) window.removeEventListener('resize', this._onResize);
-    if (this._onContextMenu) document.removeEventListener('contextmenu', this._onContextMenu);
-    if (this._onSelectStart) document.removeEventListener('selectstart', this._onSelectStart);
-    if (this._onDragStart) document.removeEventListener('dragstart', this._onDragStart);
-    if (this._onTouchStart) document.removeEventListener('touchstart', this._onTouchStart);
-    if (this._onCopy) document.removeEventListener('copy', this._onCopy);
-    if (this._onPaste) document.removeEventListener('paste', this._onPaste);
-    if (this._onCut) document.removeEventListener('cut', this._onCut);
-    if (this._onKeyDown) window.removeEventListener('keydown', this._onKeyDown);
-    if (this._onKeyUp) window.removeEventListener('keyup', this._onKeyUp);
 
     const modal = document.getElementById('proctor-warning-modal');
     if (modal) modal.remove();

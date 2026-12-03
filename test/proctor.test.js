@@ -1,0 +1,486 @@
+/**
+ * test/proctor.test.js
+ * Kiểm thử hệ thống giám sát thi Proctor trên Máy tính bảng (iPadOS / Android Tablet) & Desktop.
+ * Đảm bảo không đánh vi phạm giả khi lướt/cuộn trang trên tablet nhưng vẫn bắt chuẩn các hành vi gian lận thật.
+ */
+
+import assert from 'node:assert/strict';
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function createClassList() {
+  const set = new Set();
+  return {
+    add(...cls) { cls.forEach(c => set.add(c)); },
+    remove(...cls) { cls.forEach(c => set.delete(c)); },
+    toggle(c, force) {
+      if (force === undefined) {
+        if (set.has(c)) { set.delete(c); return false; }
+        set.add(c); return true;
+      }
+      if (force) set.add(c);
+      else set.delete(c);
+      return !!force;
+    },
+    contains(c) { return set.has(c); }
+  };
+}
+
+function createEventTarget() {
+  const map = new Map();
+  return {
+    addEventListener(type, fn) {
+      if (!map.has(type)) map.set(type, new Set());
+      map.get(type).add(fn);
+    },
+    removeEventListener(type, fn) {
+      map.get(type)?.delete(fn);
+    },
+    dispatch(type, event = {}) {
+      const listeners = map.get(type);
+      if (!listeners) return;
+      for (const fn of [...listeners]) {
+        fn({ preventDefault() {}, ...event });
+      }
+    },
+    listenerCount(type) {
+      return map.get(type)?.size || 0;
+    }
+  };
+}
+
+const docTarget = createEventTarget();
+const winTarget = createEventTarget();
+
+let mockEnv = {};
+
+function resetMockEnv(overrides = {}) {
+  const docElClassList = createClassList();
+  const bodyClassList = createClassList();
+  const elements = new Map();
+  let fullscreenRequested = 0;
+
+  mockEnv = {
+    ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36',
+    platform: 'Win32',
+    userAgentData: null,
+    maxTouchPoints: 0,
+    hasOntouchstart: false,
+    coarsePointer: false,
+    noHover: false,
+    availWidth: 1920,
+    availHeight: 1080,
+    innerWidth: 1920,
+    innerHeight: 1000,
+    orientationType: 'landscape-primary',
+    windowOrientation: undefined,
+    visualViewportScale: 1,
+    hidden: false,
+    focused: true,
+    fullscreenEl: null,
+    activeElement: null,
+    supportsFullscreenApi: true,
+    docElClassList,
+    bodyClassList,
+    elements,
+    get fullscreenRequested() { return fullscreenRequested; },
+    ...overrides
+  };
+
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: {
+      get userAgent() { return mockEnv.ua; },
+      get platform() { return mockEnv.platform; },
+      get userAgentData() { return mockEnv.userAgentData; },
+      get maxTouchPoints() { return mockEnv.maxTouchPoints; },
+      vibrate() {},
+      clipboard: { writeText: async () => {} }
+    }
+  });
+
+  const docEl = {
+    classList: docElClassList,
+    requestFullscreen: mockEnv.supportsFullscreenApi
+      ? () => {
+          fullscreenRequested++;
+          mockEnv.fullscreenEl = docEl;
+          return Promise.resolve();
+        }
+      : undefined
+  };
+
+  globalThis.document = {
+    documentElement: docEl,
+    body: {
+      classList: bodyClassList,
+      appendChild(el) {
+        if (el?.id) elements.set(el.id, el);
+      }
+    },
+    get hidden() { return mockEnv.hidden; },
+    get fullscreenElement() { return mockEnv.fullscreenEl; },
+    get activeElement() { return mockEnv.activeElement; },
+    hasFocus: () => mockEnv.focused,
+    getElementById: id => elements.get(id) || null,
+    createElement: tag => {
+      const btnListeners = {};
+      const mockBtn = {
+        addEventListener(type, fn) { btnListeners[type] = fn; },
+        click() { btnListeners.click?.(); }
+      };
+      return {
+        tagName: tag.toUpperCase(),
+        id: '',
+        className: '',
+        innerHTML: '',
+        querySelector: () => mockBtn,
+        remove() {
+          if (this.id) elements.delete(this.id);
+        }
+      };
+    },
+    exitFullscreen: () => {
+      mockEnv.fullscreenEl = null;
+      return Promise.resolve();
+    },
+    addEventListener: docTarget.addEventListener.bind(docTarget),
+    removeEventListener: docTarget.removeEventListener.bind(docTarget)
+  };
+
+  const winObj = {
+    Exam: { examState: 'taking' },
+    get innerWidth() { return mockEnv.innerWidth; },
+    get innerHeight() { return mockEnv.innerHeight; },
+    get orientation() { return mockEnv.windowOrientation; },
+    screen: {
+      get availWidth() { return mockEnv.availWidth; },
+      get availHeight() { return mockEnv.availHeight; },
+      get width() { return mockEnv.availWidth; },
+      get height() { return mockEnv.availHeight; },
+      orientation: {
+        get type() { return mockEnv.orientationType; }
+      }
+    },
+    visualViewport: {
+      get scale() { return mockEnv.visualViewportScale; }
+    },
+    matchMedia(query) {
+      if (query.includes('pointer: coarse')) return { matches: mockEnv.coarsePointer };
+      if (query.includes('hover: none')) return { matches: mockEnv.noHover };
+      return { matches: false };
+    },
+    addEventListener: winTarget.addEventListener.bind(winTarget),
+    removeEventListener: winTarget.removeEventListener.bind(winTarget)
+  };
+  if (mockEnv.hasOntouchstart) winObj.ontouchstart = () => {};
+
+  globalThis.window = winObj;
+}
+
+resetMockEnv();
+const { Proctor } = await import('../js/proctor.js');
+
+const ORIGINAL_TIMING = { ...Proctor.TIMING };
+Object.assign(Proctor.TIMING, {
+  cooldownMs: 30,
+  resizeDebounceMs: 30,
+  touchVisibilityGraceMs: 120,
+  touchBlurGraceMs: 80,
+  desktopBlurGraceMs: 30,
+  recentActivityGraceMs: 120,
+  inputBlurGraceMs: 120,
+  multiTouchSwipeMaxMs: 500,
+  multiTouchSwipeMinDy: 75
+});
+
+function startProctor(envOverrides = {}, configOverrides = {}) {
+  Proctor.stop();
+  resetMockEnv(envOverrides);
+  const violations = [];
+  let disqualified = null;
+  Proctor.init(
+    { enabled: true, maxViolations: 3, enforceFullscreen: true, ...configOverrides },
+    record => violations.push(record),
+    logs => { disqualified = logs; }
+  );
+  Proctor.start();
+  // Cho qua thời gian cooldown ban đầu ngay sau start()
+  Proctor.lastViolationTime = 0;
+  return {
+    violations,
+    get disqualified() { return disqualified; }
+  };
+}
+
+try {
+  // ---------------------------------------------------------------------------
+  // 1. NHẬN DIỆN THIẾT BỊ (iPadOS, Android Tablet, Desktop Mode, Laptop cảm ứng)
+  // ---------------------------------------------------------------------------
+  resetMockEnv({
+    ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15',
+    platform: 'MacIntel',
+    maxTouchPoints: 5,
+    hasOntouchstart: true,
+    coarsePointer: true,
+    noHover: true,
+    availWidth: 820,
+    availHeight: 1180
+  });
+  let p = Proctor.detectPlatform();
+  assert.equal(p.os, 'iPadOS');
+  assert.equal(p.deviceType, 'Tablet');
+  assert.equal(p.isTouchDevice, true);
+  assert.equal(p.shouldEnforceFullscreen, false, 'iPadOS không được ép Fullscreen');
+
+  resetMockEnv({
+    ua: 'Mozilla/5.0 (Linux; Android 13; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    platform: 'Linux armv8l',
+    maxTouchPoints: 10,
+    hasOntouchstart: true,
+    coarsePointer: true,
+    noHover: true,
+    availWidth: 1280,
+    availHeight: 800
+  });
+  p = Proctor.detectPlatform();
+  assert.equal(p.os, 'Android');
+  assert.equal(p.deviceType, 'Tablet');
+  assert.equal(p.isTouchDevice, true);
+  assert.equal(p.shouldEnforceFullscreen, false, 'Android Tablet không được ép Fullscreen');
+
+  resetMockEnv({
+    ua: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    platform: 'Linux x86_64',
+    maxTouchPoints: 5,
+    hasOntouchstart: true,
+    coarsePointer: true,
+    noHover: true,
+    availWidth: 1280,
+    availHeight: 800
+  });
+  p = Proctor.detectPlatform();
+  assert.equal(p.deviceType, 'Tablet', 'Android Tablet bật chế độ máy tính vẫn phải nhận là Tablet');
+  assert.equal(p.isTouchDevice, true);
+  assert.equal(p.shouldEnforceFullscreen, false);
+
+  resetMockEnv({
+    ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36',
+    platform: 'Win32',
+    maxTouchPoints: 10,
+    hasOntouchstart: true,
+    coarsePointer: false,
+    noHover: false
+  });
+  p = Proctor.detectPlatform();
+  assert.equal(p.os, 'Windows');
+  assert.equal(p.deviceType, 'Desktop', 'Laptop Windows màn hình cảm ứng (chuột fine + hover) vẫn là Desktop');
+  assert.equal(p.isTouchDevice, false);
+  assert.equal(p.shouldEnforceFullscreen, true);
+  console.log('  ✔ Nhận diện chuẩn iPadOS, Android Tablet, Desktop-mode Tablet & Laptop cảm ứng');
+
+  // ---------------------------------------------------------------------------
+  // 2. CÁC THAO TÁC LƯỚT TRÊN TABLET KHÔNG ĐƯỢC ĐÁNH VI PHẠM GIẢ
+  // ---------------------------------------------------------------------------
+
+  // 2a. iPadOS xoay ngang lướt lên làm hiện thanh địa chỉ -> availWidth giữ nguyên 820x1180, innerHeight còn 590
+  let tracker = startProctor({
+    ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15',
+    platform: 'MacIntel',
+    maxTouchPoints: 5,
+    hasOntouchstart: true,
+    coarsePointer: true,
+    noHover: true,
+    availWidth: 820,
+    availHeight: 1180,
+    innerWidth: 1180,
+    innerHeight: 590,
+    orientationType: 'landscape-primary'
+  });
+  assert.equal(mockEnv.fullscreenRequested, 0, 'Tablet không tự gọi requestFullscreen khi bắt đầu');
+  winTarget.dispatch('resize');
+  await sleep(75);
+  assert.equal(tracker.violations.length, 0, 'iPad xoay ngang hiện thanh địa chỉ không bị phạt Split-Screen');
+
+  // 2b. Lướt lên gây scroll + window.blur (document.hidden vẫn false) -> không vi phạm, không bật màn chắn mờ
+  winTarget.dispatch('scroll');
+  mockEnv.focused = false;
+  winTarget.dispatch('blur');
+  assert.equal(mockEnv.bodyClassList.contains('proctor-privacy-shield'), false, 'blur trên Tablet không khóa màn chắn mờ ngay');
+  await sleep(110);
+  assert.equal(tracker.violations.length, 0, 'scroll + blur trên Tablet không bị đánh vi phạm');
+
+  // 2c. Thoát Fullscreen trên Tablet không bị phạt
+  docTarget.dispatch('fullscreenchange');
+  assert.equal(tracker.violations.length, 0, 'fullscreenchange trên Tablet không bị đánh vi phạm');
+
+  // 2d. Cầm viền Tablet bằng 2 ngón + 1 ngón lướt lên (3 điểm chạm, chỉ 1 ngón di chuyển)
+  docTarget.dispatch('touchstart', {
+    touches: [
+      { identifier: 1, clientX: 20, clientY: 400 },
+      { identifier: 2, clientX: 1160, clientY: 420 },
+      { identifier: 3, clientX: 500, clientY: 300 }
+    ]
+  });
+  assert.equal(mockEnv.bodyClassList.contains('proctor-privacy-shield'), false, 'touchstart 3 ngón không khóa màn chắn mờ ngay');
+  docTarget.dispatch('touchmove', {
+    touches: [
+      { identifier: 1, clientX: 20, clientY: 400 },
+      { identifier: 2, clientX: 1160, clientY: 420 },
+      { identifier: 3, clientX: 500, clientY: 450 }
+    ]
+  });
+  docTarget.dispatch('touchend', { touches: [{ identifier: 1 }, { identifier: 2 }] });
+  assert.equal(tracker.violations.length, 0, 'Cầm viền 2 ngón + lướt 1 ngón không bị đánh vi phạm');
+
+  // 2e. Chạm nhầm mép gây nháy visibilitychange < 120ms trên Tablet
+  mockEnv.hidden = true;
+  docTarget.dispatch('visibilitychange');
+  await sleep(15);
+  mockEnv.hidden = false;
+  docTarget.dispatch('visibilitychange');
+  assert.equal(tracker.violations.length, 0, 'Nháy visibilitychange cực ngắn trên Tablet không bị phạt');
+  assert.equal(mockEnv.bodyClassList.contains('proctor-privacy-shield'), false, 'Màn chắn mờ phải tự gỡ khi quay lại');
+
+  // 2f. Đóng bàn phím ảo (focusout input -> resize) & pinch-zoom (visualViewport.scale > 1.05)
+  docTarget.dispatch('focusout', {
+    target: { tagName: 'INPUT', getAttribute: () => 'text' }
+  });
+  mockEnv.innerHeight = 400;
+  winTarget.dispatch('resize');
+  await sleep(75);
+  assert.equal(tracker.violations.length, 0, 'Đóng bàn phím ảo rồi resize không bị đánh vi phạm');
+
+  await sleep(150); // Hết inputBlurGraceMs
+  mockEnv.visualViewportScale = 1.6;
+  mockEnv.innerWidth = 500;
+  winTarget.dispatch('resize');
+  await sleep(75);
+  assert.equal(tracker.violations.length, 0, 'Phóng to pinch-zoom trên Tablet không bị phạt Split-Screen');
+  console.log('  ✔ Toàn bộ ca lướt/chạm/xoay ngang/bàn phím/zoom trên Tablet đều 0 vi phạm giả');
+
+  // ---------------------------------------------------------------------------
+  // 3. CÁC HÀNH VI GIAN LẬN THẬT VẪN BỊ BẮT CHÍNH XÁC
+  // ---------------------------------------------------------------------------
+
+  // 3a. Tablet chuyển tab / thoát ra Home >= 120ms -> bị bắt
+  tracker = startProctor({
+    ua: 'Mozilla/5.0 (Linux; Android 13; SM-X710) Chrome/120.0.0.0 Safari/537.36',
+    platform: 'Linux armv8l',
+    maxTouchPoints: 10,
+    hasOntouchstart: true,
+    coarsePointer: true,
+    noHover: true,
+    availWidth: 1280,
+    availHeight: 800,
+    innerWidth: 1280,
+    innerHeight: 740,
+    orientationType: 'landscape-primary'
+  });
+  mockEnv.hidden = true;
+  docTarget.dispatch('visibilitychange');
+  await sleep(150);
+  assert.equal(tracker.violations.length, 1, 'Chuyển tab/Home thật trên Tablet vẫn bị bắt vi phạm');
+  mockEnv.hidden = false;
+  docTarget.dispatch('visibilitychange');
+  docTarget.dispatch('pointerdown');
+
+  // 3b. Tablet đóng băng timer khi app ở nền -> quay lại sau >= 120ms vẫn bị bắt
+  await sleep(60);
+  mockEnv.hidden = true;
+  docTarget.dispatch('visibilitychange');
+  // Giả lập OS đóng băng setTimeout khi ở nền
+  clearTimeout(Proctor.visibilityTimer);
+  Proctor.visibilityTimer = null;
+  await sleep(150);
+  mockEnv.hidden = false;
+  docTarget.dispatch('visibilitychange');
+  assert.equal(tracker.violations.length, 2, 'Khi OS đóng băng timer ở nền, quay lại vẫn bắt vi phạm');
+
+  // 3c. Chia đôi màn hình thật trên Tablet xoay ngang (560 / 1280 = 0.4375 < 0.62)
+  await sleep(60);
+  mockEnv.innerWidth = 560;
+  mockEnv.innerHeight = 740;
+  winTarget.dispatch('resize');
+  await sleep(75);
+  assert.equal(Proctor.violationCount, 3, 'Split-Screen thật trên Tablet vẫn bị bắt và đủ 3 lần đình chỉ');
+  assert.equal(tracker.disqualified?.length, 3, 'Đủ 3 vi phạm phải gọi onDisqualify với đủ 3 log');
+
+  // 3d. Vuốt 3 ngón tay đồng bộ xuống dưới (dy >= 75px cả 3 ngón) -> bị bắt
+  tracker = startProctor({
+    ua: 'Mozilla/5.0 (Linux; Android 13; SM-X710) Chrome/120.0.0.0 Safari/537.36',
+    platform: 'Linux armv8l',
+    maxTouchPoints: 10,
+    hasOntouchstart: true,
+    coarsePointer: true,
+    noHover: true,
+    availWidth: 1280,
+    availHeight: 800,
+    innerWidth: 1280,
+    innerHeight: 740
+  });
+  docTarget.dispatch('touchstart', {
+    touches: [
+      { identifier: 10, clientX: 300, clientY: 100 },
+      { identifier: 11, clientX: 400, clientY: 105 },
+      { identifier: 12, clientX: 500, clientY: 100 }
+    ]
+  });
+  docTarget.dispatch('touchmove', {
+    touches: [
+      { identifier: 10, clientX: 300, clientY: 195 },
+      { identifier: 11, clientX: 400, clientY: 200 },
+      { identifier: 12, clientX: 500, clientY: 195 }
+    ]
+  });
+  assert.equal(tracker.violations.length, 1, 'Vuốt 3 ngón đồng bộ chụp màn hình phải bị bắt vi phạm');
+
+  // 3e. Chia đôi màn hình thật trên Tablet xoay dọc (innerHeight 500 / 1180 = 0.42 < 0.48)
+  await sleep(60);
+  mockEnv.availWidth = 820;
+  mockEnv.availHeight = 1180;
+  mockEnv.orientationType = 'portrait-primary';
+  mockEnv.innerWidth = 820;
+  mockEnv.innerHeight = 500;
+  winTarget.dispatch('resize');
+  await sleep(75);
+  assert.equal(tracker.violations.length, 2, 'Split-Screen dọc thật trên Tablet vẫn bị bắt');
+
+  // 3f. Desktop thoát Fullscreen, chuyển tab & click cửa sổ khác vẫn hoạt động nghiêm ngặt
+  tracker = startProctor();
+  assert.equal(mockEnv.fullscreenRequested, 1, 'Desktop phải yêu cầu Fullscreen khi bắt đầu');
+  assert.ok(mockEnv.docElClassList.contains('in-proctored-exam'), 'Gắn in-proctored-exam lên <html>');
+  assert.ok(mockEnv.bodyClassList.contains('in-proctored-exam'), 'Gắn in-proctored-exam lên <body>');
+
+  mockEnv.fullscreenEl = null;
+  docTarget.dispatch('fullscreenchange');
+  assert.equal(tracker.violations.length, 1, 'Desktop thoát Fullscreen phải bị bắt');
+
+  // Học sinh bấm "Tôi Đã Hiểu" để đóng cảnh báo
+  document.getElementById('proctor-warning-modal')?.querySelector('#btn-ack-proctor-warning')?.click();
+  assert.equal(document.getElementById('proctor-warning-modal'), null, 'Bấm Tôi Đã Hiểu phải đóng modal cảnh báo');
+
+  await sleep(60);
+  mockEnv.focused = false;
+  winTarget.dispatch('blur');
+  await sleep(70);
+  assert.equal(tracker.violations.length, 2, 'Desktop rời cửa sổ thi phải bị bắt');
+
+  document.getElementById('proctor-warning-modal')?.querySelector('#btn-ack-proctor-warning')?.click();
+  await sleep(60);
+  mockEnv.hidden = true;
+  docTarget.dispatch('visibilitychange');
+  assert.equal(Proctor.violationCount, 3, 'Desktop chuyển tab phải bị bắt và kích hoạt đình chỉ');
+  assert.equal(tracker.disqualified?.length, 3, 'Desktop đủ 3 vi phạm phải gọi onDisqualify');
+
+  Proctor.stop();
+  assert.equal(mockEnv.docElClassList.contains('in-proctored-exam'), false, 'stop() gỡ in-proctored-exam khỏi <html>');
+  assert.equal(mockEnv.bodyClassList.contains('in-proctored-exam'), false, 'stop() gỡ in-proctored-exam khỏi <body>');
+  assert.equal(mockEnv.bodyClassList.contains('proctor-privacy-shield'), false, 'stop() gỡ màn chắn mờ');
+  console.log('  ✔ Toàn bộ ca gian lận thật (Tablet & Desktop) & cleanup hoạt động chính xác');
+
+  console.log('\n🎉 proctor.test.js: TOÀN BỘ TEST CASE PASS 100%!');
+} finally {
+  Proctor.stop();
+  Object.assign(Proctor.TIMING, ORIGINAL_TIMING);
+}

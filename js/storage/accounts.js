@@ -2,7 +2,7 @@
  * js/storage/accounts.js — phần `AccountsStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261130_323';
+import { STORAGE_KEYS } from './constants.js?v=20261203_333';
 
 export const AccountsStore = {
   // --- QUẢN LÝ TÀI KHOẢN & PHÂN QUYỀN (ADMIN) ---
@@ -173,6 +173,38 @@ export const AccountsStore = {
       if (cs && typeof cs.pushAccountToCloud === 'function') {
         cs.pushAccountToCloud(user).catch(() => {});
       }
+
+      // Đồng bộ Lớp/Trường/Tên mới sang lịch sử bài thi hiện có trên máy để Sổ điểm & Vinh danh khớp ngay
+      try {
+        const uEmail = String(user.email || '').trim().toLowerCase();
+        const uUid = String(user.uid || '').trim().toLowerCase();
+        const uFbUid = String(user.firebaseUid || '').trim().toLowerCase();
+        const history = typeof this.getExamHistory === 'function' ? this.getExamHistory() : [];
+        let changed = false;
+        const nowIso = new Date().toISOString();
+        history.forEach(h => {
+          if (!h || h.manuallyEditedByTeacher) return;
+          const hEmail = String(h.studentEmail || '').trim().toLowerCase();
+          const hUid = String(h.uid || h.studentUid || h.firebaseUid || '').trim().toLowerCase();
+          const uidMatch = Boolean(hUid && ((uUid && hUid === uUid) || (uFbUid && hUid === uFbUid)));
+          if ((uEmail && hEmail === uEmail) || uidMatch) {
+            if (user.fullName) h.studentName = user.fullName;
+            if (user.className) { h.studentClass = user.className; h.className = user.className; }
+            if (user.school) { h.studentSchool = user.school; h.school = user.school; }
+            h.updatedAt = nowIso;
+            changed = true;
+            if (cs && typeof cs.pushExamResultToCloud === 'function') {
+              cs.pushExamResultToCloud(h).catch(() => {});
+            }
+          }
+        });
+        if (changed && typeof this.setExamHistory === 'function') {
+          this.setExamHistory(history);
+        }
+        if (typeof window !== 'undefined' && window.Leaderboard?.remoteCache?.clear) {
+          window.Leaderboard.remoteCache.clear();
+        }
+      } catch (e) {}
 
       // Cập nhật session hiện tại nếu tài khoản đang đăng nhập
       const currentUserStr = localStorage.getItem('tinhoc_user');

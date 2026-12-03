@@ -2,12 +2,13 @@
  * js/arena/solo.js — phần `ArenaSolo` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261130_323';
-import { Storage } from '../storage.js?v=20261130_323';
-import { Auth } from '../auth.js?v=20261130_323';
-import { shuffle } from '../utils.js?v=20261130_323';
-import { loadGrade } from '../core/grade-data.js?v=20261130_323';
-import { alertDialog } from '../ui/dialog.js?v=20261130_323';
+import defaultGameEngine from '../game-engine.js?v=20261203_333';
+import { Storage } from '../storage.js?v=20261203_333';
+import { Auth } from '../auth.js?v=20261203_333';
+import { shuffle } from '../utils.js?v=20261203_333';
+import { loadGrade } from '../core/grade-data.js?v=20261203_333';
+import { filterIndependentQuestions } from '../core/question.js?v=20261203_333';
+import { alertDialog } from '../ui/dialog.js?v=20261203_333';
 
 export const ArenaSolo = {
   // ==========================================
@@ -25,7 +26,7 @@ export const ArenaSolo = {
       console.warn('Không tải được câu hỏi cho chế độ tự luyện:', e);
     }
 
-    const mcqQuestions = (questions || []).filter(q => Array.isArray(q.options) && q.options.length >= 2);
+    const mcqQuestions = filterIndependentQuestions(questions).filter(q => Array.isArray(q.options) && q.options.length >= 2);
     if (mcqQuestions.length === 0) {
       alertDialog('Đang tải ngân hàng câu hỏi, vui lòng thử lại sau giây lát!');
       return;

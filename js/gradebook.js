@@ -4,10 +4,11 @@
  * đánh giá xu hướng tiến độ (Đang tiến bộ 🚀 / Cần cố gắng ⚠️ / Xuất sắc 🏆), và xuất file Excel chuẩn.
  */
 
-import { Storage } from './storage.js?v=20261130_323';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261130_323';
-import { escapeHtml } from './utils.js?v=20261130_323';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261130_323';
+import { Storage } from './storage.js?v=20261203_333';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261203_333';
+import { escapeHtml } from './utils.js?v=20261203_333';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261203_333';
+import { enrichHistoryWithAccounts } from './core/leaderboard-core.js?v=20261203_333';
 
 export const Gradebook = {
   container: null,
@@ -27,23 +28,41 @@ export const Gradebook = {
   // --- TÍNH TOÁN TIẾN TRÌNH THEO HỌC SINH ---
   getStudentsProgress(historyList) {
     const groups = {};
+    const isEmptyClass = (v) => !v || ['tự do', 'tu do', 'chưa cập nhật', '-'].includes(String(v).trim().toLowerCase());
+    const isEmptySchool = (v) => !v || ['chưa cập nhật', 'chua cap nhat', 'tự do', 'tu do', '-'].includes(String(v).trim().toLowerCase());
 
     historyList.forEach(item => {
-      // Key định danh học sinh: ưu tiên Email, nếu không có thì dùng Họ tên + Lớp
+      // Key định danh học sinh: ưu tiên Email, nếu không có thì dùng uid hoặc Họ tên + Lớp
+      const uidKey = (item.uid || item.studentUid || item.firebaseUid || '').trim().toLowerCase();
       const studentKey = (item.studentEmail && item.studentEmail.trim())
         ? item.studentEmail.trim().toLowerCase()
-        : `${(item.studentName || 'unnamed').trim().toLowerCase()}__${(item.studentClass || 'noclass').trim().toLowerCase()}`;
+        : (uidKey && uidKey !== 'guest'
+          ? `uid:${uidKey}`
+          : `${(item.studentName || 'unnamed').trim().toLowerCase()}__${(item.studentClass || item.className || 'noclass').trim().toLowerCase()}`);
+
+      const itemCls = (item.studentClass || item.className || '').trim();
+      const itemSch = (item.studentSchool || item.school || '').trim();
 
       if (!groups[studentKey]) {
         groups[studentKey] = {
           key: studentKey,
           name: item.studentName || 'Thí sinh tự do',
-          className: item.studentClass || 'Tự do',
-          school: item.studentSchool || 'Chưa cập nhật',
+          className: itemCls || 'Tự do',
+          school: itemSch || 'Chưa cập nhật',
           email: item.studentEmail || '',
           grade: item.grade || '12',
           exams: []
         };
+      } else {
+        if (isEmptyClass(groups[studentKey].className) && !isEmptyClass(itemCls)) {
+          groups[studentKey].className = itemCls;
+        }
+        if (isEmptySchool(groups[studentKey].school) && !isEmptySchool(itemSch)) {
+          groups[studentKey].school = itemSch;
+        }
+        if ((!groups[studentKey].name || groups[studentKey].name === 'Thí sinh tự do') && item.studentName) {
+          groups[studentKey].name = item.studentName;
+        }
       }
       groups[studentKey].exams.push(item);
     });
@@ -232,7 +251,8 @@ export const Gradebook = {
       return;
     }
 
-    const history = Storage.getExamHistory();
+    const accountsList = typeof Storage.getAccountsList === 'function' ? Storage.getAccountsList() : [];
+    const history = enrichHistoryWithAccounts(Storage.getExamHistory(), accountsList, Auth.getCurrentUser());
 
     if (history.length === 0) {
       this.container.innerHTML = `
@@ -254,7 +274,12 @@ export const Gradebook = {
         btnEmptyRefresh.onclick = async () => {
           btnEmptyRefresh.disabled = true;
           btnEmptyRefresh.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải...';
-          if (window.CloudSync) await window.CloudSync.syncHistory();
+          if (window.CloudSync) {
+            await Promise.all([
+              window.CloudSync.syncAccounts?.(),
+              window.CloudSync.syncHistory?.()
+            ]).catch(() => {});
+          }
           this.render();
         };
       }
@@ -1040,7 +1065,12 @@ export const Gradebook = {
       btnRefreshCloud.onclick = async () => {
         btnRefreshCloud.disabled = true;
         btnRefreshCloud.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải...';
-        if (window.CloudSync) await window.CloudSync.syncHistory();
+        if (window.CloudSync) {
+          await Promise.all([
+            window.CloudSync.syncAccounts?.(),
+            window.CloudSync.syncHistory?.()
+          ]).catch(() => {});
+        }
         this.render();
       };
     }

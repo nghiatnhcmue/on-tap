@@ -5,6 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { auditQuestion, auditAll } from '../scripts/audit-questions.mjs';
+import { filterIndependentQuestions } from '../js/core/question.js';
 
 const mcq = (question, options, answer = 'A', extra = {}) => ({ id: 't', level: '2', question, options, answer, ...extra });
 const codes = q => auditQuestion(q).map(i => i.code);
@@ -32,6 +33,11 @@ assert.ok(has(mcq('Thẻ nào dùng để chèn ảnh?', ['(Lỗi AI bỏ trốn
 assert.ok(has(mcq('Liên kết được tạo bằng cách nào?', ['Sử dụng thẻ <a>', 'Sử dụng thẻ', 'Sử dụng thẻ <div>', 'Sử dụng thẻ <p>']), 'PLACEHOLDER_TEXT'));
 assert.ok(has(mcq('Sau khi sử dụng lệnh  để hiển thị hình ảnh, cần gì?', ['a', 'b', 'c', 'd']), 'TEXT_GAP'));
 assert.ok(has(mcq('Tên miền https://www.google.com/search?q=google.com là gì?', ['a', 'b', 'c', 'd']), 'AUTOLINK_ARTIFACT'));
+assert.ok(has(mcq('Số 19 trong hệ thập phân được đặt ra ở phần đầu bài học về hệ nhị phân để làm gì?', ['a', 'b', 'c', 'd']), 'CONTEXT_DEPENDENT_QUESTION'));
+assert.ok(has(mcq('Mục tiêu chính về kiến thức của bài học "Hội thảo hướng nghiệp" là gì?', ['a', 'b', 'c', 'd']), 'CONTEXT_DEPENDENT_QUESTION'));
+assert.ok(!has(mcq('Thông điệp cuối cùng của video là gì?', ['a', 'b', 'c', 'd'], 'A', { video_only: true }), 'CONTEXT_DEPENDENT_QUESTION'));
+assert.ok(!has(mcq('Để nhấn mạnh một chi tiết quan trọng trong video, bạn nên làm gì?', ['a', 'b', 'c', 'd']), 'CONTEXT_DEPENDENT_QUESTION'));
+assert.deepEqual(filterIndependentQuestions([{ id: '1' }, { id: '2', video_only: true }]).map(q => q.id), ['1']);
 assert.ok(!has(mcq('Bảng 2 hàng cần bao nhiêu cặp thẻ <tr>?', ['4 cặp thẻ', '1 cặp thẻ', '5 cặp thẻ', '2 cặp thẻ'], 'D'), 'PLACEHOLDER_TEXT'));
 console.log('  ✔ vẫn bắt lỗi thật');
 

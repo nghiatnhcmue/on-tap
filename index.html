@@ -14,13 +14,13 @@
   <meta property="og:title" content="TinHocHub - Cùng học Tin Học" />
   <meta property="og:description" content="Nền tảng học tập thông minh môn Tin học THPT với ngân hàng câu hỏi chọn lọc, bài giảng video tương tác và hệ thống thi trực tuyến hiện đại." />
   <meta property="og:url" content="https://on-tap.nghiaedu.workers.dev/" />
-  <meta property="og:image" content="https://on-tap.nghiaedu.workers.dev/assets/og-image.png?v=20261130_323" />
-  <meta property="og:image:secure_url" content="https://on-tap.nghiaedu.workers.dev/assets/og-image.png?v=20261130_323" />
+  <meta property="og:image" content="https://on-tap.nghiaedu.workers.dev/assets/og-image.png?v=20261203_333" />
+  <meta property="og:image:secure_url" content="https://on-tap.nghiaedu.workers.dev/assets/og-image.png?v=20261203_333" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="TinHocHub - Cùng học Tin Học" />
-  <meta property="og:image" content="https://on-tap.nghiaedu.workers.dev/assets/logo.png?v=20261130_323" />
+  <meta property="og:image" content="https://on-tap.nghiaedu.workers.dev/assets/logo.png?v=20261203_333" />
   <meta property="og:image:width" content="512" />
   <meta property="og:image:height" content="512" />
 
@@ -28,17 +28,17 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="TinHocHub - Cùng học Tin Học" />
   <meta name="twitter:description" content="Nền tảng học tập thông minh môn Tin học THPT với ngân hàng câu hỏi chọn lọc, bài giảng video tương tác và hệ thống thi trực tuyến hiện đại." />
-  <meta name="twitter:image" content="https://on-tap.nghiaedu.workers.dev/assets/og-image.png?v=20261130_323" />
+  <meta name="twitter:image" content="https://on-tap.nghiaedu.workers.dev/assets/og-image.png?v=20261203_333" />
 
   <!-- Schema.org / Microdata -->
   <meta itemprop="name" content="TinHocHub - Cùng học Tin Học" />
   <meta itemprop="description" content="Nền tảng học tập thông minh môn Tin học THPT với ngân hàng câu hỏi chọn lọc, bài giảng video tương tác và hệ thống thi trực tuyến hiện đại." />
-  <meta itemprop="image" content="https://on-tap.nghiaedu.workers.dev/assets/og-image.png?v=20261130_323" />
+  <meta itemprop="image" content="https://on-tap.nghiaedu.workers.dev/assets/og-image.png?v=20261203_333" />
 
   <!-- Favicon & App Icons -->
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon.png?v=20261130_323" />
-  <link rel="icon" type="image/x-icon" href="favicon.ico?v=20261130_323" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=20261130_323" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon.png?v=20261203_333" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=20261203_333" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=20261203_333" />
   <link rel="manifest" href="site.webmanifest" />
 
   <!-- Kết nối sớm tới máy chủ Firebase SDK & thư viện biểu tượng -->
@@ -46,7 +46,7 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
 
   <!-- Tailwind CSS Compiled & Font Awesome -->
-  <link rel="stylesheet" href="css/tailwind.css?v=20261130_323" />
+  <link rel="stylesheet" href="css/tailwind.css?v=20261203_333" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   
   <!-- Canvas Confetti được nạp trễ khi cần qua js/lazy-libs.js (fireConfetti) -->
@@ -62,12 +62,12 @@
   <!-- SheetJS & Mammoth được nạp trễ tự động theo nhu cầu qua js/lazy-libs.js -->
 
   <!-- Custom CSS -->
-  <link rel="stylesheet" href="css/style.css?v=20261130_323" />
+  <link rel="stylesheet" href="css/style.css?v=20261203_333" />
 
     <!-- Auto Cache Buster & Purge Engine -->
   <script>
     (function() {
-      var CURRENT_BUILD = '20261130_323';
+      var CURRENT_BUILD = '20261203_333';
       try {
         var lastBuild = localStorage.getItem('tinhoc_build_ver');
         if (lastBuild && lastBuild !== CURRENT_BUILD) {
@@ -129,8 +129,12 @@
       };
 
       window.closeLoginModal = function() {
-        document.documentElement.classList.add('is-authenticated');
-        document.documentElement.classList.remove('has-incomplete-profile');
+        var uStr = null;
+        try { uStr = localStorage.getItem('tinhoc_user'); } catch(e){}
+        if (uStr) {
+          document.documentElement.classList.add('is-authenticated');
+          document.documentElement.classList.remove('has-incomplete-profile');
+        }
         var m = document.getElementById('modal-login');
         if (m) {
           m.classList.add('hidden');
@@ -200,7 +204,7 @@
         });
 
         // Nạp động module Auth để mở Google Popup ngay lập tức
-        import('./js/auth.js?v=20261130_323').then(function(mod) {
+        import('./js/auth.js?v=20261203_333').then(function(mod) {
           if (mod && mod.Auth) {
             window.Auth = mod.Auth;
             mod.Auth.signInWithGoogleFirebase();
@@ -279,7 +283,7 @@
       };
     })();
 
-    // Bắt mọi tương tác click khi chưa đăng nhập và mở modal ngay lập tức
+    // Chỉ giữ chặn khi người dùng ĐÃ đăng nhập nhưng chưa hoàn tất Trường & Lớp
     document.addEventListener('click', function(e) {
       var hasUser = false;
       var isComplete = false;
@@ -307,26 +311,11 @@
             if (window.openEditProfileModal) window.openEditProfileModal();
           }
         }
-        return;
-      }
-      if (!document.documentElement.classList.contains('is-authenticated')) {
-        var t = e.target;
-        if (!t.closest('#modal-login') && !t.closest('#modal-required-profile') && !t.closest('#modal-firebase-config') && !t.closest('#modal-google-config')) {
-          if (t.closest('#app-main') || t.closest('[data-tab-target]') || t.closest('[data-open-login-modal]')) {
-            e.preventDefault();
-            e.stopPropagation();
-            window.openLoginModal('login');
-          }
-        }
       }
     }, true);
   </script>
   <style>
-    /* Khi chưa đăng nhập: luôn đảm bảo modal đăng nhập hiện diện flex */
-    html:not(.is-authenticated):not(.has-incomplete-profile) #modal-login {
-      display: flex !important;
-    }
-    /* Khi đã đăng nhập: ẩn modal đăng nhập */
+    /* Chỉ ẩn modal đăng nhập khi đã đăng nhập hoặc đang ở bước hoàn tất hồ sơ */
     html.is-authenticated #modal-login {
       display: none !important;
     }
@@ -346,7 +335,7 @@
       
       <!-- Brand Logo -->
       <a href="#" data-tab-target="home" class="flex items-center gap-2 sm:gap-2.5 group shrink-0">
-        <img src="assets/logo-icon.png?v=20261130_323" alt="TinHocHub Logo" class="w-8 h-8 sm:w-9 sm:h-9 xl:w-10 xl:h-10 rounded-xl object-contain bg-white shadow-md shadow-blue-500/15 border border-slate-200/70 dark:border-slate-700 group-hover:scale-105 transition p-0.5" />
+        <img src="assets/logo-icon.png?v=20261203_333" alt="TinHocHub Logo" class="w-8 h-8 sm:w-9 sm:h-9 xl:w-10 xl:h-10 rounded-xl object-contain bg-white shadow-md shadow-blue-500/15 border border-slate-200/70 dark:border-slate-700 group-hover:scale-105 transition p-0.5" />
         <div>
           <span class="text-base sm:text-lg font-black tracking-tight text-blue-700 dark:text-blue-400 block leading-none">
             TinHoc<span class="text-emerald-500 dark:text-emerald-400">Hub</span>
@@ -566,6 +555,9 @@
 
     <!-- VIEW: TRANG CHỦ (HOME) -->
     <section id="view-home" class="space-y-10">
+
+      <!-- BỘ 12 ĐỀ THI THỬ CUỐI HK1 EMASI NAM LONG (MỞ VÔ WEB LÀ THẤY NGAY - KHÔNG GIỚI HẠN) -->
+      <div id="home-emasi-exams-hub" class="space-y-4"></div>
       
       <!-- Hero Banner -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white p-6 sm:p-10 lg:p-12 shadow-2xl border border-white/10">
@@ -989,6 +981,7 @@
 
       <!-- PHÂN KHU 2: TỰ THI THỬ & LUYỆN ĐỀ (MOCK EXAMS) -->
       <div id="practice-subview-mockexam" class="hidden space-y-6 max-w-4xl mx-auto">
+      <div id="practice-emasi-exams-hub" class="space-y-4"></div>
       <!-- Chọn khối thi -->
 
       <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -1674,18 +1667,18 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: ĐĂNG KÝ / ĐĂNG NHẬP BẮT BUỘC ==================== -->
-  <div id="modal-login" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+  <!-- ==================== MODAL: ĐĂNG KÝ / ĐĂNG NHẬP ==================== -->
+  <div id="modal-login" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
     <div class="modal-box-adaptive bg-white dark:bg-slate-800 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 sm:p-8 relative my-auto max-h-[92dvh] overflow-y-auto">
       
-      <!-- Nút Đóng modal (chỉ hiển thị khi ĐÃ đăng nhập) -->
-      <button id="btn-close-login-modal" aria-label="Đóng cửa sổ đăng nhập" onclick="window.closeLoginModal(); return false;" data-close-modal="modal-login" class="hidden absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-400 hover:text-slate-600 dark:hover:text-white flex items-center justify-center text-sm transition">
+      <!-- Nút Đóng modal -->
+      <button id="btn-close-login-modal" aria-label="Đóng cửa sổ đăng nhập" onclick="window.closeLoginModal(); return false;" data-close-modal="modal-login" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-400 hover:text-slate-600 dark:hover:text-white flex items-center justify-center text-sm transition">
         <i class="fa-solid fa-xmark"></i>
       </button>
 
       <!-- Header thương hiệu TinHocHub -->
       <div class="text-center mb-6">
-        <img src="assets/logo.png?v=20261130_323" alt="TinHocHub - Cùng học Tin Học" class="w-20 h-20 rounded-2xl object-contain bg-white mx-auto mb-3 shadow-lg shadow-blue-500/15 border border-slate-200/70 dark:border-slate-700 p-1" />
+        <img src="assets/logo.png?v=20261203_333" alt="TinHocHub - Cùng học Tin Học" class="w-20 h-20 rounded-2xl object-contain bg-white mx-auto mb-3 shadow-lg shadow-blue-500/15 border border-slate-200/70 dark:border-slate-700 p-1" />
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[10px] font-black uppercase tracking-wider mb-2">
           <i class="fa-solid fa-shield-halved text-[9px]"></i> Yêu cầu xác thực tài khoản
         </div>
@@ -1760,15 +1753,6 @@
             <i class="fa-solid fa-right-to-bracket text-xs"></i> Đăng Nhập An Toàn
           </button>
         </form>
-
-        <!-- Danh sách tài khoản đã lưu trên máy này (nếu có) -->
-        <div id="saved-accounts-section" class="hidden">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tài khoản trên thiết bị này</span>
-            <span class="text-[10px] text-blue-600 dark:text-blue-400 font-medium">Bấm để đăng nhập</span>
-          </div>
-          <div id="saved-accounts-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
-        </div>
 
         <div class="pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between text-[11px]">
           <button id="btn-switch-to-register" type="button" onclick="window.switchAuthTab('register')" class="text-blue-600 dark:text-blue-400 hover:underline font-bold">
@@ -3496,13 +3480,13 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
   <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-8 no-print transition-colors">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-4 text-xs text-slate-500 dark:text-slate-400">
       <div class="flex items-center gap-2">
-        <img src="assets/logo-icon.png?v=20261130_323" alt="TinHocHub" class="w-6 h-6 rounded-lg object-contain bg-white border border-slate-200 dark:border-slate-700 p-0.5" />
+        <img src="assets/logo-icon.png?v=20261203_333" alt="TinHocHub" class="w-6 h-6 rounded-lg object-contain bg-white border border-slate-200 dark:border-slate-700 p-0.5" />
         <span><strong>TinHocHub - Cùng học Tin Học</strong> • Nền tảng học tập & luyện thi Tin học THPT</span>
       </div>
 
       <div class="flex items-center gap-2">
         <button type="button" onclick="try{if('caches' in window){caches.keys().then(function(names){names.forEach(function(n){caches.delete(n);});});}localStorage.removeItem('tinhoc_build_ver');sessionStorage.clear();}catch(e){}window.location.href=window.location.origin+window.location.pathname+'?v='+Date.now();" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition flex items-center gap-1.5 cursor-pointer text-[11px]" title="Dọn sạch cache & cập nhật tính năng mới nhất">
-          <i class="fa-solid fa-rotate text-[10px]"></i> Tải lại bản mới (v20261119_310)
+          <i class="fa-solid fa-rotate text-[10px]"></i> Tải lại bản mới (v20261203_331)
         </button>
       </div>
 
@@ -3518,7 +3502,7 @@ Câu 2: ... (tiếp tục)" class="w-full p-3 bg-slate-50 dark:bg-slate-900 bord
   </div>
 
   <!-- Main Application Script (ES Modules) -->
-  <script type="module" src="js/app.js?v=20261130_323"></script>
+  <script type="module" src="js/app.js?v=20261203_333"></script>
 </body>
 </html>
 

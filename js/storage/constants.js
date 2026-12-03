@@ -1,7 +1,7 @@
 /**
  * js/storage/constants.js — Khóa localStorage và dữ liệu mặc định của Storage.
  */
-import { FIREBASE_API_KEY } from '../core/firebase-config.js?v=20261130_323';
+import { FIREBASE_API_KEY } from '../core/firebase-config.js?v=20261203_333';
 
 
 export const STORAGE_KEYS = {
@@ -39,7 +39,7 @@ export const DEFAULT_FIREBASE_API_KEY = FIREBASE_API_KEY;
 export const DEFAULT_SCHOOLS_DATA = {
   'EMASI': {
     name: 'Hệ thống Trường Song ngữ Quốc tế EMASI',
-    aliases: ['EMASI', 'Trường EMASI', 'Song ngữ EMASI', 'Trường Song ngữ Quốc tế EMASI'],
+    aliases: ['EMASI', 'EMASI Nam Long', 'THPT EMASI Nam Long', 'Trường EMASI', 'Song ngữ EMASI', 'Trường Song ngữ Quốc tế EMASI'],
     classes: {
       '10': ['10E', '10I1', '10I2'],
       '11': ['11E'],

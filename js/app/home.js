@@ -1,19 +1,21 @@
 /**
  * js/app/home.js — nhóm phương thức `AppHome` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261130_323';
-import { dbGet } from '../core/db.js?v=20261130_323';
-import { Practice } from '../practice.js?v=20261130_323';
-import { Exam } from '../exam.js?v=20261130_323';
-import { Auth } from '../auth.js?v=20261130_323';
-import { escapeHtml, toNum } from '../utils.js?v=20261130_323';
-import { CloudSync } from '../cloud-sync.js?v=20261130_323';
-import { confirmDialog } from '../ui/dialog.js?v=20261130_323';
-import { showToast } from '../ui/toast.js?v=20261130_323';
-import { getLiveVideo } from './lazy-modules.js?v=20261130_323';
+import { Storage } from '../storage.js?v=20261203_333';
+import { dbGet } from '../core/db.js?v=20261203_333';
+import { Practice } from '../practice.js?v=20261203_333';
+import { Exam } from '../exam.js?v=20261203_333';
+import { Auth } from '../auth.js?v=20261203_333';
+import { escapeHtml, toNum } from '../utils.js?v=20261203_333';
+import { CloudSync } from '../cloud-sync.js?v=20261203_333';
+import { confirmDialog } from '../ui/dialog.js?v=20261203_333';
+import { showToast } from '../ui/toast.js?v=20261203_333';
+import { getLiveVideo } from './lazy-modules.js?v=20261203_333';
+import { loadEmasiExams, getEmasiExamById, getEmasiExamStats, resolveUserGrade } from '../core/emasi-exams.js?v=20261203_333';
 
 export const AppHome = {
   renderHome() {
+    this.renderEmasiExamsHub('home-emasi-exams-hub');
     const stats = Storage.getPracticeStats();
     const history = Auth.isStudent() ? Storage.getUserExamHistory(Auth.getCurrentUser()) : Storage.getExamHistory();
     const bookmarks = Storage.getBookmarks();
@@ -760,5 +762,245 @@ export const AppHome = {
         btnEnter.click();
       }
     }, 150);
+  },
+
+  async renderEmasiExamsHub(containerId = 'home-emasi-exams-hub') {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const data = await loadEmasiExams();
+    const exams = Array.isArray(data?.exams) ? data.exams : [];
+    if (exams.length === 0) {
+      container.innerHTML = '';
+      return;
+    }
+
+    const currentUser = Auth.getCurrentUser();
+    const isLoggedStudent = Auth.isLoggedIn() && Auth.isStudent();
+    const studentGrade = isLoggedStudent ? resolveUserGrade(currentUser) : null;
+
+    if (!this._emasiFilterManual && studentGrade) {
+      this.emasiGradeFilter = studentGrade;
+    } else if (!this.emasiGradeFilter) {
+      this.emasiGradeFilter = 'all';
+    }
+    if (this.emasiShuffle === undefined) this.emasiShuffle = true;
+
+    const history = isLoggedStudent ? Storage.getUserExamHistory(currentUser) : Storage.getExamHistory();
+    const visibleGrades = this.emasiGradeFilter === 'all' ? ['10', '11', '12'] : [this.emasiGradeFilter];
+
+    const studentBannerLine = (isLoggedStudent && studentGrade)
+      ? `<div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-white/15 border border-white/20 text-xs font-bold text-white">
+          <i class="fa-solid fa-user-check text-emerald-300"></i>
+          <span>Đề thi thử cho <b>${escapeHtml(currentUser.fullName || 'Học sinh')}</b> • ${escapeHtml(currentUser.className ? `Lớp ${currentUser.className}` : `Khối ${studentGrade}`)}${currentUser.school ? ` (${escapeHtml(currentUser.school)})` : ''}</span>
+        </div>`
+      : '';
+
+    const gradeFilterButtons = [
+      { key: 'all', label: 'Tất cả (12 đề)' },
+      { key: '10', label: 'Khối 10 (4 đề)' },
+      { key: '11', label: 'Khối 11 (4 đề)' },
+      { key: '12', label: 'Khối 12 (4 đề)' }
+    ];
+
+    const gradeSectionsHtml = visibleGrades.map(g => {
+      const gradeExams = exams.filter(ex => ex.grade === g);
+      if (gradeExams.length === 0) return '';
+      const scope = gradeExams[0]?.scope || '';
+      const accentBorder = g === '10' ? 'border-emerald-200 dark:border-emerald-800/60' : (g === '11' ? 'border-blue-200 dark:border-blue-800/60' : 'border-purple-200 dark:border-purple-800/60');
+      const badgeCls = g === '10'
+        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+        : (g === '11'
+          ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
+          : 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300');
+      const btnCls = g === '10'
+        ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/20'
+        : (g === '11'
+          ? 'bg-blue-600 hover:bg-blue-700 shadow-blue-500/20'
+          : 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/20');
+
+      return `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-3 py-1 rounded-xl text-xs font-black ${badgeCls}">
+                Tin học Khối ${escapeHtml(g)}
+              </span>
+              <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                ${escapeHtml(scope)}
+              </span>
+            </div>
+            <span class="text-[11px] font-bold text-slate-400">
+              ${gradeExams.length} đề thi thử • 28 câu/đề
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            ${gradeExams.map(ex => {
+              const st = getEmasiExamStats(ex.id, history);
+              const timeText = `${ex.duration || 50} phút`;
+              return `
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border ${accentBorder} p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-3">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-black ${badgeCls}">
+                        ${escapeHtml(ex.shortTitle || `Đề số ${ex.number}`)}
+                      </span>
+                      <span class="text-[11px] font-mono font-bold text-slate-400">
+                        ${ex.totalQuestions || 28} câu • ${timeText}
+                      </span>
+                    </div>
+
+                    <h4 class="text-sm font-extrabold text-slate-800 dark:text-white leading-snug">
+                      ${escapeHtml(ex.subtitle || ex.title)}
+                    </h4>
+
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                      24 câu Trắc nghiệm (6đ) + 4 câu Đúng/Sai (4đ)
+                    </p>
+                  </div>
+
+                  <div class="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-700/70">
+                    ${st.attempts > 0 ? `
+                      <div class="flex items-center justify-between text-[11px] font-bold">
+                        <span class="text-slate-500 dark:text-slate-400">Đã làm ${st.attempts} lần</span>
+                        <span class="text-emerald-600 dark:text-emerald-400 font-mono">Cao nhất: ${st.bestScore.toFixed(2)}đ</span>
+                      </div>
+                    ` : `
+                      <div class="text-[11px] font-medium text-slate-400">
+                        <i class="fa-solid fa-infinity text-blue-500 mr-1"></i> Mở tự do • Không giới hạn lượt
+                      </div>
+                    `}
+                    <button type="button" data-start-emasi-exam="${escapeHtml(ex.id)}" class="w-full py-2.5 px-3 rounded-xl ${btnCls} text-white text-xs font-black transition shadow-md flex items-center justify-center gap-1.5 hover:scale-[1.01] active:scale-[0.98]">
+                      <i class="fa-solid fa-play text-[10px]"></i>
+                      <span>${st.attempts > 0 ? 'Làm lại đề ngay' : 'Làm đề ngay'}</span>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg overflow-hidden">
+        <!-- Header nổi bật EMASI -->
+        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-black uppercase tracking-wider border border-white/20">
+                  <i class="fa-solid fa-graduation-cap text-amber-300 mr-1"></i> EMASI Nam Long • Cuối HK1 (2026–2027)
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold border border-white/15">
+                  <i class="fa-solid fa-infinity mr-1"></i> Học sinh không giới hạn • Mở là làm ngay
+                </span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">
+                Bộ 12 Đề Thi Thử Tin Học (Khối 10 • 11 • 12)
+              </h2>
+              <p class="text-xs sm:text-sm text-blue-200 leading-relaxed max-w-3xl">
+                Biên soạn đầy đủ từ 3 Đề cương ôn tập Cuối Học kì I (SGK Kết nối tri thức). Thi thử 50 phút như thi thật, bật chống gian lận và yêu cầu chọn đủ tất cả câu hỏi trước khi nộp bài.
+              </p>
+              ${studentBannerLine}
+            </div>
+
+            <!-- Bộ lọc khối -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-black/20 p-1.5 rounded-2xl border border-white/15 shrink-0 self-start lg:self-center">
+              ${gradeFilterButtons.map(b => {
+                const active = this.emasiGradeFilter === b.key;
+                return `
+                  <button type="button" data-emasi-grade-filter="${b.key}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-200 hover:bg-white/20'}">
+                    ${b.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Quy chế & Tùy chọn thi thử chuẩn thi thật -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/15 text-xs">
+            <div class="flex flex-wrap items-center gap-3 text-slate-200">
+              <span class="inline-flex items-center gap-1.5 font-semibold"><i class="fa-regular fa-clock text-amber-300"></i> Thời gian: 50 phút</span>
+              <span class="inline-flex items-center gap-1.5 font-semibold"><i class="fa-solid fa-shield-halved text-emerald-300"></i> Chống gian lận (tối đa 3 lần)</span>
+              <span class="inline-flex items-center gap-1.5 font-semibold"><i class="fa-solid fa-list-check text-blue-300"></i> Chọn đủ 28/28 câu mới được nộp</span>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-200 select-none">
+              <input type="checkbox" data-emasi-opt="shuffle" ${this.emasiShuffle ? 'checked' : ''} class="w-4 h-4 rounded text-blue-500 cursor-pointer" />
+              <span><i class="fa-solid fa-shuffle text-amber-300 mr-1"></i> Đảo câu hỏi & phương án (A, B, C, D)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Danh sách các đề thi theo khối -->
+        <div class="p-5 sm:p-6 space-y-6 bg-slate-50 dark:bg-slate-900">
+          ${gradeSectionsHtml}
+        </div>
+      </div>
+    `;
+
+    // Gắn sự kiện lọc khối
+    container.querySelectorAll('[data-emasi-grade-filter]').forEach(btn => {
+      btn.onclick = () => {
+        this._emasiFilterManual = true;
+        this.emasiGradeFilter = btn.getAttribute('data-emasi-grade-filter') || 'all';
+        this.renderEmasiExamsHub('home-emasi-exams-hub');
+        this.renderEmasiExamsHub('practice-emasi-exams-hub');
+      };
+    });
+
+    // Gắn sự kiện tùy chọn đảo câu
+    container.querySelectorAll('[data-emasi-opt]').forEach(cb => {
+      cb.onchange = () => {
+        const opt = cb.getAttribute('data-emasi-opt');
+        if (opt === 'shuffle') this.emasiShuffle = cb.checked;
+        this.renderEmasiExamsHub('home-emasi-exams-hub');
+        this.renderEmasiExamsHub('practice-emasi-exams-hub');
+      };
+    });
+
+    // Gắn sự kiện mở đề thi thử
+    container.querySelectorAll('[data-start-emasi-exam]').forEach(btn => {
+      btn.onclick = async () => {
+        const examId = btn.getAttribute('data-start-emasi-exam');
+        await this.startEmasiMockExam(examId);
+      };
+    });
+  },
+
+  async startEmasiMockExam(examId) {
+    const exam = await getEmasiExamById(examId);
+    if (!exam || !Array.isArray(exam.questions) || exam.questions.length === 0) {
+      showToast('Không tìm thấy dữ liệu đề thi thử này!', 'error');
+      return;
+    }
+
+    const doShuffle = this.emasiShuffle !== false;
+
+    await this.startExam({
+      type: 'bgd_2025',
+      emasiExamId: exam.id,
+      title: exam.title,
+      grade: exam.grade,
+      duration: exam.duration || 50,
+      count: exam.questions.length,
+      examCode: exam.examCode || `${exam.grade}0${exam.number}`,
+      fixedQuestions: exam.questions,
+      preservePartOrder: true,
+      requireAllAnswered: true,
+      shuffleQuestions: doShuffle,
+      shuffleOptions: doShuffle,
+      antiCheat: {
+        enabled: true,
+        maxViolations: 3,
+        enforceFullscreen: true,
+        preventTabSwitch: true,
+        disableCopyPaste: true,
+        blockDevTools: true,
+        detectSplitScreen: true
+      }
+    });
   },
 };

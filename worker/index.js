@@ -17,7 +17,7 @@
 import { verifyFirebaseIdToken } from './auth.js';
 import { gradeSubmission, normalizeQuestionForGrading } from './grading.js';
 import { answerStore } from './data/answer_store.js';
-import { computeLeaderboard, getCurrentSchoolYearLabel } from '../js/core/leaderboard-core.js';
+import { computeLeaderboard, enrichHistoryWithAccounts, getCurrentSchoolYearLabel } from '../js/core/leaderboard-core.js';
 import {
   hasAdminRtdbAuth,
   adminRtdbFetch,
@@ -45,14 +45,17 @@ const CORS_HEADERS = {
 const roomBundleCache = new Map();
 const customBankCache = new Map();
 const leaderboardHistoryCache = new Map();
+const leaderboardAccountsCache = new Map();
 const ANSWER_CACHE_MS = 60_000;
 const LEADERBOARD_CACHE_MS = 30_000;
+const LEADERBOARD_ACCOUNTS_CACHE_MS = 5_000;
 
 /** Xóa toàn bộ cache trong RAM Worker (dùng khi cần làm mới hoặc trong unit test). */
 export function clearWorkerCaches() {
   roomBundleCache.clear();
   customBankCache.clear();
   leaderboardHistoryCache.clear();
+  leaderboardAccountsCache.clear();
 }
 
 const listOf = (v) => (Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []));
@@ -666,14 +669,59 @@ export default {
 
         const submissionId = 'exam_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
 
-        // Ghi /exam_history khi có token hợp lệ VÀ máy chủ có đáp án của mọi câu.
+        // Ghi /exam_history khi máy chủ có đủ đáp án VÀ (có token hợp lệ HOẶC là bài thi thử EMASI với quyền Admin Worker).
         let isSyncedByWorker = false;
-        if (authUser && authUser.uid && gradeResult.unknownIds.length === 0) {
+        let resolvedProfile = null;
+        const isEmasiMock = Boolean(effectiveExamConfig?.emasiExamId);
+        const canPersistToRtdb = gradeResult.unknownIds.length === 0 && (
+          Boolean(authUser && authUser.uid) || (isEmasiMock && hasAdminRtdbAuth(env))
+        );
+
+        if (canPersistToRtdb) {
+          let remoteAcc = null;
+          if (authUser && authUser.uid) {
+            try {
+              const [directAcc, googlePrefixedAcc] = await Promise.all([
+                readRtdbPrivilegedOrUser(env, dbUrl, `accounts/${encodeURIComponent(authUser.uid)}`, token, 2000).catch(() => null),
+                readRtdbPrivilegedOrUser(env, dbUrl, `accounts/${encodeURIComponent('google_' + authUser.uid)}`, token, 2000).catch(() => null)
+              ]);
+              if (directAcc && googlePrefixedAcc) {
+                const isDef = (a) => String(a?.className || '').trim().toLowerCase() === '12a1' &&
+                  String(a?.school || '').trim().toLowerCase() === 'tt gdnn gdtx chu văn an';
+                remoteAcc = (!isDef(googlePrefixedAcc) && isDef(directAcc)) ? googlePrefixedAcc : directAcc;
+              } else {
+                remoteAcc = directAcc || googlePrefixedAcc;
+              }
+            } catch {}
+          }
+
+          const pickReal = (val, placeholders) => {
+            const s = clampStr(val, 150);
+            return placeholders.includes(s.toLowerCase()) ? '' : s;
+          };
+          const bodyName = pickReal(body.studentName, ['', 'thí sinh', 'thi sinh', 'thí sinh tự do', 'thi sinh tu do', 'học sinh', 'unnamed']);
+          const accName = pickReal(remoteAcc?.fullName || remoteAcc?.name, ['', 'thí sinh', 'thi sinh', 'thí sinh tự do', 'unnamed', 'học sinh']);
+          const bodyClass = pickReal(body.studentClass || body.className, ['', 'tự do', 'tu do', 'chưa cập nhật', '-']);
+          const accClass = pickReal(remoteAcc?.className || remoteAcc?.studentClass, ['', 'tự do', 'tu do', 'chưa cập nhật', '-']);
+          const bodySchool = pickReal(body.studentSchool || body.school, ['', '-', 'tự do', 'tu do', 'chưa cập nhật']);
+          const accSchool = pickReal(remoteAcc?.school || remoteAcc?.studentSchool, ['', '-', 'tự do', 'tu do', 'chưa cập nhật']);
+
+          const resolvedName = clampStr(accName || bodyName || authUser?.name || authUser?.email || 'Thí sinh tự do', 150);
+          const resolvedClass = clampStr(accClass || bodyClass || '', 80);
+          const resolvedSchool = clampStr(accSchool || bodySchool || '', 150);
+          resolvedProfile = {
+            studentName: resolvedName,
+            studentClass: resolvedClass,
+            studentSchool: resolvedSchool
+          };
+
+          const nowIso = new Date().toISOString();
           const clampScore = (n) => Math.min(10, Math.max(0, Number.isFinite(Number(n)) ? Number(n) : 0));
           const examHistoryEntry = {
             id: submissionId,
-            uid: authUser.uid,
-            date: new Date().toISOString(),
+            uid: authUser && authUser.uid ? authUser.uid : 'guest',
+            date: nowIso,
+            updatedAt: nowIso,
             title: clampStr(effectiveExamConfig.title || 'Đề thi Tin học', 300),
             type: clampStr(effectiveExamConfig.type || 'bgd_2025', 64),
             grade: normalizeGrade(effectiveExamConfig.grade),
@@ -685,14 +733,17 @@ export default {
             totalQuestions: Math.min(5000, Math.max(0, Math.round(Number(gradeResult.totalQuestions) || 0))),
             correctCount: Math.min(5000, Math.max(0, Math.round(Number(gradeResult.correctCount) || 0))),
             timeSpentSeconds: Math.min(86400, Math.max(0, Math.round(Number(body.timeSpentSeconds) || 0))),
-            studentName: clampStr(body.studentName || authUser.name || authUser.email || 'Thí sinh', 150),
-            studentEmail: clampStr(authUser.email || '', 150),
-            studentClass: clampStr(body.studentClass || '', 80),
-            studentSchool: clampStr(body.studentSchool || '', 150),
-            roomId: roomId ? clampStr(roomId, 100) : null,
-            roomTitle: effectiveExamConfig.roomTitle ? clampStr(effectiveExamConfig.roomTitle, 300) : null,
-            topic: effectiveExamConfig.topic ? clampStr(effectiveExamConfig.topic, 150) : null,
-            lesson: effectiveExamConfig.lesson ? clampStr(effectiveExamConfig.lesson, 150) : null,
+            studentName: resolvedName,
+            studentEmail: clampStr(authUser?.email || remoteAcc?.email || '', 150),
+            studentClass: resolvedClass,
+            className: resolvedClass,
+            studentSchool: resolvedSchool,
+            school: resolvedSchool,
+            ...(isEmasiMock ? { emasiExamId: clampStr(effectiveExamConfig.emasiExamId, 64) } : {}),
+            ...(roomId ? { roomId: clampStr(roomId, 100) } : {}),
+            ...(effectiveExamConfig.roomTitle ? { roomTitle: clampStr(effectiveExamConfig.roomTitle, 300) } : {}),
+            ...(effectiveExamConfig.topic ? { topic: clampStr(effectiveExamConfig.topic, 150) } : {}),
+            ...(effectiveExamConfig.lesson ? { lesson: clampStr(effectiveExamConfig.lesson, 150) } : {}),
             resultDisplayMode: effectiveDisplayMode,
             status: 'completed',
             isProctored: Boolean(body.proctor?.isProctored),
@@ -717,7 +768,7 @@ export default {
                 },
                 { timeoutMs: 5000 }
               );
-            } else {
+            } else if (token) {
               const putCtrl = new AbortController();
               const putTimer = setTimeout(() => putCtrl.abort(), 5000);
               putRes = await fetch(
@@ -767,6 +818,7 @@ export default {
             ...gradeResult,
             resultDisplayMode: 'score_only',
             details: stripAnswersFromDetails(gradeResult.details),
+            ...(resolvedProfile ? { resolvedProfile } : {}),
             isSyncedByWorker
           }, 200);
         }
@@ -776,6 +828,7 @@ export default {
           submissionId,
           ...gradeResult,
           resultDisplayMode: effectiveDisplayMode,
+          ...(resolvedProfile ? { resolvedProfile } : {}),
           isSyncedByWorker
         }, 200);
       }
@@ -891,15 +944,36 @@ export default {
         const limit = Math.min(200, Math.max(1, parseInt(url.searchParams.get('limit') || '100', 10) || 100));
 
         let rawHistoryObj = null;
+        let rawAccountsObj = null;
+        const nowMs = Date.now();
         const cached = leaderboardHistoryCache.get(dbUrl);
-        if (cached && cached.expiresAt > Date.now()) {
+        const cachedAcc = leaderboardAccountsCache.get(dbUrl);
+
+        if (cached && cached.expiresAt > nowMs) {
           rawHistoryObj = cached.data;
-        } else if (hasAdminRtdbAuth(env)) {
-          rawHistoryObj = await adminRtdbGetJson(env, dbUrl, 'exam_history', { timeoutMs: 5000 });
-          if (rawHistoryObj !== null) {
-            leaderboardHistoryCache.set(dbUrl, { data: rawHistoryObj, expiresAt: Date.now() + LEADERBOARD_CACHE_MS });
+        }
+        if (cachedAcc && cachedAcc.expiresAt > nowMs) {
+          rawAccountsObj = cachedAcc.data;
+        }
+
+        if (hasAdminRtdbAuth(env)) {
+          const [fetchedHistory, fetchedAccounts] = await Promise.all([
+            rawHistoryObj === null
+              ? adminRtdbGetJson(env, dbUrl, 'exam_history', { timeoutMs: 5000 })
+              : Promise.resolve(rawHistoryObj),
+            rawAccountsObj === null
+              ? adminRtdbGetJson(env, dbUrl, 'accounts', { timeoutMs: 4000 }).catch(() => null)
+              : Promise.resolve(rawAccountsObj)
+          ]);
+          if (rawHistoryObj === null && fetchedHistory !== null) {
+            rawHistoryObj = fetchedHistory;
+            leaderboardHistoryCache.set(dbUrl, { data: rawHistoryObj, expiresAt: nowMs + LEADERBOARD_CACHE_MS });
           }
-        } else {
+          if (rawAccountsObj === null && fetchedAccounts !== null) {
+            rawAccountsObj = fetchedAccounts;
+            leaderboardAccountsCache.set(dbUrl, { data: rawAccountsObj, expiresAt: nowMs + LEADERBOARD_ACCOUNTS_CACHE_MS });
+          }
+        } else if (rawHistoryObj === null) {
           // Dự phòng cho Giáo viên/Admin khi chưa cài khóa quản trị Worker
           const isTeacherOrAdmin = await checkTeacherOrAdminRole(authUser.uid, token, dbUrl, env);
           if (!isTeacherOrAdmin) {
@@ -909,14 +983,23 @@ export default {
               message: 'Bảng vinh danh toàn hệ thống đang chờ Quản trị viên cấu hình khóa kết nối máy chủ.'
             }, 503);
           }
-          rawHistoryObj = await fetchRtdbJson(dbUrl, 'exam_history', token, 5000);
+          const [fetchedHistory, fetchedAccounts] = await Promise.all([
+            fetchRtdbJson(dbUrl, 'exam_history', token, 5000),
+            fetchRtdbJson(dbUrl, 'accounts', token, 4000).catch(() => null)
+          ]);
+          rawHistoryObj = fetchedHistory;
+          if (fetchedAccounts) rawAccountsObj = fetchedAccounts;
         }
 
         const historyList = rawHistoryObj && typeof rawHistoryObj === 'object'
           ? Object.values(rawHistoryObj)
           : [];
 
-        const entries = computeLeaderboard(historyList, {
+        const enrichedHistory = rawAccountsObj
+          ? enrichHistoryWithAccounts(historyList, rawAccountsObj)
+          : historyList;
+
+        const entries = computeLeaderboard(enrichedHistory, {
           timeframe,
           grade,
           limit,
