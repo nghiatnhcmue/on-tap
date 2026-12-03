@@ -10,18 +10,18 @@
  * - HỖ TRỢ THIẾT LẬP CÂU HỎI & MỐC DỪNG (Question & Checkpoint Editor): Cho phép Giáo viên & Admin tạo, sửa, xóa mốc dừng và câu hỏi trực tiếp trên web, tự động đồng bộ đám mây realtime!
  */
 
-import { Storage } from './storage.js?v=20261203_333';
-import { Auth } from './auth.js?v=20261203_333';
-import { escapeHtml, genId, formatMMSS, safeUrl } from './utils.js?v=20261203_333';
-import { Proctor } from './proctor.js?v=20261203_333';
-import { loadGrade, loadManifest } from './core/grade-data.js?v=20261203_333';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261203_333';
-import { resolveVideoUrl, normalizeStreamingUrl } from './core/video-url.js?v=20261203_333';
+import { Storage } from './storage.js?v=20261203_334';
+import { Auth } from './auth.js?v=20261203_334';
+import { escapeHtml, genId, formatMMSS, safeUrl } from './utils.js?v=20261203_334';
+import { Proctor } from './proctor.js?v=20261203_334';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261203_334';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261203_334';
+import { resolveVideoUrl, normalizeStreamingUrl } from './core/video-url.js?v=20261203_334';
 
 async function getLiveVideo() {
   if (typeof window !== 'undefined' && window.LiveVideo) return window.LiveVideo;
   try {
-    const mod = await import('./live-video.js?v=20261203_333');
+    const mod = await import('./live-video.js?v=20261203_334');
     if (typeof window !== 'undefined') window.LiveVideo = mod.LiveVideo;
     return mod.LiveVideo;
   } catch (err) {

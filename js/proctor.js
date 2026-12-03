@@ -3,8 +3,8 @@
  * Hệ thống giám sát thi trực tuyến đa nền tảng: Windows, macOS, Android, iOS (iPhone / iPadOS)
  */
 
-import { escapeHtml } from './utils.js?v=20261203_333';
-import { getAudioContext } from './core/audio.js?v=20261203_333';
+import { escapeHtml } from './utils.js?v=20261203_334';
+import { getAudioContext } from './core/audio.js?v=20261203_334';
 
 export const Proctor = {
   active: false,
@@ -55,6 +55,7 @@ export const Proctor = {
   lastTouchTime: 0,
   lastResizeTime: 0,
   lastInputBlurTime: 0,
+  baselineViewport: null,
   _multiTouchStart: null,
 
   callbacks: {
@@ -70,13 +71,6 @@ export const Proctor = {
     const uaDataMobile = !!uaData?.mobile;
     const maxTouch = navigator.maxTouchPoints || 0;
 
-    const isIOS = /iPad|iPhone|iPod/.test(ua) || (platformStr === 'MacIntel' && maxTouch > 1);
-    const isIPad = /iPad/.test(ua) || (platformStr === 'MacIntel' && maxTouch > 1);
-    const isAndroid = /Android/i.test(ua) || /Android/i.test(uaDataPlatform);
-    const isMac = !isIOS && /Mac/i.test(platformStr || ua);
-    const isWindows = /Win/i.test(platformStr || ua);
-    const isTouch = ('ontouchstart' in window) || maxTouch > 0;
-
     const matchMediaSafe = (q) => {
       try {
         return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(q).matches;
@@ -85,7 +79,19 @@ export const Proctor = {
       }
     };
     const isCoarsePointer = matchMediaSafe('(pointer: coarse)');
+    const isAnyCoarsePointer = matchMediaSafe('(any-pointer: coarse)');
     const hasNoHover = matchMediaSafe('(hover: none)');
+
+    const hasTouchApi = ('ontouchstart' in window) || ('TouchEvent' in window) || maxTouch > 0 || isAnyCoarsePointer;
+    const isMacLike = /Mac/i.test(platformStr) || /Macintosh|Mac OS X/i.test(ua);
+    const isIOSBrowserUA = /iPad|iPhone|iPod|CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+    const isIPad = /iPad/i.test(ua) || (isMacLike && (hasTouchApi || isIOSBrowserUA)) || (isIOSBrowserUA && !/iPhone|iPod|Mobile/i.test(ua));
+    const isIOS = isIOSBrowserUA || isIPad;
+    const isAndroid = /Android/i.test(ua) || /Android/i.test(uaDataPlatform);
+    const isMac = !isIOS && isMacLike;
+    const isWindows = /Win/i.test(platformStr || ua);
+    const isTouch = hasTouchApi;
+
     const isTouchPrimary = isTouch && (isCoarsePointer || hasNoHover || uaDataMobile);
     const screenMax = Math.max(
       window.screen?.availWidth || window.screen?.width || window.innerWidth || 0,
@@ -97,7 +103,7 @@ export const Proctor = {
       docEl.requestFullscreen ||
       docEl.webkitRequestFullscreen ||
       docEl.msRequestFullscreen
-    ) && !(isIOS && !isIPad); // iPhone Safari không hỗ trợ Fullscreen API cho phần tử DOM
+    ) && !isIOS; // Tắt hoàn toàn Fullscreen API trên iOS & iPadOS (kéo xuống làm thoát fullscreen)
 
     let os = 'Máy tính';
     if (isIPad) os = 'iPadOS';
@@ -147,6 +153,33 @@ export const Proctor = {
     this.privacyShieldTimer = null;
   },
 
+  markAsTouchDeviceIfMacLike() {
+    const ua = navigator.userAgent || '';
+    const platformStr = navigator.platform || '';
+    const isMacLike = this.platform.isMac || /Mac/i.test(platformStr) || /Macintosh|Mac OS X/i.test(ua);
+    if (!isMacLike || this.platform.isIPad) return;
+
+    this.platform = {
+      ...this.platform,
+      os: 'iPadOS',
+      deviceType: 'Tablet',
+      isIOS: true,
+      isIPad: true,
+      isMac: false,
+      isTouch: true,
+      isTouchDevice: true,
+      supportsFullscreen: false,
+      shouldEnforceFullscreen: false
+    };
+
+    try {
+      if (this.isInFullscreen()) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+        if (exit) exit.call(document)?.catch?.(() => {});
+      }
+    } catch (e) {}
+  },
+
   isProctoredSessionActive() {
     // 1. Kiểm tra Bài thi trực tuyến: Exam đang taking
     const isExamTaking = (typeof window !== 'undefined' && window.Exam && window.Exam.examState === 'taking');
@@ -178,6 +211,7 @@ export const Proctor = {
     this.lastTouchTime = 0;
     this.lastResizeTime = 0;
     this.lastInputBlurTime = 0;
+    this.baselineViewport = null;
     this._multiTouchStart = null;
     this.active = false;
   },
@@ -199,6 +233,9 @@ export const Proctor = {
     this.lastTouchTime = 0;
     this.lastResizeTime = 0;
     this.lastInputBlurTime = 0;
+    const initW = window.innerWidth || 0;
+    const initH = window.innerHeight || 0;
+    this.baselineViewport = { w: initW, h: initH, isLandscape: initW >= initH };
     this._multiTouchStart = null;
 
     document.documentElement?.classList?.add('in-proctored-exam');
@@ -398,11 +435,14 @@ export const Proctor = {
       this.blurTimer = null;
     };
 
-    this._onPointerDown = () => {
+    this._onPointerDown = (e) => {
       if (!this.active || !this.isProctoredSessionActive()) return;
       this.lastTouchTime = Date.now();
       clearTimeout(this.blurTimer);
       this.blurTimer = null;
+      if (e?.pointerType === 'touch') {
+        this.markAsTouchDeviceIfMacLike();
+      }
       this.syncPrivacyShield();
     };
 
@@ -527,13 +567,13 @@ export const Proctor = {
       this.syncPrivacyShield();
     };
 
-    // 3. Phát hiện thoát Toàn màn hình (chỉ áp dụng cho Desktop)
+    // 3. Phát hiện thoát Toàn màn hình (chỉ áp dụng cho Desktop, tuyệt đối bỏ qua trên iOS/iPadOS/Tablet)
     this._onFullscreenChange = () => {
       if (!this.active || !this.isProctoredSessionActive()) {
         if (this.active) this.stop();
         return;
       }
-      if (this.config.enforceFullscreen && this.platform.shouldEnforceFullscreen && !this.isInFullscreen()) {
+      if (this.config.enforceFullscreen && this.platform.shouldEnforceFullscreen && !this.platform.isIOS && !this.isInFullscreen()) {
         this.triggerViolation(`Thoát chế độ Toàn màn hình trong khi thi (${this.platform.os})`);
       }
     };
@@ -562,6 +602,17 @@ export const Proctor = {
         // Nếu chiều rộng bị thu hẹp dưới 62% màn hình (Split-Screen ngang hoặc thu nhỏ cửa sổ)
         // hoặc chiều cao dưới ngưỡng cho phép khi không mở bàn phím ảo
         const isWidthSplit = expectedW > 320 && (curW / expectedW) < 0.62;
+
+        if (this.platform.isTouchDevice && !isWidthSplit) {
+          const curIsLandscape = curW >= curH;
+          if (!this.baselineViewport || (this.baselineViewport.isLandscape !== curIsLandscape && expectedW > 0 && (curW / expectedW) >= 0.85)) {
+            this.baselineViewport = { w: curW, h: curH, isLandscape: curIsLandscape };
+          } else if (this.baselineViewport.h > 0 && (this.baselineViewport.h - curH) <= 220) {
+            // Bỏ qua khi kéo xuống làm hiện thanh địa chỉ/thanh tab Safari hoặc khi đang bật Page Zoom
+            return;
+          }
+        }
+
         const isHeightSplit = expectedH > 480 && (curH / expectedH) < heightThreshold;
 
         if (isWidthSplit || isHeightSplit) {
@@ -613,6 +664,7 @@ export const Proctor = {
         return;
       }
       this.lastTouchTime = Date.now();
+      this.markAsTouchDeviceIfMacLike();
       clearTimeout(this.blurTimer);
       this.blurTimer = null;
       this.syncPrivacyShield();
@@ -831,7 +883,7 @@ export const Proctor = {
   },
 
   requestFullscreen() {
-    if (!this.platform.supportsFullscreen) return;
+    if (!this.platform.shouldEnforceFullscreen) return;
     try {
       const docEl = document.documentElement;
       const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
@@ -1019,6 +1071,7 @@ export const Proctor = {
     this.clearTimers();
     this.unbindEvents();
     this.hiddenAt = 0;
+    this.baselineViewport = null;
     this._multiTouchStart = null;
     document.documentElement?.classList?.remove('in-proctored-exam');
     document.body?.classList?.remove('in-proctored-exam', 'proctor-privacy-shield');

@@ -1,17 +1,17 @@
 /**
  * js/app/home.js — nhóm phương thức `AppHome` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261203_333';
-import { dbGet } from '../core/db.js?v=20261203_333';
-import { Practice } from '../practice.js?v=20261203_333';
-import { Exam } from '../exam.js?v=20261203_333';
-import { Auth } from '../auth.js?v=20261203_333';
-import { escapeHtml, toNum } from '../utils.js?v=20261203_333';
-import { CloudSync } from '../cloud-sync.js?v=20261203_333';
-import { confirmDialog } from '../ui/dialog.js?v=20261203_333';
-import { showToast } from '../ui/toast.js?v=20261203_333';
-import { getLiveVideo } from './lazy-modules.js?v=20261203_333';
-import { loadEmasiExams, getEmasiExamById, getEmasiExamStats, resolveUserGrade } from '../core/emasi-exams.js?v=20261203_333';
+import { Storage } from '../storage.js?v=20261203_334';
+import { dbGet } from '../core/db.js?v=20261203_334';
+import { Practice } from '../practice.js?v=20261203_334';
+import { Exam } from '../exam.js?v=20261203_334';
+import { Auth } from '../auth.js?v=20261203_334';
+import { escapeHtml, toNum } from '../utils.js?v=20261203_334';
+import { CloudSync } from '../cloud-sync.js?v=20261203_334';
+import { confirmDialog } from '../ui/dialog.js?v=20261203_334';
+import { showToast } from '../ui/toast.js?v=20261203_334';
+import { getLiveVideo } from './lazy-modules.js?v=20261203_334';
+import { loadEmasiExams, getEmasiExamById, getEmasiExamStats, resolveUserGrade } from '../core/emasi-exams.js?v=20261203_334';
 
 export const AppHome = {
   renderHome() {

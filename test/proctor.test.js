@@ -66,7 +66,9 @@ function resetMockEnv(overrides = {}) {
     userAgentData: null,
     maxTouchPoints: 0,
     hasOntouchstart: false,
+    hasTouchEvent: false,
     coarsePointer: false,
+    anyCoarsePointer: false,
     noHover: false,
     availWidth: 1920,
     availHeight: 1080,
@@ -166,6 +168,7 @@ function resetMockEnv(overrides = {}) {
       get scale() { return mockEnv.visualViewportScale; }
     },
     matchMedia(query) {
+      if (query.includes('any-pointer: coarse')) return { matches: mockEnv.anyCoarsePointer };
       if (query.includes('pointer: coarse')) return { matches: mockEnv.coarsePointer };
       if (query.includes('hover: none')) return { matches: mockEnv.noHover };
       return { matches: false };
@@ -174,6 +177,7 @@ function resetMockEnv(overrides = {}) {
     removeEventListener: winTarget.removeEventListener.bind(winTarget)
   };
   if (mockEnv.hasOntouchstart) winObj.ontouchstart = () => {};
+  if (mockEnv.hasTouchEvent) winObj.TouchEvent = function TouchEvent() {};
 
   globalThis.window = winObj;
 }
@@ -277,7 +281,56 @@ try {
   assert.equal(p.deviceType, 'Desktop', 'Laptop Windows màn hình cảm ứng (chuột fine + hover) vẫn là Desktop');
   assert.equal(p.isTouchDevice, false);
   assert.equal(p.shouldEnforceFullscreen, true);
-  console.log('  ✔ Nhận diện chuẩn iPadOS, Android Tablet, Desktop-mode Tablet & Laptop cảm ứng');
+
+  // iPadOS chạy Chrome (CriOS) hoặc Edge (EdgiOS) với UA Macintosh & maxTouchPoints = 0
+  resetMockEnv({
+    ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/120.0.6099.119 Mobile/15E148 Safari/604.1',
+    platform: 'MacIntel',
+    maxTouchPoints: 0,
+    hasOntouchstart: false,
+    coarsePointer: true,
+    noHover: true
+  });
+  p = Proctor.detectPlatform();
+  assert.equal(p.os, 'iPadOS', 'iPad chạy Chrome (CriOS) vẫn phải nhận là iPadOS');
+  assert.equal(p.deviceType, 'Tablet');
+  assert.equal(p.supportsFullscreen, false);
+  assert.equal(p.shouldEnforceFullscreen, false);
+
+  // iPadOS gắn Magic Keyboard / Trackpad (pointer: fine + hover: hover, nhưng có any-pointer: coarse / TouchEvent)
+  resetMockEnv({
+    ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15',
+    platform: 'MacIntel',
+    maxTouchPoints: 0,
+    hasOntouchstart: false,
+    hasTouchEvent: true,
+    coarsePointer: false,
+    anyCoarsePointer: true,
+    noHover: false
+  });
+  p = Proctor.detectPlatform();
+  assert.equal(p.os, 'iPadOS', 'iPad gắn Magic Keyboard vẫn phải nhận là iPadOS');
+  assert.equal(p.deviceType, 'Tablet');
+  assert.equal(p.supportsFullscreen, false);
+  assert.equal(p.shouldEnforceFullscreen, false);
+
+  // macOS thật (không touch, không TouchEvent, không any-pointer: coarse) vẫn là Desktop
+  resetMockEnv({
+    ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15',
+    platform: 'MacIntel',
+    maxTouchPoints: 0,
+    hasOntouchstart: false,
+    hasTouchEvent: false,
+    coarsePointer: false,
+    anyCoarsePointer: false,
+    noHover: false
+  });
+  p = Proctor.detectPlatform();
+  assert.equal(p.os, 'macOS', 'macOS thật không cảm ứng vẫn phải nhận là macOS Desktop');
+  assert.equal(p.deviceType, 'Desktop');
+  assert.equal(p.isTouchDevice, false);
+  assert.equal(p.shouldEnforceFullscreen, true);
+  console.log('  ✔ Nhận diện chuẩn iPadOS (Safari/CriOS/Magic Keyboard), macOS, Android Tablet & Laptop cảm ứng');
 
   // ---------------------------------------------------------------------------
   // 2. CÁC THAO TÁC LƯỚT TRÊN TABLET KHÔNG ĐƯỢC ĐÁNH VI PHẠM GIẢ
@@ -298,9 +351,50 @@ try {
     orientationType: 'landscape-primary'
   });
   assert.equal(mockEnv.fullscreenRequested, 0, 'Tablet không tự gọi requestFullscreen khi bắt đầu');
+  Proctor.requestFullscreen();
+  assert.equal(mockEnv.fullscreenRequested, 0, 'Gọi trực tiếp Proctor.requestFullscreen() trên iPadOS cũng bị chặn');
   winTarget.dispatch('resize');
   await sleep(75);
   assert.equal(tracker.violations.length, 0, 'iPad xoay ngang hiện thanh địa chỉ không bị phạt Split-Screen');
+
+  // 2a-bis. iPadOS bật Safari Page Zoom (baseline 786x450) kéo xuống còn 393px (tụt 57px <= 220px) -> 0 vi phạm
+  tracker = startProctor({
+    ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15',
+    platform: 'MacIntel',
+    maxTouchPoints: 5,
+    hasOntouchstart: true,
+    coarsePointer: true,
+    noHover: true,
+    availWidth: 820,
+    availHeight: 1180,
+    innerWidth: 786,
+    innerHeight: 450,
+    orientationType: 'landscape-primary'
+  });
+  mockEnv.innerHeight = 393;
+  winTarget.dispatch('resize');
+  await sleep(75);
+  assert.equal(tracker.violations.length, 0, 'iPad bật Safari Page Zoom kéo xuống hiện thanh địa chỉ không bị phạt');
+
+  // 2a-ter. Cơ chế dự phòng runtime: máy Macintosh giấu mọi dấu hiệu touch lúc khởi tạo, sau đó chạm màn hình & thoát fullscreen
+  tracker = startProctor({
+    ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15',
+    platform: 'MacIntel',
+    maxTouchPoints: 0,
+    hasOntouchstart: false,
+    hasTouchEvent: false,
+    coarsePointer: false,
+    anyCoarsePointer: false,
+    noHover: false
+  });
+  assert.equal(Proctor.platform.os, 'macOS');
+  assert.ok(mockEnv.fullscreenEl, 'Trước khi chạm, giả lập lỡ vào fullscreen');
+  docTarget.dispatch('pointerdown', { pointerType: 'touch' });
+  assert.equal(Proctor.platform.os, 'iPadOS', 'Chạm cảm ứng phải tự chuyển sang iPadOS');
+  assert.equal(Proctor.platform.shouldEnforceFullscreen, false);
+  assert.equal(mockEnv.fullscreenEl, null, 'Tự thoát fullscreen an toàn khi phát hiện cảm ứng');
+  docTarget.dispatch('fullscreenchange');
+  assert.equal(tracker.violations.length, 0, 'Thoát fullscreen sau khi nhận diện cảm ứng không bị tính vi phạm');
 
   // 2b. Lướt lên gây scroll + window.blur (document.hidden vẫn false) -> không vi phạm, không bật màn chắn mờ
   winTarget.dispatch('scroll');
