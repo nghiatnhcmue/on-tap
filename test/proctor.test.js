@@ -8,6 +8,15 @@ import assert from 'node:assert/strict';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+async function waitFor(predicate, timeoutMs = 1200, stepMs = 15) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (predicate()) return true;
+    await sleep(stepMs);
+  }
+  return Boolean(predicate());
+}
+
 function createClassList() {
   const set = new Set();
   return {
@@ -197,14 +206,14 @@ const ORIGINAL_TIMING = { ...Proctor.TIMING };
 Object.assign(Proctor.TIMING, {
   cooldownMs: 30,
   resizeDebounceMs: 30,
-  touchVisibilityGraceMs: 120,
+  touchVisibilityGraceMs: 350,
   touchBlurGraceMs: 80,
   desktopBlurGraceMs: 30,
   recentActivityGraceMs: 120,
-  inputBlurGraceMs: 120,
+  inputBlurGraceMs: 90,
   multiTouchSwipeMaxMs: 500,
   multiTouchSwipeMinDy: 75,
-  desktopCheckIntervalMs: 100,
+  desktopCheckIntervalMs: 90,
   desktopGateDelayMs: 25
 });
 
@@ -437,7 +446,7 @@ try {
   docTarget.dispatch('touchend', { touches: [{ identifier: 1 }, { identifier: 2 }] });
   assert.equal(tracker.violations.length, 0, 'Cầm viền 2 ngón + lướt 1 ngón không bị đánh vi phạm');
 
-  // 2e. Chạm nhầm mép gây nháy visibilitychange < 120ms trên Tablet
+  // 2e. Chạm nhầm mép gây nháy visibilitychange < 350ms trên Tablet
   mockEnv.hidden = true;
   docTarget.dispatch('visibilitychange');
   await sleep(15);
@@ -455,7 +464,7 @@ try {
   await sleep(75);
   assert.equal(tracker.violations.length, 0, 'Đóng bàn phím ảo rồi resize không bị đánh vi phạm');
 
-  await sleep(150); // Hết inputBlurGraceMs
+  await waitFor(() => Date.now() - Proctor.lastInputBlurTime >= Proctor.TIMING.inputBlurGraceMs + 15);
   mockEnv.visualViewportScale = 1.6;
   mockEnv.innerWidth = 500;
   winTarget.dispatch('resize');
@@ -467,7 +476,7 @@ try {
   // 3. CÁC HÀNH VI GIAN LẬN THẬT VẪN BỊ BẮT CHÍNH XÁC
   // ---------------------------------------------------------------------------
 
-  // 3a. Tablet chuyển tab / thoát ra Home >= 120ms -> bị bắt
+  // 3a. Tablet chuyển tab / thoát ra Home >= 350ms -> bị bắt
   tracker = startProctor({
     ua: 'Mozilla/5.0 (Linux; Android 13; SM-X710) Chrome/120.0.0.0 Safari/537.36',
     platform: 'Linux armv8l',
@@ -483,31 +492,29 @@ try {
   });
   mockEnv.hidden = true;
   docTarget.dispatch('visibilitychange');
-  await sleep(150);
-  assert.equal(tracker.violations.length, 1, 'Chuyển tab/Home thật trên Tablet vẫn bị bắt vi phạm');
+  assert.ok(await waitFor(() => tracker.violations.length === 1), 'Chuyển tab/Home thật trên Tablet vẫn bị bắt vi phạm');
   mockEnv.hidden = false;
   docTarget.dispatch('visibilitychange');
   docTarget.dispatch('pointerdown');
 
-  // 3b. Tablet đóng băng timer khi app ở nền -> quay lại sau >= 120ms vẫn bị bắt
-  await sleep(60);
+  // 3b. Tablet đóng băng timer khi app ở nền -> quay lại sau >= 350ms vẫn bị bắt
+  await waitFor(() => Date.now() - Proctor.lastViolationTime >= Proctor.TIMING.cooldownMs + 15);
   mockEnv.hidden = true;
   docTarget.dispatch('visibilitychange');
   // Giả lập OS đóng băng setTimeout khi ở nền
   clearTimeout(Proctor.visibilityTimer);
   Proctor.visibilityTimer = null;
-  await sleep(150);
+  await sleep(380);
   mockEnv.hidden = false;
   docTarget.dispatch('visibilitychange');
   assert.equal(tracker.violations.length, 2, 'Khi OS đóng băng timer ở nền, quay lại vẫn bắt vi phạm');
 
   // 3c. Chia đôi màn hình thật trên Tablet xoay ngang (560 / 1280 = 0.4375 < 0.62)
-  await sleep(60);
+  await waitFor(() => Date.now() - Proctor.lastViolationTime >= Proctor.TIMING.cooldownMs + 15);
   mockEnv.innerWidth = 560;
   mockEnv.innerHeight = 740;
   winTarget.dispatch('resize');
-  await sleep(75);
-  assert.equal(Proctor.violationCount, 3, 'Split-Screen thật trên Tablet vẫn bị bắt và đủ 3 lần đình chỉ');
+  assert.ok(await waitFor(() => Proctor.violationCount === 3), 'Split-Screen thật trên Tablet vẫn bị bắt và đủ 3 lần đình chỉ');
   assert.equal(tracker.disqualified?.length, 3, 'Đủ 3 vi phạm phải gọi onDisqualify với đủ 3 log');
 
   // 3d. Vuốt 3 ngón tay đồng bộ xuống dưới (dy >= 75px cả 3 ngón) -> bị bắt
@@ -540,15 +547,14 @@ try {
   assert.equal(tracker.violations.length, 1, 'Vuốt 3 ngón đồng bộ chụp màn hình phải bị bắt vi phạm');
 
   // 3e. Chia đôi màn hình thật trên Tablet xoay dọc (innerHeight 500 / 1180 = 0.42 < 0.48)
-  await sleep(60);
+  await waitFor(() => Date.now() - Proctor.lastViolationTime >= Proctor.TIMING.cooldownMs + 15);
   mockEnv.availWidth = 820;
   mockEnv.availHeight = 1180;
   mockEnv.orientationType = 'portrait-primary';
   mockEnv.innerWidth = 820;
   mockEnv.innerHeight = 500;
   winTarget.dispatch('resize');
-  await sleep(75);
-  assert.equal(tracker.violations.length, 2, 'Split-Screen dọc thật trên Tablet vẫn bị bắt');
+  assert.ok(await waitFor(() => tracker.violations.length === 2), 'Split-Screen dọc thật trên Tablet vẫn bị bắt');
 
   // 3f. Desktop thoát Fullscreen, chuyển tab & click cửa sổ khác vẫn hoạt động nghiêm ngặt
   tracker = startProctor();
@@ -564,14 +570,13 @@ try {
   document.getElementById('proctor-warning-modal')?.querySelector('#btn-ack-proctor-warning')?.click();
   assert.equal(document.getElementById('proctor-warning-modal'), null, 'Bấm Tôi Đã Hiểu phải đóng modal cảnh báo');
 
-  await sleep(60);
+  await waitFor(() => Date.now() - Proctor.lastViolationTime >= Proctor.TIMING.cooldownMs + 15);
   mockEnv.focused = false;
   winTarget.dispatch('blur');
-  await sleep(70);
-  assert.equal(tracker.violations.length, 2, 'Desktop rời cửa sổ thi phải bị bắt');
+  assert.ok(await waitFor(() => tracker.violations.length === 2), 'Desktop rời cửa sổ thi phải bị bắt');
 
   document.getElementById('proctor-warning-modal')?.querySelector('#btn-ack-proctor-warning')?.click();
-  await sleep(60);
+  await waitFor(() => Date.now() - Proctor.lastViolationTime >= Proctor.TIMING.cooldownMs + 15);
   mockEnv.hidden = true;
   docTarget.dispatch('visibilitychange');
   assert.equal(Proctor.violationCount, 3, 'Desktop chuyển tab phải bị bắt và kích hoạt đình chỉ');
@@ -610,72 +615,113 @@ try {
     innerWidth: 720
   });
   assert.ok(mockEnv.fullscreenEl, 'macOS Split View vẫn có fullscreenElement');
-  await sleep(45);
+  assert.ok(await waitFor(() => Boolean(document.getElementById('proctor-fullscreen-gate'))), 'Phải hiện cổng khóa khi đang ở macOS Split View');
   assert.equal(tracker.violations.length, 0, 'Vào thi ở Split View không phạt oan ngay giây đầu nhưng phải khóa đề');
-  assert.ok(document.getElementById('proctor-fullscreen-gate'), 'Phải hiện cổng khóa khi đang ở macOS Split View');
   assert.equal(mockEnv.bodyClassList.contains('proctor-privacy-shield'), true, 'Phải bật màn chắn mờ khóa làm bài');
 
   // Bấm nút trong cổng khi vẫn ở nửa màn hình -> vẫn bị giữ khóa
   document.getElementById('proctor-fullscreen-gate')?.querySelector('#btn-proctor-enter-fullscreen')?.click();
-  await sleep(45);
+  await sleep(50);
   assert.ok(document.getElementById('proctor-fullscreen-gate'), 'Không thoát Split View thì cổng vẫn khóa');
 
   // Thoát Split View ra toàn màn hình thật -> cổng tự đóng, mở khóa làm bài
   mockEnv.outerWidth = 1440;
   mockEnv.innerWidth = 1440;
   winTarget.dispatch('resize');
-  await sleep(60);
-  assert.equal(document.getElementById('proctor-fullscreen-gate'), null, 'Thoát Split View ra toàn màn hình phải tự mở khóa');
+  assert.ok(await waitFor(() => !document.getElementById('proctor-fullscreen-gate')), 'Thoát Split View ra toàn màn hình phải tự mở khóa');
   assert.equal(mockEnv.bodyClassList.contains('proctor-privacy-shield'), false, 'Tắt màn chắn mờ khi đã toàn màn hình');
 
   // 4b. Đang làm bài toàn màn hình thì bật Split Tab trong trình duyệt (outerWidth=1440 nhưng innerWidth=720)
-  await sleep(45);
+  await waitFor(() => Date.now() - Proctor.lastViolationTime >= Proctor.TIMING.cooldownMs + 15);
   mockEnv.innerWidth = 720;
-  await sleep(130); // Watchdog desktopCheckInterval tự phát hiện dù không cần click hay blur
-  assert.equal(tracker.violations.length, 1, 'Split Tab trong trình duyệt (fullscreen nửa màn hình) phải bị bắt qua watchdog');
+  assert.ok(await waitFor(() => tracker.violations.length === 1), 'Split Tab trong trình duyệt (fullscreen nửa màn hình) phải bị bắt qua watchdog');
   // Đóng cảnh báo khi vẫn giữ Split Tab -> cổng khóa ngay không cho tiếp tục làm bài
   document.getElementById('proctor-warning-modal')?.querySelector('#btn-ack-proctor-warning')?.click();
-  await sleep(45);
-  assert.ok(document.getElementById('proctor-fullscreen-gate'), 'Đóng cảnh báo mà chưa tắt Split Tab thì cổng phải khóa ngay');
+  assert.ok(await waitFor(() => Boolean(document.getElementById('proctor-fullscreen-gate'))), 'Đóng cảnh báo mà chưa tắt Split Tab thì cổng phải khóa ngay');
 
   // 4c. Chia đôi cửa sổ 70/30 hoặc 50/50 + zoom out Cmd - (outerWidth=720, innerWidth=1200)
   mockEnv.outerWidth = 1440;
   mockEnv.innerWidth = 1440;
   winTarget.dispatch('resize');
-  await sleep(60);
-  assert.equal(document.getElementById('proctor-fullscreen-gate'), null);
+  assert.ok(await waitFor(() => !document.getElementById('proctor-fullscreen-gate')));
 
-  await sleep(45);
+  await waitFor(() => Date.now() - Proctor.lastViolationTime >= Proctor.TIMING.cooldownMs + 15);
   mockEnv.outerWidth = 720;
   mockEnv.innerWidth = 1200; // Giả lập học sinh bấm Cmd - để lừa innerWidth
   winTarget.dispatch('resize');
-  await sleep(60);
-  assert.equal(tracker.violations.length, 2, 'Thu nhỏ cửa sổ + Cmd - (zoom out) vẫn bị bắt qua outerWidth');
+  assert.ok(await waitFor(() => tracker.violations.length === 2), 'Thu nhỏ cửa sổ + Cmd - (zoom out) vẫn bị bắt qua outerWidth');
   document.getElementById('proctor-warning-modal')?.querySelector('#btn-ack-proctor-warning')?.click();
-  await sleep(45);
+  assert.ok(await waitFor(() => Boolean(document.getElementById('proctor-fullscreen-gate'))));
 
-  // 4d. Phóng to chữ Cmd + (150%, outerWidth=1440, innerWidth=960) ở Toàn màn hình -> 0 vi phạm giả
+  // 4d. Phóng to chữ Cmd + (150%, outerWidth=1440, innerWidth=960) & 200% (720x450) & Vertical Tabs (~14%) -> 0 vi phạm giả
   mockEnv.outerWidth = 1440;
   mockEnv.innerWidth = 960;
   mockEnv.innerHeight = 600;
   winTarget.dispatch('resize');
-  await sleep(140);
+  assert.ok(await waitFor(() => !document.getElementById('proctor-fullscreen-gate')));
+  await sleep(120);
   assert.equal(tracker.violations.length, 2, 'Phóng to chữ Cmd + 150% trên macOS Fullscreen không bị báo nhầm Split-Screen');
+
+  mockEnv.innerWidth = 720;
+  mockEnv.innerHeight = 450;
+  winTarget.dispatch('resize');
+  await sleep(120);
+  assert.equal(tracker.violations.length, 2, 'Phóng to chữ Cmd + 200% vẫn giữ tỷ lệ khung -> 0 vi phạm giả');
   assert.equal(document.getElementById('proctor-fullscreen-gate'), null);
+
+  mockEnv.innerWidth = 1240;
+  mockEnv.innerHeight = 840;
+  winTarget.dispatch('resize');
+  await sleep(120);
+  assert.equal(tracker.violations.length, 2, 'Thanh Vertical Tabs ~14% trên trình duyệt không bị báo nhầm Split Tab');
+  assert.equal(document.getElementById('proctor-fullscreen-gate'), null);
+
+  // 4d-bis. Split trên trình duyệt tỷ lệ 75/25, 50/50 + Cmd- zoom out 50%, và chia trên-dưới + zoom out
+  tracker = startProctor(macDesktopEnv);
+  await waitFor(() => Proctor.hasPassedInitialGate);
+  mockEnv.innerWidth = 1080; // Split trên trình duyệt 75/25 (kể cả khi đang fullscreen)
+  mockEnv.innerHeight = 900;
+  winTarget.dispatch('resize');
+  assert.ok(await waitFor(() => tracker.violations.length === 1), 'Split trên trình duyệt tỷ lệ 75/25 phải bị bắt vi phạm');
+  assert.equal(Proctor.isDesktopWindowSplit().widthPct, 75);
+  document.getElementById('proctor-warning-modal')?.querySelector('#btn-ack-proctor-warning')?.click();
+  assert.ok(await waitFor(() => Boolean(document.getElementById('proctor-fullscreen-gate'))), 'Phải khóa cổng khi đang Split 75/25');
+
+  mockEnv.innerWidth = 1440;
+  mockEnv.innerHeight = 900;
+  winTarget.dispatch('resize');
+  assert.ok(await waitFor(() => !document.getElementById('proctor-fullscreen-gate')));
+
+  await waitFor(() => Date.now() - Proctor.lastViolationTime >= Proctor.TIMING.cooldownMs + 15);
+  mockEnv.innerWidth = 1440; // Split 50/50 trong trình duyệt + bấm Cmd - (zoom out 50%)
+  mockEnv.innerHeight = 1800;
+  assert.equal(Proctor.isDesktopWindowSplit().widthPct, 50, 'Tỷ lệ widthPct phải phản ánh đúng 50% bất chấp Cmd -');
+  assert.ok(await waitFor(() => tracker.violations.length === 2), 'Split 50/50 trong trình duyệt + Cmd - zoom out vẫn bị bắt');
+  document.getElementById('proctor-warning-modal')?.querySelector('#btn-ack-proctor-warning')?.click();
+  assert.ok(await waitFor(() => Boolean(document.getElementById('proctor-fullscreen-gate'))));
+
+  mockEnv.innerWidth = 1440;
+  mockEnv.innerHeight = 900;
+  winTarget.dispatch('resize');
+  assert.ok(await waitFor(() => !document.getElementById('proctor-fullscreen-gate')));
+
+  await waitFor(() => Date.now() - Proctor.lastViolationTime >= Proctor.TIMING.cooldownMs + 15);
+  mockEnv.innerWidth = 2880; // Split trên-dưới 50/50 trong trình duyệt + zoom out 50%
+  mockEnv.innerHeight = 900;
+  assert.ok(await waitFor(() => Proctor.violationCount === 3), 'Split trên-dưới trong trình duyệt + Cmd - vẫn bị bắt');
+  assert.equal(Proctor.isDesktopWindowSplit().heightPct, 50);
 
   // 4e. RequestFullscreen bị từ chối do async startExam -> hiện cổng bắt buộc Toàn màn hình trên macOS
   tracker = startProctor({
     ...macDesktopEnv,
     rejectFullscreen: true
   });
-  await sleep(45);
-  assert.ok(document.getElementById('proctor-fullscreen-gate'), 'Khi requestFullscreen bị từ chối vì async, macOS phải hiện cổng bắt buộc Toàn màn hình');
+  assert.ok(await waitFor(() => Boolean(document.getElementById('proctor-fullscreen-gate'))), 'Khi requestFullscreen bị từ chối vì async, macOS phải hiện cổng bắt buộc Toàn màn hình');
   mockEnv.rejectFullscreen = false;
   document.getElementById('proctor-fullscreen-gate')?.querySelector('#btn-proctor-enter-fullscreen')?.click();
-  await sleep(45);
-  assert.equal(document.getElementById('proctor-fullscreen-gate'), null, 'Bấm nút bật Toàn màn hình thành công phải đóng cổng');
+  assert.ok(await waitFor(() => !document.getElementById('proctor-fullscreen-gate')), 'Bấm nút bật Toàn màn hình thành công phải đóng cổng');
 
-  // 4f. Tablet (iPadOS) không bao giờ hiện cổng khóa toàn màn hình
+  // 4f. Tablet (iPadOS) không bao giờ hiện cổng khóa toàn màn hình, vẫn bắt iPadOS Split View 2/3 - 1/3
   tracker = startProctor({
     ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15',
     platform: 'MacIntel',
@@ -691,9 +737,37 @@ try {
     innerHeight: 590,
     orientationType: 'landscape-primary'
   });
-  await sleep(140);
+  await sleep(120);
   assert.equal(document.getElementById('proctor-fullscreen-gate'), null, 'iPadOS tuyệt đối không hiện cổng khóa Toàn màn hình');
-  console.log('  ✔ Toàn bộ ca gian lận thật (macOS Split View/Split Tab/Window Tiling, Tablet & Desktop) hoạt động chính xác');
+  assert.equal(tracker.violations.length, 0);
+
+  // iPadOS Split View 2/3 - 1/3 (780 x 720 trên landscape 1180 x 820) -> bị bắt
+  mockEnv.innerWidth = 780;
+  mockEnv.innerHeight = 720;
+  winTarget.dispatch('resize');
+  assert.ok(await waitFor(() => tracker.violations.length === 1), 'iPadOS Split View tỷ lệ 2/3 - 1/3 phải bị bắt vi phạm');
+
+  // iPadOS Safari Page Zoom 150% (786x450 -> kéo xuống còn 393) vẫn 0 vi phạm giả
+  tracker = startProctor({
+    ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15',
+    platform: 'MacIntel',
+    maxTouchPoints: 5,
+    hasOntouchstart: true,
+    coarsePointer: true,
+    noHover: true,
+    availWidth: 820,
+    availHeight: 1180,
+    outerWidth: 820,
+    outerHeight: 1180,
+    innerWidth: 786,
+    innerHeight: 450,
+    orientationType: 'landscape-primary'
+  });
+  mockEnv.innerHeight = 393;
+  winTarget.dispatch('resize');
+  await sleep(60);
+  assert.equal(tracker.violations.length, 0, 'iPadOS Safari Page Zoom 150% kéo xuống vẫn 0 vi phạm giả');
+  console.log('  ✔ Toàn bộ ca gian lận thật (Split trên trình duyệt mọi tỷ lệ/zoom, iPadOS 2/3-1/3 & Desktop) hoạt động chính xác');
 
   console.log('\n🎉 proctor.test.js: TOÀN BỘ TEST CASE PASS 100%!');
 } finally {

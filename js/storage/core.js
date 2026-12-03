@@ -2,7 +2,7 @@
  * js/storage/core.js — phần `CoreStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { getCachedJson, setCachedJson, clearJsonCache } from './idb-cache.js?v=20261203_335';
+import { getCachedJson, setCachedJson, clearJsonCache } from './idb-cache.js?v=20261203_336';
 
 export const CoreStore = {
   cloudSync: null,

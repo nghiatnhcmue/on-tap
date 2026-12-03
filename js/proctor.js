@@ -3,8 +3,8 @@
  * Hệ thống giám sát thi trực tuyến đa nền tảng: Windows, macOS, Android, iOS (iPhone / iPadOS)
  */
 
-import { escapeHtml } from './utils.js?v=20261203_335';
-import { getAudioContext } from './core/audio.js?v=20261203_335';
+import { escapeHtml } from './utils.js?v=20261203_336';
+import { getAudioContext } from './core/audio.js?v=20261203_336';
 
 export const Proctor = {
   active: false,
@@ -40,7 +40,7 @@ export const Proctor = {
     inputBlurGraceMs: 1500,
     multiTouchSwipeMaxMs: 800,
     multiTouchSwipeMinDy: 75,
-    desktopCheckIntervalMs: 1500,
+    desktopCheckIntervalMs: 1000,
     desktopGateDelayMs: 250
   },
   violationCount: 0,
@@ -271,11 +271,12 @@ export const Proctor = {
       const fsOk = !this.config.enforceFullscreen || !this.platform.shouldEnforceFullscreen || this.isInFullscreen();
       if (!splitNow.isSplit && fsOk) {
         this.hasPassedInitialGate = true;
+      } else {
+        this.desktopGateTimer = setTimeout(() => {
+          this.desktopGateTimer = null;
+          this.checkDesktopCompliance({ penalize: false });
+        }, this.TIMING.desktopGateDelayMs);
       }
-      this.desktopGateTimer = setTimeout(() => {
-        this.desktopGateTimer = null;
-        this.checkDesktopCompliance({ penalize: false });
-      }, this.TIMING.desktopGateDelayMs);
 
       this.desktopCheckInterval = setInterval(() => {
         this.checkDesktopCompliance({ penalize: true });
@@ -308,7 +309,7 @@ export const Proctor = {
 
   isDesktopWindowSplit() {
     if (this.platform.isTouchDevice || !this.config.detectSplitScreen) {
-      return { isSplit: false, widthPct: 100 };
+      return { isSplit: false, isWidthSplit: false, isHeightSplit: false, widthPct: 100, heightPct: 100 };
     }
     const { expectedW, expectedH } = this.getExpectedScreenDimensions();
     const outerW = Number(window.outerWidth) || 0;
@@ -320,21 +321,53 @@ export const Proctor = {
     const outerWidthSplit = outerW > 0 && expectedW > 320 && (outerW / expectedW) < 0.85;
     const outerHeightSplit = outerH > 0 && expectedH > 480 && (outerH / expectedH) < 0.78;
 
-    // Lớp 2: Kích thước viewport tab (chặn Split Tab nội bộ trình duyệt Edge/Arc/Vivaldi/Chrome, vẫn cho zoom 150%)
-    const innerWidthThreshold = outerW > 0 ? 0.64 : 0.85;
-    const innerHeightThreshold = outerH > 0 ? 0.55 : 0.78;
-    const innerWidthSplit = expectedW > 320 && curW > 0 && (curW / expectedW) < innerWidthThreshold;
-    const innerHeightSplit = expectedH > 480 && curH > 0 && (curH / expectedH) < innerHeightThreshold;
+    // Lớp 2: Split Tab / Side Panel nội bộ trình duyệt (tỷ lệ rW / rH bất biến với mọi mức zoom Cmd - / Cmd +)
+    let inBrowserWidthSplit = false;
+    let inBrowserHeightSplit = false;
+    let rW = 1;
+    let rH = 1;
 
-    const effectiveW = (outerW > 0 && curW > 0) ? Math.min(outerW, curW) : (outerW || curW);
-    const widthPct = expectedW > 0 ? Math.min(100, Math.round((effectiveW / expectedW) * 100)) : 100;
+    if (outerW > 0 && outerH > 0 && curW > 0 && curH > 0) {
+      rW = curW / outerW;
+      rH = curH / outerH;
+      inBrowserWidthSplit = rH > 0 && (rW / rH) < 0.86;
+      inBrowserHeightSplit = rW > 0 && (rH / rW) < 0.72;
+    } else {
+      inBrowserWidthSplit = outerW === 0 && expectedW > 320 && curW > 0 && (curW / expectedW) < 0.85;
+      inBrowserHeightSplit = outerH === 0 && expectedH > 480 && curH > 0 && (curH / expectedH) < 0.78;
+    }
+
+    const isWidthSplit = Boolean(outerWidthSplit || inBrowserWidthSplit);
+    const isHeightSplit = Boolean(outerHeightSplit || inBrowserHeightSplit);
+
+    let widthPct = 100;
+    if (outerWidthSplit && expectedW > 0) {
+      widthPct = Math.min(100, Math.round((outerW / expectedW) * 100));
+    } else if (inBrowserWidthSplit) {
+      widthPct = (outerW > 0 && outerH > 0 && curW > 0 && curH > 0 && rH > 0)
+        ? Math.min(100, Math.round((rW / rH) * 100))
+        : (expectedW > 0 ? Math.min(100, Math.round((curW / expectedW) * 100)) : 100);
+    }
+
+    let heightPct = 100;
+    if (outerHeightSplit && expectedH > 0) {
+      heightPct = Math.min(100, Math.round((outerH / expectedH) * 100));
+    } else if (inBrowserHeightSplit) {
+      heightPct = (outerW > 0 && outerH > 0 && curW > 0 && curH > 0 && rW > 0)
+        ? Math.min(100, Math.round((rH / rW) * 100))
+        : (expectedH > 0 ? Math.min(100, Math.round((curH / expectedH) * 100)) : 100);
+    }
+
     return {
-      isSplit: Boolean(outerWidthSplit || outerHeightSplit || innerWidthSplit || innerHeightSplit),
-      widthPct
+      isSplit: Boolean(isWidthSplit || isHeightSplit),
+      isWidthSplit,
+      isHeightSplit,
+      widthPct,
+      heightPct
     };
   },
 
-  showDesktopComplianceGate(mode = 'fullscreen', splitInfo = { widthPct: 100 }) {
+  showDesktopComplianceGate(mode = 'fullscreen', splitInfo = { widthPct: 100, heightPct: 100 }) {
     if (!this.active || !this.isProctoredSessionActive() || this.platform.isTouchDevice) return;
     if (document.getElementById('proctor-warning-modal')) return;
 
@@ -344,11 +377,14 @@ export const Proctor = {
     if (existing) existing.remove();
 
     const isSplitMode = mode === 'split';
+    const isHeightOnly = Boolean(splitInfo?.isHeightSplit && !splitInfo?.isWidthSplit);
     const title = isSplitMode
       ? 'Phát Hiện Chia Đôi Màn Hình / Chia Đôi Cửa Sổ'
       : 'Bắt Buộc Chế Độ Toàn Màn Hình';
     const desc = isSplitMode
-      ? `Khung làm bài hiện chỉ chiếm ${Number(splitInfo?.widthPct) || 0}% chiều rộng màn hình. Vui lòng thoát Split View / Split Tab và phóng to cửa sổ ra toàn màn hình để tiếp tục làm bài.`
+      ? (isHeightOnly
+          ? `Khung làm bài hiện chỉ chiếm ${Number(splitInfo?.heightPct) || 0}% chiều cao màn hình. Vui lòng tắt Split View / Split Tab trên trình duyệt và phóng to cửa sổ ra toàn màn hình để tiếp tục làm bài.`
+          : `Khung làm bài hiện chỉ chiếm ${Number(splitInfo?.widthPct) || 0}% chiều rộng màn hình. Vui lòng tắt Split View / Split Tab trên trình duyệt và phóng to cửa sổ ra toàn màn hình để tiếp tục làm bài.`)
       : `Trên máy tính (${this.platform.os}), thí sinh cần bật chế độ Toàn màn hình để chống chia đôi cửa sổ trong lúc làm bài.`;
     const btnLabel = isSplitMode ? 'Mở Toàn Màn Hình & Tiếp Tục' : 'Bật Toàn Màn Hình & Làm Bài';
 
@@ -779,9 +815,13 @@ export const Proctor = {
         const curH = window.innerHeight;
         const heightThreshold = 0.48;
 
-        // Nếu chiều rộng bị thu hẹp dưới 62% màn hình (Split-Screen ngang hoặc thu nhỏ cửa sổ)
+        // Nếu chiều rộng bị thu hẹp dưới 62% màn hình, hoặc Split View 2/3-1/3 trên iPadOS/Tablet,
         // hoặc chiều cao dưới ngưỡng cho phép khi không mở bàn phím ảo
-        const isWidthSplit = expectedW > 320 && (curW / expectedW) < 0.62;
+        const wRatio = expectedW > 320 ? (curW / expectedW) : 1;
+        const hRatio = expectedH > 480 ? (curH / expectedH) : 1;
+        const isWidthSplit =
+          (expectedW > 320 && wRatio < 0.62) ||
+          (expectedW > 320 && expectedH > 480 && wRatio < 0.82 && hRatio > 0.72 && (wRatio / hRatio) < 0.82);
 
         if (!isWidthSplit) {
           const curIsLandscape = curW >= curH;

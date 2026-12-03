@@ -2,9 +2,9 @@
  * js/auth/profile.js — phần `AuthProfile` của Auth (ghép tại js/auth.js).
  * Phương thức dùng `this` = Auth, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261203_335';
-import { CloudSync } from '../cloud-sync.js?v=20261203_335';
-import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261203_335';
+import { Storage } from '../storage.js?v=20261203_336';
+import { CloudSync } from '../cloud-sync.js?v=20261203_336';
+import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261203_336';
 
 export const AuthProfile = {
   updateProfile(profileData) {

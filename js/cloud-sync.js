@@ -10,22 +10,22 @@
  * 5. Cơ chế Local-First an toàn: Mất mạng vẫn làm bài bình thường, khi có mạng tự động đẩy dữ liệu lên đám mây.
  */
 
-import { Storage } from './storage.js?v=20261203_335';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261203_335';
-import { normalizeVideoBaseUrl } from './core/video-url.js?v=20261203_335';
-import { getFirebaseUser, authedFetch } from './api.js?v=20261203_335';
-import { showToast } from './ui/toast.js?v=20261203_335';
+import { Storage } from './storage.js?v=20261203_336';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261203_336';
+import { normalizeVideoBaseUrl } from './core/video-url.js?v=20261203_336';
+import { getFirebaseUser, authedFetch } from './api.js?v=20261203_336';
+import { showToast } from './ui/toast.js?v=20261203_336';
 import {
   CLOUD_CONFIG_KEY, getDbBaseUrl, normalizeDbBaseUrl, firebaseKey,
   dbGet, dbPut, dbPatch, dbDelete, dbSoftDelete
-} from './core/db.js?v=20261203_335';
+} from './core/db.js?v=20261203_336';
 import {
   FIREBASE_DB_URL as DEFAULT_FIREBASE_DB_URL,
   FIREBASE_PROJECT_ID as DEFAULT_FIREBASE_PROJECT_ID,
   FIREBASE_AUTH_DOMAIN as DEFAULT_FIREBASE_AUTH_DOMAIN,
   FIREBASE_API_KEY as DEFAULT_FIREBASE_API_KEY,
   cleanFirebaseApiKey, isFirebaseApiKey
-} from './core/firebase-config.js?v=20261203_335';
+} from './core/firebase-config.js?v=20261203_336';
 
 // Giữ các tên export cũ để không vỡ module đang import từ cloud-sync.js
 export { DEFAULT_FIREBASE_DB_URL, DEFAULT_FIREBASE_PROJECT_ID, DEFAULT_FIREBASE_AUTH_DOMAIN, DEFAULT_FIREBASE_API_KEY };

@@ -10,19 +10,19 @@
  * - Tổng kết buổi học: Bục vinh danh Podium Top 1-2-3, lưu vào Sổ điểm lớp (Gradebook) và xuất Excel BOM tiếng Việt.
  */
 
-import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261203_335';
-import { getFirebaseUser } from './api.js?v=20261203_335';
-import { Storage } from './storage.js?v=20261203_335';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261203_335';
-import { escapeHtml, formatMMSS, toNum } from './utils.js?v=20261203_335';
-import { fireConfetti } from './lazy-libs.js?v=20261203_335';
-import { Proctor } from './proctor.js?v=20261203_335';
-import { Gradebook } from './gradebook.js?v=20261203_335';
-import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261203_335';
-import { loadGrade, loadManifest } from './core/grade-data.js?v=20261203_335';
-import { showToast } from './ui/toast.js?v=20261203_335';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261203_335';
-import { resolveVideoUrl } from './core/video-url.js?v=20261203_335';
+import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261203_336';
+import { getFirebaseUser } from './api.js?v=20261203_336';
+import { Storage } from './storage.js?v=20261203_336';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261203_336';
+import { escapeHtml, formatMMSS, toNum } from './utils.js?v=20261203_336';
+import { fireConfetti } from './lazy-libs.js?v=20261203_336';
+import { Proctor } from './proctor.js?v=20261203_336';
+import { Gradebook } from './gradebook.js?v=20261203_336';
+import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261203_336';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261203_336';
+import { showToast } from './ui/toast.js?v=20261203_336';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261203_336';
+import { resolveVideoUrl } from './core/video-url.js?v=20261203_336';
 
 export const LiveVideo = {
   manifest: null,
