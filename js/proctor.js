@@ -3,8 +3,8 @@
  * Hệ thống giám sát thi trực tuyến đa nền tảng: Windows, macOS, Android, iOS (iPhone / iPadOS)
  */
 
-import { escapeHtml } from './utils.js?v=20261203_334';
-import { getAudioContext } from './core/audio.js?v=20261203_334';
+import { escapeHtml } from './utils.js?v=20261203_335';
+import { getAudioContext } from './core/audio.js?v=20261203_335';
 
 export const Proctor = {
   active: false,
@@ -39,7 +39,9 @@ export const Proctor = {
     recentActivityGraceMs: 1500,
     inputBlurGraceMs: 1500,
     multiTouchSwipeMaxMs: 800,
-    multiTouchSwipeMinDy: 75
+    multiTouchSwipeMinDy: 75,
+    desktopCheckIntervalMs: 1500,
+    desktopGateDelayMs: 250
   },
   violationCount: 0,
   violationLogs: [],
@@ -50,12 +52,15 @@ export const Proctor = {
   blurTimer: null,
   visibilityTimer: null,
   privacyShieldTimer: null,
+  desktopCheckInterval: null,
+  desktopGateTimer: null,
   hiddenAt: 0,
   lastScrollTime: 0,
   lastTouchTime: 0,
   lastResizeTime: 0,
   lastInputBlurTime: 0,
   baselineViewport: null,
+  hasPassedInitialGate: false,
   _multiTouchStart: null,
 
   callbacks: {
@@ -147,10 +152,14 @@ export const Proctor = {
     clearTimeout(this.blurTimer);
     clearTimeout(this.visibilityTimer);
     clearTimeout(this.privacyShieldTimer);
+    clearTimeout(this.desktopGateTimer);
+    clearInterval(this.desktopCheckInterval);
     this.resizeTimer = null;
     this.blurTimer = null;
     this.visibilityTimer = null;
     this.privacyShieldTimer = null;
+    this.desktopGateTimer = null;
+    this.desktopCheckInterval = null;
   },
 
   markAsTouchDeviceIfMacLike() {
@@ -212,6 +221,7 @@ export const Proctor = {
     this.lastResizeTime = 0;
     this.lastInputBlurTime = 0;
     this.baselineViewport = null;
+    this.hasPassedInitialGate = false;
     this._multiTouchStart = null;
     this.active = false;
   },
@@ -236,6 +246,7 @@ export const Proctor = {
     const initW = window.innerWidth || 0;
     const initH = window.innerHeight || 0;
     this.baselineViewport = { w: initW, h: initH, isLandscape: initW >= initH };
+    this.hasPassedInitialGate = false;
     this._multiTouchStart = null;
 
     document.documentElement?.classList?.add('in-proctored-exam');
@@ -253,6 +264,24 @@ export const Proctor = {
 
     // Gắn các bộ lắng nghe sự kiện đa nền tảng
     this.bindEvents();
+
+    // Trên máy tính (macOS / Windows / Linux), giám sát chặt Split View / Split Tab & Toàn màn hình
+    if (!this.platform.isTouchDevice) {
+      const splitNow = this.isDesktopWindowSplit();
+      const fsOk = !this.config.enforceFullscreen || !this.platform.shouldEnforceFullscreen || this.isInFullscreen();
+      if (!splitNow.isSplit && fsOk) {
+        this.hasPassedInitialGate = true;
+      }
+      this.desktopGateTimer = setTimeout(() => {
+        this.desktopGateTimer = null;
+        this.checkDesktopCompliance({ penalize: false });
+      }, this.TIMING.desktopGateDelayMs);
+
+      this.desktopCheckInterval = setInterval(() => {
+        this.checkDesktopCompliance({ penalize: true });
+      }, this.TIMING.desktopCheckIntervalMs);
+      this.desktopCheckInterval?.unref?.();
+    }
   },
 
   setPrivacyShield(enabled) {
@@ -268,9 +297,141 @@ export const Proctor = {
   },
 
   syncPrivacyShield() {
-    if (!document.hidden && !document.getElementById('proctor-warning-modal')) {
+    if (
+      !document.hidden &&
+      !document.getElementById('proctor-warning-modal') &&
+      !document.getElementById('proctor-fullscreen-gate')
+    ) {
       this.setPrivacyShield(false);
     }
+  },
+
+  isDesktopWindowSplit() {
+    if (this.platform.isTouchDevice || !this.config.detectSplitScreen) {
+      return { isSplit: false, widthPct: 100 };
+    }
+    const { expectedW, expectedH } = this.getExpectedScreenDimensions();
+    const outerW = Number(window.outerWidth) || 0;
+    const outerH = Number(window.outerHeight) || 0;
+    const curW = Number(window.innerWidth) || 0;
+    const curH = Number(window.innerHeight) || 0;
+
+    // Lớp 1: Kích thước cửa sổ OS (chặn macOS Split View, Window Tiling, và miễn nhiễm zoom Cmd - / Cmd +)
+    const outerWidthSplit = outerW > 0 && expectedW > 320 && (outerW / expectedW) < 0.85;
+    const outerHeightSplit = outerH > 0 && expectedH > 480 && (outerH / expectedH) < 0.78;
+
+    // Lớp 2: Kích thước viewport tab (chặn Split Tab nội bộ trình duyệt Edge/Arc/Vivaldi/Chrome, vẫn cho zoom 150%)
+    const innerWidthThreshold = outerW > 0 ? 0.64 : 0.85;
+    const innerHeightThreshold = outerH > 0 ? 0.55 : 0.78;
+    const innerWidthSplit = expectedW > 320 && curW > 0 && (curW / expectedW) < innerWidthThreshold;
+    const innerHeightSplit = expectedH > 480 && curH > 0 && (curH / expectedH) < innerHeightThreshold;
+
+    const effectiveW = (outerW > 0 && curW > 0) ? Math.min(outerW, curW) : (outerW || curW);
+    const widthPct = expectedW > 0 ? Math.min(100, Math.round((effectiveW / expectedW) * 100)) : 100;
+    return {
+      isSplit: Boolean(outerWidthSplit || outerHeightSplit || innerWidthSplit || innerHeightSplit),
+      widthPct
+    };
+  },
+
+  showDesktopComplianceGate(mode = 'fullscreen', splitInfo = { widthPct: 100 }) {
+    if (!this.active || !this.isProctoredSessionActive() || this.platform.isTouchDevice) return;
+    if (document.getElementById('proctor-warning-modal')) return;
+
+    this.setPrivacyShield(true);
+
+    const existing = document.getElementById('proctor-fullscreen-gate');
+    if (existing) existing.remove();
+
+    const isSplitMode = mode === 'split';
+    const title = isSplitMode
+      ? 'Phát Hiện Chia Đôi Màn Hình / Chia Đôi Cửa Sổ'
+      : 'Bắt Buộc Chế Độ Toàn Màn Hình';
+    const desc = isSplitMode
+      ? `Khung làm bài hiện chỉ chiếm ${Number(splitInfo?.widthPct) || 0}% chiều rộng màn hình. Vui lòng thoát Split View / Split Tab và phóng to cửa sổ ra toàn màn hình để tiếp tục làm bài.`
+      : `Trên máy tính (${this.platform.os}), thí sinh cần bật chế độ Toàn màn hình để chống chia đôi cửa sổ trong lúc làm bài.`;
+    const btnLabel = isSplitMode ? 'Mở Toàn Màn Hình & Tiếp Tục' : 'Bật Toàn Màn Hình & Làm Bài';
+
+    const gate = document.createElement('div');
+    gate.id = 'proctor-fullscreen-gate';
+    gate.className = 'fixed inset-0 z-[95] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4';
+    gate.innerHTML = `
+      <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border-2 border-amber-500 text-center space-y-4">
+        <div class="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto text-3xl shadow-inner">
+          <i class="fa-solid ${isSplitMode ? 'fa-table-columns' : 'fa-expand'}"></i>
+        </div>
+        <div>
+          <span class="inline-block px-3 py-1 bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 font-extrabold text-xs uppercase tracking-wider rounded-lg mb-2">
+            YÊU CẦU GIÁM SÁT (${escapeHtml(this.platform.os)})
+          </span>
+          <h3 class="text-lg font-black text-slate-800 dark:text-white">
+            ${escapeHtml(title)}
+          </h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-2">
+            ${escapeHtml(desc)}
+          </p>
+        </div>
+        <button id="btn-proctor-enter-fullscreen" class="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-xs uppercase tracking-wider rounded-2xl shadow-lg shadow-blue-600/30 transition">
+          ${escapeHtml(btnLabel)}
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(gate);
+
+    const btn = gate.querySelector('#btn-proctor-enter-fullscreen');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        if (this.config.enforceFullscreen && this.platform.shouldEnforceFullscreen && !this.isInFullscreen()) {
+          this.requestFullscreen();
+        }
+        clearTimeout(this.desktopGateTimer);
+        this.desktopGateTimer = setTimeout(() => {
+          this.desktopGateTimer = null;
+          this.checkDesktopCompliance({ penalize: false });
+        }, this.TIMING.desktopGateDelayMs);
+      });
+    }
+  },
+
+  hideDesktopComplianceGate() {
+    const gate = document.getElementById('proctor-fullscreen-gate');
+    if (gate) gate.remove();
+    this.syncPrivacyShield();
+  },
+
+  checkDesktopCompliance({ penalize = false } = {}) {
+    if (!this.active || !this.isProctoredSessionActive() || this.platform.isTouchDevice) {
+      return true;
+    }
+
+    const split = this.isDesktopWindowSplit();
+    const needsFullscreen = Boolean(
+      this.config.enforceFullscreen &&
+      this.platform.shouldEnforceFullscreen &&
+      !this.isInFullscreen()
+    );
+
+    if (!split.isSplit && !needsFullscreen) {
+      this.hasPassedInitialGate = true;
+      this.hideDesktopComplianceGate();
+      return true;
+    }
+
+    const warningOpen = Boolean(document.getElementById('proctor-warning-modal'));
+    const gateOpen = Boolean(document.getElementById('proctor-fullscreen-gate'));
+
+    if (penalize && this.hasPassedInitialGate && !warningOpen && !gateOpen) {
+      const reason = split.isSplit
+        ? `Phát hiện chia đôi màn hình (Split-Screen) hoặc thu nhỏ cửa sổ thi (${this.platform.os})`
+        : `Thoát chế độ Toàn màn hình trong khi thi (${this.platform.os})`;
+      this.triggerViolation(reason);
+    }
+
+    if (!document.getElementById('proctor-warning-modal')) {
+      this.showDesktopComplianceGate(split.isSplit ? 'split' : 'fullscreen', split);
+    }
+    return false;
   },
 
   getExpectedScreenDimensions() {
@@ -508,8 +669,13 @@ export const Proctor = {
         if (this.active) this.stop();
         return;
       }
-      // Bỏ qua nếu đang mở hộp thoại cảnh báo, tab đã ẩn (xử lý bởi visibilitychange), hoặc không bật chống chuyển tab
-      if (document.getElementById('proctor-warning-modal') || document.hidden || !this.config.preventTabSwitch) {
+      // Bỏ qua nếu đang mở hộp thoại cảnh báo, cổng khóa toàn màn hình, tab đã ẩn, hoặc không bật chống chuyển tab
+      if (
+        document.getElementById('proctor-warning-modal') ||
+        document.getElementById('proctor-fullscreen-gate') ||
+        document.hidden ||
+        !this.config.preventTabSwitch
+      ) {
         return;
       }
 
@@ -573,8 +739,17 @@ export const Proctor = {
         if (this.active) this.stop();
         return;
       }
-      if (this.config.enforceFullscreen && this.platform.shouldEnforceFullscreen && !this.platform.isIOS && !this.isInFullscreen()) {
+      if (this.isInFullscreen()) {
+        if (!this.platform.isTouchDevice) {
+          this.checkDesktopCompliance({ penalize: false });
+        }
+        return;
+      }
+      if (this.config.enforceFullscreen && this.platform.shouldEnforceFullscreen && !this.platform.isIOS) {
         this.triggerViolation(`Thoát chế độ Toàn màn hình trong khi thi (${this.platform.os})`);
+        if (!document.getElementById('proctor-warning-modal')) {
+          this.checkDesktopCompliance({ penalize: false });
+        }
       }
     };
 
@@ -594,16 +769,21 @@ export const Proctor = {
           return;
         }
 
+        if (!this.platform.isTouchDevice) {
+          this.checkDesktopCompliance({ penalize: true });
+          return;
+        }
+
         const { expectedW, expectedH } = this.getExpectedScreenDimensions();
         const curW = window.innerWidth;
         const curH = window.innerHeight;
-        const heightThreshold = this.platform.isTouchDevice ? 0.48 : 0.52;
+        const heightThreshold = 0.48;
 
         // Nếu chiều rộng bị thu hẹp dưới 62% màn hình (Split-Screen ngang hoặc thu nhỏ cửa sổ)
         // hoặc chiều cao dưới ngưỡng cho phép khi không mở bàn phím ảo
         const isWidthSplit = expectedW > 320 && (curW / expectedW) < 0.62;
 
-        if (this.platform.isTouchDevice && !isWidthSplit) {
+        if (!isWidthSplit) {
           const curIsLandscape = curW >= curH;
           if (!this.baselineViewport || (this.baselineViewport.isLandscape !== curIsLandscape && expectedW > 0 && (curW / expectedW) >= 0.85)) {
             this.baselineViewport = { w: curW, h: curH, isLandscape: curIsLandscape };
@@ -890,7 +1070,11 @@ export const Proctor = {
       if (req) {
         const promise = req.call(docEl);
         if (promise && promise.catch) {
-          promise.catch(() => {});
+          promise.catch(() => {
+            if (this.active && !this.platform.isTouchDevice) {
+              this.checkDesktopCompliance({ penalize: false });
+            }
+          });
         }
       }
     } catch (e) {
@@ -999,6 +1183,13 @@ export const Proctor = {
         if (this.config.enforceFullscreen && this.platform.shouldEnforceFullscreen && !this.isInFullscreen()) {
           this.requestFullscreen();
         }
+        if (!this.platform.isTouchDevice) {
+          clearTimeout(this.desktopGateTimer);
+          this.desktopGateTimer = setTimeout(() => {
+            this.desktopGateTimer = null;
+            this.checkDesktopCompliance({ penalize: false });
+          }, this.TIMING.desktopGateDelayMs);
+        }
       });
     }
   },
@@ -1009,6 +1200,7 @@ export const Proctor = {
       return;
     }
 
+    this.hideDesktopComplianceGate();
     const existing = document.getElementById('proctor-warning-modal');
     if (existing) existing.remove();
 
@@ -1072,7 +1264,9 @@ export const Proctor = {
     this.unbindEvents();
     this.hiddenAt = 0;
     this.baselineViewport = null;
+    this.hasPassedInitialGate = false;
     this._multiTouchStart = null;
+    this.hideDesktopComplianceGate();
     document.documentElement?.classList?.remove('in-proctored-exam');
     document.body?.classList?.remove('in-proctored-exam', 'proctor-privacy-shield');
     this.releaseWakeLock();

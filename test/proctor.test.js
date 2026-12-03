@@ -72,6 +72,8 @@ function resetMockEnv(overrides = {}) {
     noHover: false,
     availWidth: 1920,
     availHeight: 1080,
+    outerWidth: 1920,
+    outerHeight: 1080,
     innerWidth: 1920,
     innerHeight: 1000,
     orientationType: 'landscape-primary',
@@ -80,6 +82,7 @@ function resetMockEnv(overrides = {}) {
     hidden: false,
     focused: true,
     fullscreenEl: null,
+    rejectFullscreen: false,
     activeElement: null,
     supportsFullscreenApi: true,
     docElClassList,
@@ -106,6 +109,9 @@ function resetMockEnv(overrides = {}) {
     requestFullscreen: mockEnv.supportsFullscreenApi
       ? () => {
           fullscreenRequested++;
+          if (mockEnv.rejectFullscreen) {
+            return Promise.reject(new Error('NotAllowedError'));
+          }
           mockEnv.fullscreenEl = docEl;
           return Promise.resolve();
         }
@@ -152,6 +158,8 @@ function resetMockEnv(overrides = {}) {
 
   const winObj = {
     Exam: { examState: 'taking' },
+    get outerWidth() { return mockEnv.outerWidth; },
+    get outerHeight() { return mockEnv.outerHeight; },
     get innerWidth() { return mockEnv.innerWidth; },
     get innerHeight() { return mockEnv.innerHeight; },
     get orientation() { return mockEnv.windowOrientation; },
@@ -195,7 +203,9 @@ Object.assign(Proctor.TIMING, {
   recentActivityGraceMs: 120,
   inputBlurGraceMs: 120,
   multiTouchSwipeMaxMs: 500,
-  multiTouchSwipeMinDy: 75
+  multiTouchSwipeMinDy: 75,
+  desktopCheckIntervalMs: 100,
+  desktopGateDelayMs: 25
 });
 
 function startProctor(envOverrides = {}, configOverrides = {}) {
@@ -571,7 +581,119 @@ try {
   assert.equal(mockEnv.docElClassList.contains('in-proctored-exam'), false, 'stop() gỡ in-proctored-exam khỏi <html>');
   assert.equal(mockEnv.bodyClassList.contains('in-proctored-exam'), false, 'stop() gỡ in-proctored-exam khỏi <body>');
   assert.equal(mockEnv.bodyClassList.contains('proctor-privacy-shield'), false, 'stop() gỡ màn chắn mờ');
-  console.log('  ✔ Toàn bộ ca gian lận thật (Tablet & Desktop) & cleanup hoạt động chính xác');
+  assert.equal(document.getElementById('proctor-fullscreen-gate'), null, 'stop() gỡ cổng toàn màn hình');
+
+  // ---------------------------------------------------------------------------
+  // 4. MACOS CHIA ĐÔI MÀN HÌNH (SPLIT VIEW / SPLIT TAB / WINDOW TILING / ZOOM)
+  // ---------------------------------------------------------------------------
+  const macDesktopEnv = {
+    ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15',
+    platform: 'MacIntel',
+    maxTouchPoints: 0,
+    hasOntouchstart: false,
+    hasTouchEvent: false,
+    coarsePointer: false,
+    anyCoarsePointer: false,
+    noHover: false,
+    availWidth: 1440,
+    availHeight: 900,
+    outerWidth: 1440,
+    outerHeight: 900,
+    innerWidth: 1440,
+    innerHeight: 900
+  };
+
+  // 4a. macOS Native Split View (tab vẫn đang Fullscreen nhưng chỉ chiếm nửa màn hình: outerWidth=720, innerWidth=720)
+  tracker = startProctor({
+    ...macDesktopEnv,
+    outerWidth: 720,
+    innerWidth: 720
+  });
+  assert.ok(mockEnv.fullscreenEl, 'macOS Split View vẫn có fullscreenElement');
+  await sleep(45);
+  assert.equal(tracker.violations.length, 0, 'Vào thi ở Split View không phạt oan ngay giây đầu nhưng phải khóa đề');
+  assert.ok(document.getElementById('proctor-fullscreen-gate'), 'Phải hiện cổng khóa khi đang ở macOS Split View');
+  assert.equal(mockEnv.bodyClassList.contains('proctor-privacy-shield'), true, 'Phải bật màn chắn mờ khóa làm bài');
+
+  // Bấm nút trong cổng khi vẫn ở nửa màn hình -> vẫn bị giữ khóa
+  document.getElementById('proctor-fullscreen-gate')?.querySelector('#btn-proctor-enter-fullscreen')?.click();
+  await sleep(45);
+  assert.ok(document.getElementById('proctor-fullscreen-gate'), 'Không thoát Split View thì cổng vẫn khóa');
+
+  // Thoát Split View ra toàn màn hình thật -> cổng tự đóng, mở khóa làm bài
+  mockEnv.outerWidth = 1440;
+  mockEnv.innerWidth = 1440;
+  winTarget.dispatch('resize');
+  await sleep(60);
+  assert.equal(document.getElementById('proctor-fullscreen-gate'), null, 'Thoát Split View ra toàn màn hình phải tự mở khóa');
+  assert.equal(mockEnv.bodyClassList.contains('proctor-privacy-shield'), false, 'Tắt màn chắn mờ khi đã toàn màn hình');
+
+  // 4b. Đang làm bài toàn màn hình thì bật Split Tab trong trình duyệt (outerWidth=1440 nhưng innerWidth=720)
+  await sleep(45);
+  mockEnv.innerWidth = 720;
+  await sleep(130); // Watchdog desktopCheckInterval tự phát hiện dù không cần click hay blur
+  assert.equal(tracker.violations.length, 1, 'Split Tab trong trình duyệt (fullscreen nửa màn hình) phải bị bắt qua watchdog');
+  // Đóng cảnh báo khi vẫn giữ Split Tab -> cổng khóa ngay không cho tiếp tục làm bài
+  document.getElementById('proctor-warning-modal')?.querySelector('#btn-ack-proctor-warning')?.click();
+  await sleep(45);
+  assert.ok(document.getElementById('proctor-fullscreen-gate'), 'Đóng cảnh báo mà chưa tắt Split Tab thì cổng phải khóa ngay');
+
+  // 4c. Chia đôi cửa sổ 70/30 hoặc 50/50 + zoom out Cmd - (outerWidth=720, innerWidth=1200)
+  mockEnv.outerWidth = 1440;
+  mockEnv.innerWidth = 1440;
+  winTarget.dispatch('resize');
+  await sleep(60);
+  assert.equal(document.getElementById('proctor-fullscreen-gate'), null);
+
+  await sleep(45);
+  mockEnv.outerWidth = 720;
+  mockEnv.innerWidth = 1200; // Giả lập học sinh bấm Cmd - để lừa innerWidth
+  winTarget.dispatch('resize');
+  await sleep(60);
+  assert.equal(tracker.violations.length, 2, 'Thu nhỏ cửa sổ + Cmd - (zoom out) vẫn bị bắt qua outerWidth');
+  document.getElementById('proctor-warning-modal')?.querySelector('#btn-ack-proctor-warning')?.click();
+  await sleep(45);
+
+  // 4d. Phóng to chữ Cmd + (150%, outerWidth=1440, innerWidth=960) ở Toàn màn hình -> 0 vi phạm giả
+  mockEnv.outerWidth = 1440;
+  mockEnv.innerWidth = 960;
+  mockEnv.innerHeight = 600;
+  winTarget.dispatch('resize');
+  await sleep(140);
+  assert.equal(tracker.violations.length, 2, 'Phóng to chữ Cmd + 150% trên macOS Fullscreen không bị báo nhầm Split-Screen');
+  assert.equal(document.getElementById('proctor-fullscreen-gate'), null);
+
+  // 4e. RequestFullscreen bị từ chối do async startExam -> hiện cổng bắt buộc Toàn màn hình trên macOS
+  tracker = startProctor({
+    ...macDesktopEnv,
+    rejectFullscreen: true
+  });
+  await sleep(45);
+  assert.ok(document.getElementById('proctor-fullscreen-gate'), 'Khi requestFullscreen bị từ chối vì async, macOS phải hiện cổng bắt buộc Toàn màn hình');
+  mockEnv.rejectFullscreen = false;
+  document.getElementById('proctor-fullscreen-gate')?.querySelector('#btn-proctor-enter-fullscreen')?.click();
+  await sleep(45);
+  assert.equal(document.getElementById('proctor-fullscreen-gate'), null, 'Bấm nút bật Toàn màn hình thành công phải đóng cổng');
+
+  // 4f. Tablet (iPadOS) không bao giờ hiện cổng khóa toàn màn hình
+  tracker = startProctor({
+    ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15',
+    platform: 'MacIntel',
+    maxTouchPoints: 5,
+    hasOntouchstart: true,
+    coarsePointer: true,
+    noHover: true,
+    availWidth: 820,
+    availHeight: 1180,
+    outerWidth: 820,
+    outerHeight: 1180,
+    innerWidth: 1180,
+    innerHeight: 590,
+    orientationType: 'landscape-primary'
+  });
+  await sleep(140);
+  assert.equal(document.getElementById('proctor-fullscreen-gate'), null, 'iPadOS tuyệt đối không hiện cổng khóa Toàn màn hình');
+  console.log('  ✔ Toàn bộ ca gian lận thật (macOS Split View/Split Tab/Window Tiling, Tablet & Desktop) hoạt động chính xác');
 
   console.log('\n🎉 proctor.test.js: TOÀN BỘ TEST CASE PASS 100%!');
 } finally {

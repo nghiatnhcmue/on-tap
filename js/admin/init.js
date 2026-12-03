@@ -2,10 +2,10 @@
  * js/admin/init.js — phần `AdminInit` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261203_334';
-import { CloudSync } from '../cloud-sync.js?v=20261203_334';
-import { loadManifest } from '../core/grade-data.js?v=20261203_334';
-import { AdminManager } from './self.js?v=20261203_334';
+import { Storage } from '../storage.js?v=20261203_335';
+import { CloudSync } from '../cloud-sync.js?v=20261203_335';
+import { loadManifest } from '../core/grade-data.js?v=20261203_335';
+import { AdminManager } from './self.js?v=20261203_335';
 
 export const AdminInit = {
   container: null,

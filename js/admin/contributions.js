@@ -2,11 +2,11 @@
  * js/admin/contributions.js — phần `AdminContributions` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261203_334';
-import { Auth } from '../auth.js?v=20261203_334';
-import { escapeHtml } from '../utils.js?v=20261203_334';
-import { CloudSync } from '../cloud-sync.js?v=20261203_334';
-import { alertDialog, promptDialog } from '../ui/dialog.js?v=20261203_334';
+import { Storage } from '../storage.js?v=20261203_335';
+import { Auth } from '../auth.js?v=20261203_335';
+import { escapeHtml } from '../utils.js?v=20261203_335';
+import { CloudSync } from '../cloud-sync.js?v=20261203_335';
+import { alertDialog, promptDialog } from '../ui/dialog.js?v=20261203_335';
 
 export const AdminContributions = {
   showContributionPreviewModal(pkg) {
