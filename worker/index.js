@@ -706,9 +706,9 @@ export default {
         let isSyncedByWorker = false;
         let resolvedProfile = null;
         const isEmasiMock = Boolean(effectiveExamConfig?.emasiExamId);
-        const canPersistToRtdb = gradeResult.unknownIds.length === 0 && (
-          Boolean(authUser && authUser.uid) || (isEmasiMock && hasAdminRtdbAuth(env))
-        );
+        // Chỉ ghi khi có người dùng Firebase đã xác thực: examConfig (kể cả emasiExamId) do client gửi,
+        // không được dùng nó để mở quyền ghi bằng khóa quản trị cho khách ẩn danh (giả mạo bảng vinh danh).
+        const canPersistToRtdb = gradeResult.unknownIds.length === 0 && Boolean(authUser && authUser.uid);
 
         if (canPersistToRtdb) {
           let remoteAcc = null;
@@ -752,7 +752,7 @@ export default {
           const clampScore = (n) => Math.min(10, Math.max(0, Number.isFinite(Number(n)) ? Number(n) : 0));
           const examHistoryEntry = {
             id: submissionId,
-            uid: authUser && authUser.uid ? authUser.uid : 'guest',
+            uid: authUser.uid,
             date: nowIso,
             updatedAt: nowIso,
             title: clampStr(effectiveExamConfig.title || 'Đề thi Tin học', 300),

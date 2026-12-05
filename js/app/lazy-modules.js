@@ -1,7 +1,7 @@
 /**
  * js/app/lazy-modules.js — Tải trễ (dynamic import) các module lớn, chỉ khi mở tính năng tương ứng.
  */
-import { CURRENT_BUILD } from '../storage.js?v=20261203_337';
+import { CURRENT_BUILD } from '../storage.js?v=20261205_338';
 
 // Dynamic loaders cho các module đồ sộ (chỉ tải khi mở tính năng tương ứng)
 export async function getAdminManager() {

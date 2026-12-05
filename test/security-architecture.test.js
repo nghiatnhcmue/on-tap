@@ -591,9 +591,17 @@ console.log('\n🧪 HẠNG MỤC 4: Bảng vinh danh toàn hệ thống không l
   }), adminEnv);
   assert.equal(guestEmasiRes.status, 200);
   const guestEmasiData = await guestEmasiRes.json();
-  assert.equal(guestEmasiData.isSyncedByWorker, true, 'Bài thi thử EMASI của khách cũng phải lưu RTDB khi Worker có quyền Admin');
-  assert.equal(rtdb.exam_history[guestEmasiData.submissionId].uid, 'guest');
-  assert.equal(rtdb.exam_history[guestEmasiData.submissionId].emasiExamId, 'emasi_10_de1');
+  // examConfig.emasiExamId do client gửi -> KHÔNG được mở quyền ghi bằng khóa quản trị cho khách ẩn danh
+  assert.equal(guestEmasiData.isSyncedByWorker, false, 'Khách không đăng nhập: vẫn chấm điểm nhưng KHÔNG ghi RTDB (chống giả mạo bảng vinh danh)');
+  assert.equal(rtdb.exam_history[guestEmasiData.submissionId], undefined);
+  const forged = await worker.fetch(new Request('https://example.test/api/exam/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ examConfig: { emasiExamId: 'x' }, examQuestions: [{ id: 'emasi_10_de1_q1', level: '1' }],
+      answers: { emasi_10_de1_q1: { chosen: 'A' } }, studentName: 'Hacker', studentSchool: 'Giả mạo' })
+  }), adminEnv);
+  assert.equal((await forged.json()).isSyncedByWorker, false);
+  assert.ok(!Object.values(rtdb.exam_history).some(h => h.studentName === 'Hacker'), 'không ghi được bài giả mạo');
 
   // 4f. Không nhận thành tích của thí sinh tự do (uid='guest' hoặc tên giữ chỗ) lên Bảng vinh danh
   clearWorkerCaches();

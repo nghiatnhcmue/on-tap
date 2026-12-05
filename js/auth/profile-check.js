@@ -2,8 +2,8 @@
  * js/auth/profile-check.js — phần `AuthProfileCheck` của Auth (ghép tại js/auth.js).
  * Phương thức dùng `this` = Auth, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261203_337';
-import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261203_337';
+import { Storage } from '../storage.js?v=20261205_338';
+import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261205_338';
 
 export const AuthProfileCheck = {
   isProfileComplete() {

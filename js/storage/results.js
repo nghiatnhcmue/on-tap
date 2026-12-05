@@ -2,8 +2,8 @@
  * js/storage/results.js — phần `ResultsStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261203_337';
-import { genId, toNum } from '../utils.js?v=20261203_337';
+import { STORAGE_KEYS } from './constants.js?v=20261205_338';
+import { genId, toNum } from '../utils.js?v=20261205_338';
 
 const TIME_UP_REASON = 'Hết giờ làm bài';
 

@@ -5,10 +5,10 @@
  * Vai trò được kiểm soát hoàn toàn ở phía server (/roles/$uid và Worker POST /api/role/activate).
  * KHÔNG kiểm tra mã kích hoạt vai trò ở trình duyệt / localStorage (AGENTS.md B2).
  */
-import { dbGet, dbPut, firebaseKey } from '../core/db.js?v=20261203_337';
-import { roleOf, normalizeRole } from '../core/roles.js?v=20261203_337';
-import { getFirebaseUser, apiJson } from '../api.js?v=20261203_337';
-import { normalizeEmailIdentity } from './credentials.js?v=20261203_337';
+import { dbGet, dbPut, firebaseKey } from '../core/db.js?v=20261205_338';
+import { roleOf, normalizeRole } from '../core/roles.js?v=20261205_338';
+import { getFirebaseUser, apiJson } from '../api.js?v=20261205_338';
+import { normalizeEmailIdentity } from './credentials.js?v=20261205_338';
 
 export const AuthRoles = {
   isAdmin() {

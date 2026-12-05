@@ -2,13 +2,13 @@
  * js/admin/bind-events.js — phần `AdminBindEvents` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { apiJson } from '../api.js?v=20261203_337';
-import { Storage } from '../storage.js?v=20261203_337';
-import { Auth } from '../auth.js?v=20261203_337';
-import { genId } from '../utils.js?v=20261203_337';
-import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261203_337';
-import { dbPut } from '../core/db.js?v=20261203_337';
-import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261203_337';
+import { apiJson } from '../api.js?v=20261205_338';
+import { Storage } from '../storage.js?v=20261205_338';
+import { Auth } from '../auth.js?v=20261205_338';
+import { genId } from '../utils.js?v=20261205_338';
+import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261205_338';
+import { dbPut } from '../core/db.js?v=20261205_338';
+import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261205_338';
 
 export const AdminBindEvents = {
   bindEvents() {
