@@ -2,10 +2,10 @@
  * js/arena/host-results.js — phần `ArenaHostResults` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261205_338';
-import { Storage } from '../storage.js?v=20261205_338';
-import { escapeHtml } from '../utils.js?v=20261205_338';
-import { answerToIndex } from '../core/question.js?v=20261205_338';
+import defaultGameEngine from '../game-engine.js?v=20261205_339';
+import { Storage } from '../storage.js?v=20261205_339';
+import { escapeHtml } from '../utils.js?v=20261205_339';
+import { answerToIndex } from '../core/question.js?v=20261205_339';
 
 export const ArenaHostResults = {
   // ==========================================

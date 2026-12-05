@@ -2,7 +2,7 @@
  * js/auth/teacher-assignments.js — phần `AuthTeacherAssignments` của Auth (ghép tại js/auth.js).
  * Phương thức dùng `this` = Auth, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261205_338';
+import { Storage } from '../storage.js?v=20261205_339';
 
 export const AuthTeacherAssignments = {
   // --- PHÂN CÔNG GIẢNG DẠY & GIỚI HẠN PHẠM VI GIÁO VIÊN ---

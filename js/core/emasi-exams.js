@@ -1,7 +1,7 @@
 /**
  * js/core/emasi-exams.js — Nạp & tra cứu bộ 12 đề thi thử EMASI Nam Long (Cuối HK1 2026–2027).
  */
-import { BUILD } from '../version.js?v=20261205_338';
+import { BUILD } from '../version.js?v=20261205_339';
 
 let cachedData = null;
 let inflightPromise = null;

@@ -3,8 +3,8 @@
  * Bộ giám sát phiên bản & bắt buộc tải lại trang sang bản mới nhất (hỗ trợ Safari iPadOS bfcache).
  */
 
-import { BUILD } from '../version.js?v=20261205_338';
-import { escapeHtml } from '../utils.js?v=20261205_338';
+import { BUILD } from '../version.js?v=20261205_339';
+import { escapeHtml } from '../utils.js?v=20261205_339';
 
 export const AUTO_RESUME_KEY = 'tinhoc_auto_resume_exam';
 export const RELOAD_META_KEY = 'tinhoc_force_reload_meta';

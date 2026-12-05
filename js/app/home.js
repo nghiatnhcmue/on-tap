@@ -1,17 +1,17 @@
 /**
  * js/app/home.js — nhóm phương thức `AppHome` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261205_338';
-import { dbGet } from '../core/db.js?v=20261205_338';
-import { Practice } from '../practice.js?v=20261205_338';
-import { Exam } from '../exam.js?v=20261205_338';
-import { Auth } from '../auth.js?v=20261205_338';
-import { escapeHtml, toNum } from '../utils.js?v=20261205_338';
-import { CloudSync } from '../cloud-sync.js?v=20261205_338';
-import { confirmDialog } from '../ui/dialog.js?v=20261205_338';
-import { showToast } from '../ui/toast.js?v=20261205_338';
-import { getLiveVideo } from './lazy-modules.js?v=20261205_338';
-import { loadEmasiExams, getEmasiExamById, getEmasiExamStats, resolveUserGrade } from '../core/emasi-exams.js?v=20261205_338';
+import { Storage } from '../storage.js?v=20261205_339';
+import { dbGet } from '../core/db.js?v=20261205_339';
+import { Practice } from '../practice.js?v=20261205_339';
+import { Exam } from '../exam.js?v=20261205_339';
+import { Auth } from '../auth.js?v=20261205_339';
+import { escapeHtml, toNum } from '../utils.js?v=20261205_339';
+import { CloudSync } from '../cloud-sync.js?v=20261205_339';
+import { confirmDialog } from '../ui/dialog.js?v=20261205_339';
+import { showToast } from '../ui/toast.js?v=20261205_339';
+import { getLiveVideo } from './lazy-modules.js?v=20261205_339';
+import { loadEmasiExams, getEmasiExamById, getEmasiExamStats, resolveUserGrade } from '../core/emasi-exams.js?v=20261205_339';
 
 export const AppHome = {
   renderHome() {
@@ -895,7 +895,7 @@ export const AppHome = {
                   <i class="fa-solid fa-graduation-cap text-amber-300 mr-1"></i> EMASI Nam Long • Cuối HK1 (2026–2027)
                 </span>
                 <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold border border-white/15">
-                  <i class="fa-solid fa-infinity mr-1"></i> Học sinh không giới hạn • Mở là làm ngay
+                  <i class="fa-solid fa-infinity mr-1"></i> Đăng nhập để làm bài • Không giới hạn lượt
                 </span>
               </div>
               <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">

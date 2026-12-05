@@ -2,8 +2,8 @@
  * js/storage/video.js — phần `VideoStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261205_338';
-import { normalizeVideoBaseUrl } from '../core/video-url.js?v=20261205_338';
+import { STORAGE_KEYS } from './constants.js?v=20261205_339';
+import { normalizeVideoBaseUrl } from '../core/video-url.js?v=20261205_339';
 
 export const VideoStore = {
   // --- CẤU HÌNH KHO VIDEO BÀI GIẢNG (CLOUDFLARE R2 QUA WORKER) ---

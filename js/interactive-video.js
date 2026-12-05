@@ -10,18 +10,18 @@
  * - HỖ TRỢ THIẾT LẬP CÂU HỎI & MỐC DỪNG (Question & Checkpoint Editor): Cho phép Giáo viên & Admin tạo, sửa, xóa mốc dừng và câu hỏi trực tiếp trên web, tự động đồng bộ đám mây realtime!
  */
 
-import { Storage } from './storage.js?v=20261205_338';
-import { Auth } from './auth.js?v=20261205_338';
-import { escapeHtml, genId, formatMMSS, safeUrl } from './utils.js?v=20261205_338';
-import { Proctor } from './proctor.js?v=20261205_338';
-import { loadGrade, loadManifest } from './core/grade-data.js?v=20261205_338';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261205_338';
-import { resolveVideoUrl, normalizeStreamingUrl } from './core/video-url.js?v=20261205_338';
+import { Storage } from './storage.js?v=20261205_339';
+import { Auth } from './auth.js?v=20261205_339';
+import { escapeHtml, genId, formatMMSS, safeUrl } from './utils.js?v=20261205_339';
+import { Proctor } from './proctor.js?v=20261205_339';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261205_339';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261205_339';
+import { resolveVideoUrl, normalizeStreamingUrl } from './core/video-url.js?v=20261205_339';
 
 async function getLiveVideo() {
   if (typeof window !== 'undefined' && window.LiveVideo) return window.LiveVideo;
   try {
-    const mod = await import('./live-video.js?v=20261205_338');
+    const mod = await import('./live-video.js?v=20261205_339');
     if (typeof window !== 'undefined') window.LiveVideo = mod.LiveVideo;
     return mod.LiveVideo;
   } catch (err) {
@@ -1586,10 +1586,30 @@ export const InteractiveVideo = {
       };
 
       // 6. Xử lý khi video bị lỗi tải từ kho video
+      // Lỗi mạng/giải mã tạm thời giữa chừng: tự nạp lại tối đa 2 lần tại đúng vị trí trước khi báo lỗi
+      let mediaRetries = 0;
       video.onerror = () => {
+        const code = video.error ? video.error.code : 0;
+        const src = video.currentSrc || video.src;
+        if ((code === 2 || code === 3) && mediaRetries < 2 && src && this.videoElem === video) {
+          mediaRetries += 1;
+          const resumeAt = Number(video.currentTime) || Number(this.savedPlaybackTime) || 0;
+          console.warn(`InteractiveVideo: lỗi phát (mã ${code}), tự nạp lại lần ${mediaRetries}`);
+          setTimeout(() => {
+            if (this.videoElem !== video) return;
+            video.src = src;
+            video.load();
+            video.addEventListener('loadedmetadata', () => {
+              try { video.currentTime = resumeAt; } catch (e) { /* bỏ qua */ }
+              video.play().catch(() => {});
+            }, { once: true });
+          }, 1500 * mediaRetries);
+          return;
+        }
         console.warn('InteractiveVideo: Video không phát được từ URL:', video.src);
         this.renderVideoErrorFallback();
       };
+      video.addEventListener('playing', () => { mediaRetries = 0; });
 
       // 7. Click lên video để Play/Pause
       video.onclick = () => {
@@ -2000,8 +2020,16 @@ export const InteractiveVideo = {
       this.keyboardListener = null;
     }
     if (this.videoElem) {
-      this.videoElem.pause();
+      const v = this.videoElem;
       this.videoElem = null;
+      try {
+        v.pause();
+        v.onerror = null; // tránh hiện màn hình lỗi khi chủ động gỡ nguồn
+        // Gỡ nguồn để trình duyệt dừng tải luồng & giải phóng bộ nhớ (máy yếu mở nhiều bài dễ treo).
+        // Không revoke blob: URL video từ máy được giữ trong localVideoMap để mở lại bài.
+        v.removeAttribute('src');
+        v.load();
+      } catch (e) { /* bỏ qua */ }
     }
     this.savedPlaybackTime = 0;
     this.currentCheckpointSec = null;
@@ -2022,7 +2050,8 @@ export const InteractiveVideo = {
     this.updatePlayerTimeUI(curTime, duration);
 
     // Chống lỗi trình duyệt tự động reset về 0 sau khi hoàn thành mốc (đặc biệt khi phát luồng media Archive)
-    if (this.savedPlaybackTime > 2 && curTime < 1.0 && this.completedCheckpoints.size > 0 && !video.seeking) {
+    if (this.savedPlaybackTime > 2 && curTime < 1.0 && this.completedCheckpoints.size > 0 && !video.seeking
+        && (!duration || this.savedPlaybackTime < duration - 0.5)) {
       console.log('InteractiveVideo: Tự động khôi phục vị trí phát tiếp sau mốc dừng:', this.savedPlaybackTime);
       video.currentTime = this.savedPlaybackTime;
       return;

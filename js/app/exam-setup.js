@@ -1,14 +1,14 @@
 /**
  * js/app/exam-setup.js — nhóm phương thức `AppExamSetup` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261205_338';
-import { Exam } from '../exam.js?v=20261205_338';
-import { Auth } from '../auth.js?v=20261205_338';
-import { escapeHtml } from '../utils.js?v=20261205_338';
-import { CloudSync } from '../cloud-sync.js?v=20261205_338';
-import { getLevelLabel } from '../core/question.js?v=20261205_338';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261205_338';
-import { VersionGuard } from '../core/version-guard.js?v=20261205_338';
+import { Storage } from '../storage.js?v=20261205_339';
+import { Exam } from '../exam.js?v=20261205_339';
+import { Auth } from '../auth.js?v=20261205_339';
+import { escapeHtml } from '../utils.js?v=20261205_339';
+import { CloudSync } from '../cloud-sync.js?v=20261205_339';
+import { getLevelLabel } from '../core/question.js?v=20261205_339';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261205_339';
+import { VersionGuard } from '../core/version-guard.js?v=20261205_339';
 
 export const AppExamSetup = {
   renderMockExamSetup() {
@@ -702,8 +702,13 @@ export const AppExamSetup = {
     const verCheck = await VersionGuard.checkNow({ force: true, timeoutMs: 2500 });
     if (verCheck?.outdated) return false;
 
-    // Chỉ bắt buộc đăng nhập khi vào phòng kiểm tra chính thức của Giáo viên (có roomId);
-    // Các đề thi thử tự do & bộ đề EMASI mở không giới hạn cho tất cả học sinh.
+    // Mọi bài thi (đề tự tạo, đề EMASI, phòng thi) đều bắt buộc đăng nhập: không còn bài thi của khách.
+    if (!Auth.isLoggedIn()) {
+      alertDialog('Em vui lòng đăng nhập để làm bài thi và được ghi nhận kết quả nhé!');
+      if (typeof window.openLoginModal === 'function') window.openLoginModal('login');
+      else document.getElementById('modal-login')?.classList.remove('hidden');
+      return false;
+    }
     if (config.roomId) {
       if (!Auth.isLoggedIn()) {
         alertDialog('Quy định: Vui lòng đăng nhập để hệ thống ghi nhận Họ tên, Lớp và Trường vào phòng thi!');

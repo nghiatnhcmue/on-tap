@@ -2,14 +2,14 @@
  * js/arena/create-modal.js — phần `ArenaCreateModal` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261205_338';
-import { Storage } from '../storage.js?v=20261205_338';
-import { Auth } from '../auth.js?v=20261205_338';
-import { CloudSync } from '../cloud-sync.js?v=20261205_338';
-import { escapeHtml, shuffle } from '../utils.js?v=20261205_338';
-import { loadGrade } from '../core/grade-data.js?v=20261205_338';
-import { filterIndependentQuestions } from '../core/question.js?v=20261205_338';
-import { alertDialog } from '../ui/dialog.js?v=20261205_338';
+import defaultGameEngine from '../game-engine.js?v=20261205_339';
+import { Storage } from '../storage.js?v=20261205_339';
+import { Auth } from '../auth.js?v=20261205_339';
+import { CloudSync } from '../cloud-sync.js?v=20261205_339';
+import { escapeHtml, shuffle } from '../utils.js?v=20261205_339';
+import { loadGrade } from '../core/grade-data.js?v=20261205_339';
+import { filterIndependentQuestions } from '../core/question.js?v=20261205_339';
+import { alertDialog } from '../ui/dialog.js?v=20261205_339';
 
 export const ArenaCreateModal = {
   // ==========================================

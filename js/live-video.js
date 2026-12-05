@@ -10,19 +10,19 @@
  * - Tổng kết buổi học: Bục vinh danh Podium Top 1-2-3, lưu vào Sổ điểm lớp (Gradebook) và xuất Excel BOM tiếng Việt.
  */
 
-import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261205_338';
-import { getFirebaseUser } from './api.js?v=20261205_338';
-import { Storage } from './storage.js?v=20261205_338';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261205_338';
-import { escapeHtml, formatMMSS, toNum } from './utils.js?v=20261205_338';
-import { fireConfetti } from './lazy-libs.js?v=20261205_338';
-import { Proctor } from './proctor.js?v=20261205_338';
-import { Gradebook } from './gradebook.js?v=20261205_338';
-import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261205_338';
-import { loadGrade, loadManifest } from './core/grade-data.js?v=20261205_338';
-import { showToast } from './ui/toast.js?v=20261205_338';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261205_338';
-import { resolveVideoUrl } from './core/video-url.js?v=20261205_338';
+import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261205_339';
+import { getFirebaseUser } from './api.js?v=20261205_339';
+import { Storage } from './storage.js?v=20261205_339';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261205_339';
+import { escapeHtml, formatMMSS, toNum } from './utils.js?v=20261205_339';
+import { fireConfetti } from './lazy-libs.js?v=20261205_339';
+import { Proctor } from './proctor.js?v=20261205_339';
+import { Gradebook } from './gradebook.js?v=20261205_339';
+import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261205_339';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261205_339';
+import { showToast } from './ui/toast.js?v=20261205_339';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261205_339';
+import { resolveVideoUrl } from './core/video-url.js?v=20261205_339';
 
 export const LiveVideo = {
   manifest: null,
@@ -5131,6 +5131,18 @@ export const LiveVideo = {
 
   cleanupSession() {
     this.cleanupSync();
+    // Rời phòng (KHÔNG làm trong cleanupSync: hàm đó chạy cả lúc vừa vào phòng):
+    // dừng hẳn & gỡ nguồn video Live để không chạy tiếng/tải ngầm sau khi giao diện bị thay
+    ['live-master-video', 'live-student-video'].forEach(id => {
+      const v = typeof document !== 'undefined' ? document.getElementById(id) : null;
+      if (!v) return;
+      try {
+        v.onerror = null;
+        v.pause();
+        v.removeAttribute('src');
+        v.load();
+      } catch (e) { /* bỏ qua */ }
+    });
     if (this.videoElem) {
       try { this.videoElem.pause(); } catch (e) {}
       this.videoElem = null;
