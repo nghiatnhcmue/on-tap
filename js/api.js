@@ -4,8 +4,8 @@
  * Tuân thủ chuẩn ES Modules thuần.
  */
 
-import { BUILD } from './version.js?v=20261211_340';
-import { VersionGuard } from './core/version-guard.js?v=20261211_340';
+import { BUILD } from './version.js?v=20261211_341';
+import { VersionGuard } from './core/version-guard.js?v=20261211_341';
 
 /** Người dùng Firebase đang đăng nhập ({uid, email}) hoặc null (tài khoản cục bộ / chưa đăng nhập). */
 export function getFirebaseUser() {

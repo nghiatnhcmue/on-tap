@@ -3,28 +3,28 @@
  * Hệ thống Ôn tập & Thi thử Tin học THPT - Chuẩn GDPT 2018
  */
 
-import { Storage, CURRENT_BUILD } from './storage.js?v=20261211_340';
-import { Practice } from './practice.js?v=20261211_340';
-import { Exam } from './exam.js?v=20261211_340';
-import { Search } from './search.js?v=20261211_340';
-import { PrintManager } from './print.js?v=20261211_340';
-import { Auth } from './auth.js?v=20261211_340';
-import { Leaderboard } from './leaderboard.js?v=20261211_340';
-import { QuestionsManager } from './questions-manager.js?v=20261211_340';
-import { ExamRooms } from './exam-rooms.js?v=20261211_340';
-import { Proctor } from './proctor.js?v=20261211_340';
-import { Gradebook } from './gradebook.js?v=20261211_340';
-import { CloudSync } from './cloud-sync.js?v=20261211_340';
-import { fetchRawGrade, cleanGradeKey, loadManifest as loadManifestData } from './core/grade-data.js?v=20261211_340';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261211_340';
-import { getAdminManager, getInteractiveVideo, getLiveVideo, getArena, getRandomPicker } from './app/lazy-modules.js?v=20261211_340';
-import { AppHome } from './app/home.js?v=20261211_340';
-import { AppPracticeSetup } from './app/practice-setup.js?v=20261211_340';
-import { AppExamSetup } from './app/exam-setup.js?v=20261211_340';
-import { AppLibrary } from './app/library.js?v=20261211_340';
-import { AppAuthUi } from './app/auth-ui.js?v=20261211_340';
-import { resolveUserGrade } from './core/emasi-exams.js?v=20261211_340';
-import { VersionGuard, AUTO_RESUME_KEY } from './core/version-guard.js?v=20261211_340';
+import { Storage, CURRENT_BUILD } from './storage.js?v=20261211_341';
+import { Practice } from './practice.js?v=20261211_341';
+import { Exam } from './exam.js?v=20261211_341';
+import { Search } from './search.js?v=20261211_341';
+import { PrintManager } from './print.js?v=20261211_341';
+import { Auth } from './auth.js?v=20261211_341';
+import { Leaderboard } from './leaderboard.js?v=20261211_341';
+import { QuestionsManager } from './questions-manager.js?v=20261211_341';
+import { ExamRooms } from './exam-rooms.js?v=20261211_341';
+import { Proctor } from './proctor.js?v=20261211_341';
+import { Gradebook } from './gradebook.js?v=20261211_341';
+import { CloudSync } from './cloud-sync.js?v=20261211_341';
+import { fetchRawGrade, cleanGradeKey, loadManifest as loadManifestData } from './core/grade-data.js?v=20261211_341';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261211_341';
+import { getAdminManager, getInteractiveVideo, getLiveVideo, getArena, getRandomPicker } from './app/lazy-modules.js?v=20261211_341';
+import { AppHome } from './app/home.js?v=20261211_341';
+import { AppPracticeSetup } from './app/practice-setup.js?v=20261211_341';
+import { AppExamSetup } from './app/exam-setup.js?v=20261211_341';
+import { AppLibrary } from './app/library.js?v=20261211_341';
+import { AppAuthUi } from './app/auth-ui.js?v=20261211_341';
+import { resolveUserGrade } from './core/emasi-exams.js?v=20261211_341';
+import { VersionGuard, AUTO_RESUME_KEY } from './core/version-guard.js?v=20261211_341';
 
 if (typeof window !== 'undefined') {
   window.CURRENT_BUILD = CURRENT_BUILD;
@@ -93,13 +93,9 @@ class App {
       this.renderSavedAccountsInLoginModal();
     });
 
-    // Tự động đẩy cấu hình Auth lên máy chủ nếu client này đã có API Key (từ tài khoản Admin)
-    try {
-      const localAuth = Storage.getFirebaseAuthConfig ? Storage.getFirebaseAuthConfig() : null;
-      if (localAuth && localAuth.apiKey && String(localAuth.apiKey).startsWith('AIza')) {
-        CloudSync.pushAuthConfigToCloud(localAuth);
-      }
-    } catch (e) {}
+    // (Đã bỏ) Tự đẩy cấu hình Auth lên máy chủ mỗi lần mở trang: getFirebaseAuthConfig() luôn có API key
+    // mặc định nên MỌI máy đều PUT config/auth (Rules trả 401) và máy admin giữ bản cũ có thể ghi đè bản mới.
+    // Admin lưu cấu hình qua trang Quản trị -> CloudSync.pushAuthConfigToCloud.
 
     // Khởi tạo Auth xong -> đồng bộ ngay khối lớp của học sinh đang đăng nhập
     const initialUser = Auth.getCurrentUser();

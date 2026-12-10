@@ -10,22 +10,22 @@
  * 5. Cơ chế Local-First an toàn: Mất mạng vẫn làm bài bình thường, khi có mạng tự động đẩy dữ liệu lên đám mây.
  */
 
-import { Storage } from './storage.js?v=20261211_340';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261211_340';
-import { normalizeVideoBaseUrl } from './core/video-url.js?v=20261211_340';
-import { getFirebaseUser, authedFetch } from './api.js?v=20261211_340';
-import { showToast } from './ui/toast.js?v=20261211_340';
+import { Storage } from './storage.js?v=20261211_341';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261211_341';
+import { normalizeVideoBaseUrl } from './core/video-url.js?v=20261211_341';
+import { getFirebaseUser, authedFetch } from './api.js?v=20261211_341';
+import { showToast } from './ui/toast.js?v=20261211_341';
 import {
   CLOUD_CONFIG_KEY, getDbBaseUrl, normalizeDbBaseUrl, firebaseKey,
   dbGet, dbPut, dbPatch, dbDelete, dbSoftDelete
-} from './core/db.js?v=20261211_340';
+} from './core/db.js?v=20261211_341';
 import {
   FIREBASE_DB_URL as DEFAULT_FIREBASE_DB_URL,
   FIREBASE_PROJECT_ID as DEFAULT_FIREBASE_PROJECT_ID,
   FIREBASE_AUTH_DOMAIN as DEFAULT_FIREBASE_AUTH_DOMAIN,
   FIREBASE_API_KEY as DEFAULT_FIREBASE_API_KEY,
   cleanFirebaseApiKey, isFirebaseApiKey
-} from './core/firebase-config.js?v=20261211_340';
+} from './core/firebase-config.js?v=20261211_341';
 
 // Giữ các tên export cũ để không vỡ module đang import từ cloud-sync.js
 export { DEFAULT_FIREBASE_DB_URL, DEFAULT_FIREBASE_PROJECT_ID, DEFAULT_FIREBASE_AUTH_DOMAIN, DEFAULT_FIREBASE_API_KEY };
@@ -323,6 +323,8 @@ export const CloudSync = {
   },
 
   async pushAuthConfigToCloud(authConfig, baseUrl = null) {
+    // Rules: chỉ admin (đã đăng nhập Firebase) được ghi config/auth
+    if (!getFirebaseUser() || !this.isCurrentUserAdmin()) return;
     const url = normalizeDbBaseUrl(baseUrl) || this.getBaseUrl();
     if (!url || !url.startsWith('http') || !authConfig || !authConfig.apiKey) return;
     const cleanKey = cleanFirebaseApiKey(String(authConfig.apiKey));
@@ -522,6 +524,16 @@ export const CloudSync = {
   },
 
   // --- CHI TIẾT ĐỒNG BỘ PHÒNG THI (Tách mật khẩu & đáp án sang /exam_room_secrets) ---
+  isCurrentUserAdmin() {
+    try {
+      const raw = localStorage.getItem('tinhoc_user');
+      const u = raw ? JSON.parse(raw) : null;
+      return String(u?.role || '').trim().toLowerCase() === 'admin';
+    } catch (e) {
+      return false;
+    }
+  },
+
   isCurrentUserPrivileged() {
     try {
       const raw = localStorage.getItem('tinhoc_user');

@@ -7,24 +7,24 @@
  * Thứ tự ghép giữ nguyên thứ tự khai báo cũ (khóa trùng: phần sau thắng, như object literal).
  */
 
-export { STORAGE_KEYS, DEFAULT_FIREBASE_API_KEY, DEFAULT_SCHOOLS_DATA, DEFAULT_SUBJECTS } from './storage/constants.js?v=20261211_340';
-export { CURRENT_BUILD, getCachedJson, setCachedJson, clearJsonCache } from './storage/idb-cache.js?v=20261211_340';
+export { STORAGE_KEYS, DEFAULT_FIREBASE_API_KEY, DEFAULT_SCHOOLS_DATA, DEFAULT_SUBJECTS } from './storage/constants.js?v=20261211_341';
+export { CURRENT_BUILD, getCachedJson, setCachedJson, clearJsonCache } from './storage/idb-cache.js?v=20261211_341';
 
-import { CoreStore } from './storage/core.js?v=20261211_340';
-import { VideoStore } from './storage/video.js?v=20261211_340';
-import { ConfigStore } from './storage/config.js?v=20261211_340';
-import { AccountsStore } from './storage/accounts.js?v=20261211_340';
-import { ExamRoomsStore } from './storage/exam-rooms.js?v=20261211_340';
-import { QuestionsStore } from './storage/questions.js?v=20261211_340';
-import { LeaderboardStore } from './storage/leaderboard.js?v=20261211_340';
-import { SettingsStore } from './storage/settings.js?v=20261211_340';
-import { ResultsStore } from './storage/results.js?v=20261211_340';
-import { LearningStore } from './storage/learning.js?v=20261211_340';
-import { SchoolsStore } from './storage/schools.js?v=20261211_340';
-import { BackupStore } from './storage/backup.js?v=20261211_340';
-import { TeacherContentStore } from './storage/teacher-content.js?v=20261211_340';
-import { ArenaStore } from './storage/arena.js?v=20261211_340';
-import { ClassroomStore } from './storage/classroom.js?v=20261211_340';
+import { CoreStore } from './storage/core.js?v=20261211_341';
+import { VideoStore } from './storage/video.js?v=20261211_341';
+import { ConfigStore } from './storage/config.js?v=20261211_341';
+import { AccountsStore } from './storage/accounts.js?v=20261211_341';
+import { ExamRoomsStore } from './storage/exam-rooms.js?v=20261211_341';
+import { QuestionsStore } from './storage/questions.js?v=20261211_341';
+import { LeaderboardStore } from './storage/leaderboard.js?v=20261211_341';
+import { SettingsStore } from './storage/settings.js?v=20261211_341';
+import { ResultsStore } from './storage/results.js?v=20261211_341';
+import { LearningStore } from './storage/learning.js?v=20261211_341';
+import { SchoolsStore } from './storage/schools.js?v=20261211_341';
+import { BackupStore } from './storage/backup.js?v=20261211_341';
+import { TeacherContentStore } from './storage/teacher-content.js?v=20261211_341';
+import { ArenaStore } from './storage/arena.js?v=20261211_341';
+import { ClassroomStore } from './storage/classroom.js?v=20261211_341';
 
 export const Storage = Object.assign(
   {},
