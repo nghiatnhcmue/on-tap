@@ -113,8 +113,12 @@ const mockQuizQuestions = [
   assert.strictEqual(session.players['p1'].correctCount, 0);
   assert.strictEqual(resultWrong.rewardPayload.rewardOptions.length, 0);
 
-  // Trả lời ĐÚNG (chọn 0)
-  const resultCorrect = engine.submitAnswer(session, 'p1', 0, 1200);
+  // Mỗi câu chỉ trả lời 1 lần
+  assert.throws(() => engine.submitAnswer(session, 'p1', 0, 1300), e => e.code === 'ALREADY_ANSWERED');
+
+  // Sang câu 2 (đáp án 'C' = 2), trả lời ĐÚNG
+  session.currentQuestionIndex = 1;
+  const resultCorrect = engine.submitAnswer(session, 'p1', 2, 1200);
   assert.strictEqual(resultCorrect.isCorrect, true);
   assert.strictEqual(session.players['p1'].streak, 1);
   assert.strictEqual(session.players['p1'].correctCount, 1);
