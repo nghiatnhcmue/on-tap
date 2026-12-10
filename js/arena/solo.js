@@ -2,13 +2,13 @@
  * js/arena/solo.js — phần `ArenaSolo` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261205_339';
-import { Storage } from '../storage.js?v=20261205_339';
-import { Auth } from '../auth.js?v=20261205_339';
-import { shuffle } from '../utils.js?v=20261205_339';
-import { loadGrade } from '../core/grade-data.js?v=20261205_339';
-import { filterIndependentQuestions } from '../core/question.js?v=20261205_339';
-import { alertDialog } from '../ui/dialog.js?v=20261205_339';
+import defaultGameEngine from '../game-engine.js?v=20261211_340';
+import { Storage } from '../storage.js?v=20261211_340';
+import { Auth } from '../auth.js?v=20261211_340';
+import { shuffle } from '../utils.js?v=20261211_340';
+import { loadGrade } from '../core/grade-data.js?v=20261211_340';
+import { filterIndependentQuestions } from '../core/question.js?v=20261211_340';
+import { alertDialog } from '../ui/dialog.js?v=20261211_340';
 
 export const ArenaSolo = {
   // ==========================================

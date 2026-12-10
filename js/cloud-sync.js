@@ -10,22 +10,22 @@
  * 5. Cơ chế Local-First an toàn: Mất mạng vẫn làm bài bình thường, khi có mạng tự động đẩy dữ liệu lên đám mây.
  */
 
-import { Storage } from './storage.js?v=20261205_339';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261205_339';
-import { normalizeVideoBaseUrl } from './core/video-url.js?v=20261205_339';
-import { getFirebaseUser, authedFetch } from './api.js?v=20261205_339';
-import { showToast } from './ui/toast.js?v=20261205_339';
+import { Storage } from './storage.js?v=20261211_340';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261211_340';
+import { normalizeVideoBaseUrl } from './core/video-url.js?v=20261211_340';
+import { getFirebaseUser, authedFetch } from './api.js?v=20261211_340';
+import { showToast } from './ui/toast.js?v=20261211_340';
 import {
   CLOUD_CONFIG_KEY, getDbBaseUrl, normalizeDbBaseUrl, firebaseKey,
   dbGet, dbPut, dbPatch, dbDelete, dbSoftDelete
-} from './core/db.js?v=20261205_339';
+} from './core/db.js?v=20261211_340';
 import {
   FIREBASE_DB_URL as DEFAULT_FIREBASE_DB_URL,
   FIREBASE_PROJECT_ID as DEFAULT_FIREBASE_PROJECT_ID,
   FIREBASE_AUTH_DOMAIN as DEFAULT_FIREBASE_AUTH_DOMAIN,
   FIREBASE_API_KEY as DEFAULT_FIREBASE_API_KEY,
   cleanFirebaseApiKey, isFirebaseApiKey
-} from './core/firebase-config.js?v=20261205_339';
+} from './core/firebase-config.js?v=20261211_340';
 
 // Giữ các tên export cũ để không vỡ module đang import từ cloud-sync.js
 export { DEFAULT_FIREBASE_DB_URL, DEFAULT_FIREBASE_PROJECT_ID, DEFAULT_FIREBASE_AUTH_DOMAIN, DEFAULT_FIREBASE_API_KEY };
@@ -43,11 +43,20 @@ export const CloudSync = {
     this.setupVisibilitySync();
 
     // Đồng bộ tức thì cấu hình xác thực Auth & Khóa S3 Video từ máy chủ ngay khi khởi động
-    this.syncAuthConfig();
-    this.syncVideoConfig();
+    if (getFirebaseUser()) {
+      this.syncAuthConfig();
+      this.syncVideoConfig();
+    }
 
     // Đồng bộ toàn bộ dữ liệu từ Cloud NGAY LẬP TỨC để người dùng nhận dữ liệu mới nhất
     this.syncAll(false);
+    // Firebase khôi phục phiên đăng nhập bất đồng bộ: đồng bộ ngay khi có phiên (không đợi chu kỳ 20 giây)
+    try {
+      if (typeof firebase !== 'undefined' && typeof firebase.auth === 'function' && !this._authSyncHooked) {
+        this._authSyncHooked = true;
+        firebase.auth().onAuthStateChanged(u => { if (u) this.syncAll(false); });
+      }
+    } catch (e) { /* SDK chưa sẵn sàng: chu kỳ 20 giây vẫn đồng bộ */ }
   },
 
   getBaseUrl() {
@@ -206,6 +215,9 @@ export const CloudSync = {
   // 5. ĐỒNG BỘ TẤT CẢ DỮ LIỆU (ACCOUNTS, ROOMS, HISTORY)
   async syncAll(showUiNotice = false) {
     if (this.isSyncing) return false;
+    // Chưa có phiên Firebase: mọi nhánh đều bị Rules từ chối (401) -> bỏ qua, tránh hàng loạt request lỗi.
+    // Đăng nhập xong onAuthStateChanged sẽ gọi đồng bộ lại.
+    if (!getFirebaseUser()) return false;
 
     this.isSyncing = true;
     this.notifyStatusChange();
@@ -279,6 +291,7 @@ export const CloudSync = {
 
   // --- CHI TIẾT ĐỒNG BỘ CẤU HÌNH XÁC THỰC GOOGLE (FIREBASE AUTH API KEY) ---
   async syncAuthConfig(baseUrl = null) {
+    if (!getFirebaseUser()) return null; // Rules chỉ cho người đã đăng nhập đọc config/auth
     const url = normalizeDbBaseUrl(baseUrl) || this.getBaseUrl();
     if (!url || !url.startsWith('http')) return;
 
@@ -334,6 +347,7 @@ export const CloudSync = {
   },
 
   async fetchAuthConfigFromServer(baseUrl = null) {
+    if (!getFirebaseUser()) return null; // Rules chỉ cho người đã đăng nhập đọc config/auth
     const url = normalizeDbBaseUrl(baseUrl) || this.getBaseUrl();
     if (!url || !url.startsWith('http')) return null;
     try {
