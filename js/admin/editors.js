@@ -2,10 +2,10 @@
  * js/admin/editors.js — phần `AdminEditors` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261211_342';
-import { Auth } from '../auth.js?v=20261211_342';
-import { escapeHtml } from '../utils.js?v=20261211_342';
-import { alertDialog } from '../ui/dialog.js?v=20261211_342';
+import { Storage } from '../storage.js?v=20261211_343';
+import { Auth } from '../auth.js?v=20261211_343';
+import { escapeHtml } from '../utils.js?v=20261211_343';
+import { alertDialog } from '../ui/dialog.js?v=20261211_343';
 
 export const AdminEditors = {
   renderVideoRowsHtml(manifestVideos, uploadedRecord) {

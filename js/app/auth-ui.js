@@ -1,15 +1,15 @@
 /**
  * js/app/auth-ui.js — nhóm phương thức `AppAuthUi` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261211_342';
-import { getAvatarDataUrl, resolveAvatarSrc } from '../avatars.js?v=20261211_342';
-import { Auth } from '../auth.js?v=20261211_342';
-import { escapeHtml } from '../utils.js?v=20261211_342';
-import { CloudSync } from '../cloud-sync.js?v=20261211_342';
-import { roleOf } from '../core/roles.js?v=20261211_342';
-import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261211_342';
-import { getLiveVideo } from './lazy-modules.js?v=20261211_342';
-import { resolveUserGrade } from '../core/emasi-exams.js?v=20261211_342';
+import { Storage } from '../storage.js?v=20261211_343';
+import { getAvatarDataUrl, resolveAvatarSrc } from '../avatars.js?v=20261211_343';
+import { Auth } from '../auth.js?v=20261211_343';
+import { escapeHtml } from '../utils.js?v=20261211_343';
+import { CloudSync } from '../cloud-sync.js?v=20261211_343';
+import { roleOf } from '../core/roles.js?v=20261211_343';
+import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261211_343';
+import { getLiveVideo } from './lazy-modules.js?v=20261211_343';
+import { resolveUserGrade } from '../core/emasi-exams.js?v=20261211_343';
 
 export const AppAuthUi = {
   initAuthUI() {

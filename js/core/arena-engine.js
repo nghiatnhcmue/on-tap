@@ -558,7 +558,8 @@ export class BossRaidHandler extends BaseGameModeHandler {
 
     // Sát thương 100–200 theo tốc độ trả lời (công bằng, không ngẫu nhiên)
     const limitMs = getQuestionTimeLimitSec(currentState) * 1000;
-    const t = Math.min(limitMs, Math.max(0, Number(responseTime) || limitMs));
+    const rt = Number(responseTime);
+    const t = Math.min(limitMs, Math.max(0, Number.isFinite(rt) ? rt : limitMs));
     const damage = Math.round(100 + 100 * (1 - t / limitMs));
     player.metadata.totalDamageDealt = (player.metadata.totalDamageDealt || 0) + damage;
 

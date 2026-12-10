@@ -7,6 +7,7 @@
  * - /api/exam/enter: Xác thực mật khẩu/thời gian/đối tượng phòng thi & trả đề ĐÃ GỠ ĐÁP ÁN
  * - /api/exam/submit: Chấm điểm server-authoritative độc lập (đọc đáp án từ /exam_room_secrets)
  * - /api/exam/:roomId/answers: Trả đáp án sau khi nộp bài (tôn trọng resultDisplayMode)
+ * - /api/arena/answer, /api/arena/action: Chấm Đấu trường phía máy chủ (đáp án ở /arena_room_secrets)
  * - /api/leaderboard: Bảng vinh danh toàn hệ thống đã lọc PII cho học sinh/giáo viên
  * - /api/role/activate: Kích hoạt vai trò qua mã bí mật máy chủ & ghi /roles/$uid
  * - /api/media/status, /api/media/files, /api/media/upload/:filename: Kho video R2 (GV/Admin)
@@ -33,6 +34,7 @@ import {
   listMedia,
   uploadMedia
 } from './media.js';
+import { createAdminRtdb, handleArenaAnswer, handleArenaAction, ArenaError } from './arena.js';
 
 // Tiêu đề CORS chuẩn cho các phản hồi API
 const CORS_HEADERS = {
@@ -641,6 +643,31 @@ export default {
           room: sanitizePublicRoom(room, bundle.secret),
           fixedQuestions: safeFixedQuestions
         }, 200);
+      }
+
+      // -----------------------------------------------------------------------
+      // ENDPOINT 2c: POST /api/arena/answer | /api/arena/action (Đấu trường chấm phía máy chủ)
+      // -----------------------------------------------------------------------
+      if (path === '/api/arena/answer' || path === '/api/arena/action') {
+        if (method !== 'POST') return jsonResponse({ error: 'Method Not Allowed' }, 405);
+        const token = extractBearerToken(request);
+        let authUser = null;
+        if (token) {
+          try { authUser = await verifyFirebaseIdToken(token, projectId); } catch { authUser = null; }
+        }
+        if (!authUser || !authUser.uid) {
+          return jsonResponse({ error: 'UNAUTHORIZED', message: 'Vui lòng đăng nhập để tham gia Đấu trường.' }, 401);
+        }
+        let body;
+        try { body = await request.json(); } catch { return jsonResponse({ error: 'BAD_REQUEST', message: 'Payload JSON không hợp lệ' }, 400); }
+        try {
+          const rtdb = env.__arenaRtdb || createAdminRtdb(env, dbUrl);
+          const fn = path === '/api/arena/answer' ? handleArenaAnswer : handleArenaAction;
+          return jsonResponse(await fn({ rtdb, uid: authUser.uid, body, now: Date.now() }));
+        } catch (e) {
+          if (e instanceof ArenaError) return jsonResponse({ error: e.code, message: e.message }, e.status);
+          throw e;
+        }
       }
 
       // -----------------------------------------------------------------------
