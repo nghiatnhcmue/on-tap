@@ -2,14 +2,14 @@
  * js/arena/player.js — phần `ArenaPlayer` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261211_343';
-import { Storage } from '../storage.js?v=20261211_343';
-import { dbGet, dbPut, dbPatch, dbDelete } from '../core/db.js?v=20261211_343';
-import { getFirebaseUser } from '../api.js?v=20261211_343';
-import { Auth } from '../auth.js?v=20261211_343';
-import { escapeHtml, shuffle } from '../utils.js?v=20261211_343';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261211_343';
-import { AVATAR_CATEGORIES, RARITY, randomAvatarId } from '../avatars.js?v=20261211_343';
+import defaultGameEngine from '../game-engine.js?v=20261212_344';
+import { Storage } from '../storage.js?v=20261212_344';
+import { dbGet, dbPut, dbPatch, dbDelete } from '../core/db.js?v=20261212_344';
+import { getFirebaseUser, apiJson } from '../api.js?v=20261212_344';
+import { Auth } from '../auth.js?v=20261212_344';
+import { escapeHtml, shuffle } from '../utils.js?v=20261212_344';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261212_344';
+import { AVATAR_CATEGORIES, RARITY, randomAvatarId } from '../avatars.js?v=20261212_344';
 
 export const ArenaPlayer = {
   // ==========================================
@@ -85,9 +85,6 @@ export const ArenaPlayer = {
       blookId
     });
     playerState.uid = uid;
-    playerState.email = currentUser?.email || fbUser.email || '';
-    playerState.school = currentUser?.school || '';
-    playerState.className = currentUser?.className || '';
 
     this.playerInfo = playerState;
     this.activeRoom = room;
@@ -100,9 +97,14 @@ export const ArenaPlayer = {
       Storage.saveArenaRoom(room);
     }
 
-    // Đăng ký người chơi vào Firebase
+    // Đăng ký người chơi: chỉ ghi tên/nhân vật (điểm, vàng... do máy chủ chấm & ghi)
     try {
-      await dbPut(`arena_rooms/${room.pin}/players/${uid}`, this.playerInfo);
+      await dbPatch(`arena_rooms/${room.pin}/players/${uid}`, {
+        name: String(finalName).slice(0, 60),
+        blookId: String(blookId || 'bot').slice(0, 40),
+        isReady: false,
+        joinedAt: { '.sv': 'timestamp' }
+      });
     } catch {}
 
     // Lắng nghe cập nhật phòng
@@ -537,10 +539,57 @@ export const ArenaPlayer = {
 
     if (navigator.vibrate) navigator.vibrate([40]);
 
-    const responseTime = Date.now() - (this.questionStartTime || Date.now());
     const room = this.activeRoom;
 
-    // AUTHORITATIVE HOST / SERVER EVALUATION THÔNG QUA GAME ENGINE
+    // Phòng lớp: MÁY CHỦ chấm (đáp án không có trên máy học sinh)
+    if (this.isCloudRoom(room)) {
+      const qIndex = Number(room.currentQuestionIndex) || 0;
+      const res = await this.arenaApi('/api/arena/answer', { pin: room.pin, qIndex, answerIndex: ansIdx });
+      if (!res.ok) {
+        const code = res.data?.error;
+        if (code === 'FROZEN') {
+          this.playerInfo.answeredInCurrentQ = false;
+          this.renderPlayerFeedback(false, '❄️ Em đang bị đóng băng! Chờ vài giây rồi chọn lại nhé.');
+          setTimeout(() => {
+            const cur = this.activeRoom;
+            if (cur && cur.status === 'playing' && Number(cur.currentQuestionIndex) === qIndex && !this.playerInfo.answeredInCurrentQ) {
+              this.renderPlayerQuestionView(cur.questions[qIndex]);
+            }
+          }, 4000);
+          return;
+        }
+        if (code === 'ALREADY_ANSWERED') {
+          this.renderPlayerFeedback(true, 'Đáp án của em đã được ghi nhận. Chờ Thầy/Cô công bố kết quả nhé!');
+          return;
+        }
+        this.renderPlayerFeedback(false, res.data?.message || 'Không gửi được đáp án. Em kiểm tra kết nối mạng nhé.');
+        return;
+      }
+      const r = res.data;
+      this.playerInfo = { ...this.playerInfo, ...(r.player || {}), uid: this.playerInfo.uid };
+      if (room.players?.[this.playerInfo.uid]) Object.assign(room.players[this.playerInfo.uid], r.player || {});
+      if (this.isBossMode(room.gameMode) && Number.isFinite(r.bossCurrentHp)) {
+        room.metadata = { ...(room.metadata || {}), bossCurrentHp: r.bossCurrentHp };
+      }
+      if (r.isCorrect) {
+        this.playChime();
+        const chests = (r.rewardOptions || []).filter(o => o.type !== 'powerup');
+        if (chests.length > 0 && this.isGoldMode(room.gameMode)) {
+          this.renderPlayerChestChoice(chests);
+        } else {
+          const extra = r.damageDealt ? ` Gây ${r.damageDealt} sát thương lên Boss!` : (r.scoreDelta ? ` +${r.scoreDelta} điểm.` : '');
+          const pu = (r.rewardOptions || []).find(o => o.type === 'powerup');
+          this.renderPlayerFeedback(true, `Chính xác!${extra}${pu ? ` Nhận thẻ: ${pu.label}.` : ''}`);
+        }
+      } else {
+        this.playWrong();
+        this.renderPlayerFeedback(false, 'Chưa chính xác rồi! Cố gắng ở câu tiếp theo nhé.');
+      }
+      return;
+    }
+
+    // Tự luyện (một mình trên máy): chấm cục bộ bằng cùng bộ luật
+    const responseTime = Date.now() - (this.questionStartTime || Date.now());
     let evalResult;
     try {
       evalResult = defaultGameEngine.submitAnswer(room, this.playerInfo.uid, ansIdx, responseTime);
@@ -548,54 +597,46 @@ export const ArenaPlayer = {
       console.warn('GameEngine evaluate answer fallback:', e);
       evalResult = { isCorrect: false, rewardPayload: { rewardOptions: [] } };
     }
-
-    const isCorrect = evalResult.isCorrect;
-
-    // Đồng bộ lại local playerInfo từ room.players
     if (room.players[this.playerInfo.uid]) {
       this.playerInfo = { ...room.players[this.playerInfo.uid], uid: this.playerInfo.uid };
     }
-    if (typeof Storage !== 'undefined' && typeof Storage.saveArenaRoom === 'function') {
-      Storage.saveArenaRoom(room);
-    }
-
-    if (isCorrect) {
+    if (evalResult.isCorrect) {
       this.playChime();
-
-      // Đẩy cập nhật lên Firebase (chế độ tự luyện chỉ chạy trên máy)
-      if (this.isCloudRoom(room)) try {
-        await dbPatch(`arena_rooms/${room.pin}/players/${this.playerInfo.uid}`, {
-            score: this.playerInfo.score,
-            streak: this.playerInfo.streak,
-            correctCount: this.playerInfo.correctCount,
-            currentAnswer: ansIdx,
-            metadata: this.playerInfo.metadata,
-            inventory: this.playerInfo.inventory
-          });
-
-        if (room.gameMode === 'boss_raid' || room.gameMode === 'boss_hunt') {
-          await dbPut(`arena_rooms/${room.pin}/metadata/bossCurrentHp`, room.metadata?.bossCurrentHp || 0);
-        }
-      } catch {}
-
-      // Nếu có rewardOptions (như 3 rương báu Resource Quest) -> Mở giao diện rương
-      if (evalResult.rewardPayload?.rewardOptions && evalResult.rewardPayload.rewardOptions.length > 0) {
-        this.renderPlayerChestChoice(evalResult.rewardPayload.rewardOptions);
+      const chests = (evalResult.rewardPayload?.rewardOptions || []).filter(o => o.type !== 'powerup');
+      if (chests.length > 0 && this.isGoldMode(room.gameMode)) {
+        this.renderPlayerChestChoice(chests);
       } else {
         this.renderPlayerFeedback(true, 'Chính xác! Xuất sắc lắm!');
       }
-
     } else {
       this.playWrong();
-      if (this.isCloudRoom(room)) try {
-        await dbPatch(`arena_rooms/${room.pin}/players/${this.playerInfo.uid}`, {
-            streak: 0,
-            currentAnswer: ansIdx
-          });
-      } catch {}
-
       this.renderPlayerFeedback(false, 'Chưa chính xác rồi! Cố gắng ở câu tiếp theo nhé.');
     }
+  },
+
+  /** Gọi API Đấu trường của máy chủ; cập nhật độ lệch giờ máy chủ. */
+  async arenaApi(path, body) {
+    try {
+      const res = await apiJson(path, { method: 'POST', body, timeoutMs: 8000 });
+      if (res.data && Number.isFinite(res.data.serverNow)) this.serverOffsetMs = res.data.serverNow - Date.now();
+      return res;
+    } catch (e) {
+      return { ok: false, status: 0, data: { message: 'Mất kết nối máy chủ. Em kiểm tra mạng rồi thử lại nhé.' } };
+    }
+  },
+
+  /** Dùng thẻ trợ giúp (Đua tốc độ): 'freeze' (cần mục tiêu) hoặc 'double_points'. */
+  async playerUsePowerup(powerupType, targetPlayerId = null) {
+    const room = this.activeRoom;
+    if (!room || !this.playerInfo) return null;
+    if (!this.isCloudRoom(room)) {
+      const delta = defaultGameEngine.triggerAction(room, { type: 'USE_POWERUP', playerId: this.playerInfo.uid, targetPlayerId, payload: { powerupType } });
+      if (room.players[this.playerInfo.uid]) this.playerInfo = { ...room.players[this.playerInfo.uid], uid: this.playerInfo.uid };
+      return { ok: !/FAILED$/.test(delta.type || ''), message: delta.broadcastMessage };
+    }
+    const res = await this.arenaApi('/api/arena/action', { pin: room.pin, type: 'USE_POWERUP', powerupType, targetPlayerId });
+    if (res.ok && res.data.player) this.playerInfo = { ...this.playerInfo, ...res.data.player, uid: this.playerInfo.uid };
+    return { ok: res.ok, message: res.data?.message };
   },
 
   renderPlayerChestChoice(rewardOptions = []) {
@@ -638,32 +679,30 @@ export const ArenaPlayer = {
 
   async playerOpenChestReward(chestIndex = 0) {
     const room = this.activeRoom;
+    let reward = null;
+    let message = '';
 
-    // TRIGGER_ACTION: CHEST_PICK qua GameEngine
-    const delta = defaultGameEngine.triggerAction(room, {
-      type: 'CHEST_PICK',
-      playerId: this.playerInfo.uid,
-      payload: { chestIndex }
-    });
-
-    if (room.players[this.playerInfo.uid]) {
-      this.playerInfo = { ...room.players[this.playerInfo.uid], uid: this.playerInfo.uid };
+    if (this.isCloudRoom(room)) {
+      const res = await this.arenaApi('/api/arena/action', { pin: room.pin, type: 'CHEST_PICK', chestIndex });
+      if (!res.ok) {
+        this.renderPlayerFeedback(true, res.data?.message || 'Không mở được rương lúc này.');
+        return;
+      }
+      reward = res.data.reward;
+      message = res.data.message;
+      this.playerInfo = { ...this.playerInfo, ...(res.data.player || {}), uid: this.playerInfo.uid };
+      if (room.players?.[this.playerInfo.uid]) Object.assign(room.players[this.playerInfo.uid], res.data.player || {});
+    } else {
+      const delta = defaultGameEngine.triggerAction(room, { type: 'CHEST_PICK', playerId: this.playerInfo.uid, payload: { chestIndex } });
+      if (room.players[this.playerInfo.uid]) this.playerInfo = { ...room.players[this.playerInfo.uid], uid: this.playerInfo.uid };
+      reward = delta.reward;
+      message = delta.broadcastMessage;
     }
-    if (typeof Storage !== 'undefined' && typeof Storage.saveArenaRoom === 'function') {
-      Storage.saveArenaRoom(room);
-    }
 
-    if (this.isCloudRoom(room)) try {
-      await dbPatch(`arena_rooms/${room.pin}/players/${this.playerInfo.uid}`, {
-          score: this.playerInfo.score,
-          metadata: this.playerInfo.metadata
-        });
-    } catch {}
-
-    if (delta.reward?.type === 'steal') {
+    if (reward?.type === 'steal') {
       this.renderPlayerStealTargetPicker();
     } else {
-      this.renderPlayerFeedback(true, delta.broadcastMessage || `Đã mở rương thành công!`);
+      this.renderPlayerFeedback(true, message || 'Đã mở rương thành công!');
     }
   },
 
@@ -704,30 +743,22 @@ export const ArenaPlayer = {
     this.container.querySelectorAll('[data-steal-target]').forEach(btn => {
       btn.onclick = async () => {
         const targetId = btn.getAttribute('data-steal-target');
-        // TRIGGER_ACTION: STEAL_EXECUTE (Giao dịch cướp vàng nguyên tử trên GameEngine)
+        this.container.querySelectorAll('[data-steal-target]').forEach(b => { b.disabled = true; });
+        if (this.isCloudRoom(room)) {
+          const res = await this.arenaApi('/api/arena/action', { pin: room.pin, type: 'STEAL_EXECUTE', targetPlayerId: targetId });
+          if (res.ok && res.data.player) this.playerInfo = { ...this.playerInfo, ...res.data.player, uid: this.playerInfo.uid };
+          this.renderPlayerFeedback(true, res.data?.message || (res.ok ? 'Đã hoàn tất hành động!' : 'Không cướp được lúc này.'));
+          return;
+        }
+        // Tự luyện: giao dịch trên máy
         const delta = defaultGameEngine.triggerAction(room, {
           type: 'STEAL_EXECUTE',
           playerId: this.playerInfo.uid,
           targetPlayerId: targetId
         });
-
         if (room.players[this.playerInfo.uid]) {
           this.playerInfo = { ...room.players[this.playerInfo.uid], uid: this.playerInfo.uid };
         }
-        if (typeof Storage !== 'undefined' && typeof Storage.saveArenaRoom === 'function') {
-          Storage.saveArenaRoom(room);
-        }
-
-        if (this.isCloudRoom(room)) try {
-          // Người cướp ghi metadata của chính mình; nạn nhân chỉ bị cập nhật đúng các trường
-          // engine thay đổi (gold khi cướp được, shields khi bị khiên chặn) — Rules chỉ cho phép giảm
-          await dbPut(`arena_rooms/${room.pin}/players/${this.playerInfo.uid}/metadata`, this.playerInfo.metadata);
-          const victimDelta = delta?.playerDeltas?.[targetId]?.metadataDelta;
-          if (room.players[targetId] && victimDelta && Object.keys(victimDelta).length > 0) {
-            await dbPatch(`arena_rooms/${room.pin}/players/${targetId}/metadata`, victimDelta);
-          }
-        } catch {}
-
         this.renderPlayerFeedback(true, delta.broadcastMessage || 'Đã hoàn tất hành động!');
       };
     });

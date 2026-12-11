@@ -2,10 +2,9 @@
  * js/arena/host-results.js — phần `ArenaHostResults` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261211_343';
-import { Storage } from '../storage.js?v=20261211_343';
-import { escapeHtml } from '../utils.js?v=20261211_343';
-import { answerToIndex } from '../core/question.js?v=20261211_343';
+import defaultGameEngine from '../game-engine.js?v=20261212_344';
+import { escapeHtml } from '../utils.js?v=20261212_344';
+import { answerToIndex } from '../core/question.js?v=20261212_344';
 
 export const ArenaHostResults = {
   // ==========================================
@@ -13,25 +12,25 @@ export const ArenaHostResults = {
   // ==========================================
   hostRevealQuestionResults() {
     const room = this.activeRoom;
-    // Đồng bộ kết quả câu trả lời của người chơi từ Storage
-    if (typeof Storage !== 'undefined' && typeof Storage.getArenaRoom === 'function') {
-      const savedRoom = Storage.getArenaRoom(room.pin);
-      if (savedRoom && savedRoom.players) {
-        room.players = { ...(room.players || {}), ...savedRoom.players };
-      }
-    }
-    const q = room.questions[this.currentQuestionIndex];
+    const qi = this.currentQuestionIndex;
+    if (this._hostRevealedQ === qi) return;
+    this._hostRevealedQ = qi;
+    if (this.gameTimer) { clearInterval(this.gameTimer); this.gameTimer = null; }
+    const q = this.hostQuestionAt(qi) || {};
+    const correctIdxReveal = answerToIndex(q.answer);
     room.status = 'question_result';
-    room.updatedAt = Date.now();
-    this.syncRoomToCloud(room);
+    this.hostPatchRoom({
+      status: 'question_result',
+      [`revealed/${qi}`]: { answer: correctIdxReveal, explanation: String(q.explanation || '') },
+      updatedAt: { '.sv': 'timestamp' }
+    });
 
-    // Tính toán phân bổ câu trả lời A, B, C, D
+    // Phân bổ A/B/C/D từ bản ghi máy chủ (answers/<câu>/<uid>)
     const counts = { 0: 0, 1: 0, 2: 0, 3: 0 };
     const players = Object.values(room.players || {});
-    players.forEach(p => {
-      if (p.currentAnswer !== null && p.currentAnswer !== undefined) {
-        counts[p.currentAnswer] = (counts[p.currentAnswer] || 0) + 1;
-      }
+    Object.values(room.answers?.[qi] || {}).forEach(rec => {
+      const a = Number(rec?.a);
+      if (a >= 0 && a <= 3) counts[a] = (counts[a] || 0) + 1;
     });
 
     // Xác định đáp án đúng

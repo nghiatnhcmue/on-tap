@@ -2,14 +2,19 @@
  * js/arena/host.js — phần `ArenaHost` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import { escapeHtml } from '../utils.js?v=20261211_343';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261211_343';
+import { escapeHtml } from '../utils.js?v=20261212_344';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261212_344';
 
 export const ArenaHost = {
   // ==========================================
   // 4. MÀN HÌNH HOST (GIÁO VIÊN / MÁY CHIẾU LỚP HỌC)
   // ==========================================
   startHostView(room) {
+    // Bản câu hỏi đầy đủ (có đáp án) chỉ giữ trên máy giáo viên để công bố khi hết giờ
+    this.hostQuestions = Array.isArray(room.questions) ? room.questions.map(q => ({ ...q })) : [];
+    this.currentQuestionIndex = -1;
+    this._hostRevealedQ = null;
+    this._hostFinished = false;
     this.activeRoom = room;
     this.activeRole = 'host';
     this.listenToRoomUpdates(room.pin);

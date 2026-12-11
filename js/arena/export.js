@@ -2,9 +2,9 @@
  * js/arena/export.js — phần `ArenaExport` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261211_343';
-import { CloudSync } from '../cloud-sync.js?v=20261211_343';
-import { alertDialog } from '../ui/dialog.js?v=20261211_343';
+import { Storage } from '../storage.js?v=20261212_344';
+import { CloudSync } from '../cloud-sync.js?v=20261212_344';
+import { alertDialog } from '../ui/dialog.js?v=20261212_344';
 
 export const ArenaExport = {
   // ==========================================
@@ -39,7 +39,7 @@ export const ArenaExport = {
         totalQuestions: room.totalQuestions,
         completedAt: new Date().toISOString(),
         date: new Date().toISOString(),
-        timeSpentSeconds: Math.round((Number(room.totalQuestions) || 0) * (Number(room.timerPerQuestion) || 20)),
+        timeSpentSeconds: Math.round((Number(room.totalQuestions) || 0) * (Number(room.settings?.timeLimitPerQuestion ?? room.timerPerQuestion) || 20)),
         studentName: p.name,
         studentEmail: p.email || `${p.name.toLowerCase().replace(/\s+/g, '')}@student.edu.vn`,
         school: p.school || school,

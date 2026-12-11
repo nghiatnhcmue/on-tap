@@ -2,13 +2,13 @@
  * js/arena/solo.js — phần `ArenaSolo` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261211_343';
-import { Storage } from '../storage.js?v=20261211_343';
-import { Auth } from '../auth.js?v=20261211_343';
-import { shuffle } from '../utils.js?v=20261211_343';
-import { loadGrade } from '../core/grade-data.js?v=20261211_343';
-import { filterIndependentQuestions } from '../core/question.js?v=20261211_343';
-import { alertDialog } from '../ui/dialog.js?v=20261211_343';
+import defaultGameEngine from '../game-engine.js?v=20261212_344';
+import { Storage } from '../storage.js?v=20261212_344';
+import { Auth } from '../auth.js?v=20261212_344';
+import { shuffle } from '../utils.js?v=20261212_344';
+import { loadGrade } from '../core/grade-data.js?v=20261212_344';
+import { filterIndependentQuestions } from '../core/question.js?v=20261212_344';
+import { alertDialog } from '../ui/dialog.js?v=20261212_344';
 
 export const ArenaSolo = {
   // ==========================================
@@ -88,6 +88,7 @@ export const ArenaSolo = {
         p.metadata.gold = 50;
       }
     });
+    defaultGameEngine.prepareStart(session); // máu boss theo số người chơi (kể cả AI)
 
     this.playerInfo = playerState;
     this.activeRoom = session;

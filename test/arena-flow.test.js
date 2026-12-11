@@ -37,14 +37,56 @@ try {
   }
 } catch {}
 
-// Không gửi request thật tới Firebase production: mọi fetch trả 401 như khi chưa đăng nhập.
+// Không gửi request thật: RTDB giả lập trong RAM + định tuyến /api/arena/* tới đúng handler của Worker.
 // Ghi lại các lệnh ghi (PUT/PATCH/DELETE) để kiểm tra chế độ tự luyện không ghi gì lên Cloud.
+const { handleArenaAnswer, handleArenaAction, ArenaError } = await import('../worker/arena.js');
 const cloudWrites = [];
+const cloudDb = {};
+const resolveSv = v => Array.isArray(v) ? v.map(x => resolveSv(x)) : (v && typeof v === 'object')
+  ? (v['.sv'] === 'timestamp' ? Date.now() : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, resolveSv(x)])))
+  : v;
+const segs = p => String(p).split('/').filter(Boolean);
+const dbRead = p => { const v = segs(p).reduce((o, k) => (o == null ? null : (o[k] ?? null)), cloudDb); return v == null ? null : JSON.parse(JSON.stringify(v)); };
+const dbWrite = (p, v) => {
+  const ks = segs(p); let o = cloudDb;
+  ks.slice(0, -1).forEach(k => { if (o[k] == null || typeof o[k] !== 'object') o[k] = {}; o = o[k]; });
+  const last = ks[ks.length - 1];
+  if (v === null || v === undefined) delete o[last]; else o[last] = JSON.parse(JSON.stringify(resolveSv(v)));
+};
+const adminRtdb = {
+  async get(p) { return dbRead(p); },
+  async getWithEtag(p) { return { value: dbRead(p), etag: JSON.stringify(dbRead(p)) }; },
+  async putIf(p, v, etag) { if (JSON.stringify(dbRead(p)) !== etag) return false; dbWrite(p, v); return true; },
+  async patch(p, obj) { Object.entries(obj).forEach(([k, v]) => dbWrite(`${p}/${k}`, v)); }
+};
+const jsonRes = (status, data) => ({ ok: status < 400, status, headers: { get: () => null }, json: async () => data, text: async () => JSON.stringify(data) });
 globalThis.fetch = async (url, opts = {}) => {
   const method = String(opts.method || 'GET').toUpperCase();
-  if (method !== 'GET') cloudWrites.push({ method, url: String(url), body: opts.body });
-  return { ok: false, status: 401, json: async () => null, text: async () => '' };
+  const u = String(url);
+  if (method !== 'GET') cloudWrites.push({ method, url: u, body: opts.body });
+  if (u.startsWith('/api/arena/')) {
+    try {
+      const fn = u.startsWith('/api/arena/answer') ? handleArenaAnswer : handleArenaAction;
+      return jsonRes(200, await fn({ rtdb: adminRtdb, uid: fbCurrentUser?.uid, body: JSON.parse(opts.body || '{}') }));
+    } catch (e) {
+      if (e instanceof ArenaError) return jsonRes(e.status, { error: e.code, message: e.message });
+      throw e;
+    }
+  }
+  if (u.startsWith('/api/version')) return jsonRes(200, { timestamp: new Date().toISOString() });
+  if (u.includes('firebasedatabase.app') && fbCurrentUser) {
+    const path = new URL(u).pathname.replace(/\.json$/, '');
+    if (method === 'GET') return jsonRes(200, dbRead(path));
+    const body = opts.body ? JSON.parse(opts.body) : null;
+    if (method === 'PUT') dbWrite(path, body);
+    if (method === 'PATCH') Object.entries(body || {}).forEach(([k, v]) => dbWrite(`${path}/${k}`, v));
+    if (method === 'DELETE') dbWrite(path, null);
+    return jsonRes(200, body);
+  }
+  return { ok: false, status: 401, headers: { get: () => null }, json: async () => null, text: async () => '' };
 };
+const cloudRoom = pin => dbRead(`arena_rooms/${pin}`);
+const flush = () => new Promise(r => setTimeout(r, 30));
 // Phiên Firebase giả lập: khóa người chơi trên Cloud là Firebase uid (Rules: players/$uid === auth.uid)
 let fbCurrentUser = null;
 globalThis.firebase = { auth: () => ({ currentUser: fbCurrentUser }) };
@@ -98,6 +140,7 @@ function createContainerMock() {
   console.log('▶ TEST 1: Giáo viên tạo đấu trường Resource Quest (Đào Vàng)');
   Arena.container = createContainerMock();
   Arena.loadGradeFn = async () => mockQuestions;
+  fbCurrentUser = { uid: 'fb_gv' };
 
   await Arena.createNewArenaRoom({
     title: 'Đấu Trường Tin Học 12 - Ôn Thi Giữa Kỳ',
@@ -147,7 +190,7 @@ let student1State, student2State;
   await studentArena1.joinArenaByPin(hostRoomPin, 'Nguyễn Minh Khôi', 'bot');
   assert.ok(studentArena1.playerInfo, 'playerInfo must be created');
   assert.strictEqual(studentArena1.playerInfo.uid, 'fb_hs1', 'khóa người chơi = Firebase uid');
-  assert.ok(cloudWrites.some(w => w.method === 'PUT' && w.url.includes(`arena_rooms/${hostRoomPin}/players/fb_hs1`)), 'ghi đúng players/<uid>');
+  assert.ok(cloudWrites.some(w => w.method === 'PATCH' && w.url.includes(`arena_rooms/${hostRoomPin}/players/fb_hs1`)), 'ghi đúng players/<uid>');
   assert.strictEqual(studentArena1.playerInfo.name, 'Nguyễn Minh Khôi');
   assert.strictEqual(studentArena1.playerInfo.blookId, 'bot');
   assert.strictEqual(studentArena1.activeRole, 'player');
@@ -168,8 +211,11 @@ let student1State, student2State;
   student2State = studentArena2;
 
   // Kiểm tra phòng của Host đã nhận đủ 2 người chơi
-  const currentRoom = Storage.getArenaRoom(hostRoomPin);
+  const currentRoom = cloudRoom(hostRoomPin);
   assert.strictEqual(Object.keys(currentRoom.players).length, 2);
+  assert.ok(!('answer' in currentRoom.questions[0]), 'phòng công khai không chứa đáp án');
+  assert.ok(!('score' in currentRoom.players.fb_hs1), 'học sinh không tự ghi điểm');
+  Arena.handleRemoteRoomUpdate(currentRoom); // máy giáo viên nhận danh sách người chơi
   console.log('  ✔ 2 Học sinh đã đăng ký vào phòng thành công!');
 }
 
@@ -184,7 +230,8 @@ let student1State, student2State;
   assert.strictEqual(Arena.activeRoom.currentQuestionIndex, 0);
 
   // Giả lập đồng bộ sang 2 học sinh
-  const currentRoom = Storage.getArenaRoom(hostRoomPin);
+  await flush();
+  const currentRoom = cloudRoom(hostRoomPin);
   student1State.handleRemoteRoomUpdate(currentRoom);
   student2State.handleRemoteRoomUpdate(currentRoom);
 
@@ -192,17 +239,20 @@ let student1State, student2State;
   assert.strictEqual(student2State.playerInfo.answeredInCurrentQ, false);
 
   const q0 = currentRoom.questions[0];
+  q0.answer = Arena.hostQuestions[0].answer;
   const correctAns0 = typeof q0.answer === 'number' ? q0.answer : ['A','B','C','D'].indexOf(q0.answer.trim().toUpperCase()[0]);
   const wrongAns0 = (correctAns0 + 1) % 4;
 
   // Học sinh 1 trả lời ĐÚNG
   student1State.questionStartTime = Date.now() - 1500;
+  fbCurrentUser = { uid: 'fb_hs1' };
   await student1State.playerSubmitAnswer(correctAns0, q0);
   assert.strictEqual(student1State.playerInfo.correctCount, 1);
   assert.strictEqual(student1State.playerInfo.streak, 1);
 
   // Học sinh 2 trả lời SAI
   student2State.questionStartTime = Date.now() - 2500;
+  fbCurrentUser = { uid: 'fb_hs2' };
   await student2State.playerSubmitAnswer(wrongAns0, q0);
   assert.strictEqual(student2State.playerInfo.correctCount, 0);
   assert.strictEqual(student2State.playerInfo.streak, 0);
@@ -217,6 +267,7 @@ let student1State, student2State;
 {
   console.log('\n▶ TEST 4: Học sinh 1 mở rương báu (Chest Pick)');
   // Học sinh 1 mở rương số 1
+  fbCurrentUser = { uid: 'fb_hs1' };
   await student1State.playerOpenChestReward(0);
   assert.ok(student1State.playerInfo.metadata, 'metadata must exist');
   console.log(`  ✔ Rương mở ra! Vàng: ${student1State.playerInfo.metadata.gold}, Khiên: ${student1State.playerInfo.metadata.shields}`);
@@ -235,18 +286,22 @@ let student1State, student2State;
   Arena.hostStartNextQuestion();
   assert.strictEqual(Arena.activeRoom.currentQuestionIndex, 1);
 
-  const currentRoom = Storage.getArenaRoom(hostRoomPin);
+  await flush();
+  const currentRoom = cloudRoom(hostRoomPin);
   student1State.handleRemoteRoomUpdate(currentRoom);
   student2State.handleRemoteRoomUpdate(currentRoom);
 
   const q1 = currentRoom.questions[1];
+  q1.answer = Arena.hostQuestions[1].answer;
   const correctAns1 = typeof q1.answer === 'number' ? q1.answer : ['A','B','C','D'].indexOf(q1.answer.trim().toUpperCase()[0]);
 
   // Cả 2 học sinh cùng trả lời đúng câu 2
   student1State.questionStartTime = Date.now() - 1000;
+  fbCurrentUser = { uid: 'fb_hs1' };
   await student1State.playerSubmitAnswer(correctAns1, q1);
 
   student2State.questionStartTime = Date.now() - 1200;
+  fbCurrentUser = { uid: 'fb_hs2' };
   await student2State.playerSubmitAnswer(correctAns1, q1);
 
   assert.strictEqual(student1State.playerInfo.correctCount, 2);
@@ -273,7 +328,8 @@ let student1State, student2State;
   console.log('  ✔ Bục vinh danh Podium 3D hiển thị xuất sắc!');
 
   // Học sinh chuyển cảnh sang Game Over
-  const currentRoom = Storage.getArenaRoom(hostRoomPin);
+  await flush();
+  const currentRoom = cloudRoom(hostRoomPin);
   student1State.handleRemoteRoomUpdate(currentRoom);
   student2State.handleRemoteRoomUpdate(currentRoom);
   assert.ok(student1State.container.innerHTML.includes('TRẬN ĐẤU KẾT THÚC'));
@@ -394,7 +450,8 @@ let student1State, student2State;
   const before = cloudWrites.length;
   await soloArena.startSoloArenaGame('resource_quest', 'bot', 'Tự luyện');
   assert.ok(soloArena.activeRoom && soloArena.activeRoom.isSoloPractice, 'tạo phiên tự luyện');
-  soloArena.syncRoomToCloud(soloArena.activeRoom);
+  await soloArena.publishArenaRoom(soloArena.activeRoom);
+  soloArena.hostPatchRoom({ status: 'playing' });
   assert.strictEqual(soloArena.isCloudRoom(soloArena.activeRoom), false);
   const soloWrites = cloudWrites.slice(before).filter(w => w.url.includes('arena_rooms/SOLO'));
   assert.deepStrictEqual(soloWrites, [], 'không ghi phòng SOLO lên Cloud');

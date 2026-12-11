@@ -2,8 +2,8 @@
  * js/storage/config.js — phần `ConfigStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS, DEFAULT_FIREBASE_API_KEY } from './constants.js?v=20261211_343';
-import { FIREBASE_PROJECT_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_DB_URL, cleanFirebaseApiKey, resolveFirebaseApiKey, projectIdFromDbUrl } from '../core/firebase-config.js?v=20261211_343';
+import { STORAGE_KEYS, DEFAULT_FIREBASE_API_KEY } from './constants.js?v=20261212_344';
+import { FIREBASE_PROJECT_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_DB_URL, cleanFirebaseApiKey, resolveFirebaseApiKey, projectIdFromDbUrl } from '../core/firebase-config.js?v=20261212_344';
 
 export const ConfigStore = {
   // --- CẤU HÌNH XÁC THỰC GOOGLE BẰNG FIREBASE AUTH ---

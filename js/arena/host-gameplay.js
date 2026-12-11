@@ -2,38 +2,48 @@
  * js/arena/host-gameplay.js — phần `ArenaHostGameplay` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import { escapeHtml } from '../utils.js?v=20261211_343';
+import { escapeHtml } from '../utils.js?v=20261212_344';
+import defaultGameEngine, { getQuestionTimeLimitSec } from '../game-engine.js?v=20261212_344';
 
 export const ArenaHostGameplay = {
   // ==========================================
   // 5. MÀN HÌNH CÂU HỎI & GAMEPLAY HOST
   // ==========================================
   hostStartNextQuestion() {
+    const room = this.activeRoom;
+    const isFirst = room.status === 'lobby' || this.currentQuestionIndex < 0;
     this.currentQuestionIndex++;
-    if (this.currentQuestionIndex >= this.activeRoom.totalQuestions) {
+    if (this.currentQuestionIndex >= room.totalQuestions) {
       this.hostFinishGame();
       return;
     }
 
-    const room = this.activeRoom;
-    const q = room.questions[this.currentQuestionIndex];
-    room.status = 'playing';
-    room.currentQuestionIndex = this.currentQuestionIndex;
-    room.updatedAt = Date.now();
-
-    // Reset lượt trả lời của người chơi trong câu này
-    Object.values(room.players || {}).forEach(p => {
-      p.currentAnswer = null;
-      p.answeredInCurrentQ = false;
-    });
-
-    this.syncRoomToCloud(room);
+    const q = this.hostQuestionAt(this.currentQuestionIndex);
+    const fields = {
+      status: 'playing',
+      currentQuestionIndex: this.currentQuestionIndex,
+      questionStartedAt: { '.sv': 'timestamp' },
+      updatedAt: { '.sv': 'timestamp' }
+    };
+    // Bắt đầu trận: chốt máu boss theo sĩ số thực tế
+    if (isFirst) {
+      defaultGameEngine.prepareStart(room);
+      if (this.isBossMode(room.gameMode)) fields.metadata = room.metadata;
+      fields.startedAt = { '.sv': 'timestamp' };
+    }
+    // Ước lượng hạn chót theo giờ máy chủ tới khi nhận questionStartedAt thật qua SSE
+    this._localQuestionStart = this.serverNow();
+    room.questionStartedAt = null;
+    this.hostPatchRoom(fields);
     this.renderHostQuestionView(q);
   },
 
   renderHostQuestionView(q) {
     const room = this.activeRoom;
-    let timeLeft = room.timerPerQuestion || 20;
+    const limitMs = getQuestionTimeLimitSec(room) * 1000;
+    const myIdx = this.currentQuestionIndex;
+    const deadline = () => (this.activeRoom?.currentQuestionIndex === myIdx && this.questionDeadline(this.activeRoom)) || (this._localQuestionStart + limitMs);
+    let timeLeft = Math.round(limitMs / 1000);
     const qIdx = this.currentQuestionIndex + 1;
     const totalQ = room.totalQuestions;
 
@@ -132,7 +142,9 @@ export const ArenaHostGameplay = {
     // Countdown Timer Loop
     if (this.gameTimer) clearInterval(this.gameTimer);
     this.gameTimer = setInterval(() => {
-      timeLeft--;
+      const next = Math.max(0, Math.ceil((deadline() - this.serverNow()) / 1000));
+      if (next === timeLeft && next > 0) return;
+      timeLeft = next;
       const textEl = document.getElementById('host-timer-text');
       if (textEl) textEl.textContent = `${timeLeft}s`;
 
@@ -146,7 +158,7 @@ export const ArenaHostGameplay = {
         clearInterval(this.gameTimer);
         this.hostRevealQuestionResults();
       }
-    }, 1000);
+    }, 250);
 
     const btnSkip = document.getElementById('btn-host-skip-q');
     if (btnSkip) {

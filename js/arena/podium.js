@@ -2,9 +2,9 @@
  * js/arena/podium.js — phần `ArenaPodium` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261211_343';
-import { Storage } from '../storage.js?v=20261211_343';
-import { escapeHtml } from '../utils.js?v=20261211_343';
+import defaultGameEngine from '../game-engine.js?v=20261212_344';
+import { Storage } from '../storage.js?v=20261212_344';
+import { escapeHtml } from '../utils.js?v=20261212_344';
 
 export const ArenaPodium = {
   // ==========================================
@@ -13,16 +13,10 @@ export const ArenaPodium = {
   hostFinishGame() {
     this.cleanupRoomListener();
     const room = this.activeRoom;
-    // Đồng bộ toàn bộ điểm và dữ liệu người chơi cuối cùng từ Storage
-    if (typeof Storage !== 'undefined' && typeof Storage.getArenaRoom === 'function') {
-      const savedRoom = Storage.getArenaRoom(room.pin);
-      if (savedRoom && savedRoom.players) {
-        room.players = { ...(room.players || {}), ...savedRoom.players };
-      }
-    }
+    if (this._hostFinished) return;
+    this._hostFinished = true;
     room.status = 'game_over';
-    room.updatedAt = Date.now();
-    this.syncRoomToCloud(room);
+    this.hostPatchRoom({ status: 'game_over', endedAt: { '.sv': 'timestamp' } });
 
     this.playFanfare();
 

@@ -135,3 +135,20 @@ const expectErr = async (p, code) => {
 }
 
 console.log('\n🎉 arena-worker: tất cả test đã qua');
+
+// 8. Áp sự kiện SSE (client) & gỡ đáp án khỏi phòng công khai
+{
+  const { applyStreamEvent, stripArenaQuestion } = await import('../js/arena/sync.js').catch(() => ({}));
+  if (applyStreamEvent) {
+    let s = applyStreamEvent(null, 'put', '/', { status: 'lobby', players: { a: { name: 'A' } } });
+    s = applyStreamEvent(s, 'patch', '/', { status: 'playing', 'answers/0/a': { a: 1 } });
+    s = applyStreamEvent(s, 'put', '/players/a/score', 900);
+    s = applyStreamEvent(s, 'put', '/players/b', { name: 'B' });
+    s = applyStreamEvent(s, 'put', '/players/b', null);
+    assert.deepStrictEqual(s, { status: 'playing', players: { a: { name: 'A', score: 900 } }, answers: { 0: { a: { a: 1 } } } });
+    assert.deepStrictEqual(stripArenaQuestion({ question: 'x', options: ['a'], answer: 2, explanation: 'lộ' }), { question: 'x', options: ['a'] });
+    console.log('  ✔ Áp SSE đúng; câu hỏi công khai không có đáp án');
+  } else {
+    console.log('  (bỏ qua test SSE: sync.js cần môi trường trình duyệt)');
+  }
+}
