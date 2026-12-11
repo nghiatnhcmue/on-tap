@@ -3,28 +3,28 @@
  * Hệ thống Ôn tập & Thi thử Tin học THPT - Chuẩn GDPT 2018
  */
 
-import { Storage, CURRENT_BUILD } from './storage.js?v=20261212_345';
-import { Practice } from './practice.js?v=20261212_345';
-import { Exam } from './exam.js?v=20261212_345';
-import { Search } from './search.js?v=20261212_345';
-import { PrintManager } from './print.js?v=20261212_345';
-import { Auth } from './auth.js?v=20261212_345';
-import { Leaderboard } from './leaderboard.js?v=20261212_345';
-import { QuestionsManager } from './questions-manager.js?v=20261212_345';
-import { ExamRooms } from './exam-rooms.js?v=20261212_345';
-import { Proctor } from './proctor.js?v=20261212_345';
-import { Gradebook } from './gradebook.js?v=20261212_345';
-import { CloudSync } from './cloud-sync.js?v=20261212_345';
-import { fetchRawGrade, cleanGradeKey, loadManifest as loadManifestData } from './core/grade-data.js?v=20261212_345';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261212_345';
-import { getAdminManager, getInteractiveVideo, getLiveVideo, getArena, getRandomPicker } from './app/lazy-modules.js?v=20261212_345';
-import { AppHome } from './app/home.js?v=20261212_345';
-import { AppPracticeSetup } from './app/practice-setup.js?v=20261212_345';
-import { AppExamSetup } from './app/exam-setup.js?v=20261212_345';
-import { AppLibrary } from './app/library.js?v=20261212_345';
-import { AppAuthUi } from './app/auth-ui.js?v=20261212_345';
-import { resolveUserGrade } from './core/emasi-exams.js?v=20261212_345';
-import { VersionGuard, AUTO_RESUME_KEY } from './core/version-guard.js?v=20261212_345';
+import { Storage, CURRENT_BUILD } from './storage.js?v=20261212_346';
+import { Practice } from './practice.js?v=20261212_346';
+import { Exam } from './exam.js?v=20261212_346';
+import { Search } from './search.js?v=20261212_346';
+import { PrintManager } from './print.js?v=20261212_346';
+import { Auth } from './auth.js?v=20261212_346';
+import { Leaderboard } from './leaderboard.js?v=20261212_346';
+import { QuestionsManager } from './questions-manager.js?v=20261212_346';
+import { ExamRooms } from './exam-rooms.js?v=20261212_346';
+import { Proctor } from './proctor.js?v=20261212_346';
+import { Gradebook } from './gradebook.js?v=20261212_346';
+import { CloudSync } from './cloud-sync.js?v=20261212_346';
+import { fetchRawGrade, cleanGradeKey, loadManifest as loadManifestData } from './core/grade-data.js?v=20261212_346';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261212_346';
+import { getAdminManager, getInteractiveVideo, getLiveVideo, getArena, getRandomPicker } from './app/lazy-modules.js?v=20261212_346';
+import { AppHome } from './app/home.js?v=20261212_346';
+import { AppPracticeSetup } from './app/practice-setup.js?v=20261212_346';
+import { AppExamSetup } from './app/exam-setup.js?v=20261212_346';
+import { AppLibrary } from './app/library.js?v=20261212_346';
+import { AppAuthUi } from './app/auth-ui.js?v=20261212_346';
+import { resolveUserGrade } from './core/emasi-exams.js?v=20261212_346';
+import { VersionGuard, AUTO_RESUME_KEY } from './core/version-guard.js?v=20261212_346';
 
 if (typeof window !== 'undefined') {
   window.CURRENT_BUILD = CURRENT_BUILD;

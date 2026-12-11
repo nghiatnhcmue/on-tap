@@ -2,13 +2,14 @@
  * js/arena/sync.js — phần `ArenaSync` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261212_345';
-import { Storage } from '../storage.js?v=20261212_345';
-import { dbGet, dbPut, dbPatch, dbStreamUrl } from '../core/db.js?v=20261212_345';
-import { answerToIndex, getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261212_345';
-import { getFirebaseUser } from '../api.js?v=20261212_345';
-import { showToast } from '../ui/toast.js?v=20261212_345';
-import { escapeHtml, toNum } from '../utils.js?v=20261212_345';
+import defaultGameEngine from '../game-engine.js?v=20261212_346';
+import { Storage } from '../storage.js?v=20261212_346';
+import { dbGet, dbPut, dbPatch, dbStreamUrl } from '../core/db.js?v=20261212_346';
+import { answerToIndex, getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261212_346';
+import { getFirebaseUser } from '../api.js?v=20261212_346';
+import { showToast } from '../ui/toast.js?v=20261212_346';
+import { ICONS, LETTERS, fmt } from './ui-kit.js?v=20261212_346';
+import { escapeHtml, toNum } from '../utils.js?v=20261212_346';
 
 /**
  * Phòng Arena trên Cloud ai đăng nhập cũng ghi được (Rules: auth != null) -> các trường số
@@ -213,22 +214,12 @@ export const ArenaSync = {
       const startBtn = document.getElementById('btn-host-start-game');
       const players = Object.values(remoteRoom.players || {});
       if (countEl) countEl.textContent = players.length;
-      if (startBtn) startBtn.innerHTML = `<i class="fa-solid fa-play"></i> BẮT ĐẦU TRẬN ĐẤU NGAY (${players.length} HS)`;
-
-      if (pGrid) {
-        pGrid.innerHTML = players.map(p => {
-          const blook = this.BLOOKS.find(b => b.id === p.blookId) || this.BLOOKS[0];
-          return `
-            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex flex-col items-center gap-2 animate-scaleUp">
-              <div class="animate-bounce">
-                ${this.renderBlookIcon(blook.id, 'w-12 h-12 rounded-xl', { badge: true })}
-              </div>
-              <span class="text-xs font-bold text-slate-800 dark:text-white truncate w-full text-center">${escapeHtml(p.name)}</span>
-              <span class="text-[9px] text-purple-600 dark:text-purple-400 font-bold truncate w-full text-center">${escapeHtml(blook.name)}</span>
-            </div>
-          `;
-        }).join('');
+      if (startBtn) {
+        startBtn.disabled = players.length === 0;
+        const t = startBtn.querySelector('span');
+        if (t) t.textContent = `Bắt đầu (${players.length} học sinh)`;
       }
+      if (pGrid) pGrid.innerHTML = this.renderLobbyKids(players);
     }
 
     // Cập nhật số lượng nộp bài trên màn hình Host khi đang làm bài
@@ -269,8 +260,22 @@ export const ArenaSync = {
         const q = remoteRoom.questions[remoteRoom.currentQuestionIndex];
         if (q) this.renderPlayerQuestionView(q);
       } else if (remoteRoom.status === 'question_result' && oldStatus !== 'question_result') {
+        const qi = remoteRoom.currentQuestionIndex;
+        const rv = remoteRoom.revealed?.[qi];
+        const q = (remoteRoom.questions || [])[qi] || {};
+        const ai = Number(rv?.answer);
+        const reveal = rv && ai >= 0 && ai <= 3 ? `Đáp án đúng: ${LETTERS[ai]}. ${String((q.options || [])[ai] ?? '')}` : '';
+        if (this.gameTimer) { clearInterval(this.gameTimer); this.gameTimer = null; }
         if (!this.playerInfo.answeredInCurrentQ) {
-          this.renderPlayerFeedback(false, 'Hết thời gian trả lời câu hỏi này! Hãy chuẩn bị cho câu tiếp theo.');
+          this.renderPlayerFeedback(false, `Hết giờ! ${reveal}`.trim());
+        } else if (reveal && this.container?.querySelector) {
+          const box = this.container.querySelector('.ag-verdict');
+          if (box && !box.querySelector('.ag-reveal')) {
+            const el = document.createElement('p');
+            el.className = 'ag-reveal ag-explain';
+            el.textContent = reveal;
+            box.appendChild(el);
+          }
         }
       } else if (remoteRoom.status === 'game_over' && oldStatus !== 'game_over') {
         this.renderPlayerGameOver();
@@ -295,48 +300,30 @@ export const ArenaSync = {
     }
 
     const myRank = sorted.findIndex(p => (p.id || p.uid) === this.playerInfo.uid) + 1;
+    const me = sorted.find(p => (p.id || p.uid) === this.playerInfo.uid) || this.playerInfo;
+    if (this.gameTimer) { clearInterval(this.gameTimer); this.gameTimer = null; }
     this.playFanfare();
 
     const isGold = this.isGoldMode(room.gameMode);
-    const totalVal = isGold
-      ? `${this.playerInfo.metadata?.gold ?? this.playerInfo.gold ?? 0} 🪙`
-      : `${this.playerInfo.score || 0} đ`;
+    const totalVal = isGold ? `${fmt(me.metadata?.gold ?? 0)} vàng` : `${fmt(me.score)} điểm`;
+    const bossWon = this.isBossMode(room.gameMode) && Number(room.metadata?.bossCurrentHp) <= 0;
 
     this.container.innerHTML = `
-      <div class="max-w-md mx-auto text-center space-y-6 py-8 animate-fadeIn">
-        <div class="p-8 rounded-3xl bg-slate-900 text-white shadow-2xl border border-white/10 space-y-5">
-          <span class="text-5xl animate-bounce">🏆</span>
-          <h2 class="text-2xl font-black">TRẬN ĐẤU KẾT THÚC!</h2>
-          
-          <div class="p-5 rounded-2xl bg-white/10 backdrop-blur-md space-y-2">
-            <span class="text-xs text-amber-300 font-bold uppercase block">Thứ Hạng Chung Cuộc</span>
-            <span class="text-4xl font-black text-white font-mono block">#${myRank > 0 ? myRank : 1}</span>
-            <span class="text-xs text-slate-300 block">trên tổng số ${sorted.length} dũng sĩ</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3 text-xs">
-            <div class="p-3 rounded-xl bg-slate-800">
-              <span class="text-slate-400 block">Số câu đúng</span>
-              <span class="text-base font-bold text-emerald-400 font-mono mt-1 block">${this.playerInfo.correctCount || 0} / ${room.totalQuestions}</span>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-800">
-              <span class="text-slate-400 block">${isGold ? 'Tổng Vàng' : 'Tổng Điểm'}</span>
-              <span class="text-base font-bold text-amber-400 font-mono mt-1 block">${totalVal}</span>
-            </div>
-          </div>
-
-          <div class="flex flex-col sm:flex-row gap-2.5">
-            ${room.isSoloPractice ? `
-              <button id="btn-player-replay-solo" class="flex-1 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition cursor-pointer">
-                🔄 Chơi Lại
-              </button>
-            ` : ''}
-            <button id="btn-player-finish-back" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 font-black text-xs transition cursor-pointer">
-              Về Trang Chủ Đấu Trường
-            </button>
+      <section class="ag-stage ag-stage--full ${myRank > 0 && myRank <= 3 ? 'is-ok' : 'is-wait'}" aria-label="Trận đấu kết thúc">
+        <div class="ag-verdict">
+          <div class="ag-verdict__icon" style="color:#c48a00">${ICONS.crown}</div>
+          <h2>${myRank > 0 ? `Hạng ${myRank}` : 'Kết thúc'}</h2>
+          <p>${bossWon ? 'Cả lớp đã hạ Siêu Trùm Bug!' : `Trong ${sorted.length} người chơi`}</p>
+          <div class="ag-stats">
+            <span class="ag-chip ag-chip--gold">${totalVal}</span>
+            <span class="ag-chip">Đúng ${Number(me.correctCount) || 0}/${room.totalQuestions}</span>
           </div>
         </div>
-      </div>
+        <div class="ag-actions">
+          ${room.isSoloPractice ? '<button id="btn-player-replay-solo" type="button" class="ag-btn ag-btn--light">Chơi lại</button>' : ''}
+          <button id="btn-player-finish-back" type="button" class="ag-btn">Về trang Đấu trường</button>
+        </div>
+      </section>
     `;
 
     const btnReplay = document.getElementById('btn-player-replay-solo');

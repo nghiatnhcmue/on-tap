@@ -2,14 +2,16 @@
  * js/arena/player.js — phần `ArenaPlayer` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261212_345';
-import { Storage } from '../storage.js?v=20261212_345';
-import { dbGet, dbPut, dbPatch, dbDelete } from '../core/db.js?v=20261212_345';
-import { getFirebaseUser, apiJson } from '../api.js?v=20261212_345';
-import { Auth } from '../auth.js?v=20261212_345';
-import { escapeHtml, shuffle } from '../utils.js?v=20261212_345';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261212_345';
-import { AVATAR_CATEGORIES, RARITY, randomAvatarId } from '../avatars.js?v=20261212_345';
+import defaultGameEngine from '../game-engine.js?v=20261212_346';
+import { Storage } from '../storage.js?v=20261212_346';
+import { dbGet, dbPut, dbPatch, dbDelete } from '../core/db.js?v=20261212_346';
+import { getFirebaseUser, apiJson } from '../api.js?v=20261212_346';
+import { Auth } from '../auth.js?v=20261212_346';
+import { escapeHtml, shuffle } from '../utils.js?v=20261212_346';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261212_346';
+import { AVATAR_CATEGORIES, RARITY, randomAvatarId } from '../avatars.js?v=20261212_346';
+import { ICONS, answerTile, fmt } from './ui-kit.js?v=20261212_346';
+import { getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261212_346';
 
 export const ArenaPlayer = {
   // ==========================================
@@ -432,72 +434,56 @@ export const ArenaPlayer = {
     }
   },
 
+  /** Thanh thông tin trên cùng màn hình học sinh. */
+  renderPlayerHud(room) {
+    const me = this.playerInfo || {};
+    const blook = this.BLOOKS.find(b => b.id === me.blookId) || this.BLOOKS[0];
+    const isGold = this.isGoldMode(room.gameMode);
+    const shields = Number(me.metadata?.shields) || 0;
+    const streak = Number(me.streak) || 0;
+    const total = room.totalQuestions || (room.questions || []).length || 0;
+    return `
+      <div class="ag-top">
+        <div class="ag-me">${this.renderBlookIcon(blook.id, 'w-9 h-9 rounded-full')}<span>${escapeHtml(me.name || '')}</span></div>
+        <div class="ag-hud">
+          ${isGold
+            ? `<span class="ag-chip ag-chip--gold" aria-label="Vàng">${ICONS.coin.replace('<svg', '<svg width="18" height="18"')}${fmt(me.metadata?.gold ?? 0)}</span>${shields ? `<span class="ag-chip" aria-label="Khiên">${ICONS.shield.replace('<svg', '<svg width="16" height="16"')}${shields}</span>` : ''}`
+            : `<span class="ag-chip" aria-label="Điểm">${fmt(me.score)} điểm</span>`}
+          ${streak >= 2 ? `<span class="ag-chip ag-chip--hot" aria-label="Chuỗi đúng">${ICONS.bolt.replace('<svg', '<svg width="16" height="16"')}${streak}</span>` : ''}
+          <span class="ag-chip">${(Number(room.currentQuestionIndex) || 0) + 1}/${total}</span>
+          <button type="button" id="btn-player-quit-match" class="ag-btn ag-btn--sm" aria-label="Rời trận đấu">${ICONS.exit.replace('<svg', '<svg width="18" height="18"')}</button>
+        </div>
+      </div>`;
+  },
+
   renderPlayerQuestionView(q) {
     const room = this.activeRoom;
-    const blook = this.BLOOKS.find(b => b.id === this.playerInfo.blookId) || this.BLOOKS[0];
-    const qIdx = (room.currentQuestionIndex || 0) + 1;
+    if (!q) return;
+    const qIndex = Number(room.currentQuestionIndex) || 0;
     this.questionStartTime = Date.now();
-
-    const isGoldMode = room.gameMode === 'resource_quest' || room.gameMode === 'gold_quest';
-    const currentGold = this.playerInfo.metadata?.gold ?? this.playerInfo.gold ?? 0;
-    const currentShields = this.playerInfo.metadata?.shields ?? 0;
-    const currentScore = this.playerInfo.score || 0;
-    const currentMultiplier = this.playerInfo.metadata?.multiplier || 1;
+    const limitMs = getQuestionTimeLimitSec(room) * 1000;
+    const localStart = this.serverNow ? this.serverNow() : Date.now();
+    const isSolo = !this.isCloudRoom(room);
+    const inv = Array.isArray(this.playerInfo.inventory) ? this.playerInfo.inventory.filter(Boolean) : [];
+    const canPower = this.isSpeedMode(room.gameMode) && inv.length > 0;
+    const doubled = Number(this.playerInfo.metadata?.multiplier) >= 2;
 
     this.container.innerHTML = `
-      <div class="max-w-lg mx-auto space-y-4 py-4 animate-fadeIn">
-        
-        <!-- INJECTED MODE HUD: Tách biệt hoàn toàn trên question renderer -->
-        <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            ${this.renderBlookIcon(blook.id, 'w-8 h-8 rounded-lg')}
-            <span class="text-xs font-black text-slate-800 dark:text-white truncate max-w-[120px]">${escapeHtml(this.playerInfo.name)}</span>
-          </div>
-
-          <div class="flex items-center gap-2 font-mono font-bold text-xs">
-            ${isGoldMode ? `
-              <span class="text-amber-500 font-black"><i class="fa-solid fa-coins mr-1"></i>${currentGold}</span>
-              ${currentShields > 0 ? `<span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[10px] font-black"><i class="fa-solid fa-shield-halved mr-1"></i>${currentShields}</span>` : ''}
-            ` : `
-              <span class="text-purple-600 font-black"><i class="fa-solid fa-bolt mr-1"></i>${currentScore} đ</span>
-              ${currentMultiplier > 1 ? `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[10px] font-black">x${currentMultiplier}</span>` : ''}
-            `}
-            <span class="px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300 text-[10px] font-bold">Câu ${qIdx}/${room.totalQuestions || (room.questions || []).length || 15}</span>
-            <button type="button" id="btn-player-quit-match" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-rose-100 text-slate-500 hover:text-rose-600 text-[10px] font-bold transition cursor-pointer" title="Rời trận đấu">
-              <i class="fa-solid fa-right-from-bracket"></i>
-            </button>
-          </div>
+      <section class="ag-stage ag-stage--full" aria-label="Câu hỏi ${qIndex + 1}">
+        ${this.renderPlayerHud(room)}
+        ${isSolo ? '' : '<div class="ag-timebar" id="player-timebar"><i id="player-timebar-fill"></i></div>'}
+        <div class="ag-question ag-question--sm">${escapeHtml(q.question)}</div>
+        ${canPower || doubled ? `
+          <div class="ag-powerups" aria-label="Thẻ trợ giúp">
+            ${doubled ? `<span class="ag-chip ag-chip--hot">${ICONS.times2.replace('<svg', '<svg width="20" height="20"')}Câu này nhân đôi điểm</span>` : ''}
+            ${inv.map(item => `<button type="button" class="ag-btn ag-btn--sm" data-powerup="${escapeHtml(item.type)}">${item.type === 'freeze' ? ICONS.snow.replace('<svg', '<svg width="18" height="18"') : ICONS.times2.replace('<svg', '<svg width="20" height="20"')}<span>${escapeHtml(item.name || (item.type === 'freeze' ? 'Đóng băng' : 'Nhân đôi'))}</span></button>`).join('')}
+          </div>` : ''}
+        <div class="ag-answers ag-answers--grow">
+          ${(q.options || []).slice(0, 4).map((opt, idx) => answerTile(idx, escapeHtml(opt), { button: true, tile: true, attrs: `data-player-ans="${idx}"` })).join('')}
         </div>
-
-        <!-- NỘI DUNG CÂU HỎI TIÊU CHUẨN (AGNOSTIC QUESTION RENDERER) -->
-        <div class="p-5 rounded-3xl bg-slate-900 text-white text-center shadow-lg border border-white/10 min-h-[90px] flex items-center justify-center">
-          <p class="text-sm sm:text-base font-bold leading-relaxed">${escapeHtml(q.question)}</p>
-        </div>
-
-        <!-- 4 NÚT BẤM LỰA CHỌN PHƯƠNG ÁN (A, B, C, D) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-          ${(q.options || ['A', 'B', 'C', 'D']).slice(0, 4).map((opt, idx) => {
-            const colors = [
-              { bg: 'bg-rose-600 active:bg-rose-700', label: 'A' },
-              { bg: 'bg-blue-600 active:bg-blue-700', label: 'B' },
-              { bg: 'bg-amber-500 active:bg-amber-600', label: 'C' },
-              { bg: 'bg-emerald-600 active:bg-emerald-700', label: 'D' }
-            ];
-            const c = colors[idx] || colors[0];
-            return `
-              <button type="button" data-player-ans="${idx}" class="${c.bg} text-white p-4 sm:p-5 rounded-3xl shadow-lg font-bold text-left flex items-center gap-3 transition transform active:scale-95 touch-manipulation">
-                <span class="w-8 h-8 rounded-xl bg-black/25 flex items-center justify-center text-sm font-black shrink-0">
-                  ${c.label}
-                </span>
-                <span class="text-xs sm:text-sm leading-snug flex-1">${escapeHtml(opt)}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
-      </div>
+      </section>
     `;
 
-    // Click chọn đáp án: Khóa ngay lập tức tất cả các lựa chọn (Anti-Double-Answer / Spam Lock)
     const optionBtns = this.container.querySelectorAll('[data-player-ans]');
     optionBtns.forEach(btn => {
       btn.onclick = (e) => {
@@ -505,23 +491,75 @@ export const ArenaPlayer = {
           if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
           return;
         }
-        // Vô hiệu hóa ngay lập tức toàn bộ các lựa chọn khi học sinh click
         optionBtns.forEach(b => {
           b.disabled = true;
-          b.classList.add('opacity-60', 'cursor-not-allowed', 'pointer-events-none');
+          if (b !== btn) b.classList.add('is-dim');
         });
-        btn.classList.remove('opacity-60');
-        btn.classList.add('ring-4', 'ring-white', 'scale-[0.98]');
-
+        btn.classList.add('is-picked');
         const ansIdx = parseInt(btn.getAttribute('data-player-ans'), 10);
         this.playerSubmitAnswer(ansIdx, q);
       };
     });
 
+    this.container.querySelectorAll('[data-powerup]').forEach(btn => {
+      btn.onclick = () => {
+        const type = btn.getAttribute('data-powerup');
+        if (type === 'freeze') this.renderPlayerFreezeTargetPicker(q);
+        else this.playerUsePowerup(type).then(r => {
+          if (r && r.ok && !this.playerInfo.answeredInCurrentQ) this.renderPlayerQuestionView(q);
+        });
+      };
+    });
+
     const btnQuit = document.getElementById('btn-player-quit-match');
-    if (btnQuit) {
-      btnQuit.onclick = () => this.leaveRoom(true);
+    if (btnQuit) btnQuit.onclick = () => this.leaveRoom(true);
+
+    // Đồng hồ theo giờ máy chủ (phòng lớp)
+    if (this.gameTimer) { clearInterval(this.gameTimer); this.gameTimer = null; }
+    if (!isSolo) {
+      const fill = document.getElementById('player-timebar-fill');
+      const bar = document.getElementById('player-timebar');
+      const tick = () => {
+        const cur = this.activeRoom;
+        if (!cur || Number(cur.currentQuestionIndex) !== qIndex || cur.status !== 'playing') { clearInterval(this.gameTimer); return; }
+        const end = this.questionDeadline(cur) || (localStart + limitMs);
+        const remain = Math.max(0, end - this.serverNow());
+        if (fill) fill.style.transform = `scaleX(${Math.min(1, remain / limitMs)})`;
+        if (bar && remain <= 5000) bar.classList.add('is-low');
+        if (remain <= 0) {
+          clearInterval(this.gameTimer);
+          if (!this.playerInfo.answeredInCurrentQ) {
+            optionBtns.forEach(b => { b.disabled = true; b.classList.add('is-dim'); });
+          }
+        }
+      };
+      this.gameTimer = setInterval(tick, 250);
+      tick();
     }
+  },
+
+  /** Chọn bạn để đóng băng (thẻ Đóng băng — Đua tốc độ). */
+  renderPlayerFreezeTargetPicker(q) {
+    const room = this.activeRoom;
+    const others = Object.entries(room.players || {}).filter(([id]) => id !== this.playerInfo.uid);
+    this.container.innerHTML = `
+      <section class="ag-stage ag-stage--full is-wait" aria-label="Chọn bạn để đóng băng">
+        <h2 class="ag-title" style="font-size:30px">Đóng băng ai?</h2>
+        <p class="ag-sub">Bạn đó sẽ không bấm được đáp án trong 4 giây.</p>
+        <div class="ag-targets">
+          ${others.length ? others.map(([id, p]) => `<button type="button" class="ag-target" data-freeze-target="${escapeHtml(id)}">${this.renderBlookIcon((this.BLOOKS.find(b => b.id === p.blookId) || this.BLOOKS[0]).id, 'w-9 h-9 rounded-full')}<span>${escapeHtml(p.name)}</span>${ICONS.snow.replace('<svg', '<svg width="22" height="22"')}</button>`).join('') : '<p class="ag-empty">Chưa có bạn nào khác trong phòng.</p>'}
+        </div>
+        <button type="button" id="btn-freeze-cancel" class="ag-btn">Quay lại câu hỏi</button>
+      </section>`;
+    const back = () => { if (!this.playerInfo.answeredInCurrentQ) this.renderPlayerQuestionView(q); };
+    document.getElementById('btn-freeze-cancel')?.addEventListener('click', back);
+    this.container.querySelectorAll('[data-freeze-target]').forEach(btn => {
+      btn.onclick = async () => {
+        this.container.querySelectorAll('[data-freeze-target]').forEach(b => { b.disabled = true; });
+        await this.playerUsePowerup('freeze', btn.getAttribute('data-freeze-target'));
+        back();
+      };
+    });
   },
 
   async playerSubmitAnswer(ansIdx, q) {
@@ -549,7 +587,7 @@ export const ArenaPlayer = {
         const code = res.data?.error;
         if (code === 'FROZEN') {
           this.playerInfo.answeredInCurrentQ = false;
-          this.renderPlayerFeedback(false, '❄️ Em đang bị đóng băng! Chờ vài giây rồi chọn lại nhé.');
+          this.renderPlayerFeedback('wait', 'Em đang bị đóng băng! Chờ vài giây rồi chọn lại nhé.');
           setTimeout(() => {
             const cur = this.activeRoom;
             if (cur && cur.status === 'playing' && Number(cur.currentQuestionIndex) === qIndex && !this.playerInfo.answeredInCurrentQ) {
@@ -559,10 +597,10 @@ export const ArenaPlayer = {
           return;
         }
         if (code === 'ALREADY_ANSWERED') {
-          this.renderPlayerFeedback(true, 'Đáp án của em đã được ghi nhận. Chờ Thầy/Cô công bố kết quả nhé!');
+          this.renderPlayerFeedback('wait', 'Đáp án của em đã được ghi nhận. Chờ Thầy/Cô công bố kết quả nhé!');
           return;
         }
-        this.renderPlayerFeedback(false, res.data?.message || 'Không gửi được đáp án. Em kiểm tra kết nối mạng nhé.');
+        this.renderPlayerFeedback('wait', res.data?.message || 'Không gửi được đáp án. Em kiểm tra kết nối mạng nhé.');
         return;
       }
       const r = res.data;
@@ -577,9 +615,10 @@ export const ArenaPlayer = {
         if (chests.length > 0 && this.isGoldMode(room.gameMode)) {
           this.renderPlayerChestChoice(chests);
         } else {
-          const extra = r.damageDealt ? ` Gây ${r.damageDealt} sát thương lên Boss!` : (r.scoreDelta ? ` +${r.scoreDelta} điểm.` : '');
           const pu = (r.rewardOptions || []).find(o => o.type === 'powerup');
-          this.renderPlayerFeedback(true, `Chính xác!${extra}${pu ? ` Nhận thẻ: ${pu.label}.` : ''}`);
+          const delta = r.damageDealt ? `−${fmt(r.damageDealt)} HP Boss` : (r.scoreDelta ? `+${fmt(r.scoreDelta)}` : null);
+          const streakMsg = (Number(this.playerInfo.streak) || 0) >= 2 ? `Chuỗi ${this.playerInfo.streak} câu đúng liên tiếp!` : 'Tuyệt vời!';
+          this.renderPlayerFeedback(true, `${streakMsg}${pu ? ` Em nhận được thẻ “${pu.label}”.` : ''}`, { delta });
         }
       } else {
         this.playWrong();
@@ -641,38 +680,26 @@ export const ArenaPlayer = {
 
   renderPlayerChestChoice(rewardOptions = []) {
     this.playChest();
+    const room = this.activeRoom;
     this.container.innerHTML = `
-      <div class="max-w-md mx-auto text-center space-y-6 py-6 animate-fadeIn">
-        <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-amber-500 via-orange-600 to-yellow-600 text-white shadow-2xl space-y-4">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/20 text-xs font-bold uppercase tracking-wider">
-            🎉 Trả Lời Đúng!
-          </div>
-          <h3 class="text-xl font-black">CHỌN 1 TRONG 3 RƯƠNG BÁU</h3>
-          <p class="text-xs text-white/90">Mở rương để nhận Vàng, Nhân đôi số vàng, Khiên thần hoặc Cướp vàng của bạn khác!</p>
-
-          <!-- 3 Rương Báu -->
-          <div class="grid grid-cols-3 gap-3 pt-4">
-            ${[0, 1, 2].map(n => `
-              <button type="button" data-pick-chest="${n}" class="p-4 rounded-2xl bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/30 flex flex-col items-center gap-2 transition transform hover:scale-105 active:scale-95 shadow-lg">
-                <span class="text-4xl animate-bounce">📦</span>
-                <span class="text-xs font-black uppercase">Rương ${n + 1}</span>
-              </button>
-            `).join('')}
-          </div>
+      <section class="ag-stage ag-stage--full is-ok" aria-label="Chọn rương">
+        ${this.renderPlayerHud(room)}
+        <div class="ag-verdict" style="flex:0;padding-bottom:0">
+          <h2>Chính xác!</h2>
+          <p>Chọn một rương. Bên trong có thể là vàng, nhân đôi, khiên… hoặc quyền cướp vàng.</p>
         </div>
-      </div>
+        <div class="ag-chests">
+          ${[0, 1, 2].map(n => `<button type="button" class="ag-chest" data-pick-chest="${n}" aria-label="Mở rương ${n + 1}">${ICONS.chest}<span>Rương ${n + 1}</span></button>`).join('')}
+        </div>
+      </section>
     `;
-
+    document.getElementById('btn-player-quit-match')?.addEventListener('click', () => this.leaveRoom(true));
     const chestBtns = this.container.querySelectorAll('[data-pick-chest]');
     chestBtns.forEach(btn => {
       btn.onclick = () => {
         if (btn.disabled) return;
-        chestBtns.forEach(b => {
-          b.disabled = true;
-          b.classList.add('opacity-60', 'cursor-not-allowed', 'pointer-events-none');
-        });
-        const chestIdx = parseInt(btn.getAttribute('data-pick-chest'), 10);
-        this.playerOpenChestReward(chestIdx);
+        chestBtns.forEach(b => { b.disabled = true; });
+        this.playerOpenChestReward(parseInt(btn.getAttribute('data-pick-chest'), 10));
       };
     });
   },
@@ -708,36 +735,23 @@ export const ArenaPlayer = {
 
   renderPlayerStealTargetPicker() {
     const room = this.activeRoom;
-    const otherPlayers = Object.values(room.players || {}).filter(p => (p.id || p.uid) !== this.playerInfo.uid);
-
+    const others = Object.entries(room.players || {}).filter(([id]) => id !== this.playerInfo.uid);
     this.playSteal();
-
     this.container.innerHTML = `
-      <div class="max-w-md mx-auto text-center space-y-5 py-6 animate-fadeIn">
-        <div class="p-6 sm:p-8 rounded-3xl bg-slate-900 text-white shadow-2xl border border-white/10 space-y-4">
-          <span class="text-3xl animate-pulse">⚡</span>
-          <h3 class="text-lg font-black text-amber-300">CHỌN NGƯỜI CHƠI ĐỂ CƯỚP VÀNG</h3>
-          <p class="text-xs text-slate-300">Em sẽ cướp được 20% số vàng của bạn đó (nếu bạn chưa kích hoạt khiên bảo vệ)!</p>
-
-          <div class="space-y-2 max-h-52 overflow-y-auto pt-2">
-            ${otherPlayers.length === 0 ? `
-              <p class="text-xs text-slate-400 py-4">Chưa có người chơi khác trong phòng để cướp.</p>
-            ` : otherPlayers.map(p => {
-              const gold = p.metadata?.gold ?? p.gold ?? 0;
-              const hasShield = (p.metadata?.shields ?? 0) > 0;
-              return `
-                <button type="button" data-steal-target="${escapeHtml(p.id || p.uid)}" class="w-full p-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-between transition text-xs">
-                  <div class="flex items-center gap-2">
-                    <span class="font-bold">${escapeHtml(p.name)}</span>
-                    ${hasShield ? '<span class="text-[10px] text-blue-400">🛡️ Có Khiên</span>' : ''}
-                  </div>
-                  <span class="font-mono text-amber-400 font-bold">${gold} 🪙</span>
-                </button>
-              `;
-            }).join('')}
-          </div>
+      <section class="ag-stage ag-stage--full is-wait" aria-label="Chọn bạn để cướp vàng">
+        <h2 class="ag-title" style="font-size:32px">Cướp vàng của ai?</h2>
+        <p class="ag-sub">Lấy 20% số vàng của bạn đó. Bạn có khiên sẽ chặn được một lần.</p>
+        <div class="ag-targets">
+          ${others.length ? others.map(([id, p]) => {
+            const shields = Number(p.metadata?.shields) || 0;
+            return `<button type="button" class="ag-target" data-steal-target="${escapeHtml(id)}">
+              ${this.renderBlookIcon((this.BLOOKS.find(b => b.id === p.blookId) || this.BLOOKS[0]).id, 'w-10 h-10 rounded-full')}
+              <span>${escapeHtml(p.name)}${shields ? '<small>Đang có khiên</small>' : ''}</span>
+              <b style="display:inline-flex;align-items:center;gap:6px;color:#b07800">${ICONS.coin.replace('<svg', '<svg width="20" height="20"')}${fmt(p.metadata?.gold ?? 0)}</b>
+            </button>`;
+          }).join('') : '<p class="ag-empty">Chưa có bạn nào khác trong phòng.</p>'}
         </div>
-      </div>
+      </section>
     `;
 
     this.container.querySelectorAll('[data-steal-target]').forEach(btn => {
@@ -747,105 +761,67 @@ export const ArenaPlayer = {
         if (this.isCloudRoom(room)) {
           const res = await this.arenaApi('/api/arena/action', { pin: room.pin, type: 'STEAL_EXECUTE', targetPlayerId: targetId });
           if (res.ok && res.data.player) this.playerInfo = { ...this.playerInfo, ...res.data.player, uid: this.playerInfo.uid };
-          this.renderPlayerFeedback(true, res.data?.message || (res.ok ? 'Đã hoàn tất hành động!' : 'Không cướp được lúc này.'));
+          this.renderPlayerFeedback(true, res.data?.message || (res.ok ? 'Đã hoàn tất!' : 'Không cướp được lúc này.'));
           return;
         }
-        // Tự luyện: giao dịch trên máy
-        const delta = defaultGameEngine.triggerAction(room, {
-          type: 'STEAL_EXECUTE',
-          playerId: this.playerInfo.uid,
-          targetPlayerId: targetId
-        });
-        if (room.players[this.playerInfo.uid]) {
-          this.playerInfo = { ...room.players[this.playerInfo.uid], uid: this.playerInfo.uid };
-        }
-        this.renderPlayerFeedback(true, delta.broadcastMessage || 'Đã hoàn tất hành động!');
+        const delta = defaultGameEngine.triggerAction(room, { type: 'STEAL_EXECUTE', playerId: this.playerInfo.uid, targetPlayerId: targetId });
+        if (room.players[this.playerInfo.uid]) this.playerInfo = { ...room.players[this.playerInfo.uid], uid: this.playerInfo.uid };
+        this.renderPlayerFeedback(true, delta.broadcastMessage || 'Đã hoàn tất!');
       };
     });
   },
 
-  renderPlayerFeedback(isCorrect, message) {
+  /**
+   * Màn phản hồi sau khi trả lời. `state`: true (đúng) | false (sai) | 'wait' (chờ/hết giờ).
+   */
+  renderPlayerFeedback(isCorrect, message, { delta = null } = {}) {
     const room = this.activeRoom;
     const isSolo = Boolean(room && room.isSoloPractice);
-    if (isSolo) {
-      this.simulateSoloAiTurn(room);
-    }
+    if (isSolo) this.simulateSoloAiTurn(room);
+    if (this.gameTimer && !isSolo) { clearInterval(this.gameTimer); this.gameTimer = null; }
+
+    const tone = isCorrect === 'wait' ? 'is-wait' : (isCorrect ? 'is-ok' : 'is-bad');
+    const title = isCorrect === 'wait' ? 'Đã ghi nhận' : (isCorrect ? 'Chính xác!' : 'Chưa đúng');
+    const icon = isCorrect === 'wait'
+      ? ICONS.clock.replace('<svg', '<svg style="color:#4b3aa8"')
+      : (isCorrect ? ICONS.check.replace('<svg', '<svg style="color:#17804b"') : ICONS.cross.replace('<svg', '<svg style="color:#b52f37"'));
 
     const qIdx = (room?.currentQuestionIndex || 0) + 1;
-    const totalQ = room?.totalQuestions || (room?.questions || []).length || 15;
+    const totalQ = room?.totalQuestions || (room?.questions || []).length || 0;
     const isLastQ = qIdx >= totalQ;
     const isBoss = room && this.isBossMode(room.gameMode);
-    const bossHp = room?.metadata?.bossCurrentHp ?? room?.bossCurrentHp ?? 0;
-    const bossMax = room?.metadata?.bossMaxHp ?? room?.bossMaxHp ?? 1000;
-    const bossPct = bossMax > 0 ? Math.max(0, Math.min(100, Math.round((bossHp / bossMax) * 100))) : 0;
+    const bossHp = Number(room?.metadata?.bossCurrentHp ?? 0);
+    const isGold = room && this.isGoldMode(room.gameMode);
 
-    let soloHudHtml = '';
+    let soloBoard = '';
     if (isSolo && room) {
-      const sorted = defaultGameEngine.rankPlayers(room);
-      const isGold = this.isGoldMode(room.gameMode);
-      soloHudHtml = `
-        <div class="p-4 rounded-2xl bg-black/25 text-left space-y-3 mt-3">
-          ${isBoss ? `
-            <div class="space-y-1">
-              <div class="flex items-center justify-between text-[11px] font-black">
-                <span>👾 Máu Siêu Trùm Bug</span>
-                <span>${bossHp} / ${bossMax} HP (${bossPct}%)</span>
-              </div>
-              <div class="w-full h-3 rounded-full bg-black/40 overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-500" style="width:${bossPct}%"></div>
-              </div>
-            </div>
-          ` : ''}
-          <div class="text-[11px] font-black uppercase text-white/80 flex items-center justify-between">
-            <span>Bảng Xếp Hạng Tạm Thời (Câu ${qIdx}/${totalQ})</span>
-            <span>${isGold ? '🪙 Vàng' : '⚡ Điểm'}</span>
-          </div>
-          <div class="space-y-1.5">
-            ${sorted.slice(0, 4).map((p, idx) => {
-              const val = isGold ? `${p.metadata?.gold ?? p.gold ?? 0} 🪙` : `${p.score || 0} đ`;
-              const isMe = (p.id || p.uid) === this.playerInfo?.uid;
-              return `
-                <div class="px-3 py-1.5 rounded-xl ${isMe ? 'bg-white/25 font-black' : 'bg-white/10'} flex items-center justify-between text-xs">
-                  <span>#${idx + 1} ${escapeHtml(p.name)}</span>
-                  <span class="font-mono font-black">${val}</span>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `;
+      const sorted = defaultGameEngine.rankPlayers(room).slice(0, 4);
+      soloBoard = `
+        ${isBoss ? this.renderBossBar(room) : ''}
+        <ol class="ag-board" style="list-style:none;margin:0;padding:0">
+          ${sorted.map((p, idx) => `<li class="ag-row${(p.id || p.uid) === this.playerInfo?.uid ? ' ag-row--me' : ''}"><span class="ag-row__rank">${idx + 1}</span>${this.renderBlookIcon((this.BLOOKS.find(b => b.id === p.blookId) || this.BLOOKS[0]).id, 'w-8 h-8 rounded-full')}<span class="ag-row__name">${escapeHtml(p.name)}</span><span class="ag-row__val">${isGold ? `${fmt(p.metadata?.gold ?? 0)} vàng` : `${fmt(p.score)}`}</span></li>`).join('')}
+        </ol>`;
     }
 
     this.container.innerHTML = `
-      <div class="max-w-md mx-auto text-center space-y-6 py-8 animate-fadeIn">
-        <div class="p-6 sm:p-8 rounded-3xl ${isCorrect ? 'bg-emerald-600' : 'bg-rose-600'} text-white shadow-2xl space-y-4">
-          <div class="text-5xl animate-bounce">
-            ${isCorrect ? '🎉' : '❌'}
-          </div>
-          <h3 class="text-xl font-black">${isCorrect ? 'CHÍNH XÁC!' : 'CHƯA ĐÚNG!'}</h3>
-          <p class="text-xs text-white/90 leading-relaxed">${escapeHtml(message)}</p>
-
-          ${soloHudHtml}
-
-          ${isSolo ? `
-            <div class="pt-4 border-t border-white/20 flex flex-col sm:flex-row items-center justify-center gap-2.5">
-              ${(!isLastQ && (!isBoss || bossHp > 0)) ? `
-                <button type="button" id="btn-solo-next-q" class="w-full sm:flex-1 py-3 px-4 rounded-2xl bg-white text-slate-900 hover:bg-amber-100 font-black text-xs transition shadow-lg flex items-center justify-center gap-2 cursor-pointer">
-                  Câu Tiếp Theo (${qIdx + 1}/${totalQ}) <i class="fa-solid fa-arrow-right"></i>
-                </button>
-              ` : ''}
-              <button type="button" id="btn-solo-finish-game" class="w-full sm:w-auto py-3 px-4 rounded-2xl bg-black/30 hover:bg-black/45 text-white font-black text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-flag-checkered"></i> ${isLastQ || (isBoss && bossHp <= 0) ? 'Xem Bảng Vinh Danh Chung Cuộc' : 'Kết Thúc Sớm'}
-              </button>
-            </div>
-          ` : `
-            <div class="pt-4 border-t border-white/20 text-xs font-bold flex items-center justify-center gap-2">
-              <i class="fa-solid fa-spinner fa-spin"></i> Đang chờ câu tiếp theo từ Thầy/Cô...
-            </div>
-          `}
+      <section class="ag-stage ag-stage--full ${tone}" aria-live="polite">
+        ${room ? this.renderPlayerHud(room) : ''}
+        <div class="ag-verdict">
+          <div class="ag-verdict__icon">${icon}</div>
+          <h2>${title}</h2>
+          ${delta ? `<span class="ag-delta">${escapeHtml(delta)}</span>` : ''}
+          <p>${escapeHtml(message || '')}</p>
         </div>
-      </div>
+        ${soloBoard}
+        ${isSolo ? `
+          <div class="ag-actions">
+            ${(!isLastQ && (!isBoss || bossHp > 0)) ? `<button type="button" id="btn-solo-next-q" class="ag-btn ag-btn--light">Câu tiếp theo (${qIdx + 1}/${totalQ}) ${ICONS.next.replace('<svg', '<svg width="20" height="20"')}</button>` : ''}
+            <button type="button" id="btn-solo-finish-game" class="ag-btn">${isLastQ || (isBoss && bossHp <= 0) ? 'Xem kết quả chung cuộc' : 'Kết thúc sớm'}</button>
+          </div>
+        ` : '<p class="ag-sub" style="text-align:center">Nhìn lên màn chiếu — chờ Thầy/Cô chuyển câu…</p>'}
+      </section>
     `;
+    document.getElementById('btn-player-quit-match')?.addEventListener('click', () => this.leaveRoom(true));
 
     if (isSolo && room) {
       const btnNext = document.getElementById('btn-solo-next-q');
@@ -855,21 +831,12 @@ export const ArenaPlayer = {
           this.playerInfo.answeredInCurrentQ = false;
           this.playerInfo.currentAnswer = null;
           const nextQ = room.questions[room.currentQuestionIndex];
-          if (nextQ) {
-            this.renderPlayerQuestionView(nextQ);
-          } else {
-            room.status = 'game_over';
-            this.renderPlayerGameOver();
-          }
+          if (nextQ) this.renderPlayerQuestionView(nextQ);
+          else { room.status = 'game_over'; this.renderPlayerGameOver(); }
         };
       }
       const btnFinish = document.getElementById('btn-solo-finish-game');
-      if (btnFinish) {
-        btnFinish.onclick = () => {
-          room.status = 'game_over';
-          this.renderPlayerGameOver();
-        };
-      }
+      if (btnFinish) btnFinish.onclick = () => { room.status = 'game_over'; this.renderPlayerGameOver(); };
     }
   },
 };

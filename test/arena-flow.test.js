@@ -280,7 +280,7 @@ let student1State, student2State;
   console.log('\n▶ TEST 5: Host công bố đáp án & Top 5 câu 1');
   await Arena.hostRevealQuestionResults();
   assert.strictEqual(Arena.activeRoom.status, 'question_result');
-  assert.ok(Arena.container.innerHTML.includes('Kết Quả Câu 1'));
+  assert.ok(Arena.container.innerHTML.includes('Kết quả câu 1'));
 
   // Host bấm sang câu 2
   Arena.hostStartNextQuestion();
@@ -323,8 +323,8 @@ let student1State, student2State;
   assert.strictEqual(Arena.activeRoom.status, 'game_over');
 
   // Kiểm tra giao diện Podium hiển thị
-  assert.ok(Arena.container.innerHTML.includes('BẢNG VINH DANH NHÀ VÔ ĐỊCH'));
-  assert.ok(Arena.container.innerHTML.includes('#1'));
+  assert.ok(Arena.container.innerHTML.includes('Bục vinh danh'));
+  assert.ok(Arena.container.innerHTML.includes('ag-step--1'));
   console.log('  ✔ Bục vinh danh Podium 3D hiển thị xuất sắc!');
 
   // Học sinh chuyển cảnh sang Game Over
@@ -332,7 +332,7 @@ let student1State, student2State;
   const currentRoom = cloudRoom(hostRoomPin);
   student1State.handleRemoteRoomUpdate(currentRoom);
   student2State.handleRemoteRoomUpdate(currentRoom);
-  assert.ok(student1State.container.innerHTML.includes('TRẬN ĐẤU KẾT THÚC'));
+  assert.ok(student1State.container.innerHTML.includes('Trận đấu kết thúc'));
   console.log('  ✔ Học sinh đã nhận thông báo kết thúc trận đấu và thứ hạng chung cuộc');
 }
 
