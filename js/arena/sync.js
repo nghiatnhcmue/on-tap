@@ -2,13 +2,13 @@
  * js/arena/sync.js — phần `ArenaSync` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261212_344';
-import { Storage } from '../storage.js?v=20261212_344';
-import { dbGet, dbPut, dbPatch, dbStreamUrl } from '../core/db.js?v=20261212_344';
-import { answerToIndex, getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261212_344';
-import { getFirebaseUser } from '../api.js?v=20261212_344';
-import { showToast } from '../ui/toast.js?v=20261212_344';
-import { escapeHtml, toNum } from '../utils.js?v=20261212_344';
+import defaultGameEngine from '../game-engine.js?v=20261212_345';
+import { Storage } from '../storage.js?v=20261212_345';
+import { dbGet, dbPut, dbPatch, dbStreamUrl } from '../core/db.js?v=20261212_345';
+import { answerToIndex, getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261212_345';
+import { getFirebaseUser } from '../api.js?v=20261212_345';
+import { showToast } from '../ui/toast.js?v=20261212_345';
+import { escapeHtml, toNum } from '../utils.js?v=20261212_345';
 
 /**
  * Phòng Arena trên Cloud ai đăng nhập cũng ghi được (Rules: auth != null) -> các trường số
@@ -158,9 +158,9 @@ export const ArenaSync = {
     return st + getQuestionTimeLimitSec(room) * 1000;
   },
 
-  /** Số học sinh đã trả lời câu q (do Worker ghi vào answers/<q>). */
+  /** Số học sinh đã trả lời câu q (Worker ghi dấu answered/<q>/<uid>). */
   countAnswered(room, q) {
-    const a = room?.answers?.[q];
+    const a = room?.answered?.[q];
     return a && typeof a === 'object' ? Object.keys(a).length : 0;
   },
 

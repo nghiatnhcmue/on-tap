@@ -1,5 +1,5 @@
 /**
  * js/game-engine.js — giữ API cũ; toàn bộ luật nằm ở js/core/arena-engine.js (thuần, dùng chung với Worker).
  */
-export * from './core/arena-engine.js?v=20261212_344';
-export { default } from './core/arena-engine.js?v=20261212_344';
+export * from './core/arena-engine.js?v=20261212_345';
+export { default } from './core/arena-engine.js?v=20261212_345';

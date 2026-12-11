@@ -176,26 +176,31 @@
         ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')",
         "players": {
           "$playerId": {
-            ".write": "auth != null && $playerId === auth.uid",
-            "metadata": {
-              "gold": {
-                ".write": "auth != null && root.child('arena_rooms').child($roomId).child('players').child(auth.uid).exists()",
-                ".validate": "newData.isNumber() && newData.val() >= 0 && (auth.uid === $playerId || (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin') || newData.val() <= data.val())"
-              },
-              "shields": {
-                ".write": "auth != null && root.child('arena_rooms').child($roomId).child('players').child(auth.uid).exists()",
-                ".validate": "newData.isNumber() && newData.val() >= 0 && (auth.uid === $playerId || (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin') || newData.val() <= data.val())"
-              },
-              "$field": { ".validate": "auth.uid === $playerId || (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')" }
+            ".write": "auth != null && $playerId === auth.uid && root.child('arena_rooms').child($roomId).child('status').exists()",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+            },
+            "blookId": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "isReady": {
+              ".validate": "newData.isBoolean()"
+            },
+            "joinedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')"
             }
           }
-        },
-        "metadata": {
-          "bossCurrentHp": {
-            ".write": "auth != null && root.child('arena_rooms').child($roomId).child('players').child(auth.uid).exists()",
-            ".validate": "newData.isNumber() && newData.val() >= 0 && ((root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin') || !data.exists() || newData.val() <= data.val())"
-          }
         }
+      }
+    },
+
+    "arena_room_secrets": {
+      "$roomId": {
+        ".read": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')",
+        ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'teacher' || root.child('roles').child(auth.uid).child('role').val() === 'admin')"
       }
     },
 

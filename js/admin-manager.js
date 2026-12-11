@@ -6,15 +6,15 @@
  *
  * Mã thực tế nằm trong js/admin/*.js.
  */
-import { AdminInit } from './admin/init.js?v=20261212_344';
-import { AdminRender } from './admin/render.js?v=20261212_344';
-import { AdminEditors } from './admin/editors.js?v=20261212_344';
-import { AdminBindEvents } from './admin/bind-events.js?v=20261212_344';
-import { AdminVideoUpload } from './admin/video-upload.js?v=20261212_344';
-import { AdminContributions } from './admin/contributions.js?v=20261212_344';
-import { AdminUploadProgress } from './admin/upload-progress.js?v=20261212_344';
-import { AdminRoleRequests } from './admin/role-requests.js?v=20261212_344';
-import { setAdminManager } from './admin/self.js?v=20261212_344';
+import { AdminInit } from './admin/init.js?v=20261212_345';
+import { AdminRender } from './admin/render.js?v=20261212_345';
+import { AdminEditors } from './admin/editors.js?v=20261212_345';
+import { AdminBindEvents } from './admin/bind-events.js?v=20261212_345';
+import { AdminVideoUpload } from './admin/video-upload.js?v=20261212_345';
+import { AdminContributions } from './admin/contributions.js?v=20261212_345';
+import { AdminUploadProgress } from './admin/upload-progress.js?v=20261212_345';
+import { AdminRoleRequests } from './admin/role-requests.js?v=20261212_345';
+import { setAdminManager } from './admin/self.js?v=20261212_345';
 
 // Mã thực tế nằm trong js/admin/*.js; file này ghép các phần theo đúng thứ tự cũ.
 export const AdminManager = Object.assign(

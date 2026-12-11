@@ -15,7 +15,7 @@ import { adminRtdbFetch } from './firebase-admin.js';
 const GRACE_MS = 1500;               // bù độ trễ mạng sau khi hết giờ
 const PIN_RE = /^[0-9A-Za-z_-]{3,32}$/;
 const ENGINE_PLAYER_FIELDS = ['score', 'streak', 'correctCount', 'metadata', 'inventory',
-  'lastAnsweredQ', 'currentAnswer', 'answeredInCurrentQ', 'responseTime'];
+  'lastAnsweredQ', 'answeredInCurrentQ', 'responseTime'];  // KHÔNG ghi currentAnswer: phòng công khai, lộ phương án
 
 export class ArenaError extends Error {
   constructor(status, code, message) { super(message); this.status = status; this.code = code; }
@@ -146,7 +146,8 @@ export async function handleArenaAnswer({ rtdb, uid, body, now = Date.now(), eng
   if (responseTime > limitMs + GRACE_MS) throw new ArenaError(409, 'TIME_UP', 'Đã hết thời gian trả lời câu này.');
 
   // Khóa "một câu một lần" — kể cả 2 request đồng thời
-  const lockPath = `arena_rooms/${pin}/answers/${qIndex}/${uid}`;
+  // Bản ghi chi tiết (phương án, đúng/sai) ở nơi chỉ GV/Admin đọc; phòng công khai chỉ có dấu 'đã trả lời'
+  const lockPath = `arena_room_secrets/${pin}/responses/${qIndex}/${uid}`;
   const lock = await rtdb.getWithEtag(lockPath);
   if (lock.value !== null && lock.value !== undefined) throw new ArenaError(409, 'ALREADY_ANSWERED', 'Bạn đã trả lời câu này rồi.');
 
@@ -166,7 +167,10 @@ export async function handleArenaAnswer({ rtdb, uid, body, now = Date.now(), eng
   }
 
   const p = session.players[uid];
-  await rtdb.patch(`arena_rooms/${pin}/players/${uid}`, playerPatch(p));
+  const pub = {};
+  Object.entries(playerPatch(p)).forEach(([k, v]) => { pub[`players/${uid}/${k}`] = v; });
+  pub[`answered/${qIndex}/${uid}`] = true;
+  await rtdb.patch(`arena_rooms/${pin}`, pub);
 
   let bossCurrentHp;
   const damage = Number(result.rewardPayload?.metadata?.damageDealt) || 0;

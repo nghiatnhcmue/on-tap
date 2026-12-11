@@ -6,11 +6,11 @@
  * createUserWithEmailAndPassword) để mọi học sinh đều có phiên Firebase ID Token thật và đồng bộ
  * điểm/tiến trình lên Cloud. TUYỆT ĐỐI không lưu mật khẩu vào localStorage hay RTDB (AGENTS.md B1).
  */
-import { Storage } from '../storage.js?v=20261212_344';
-import { CloudSync } from '../cloud-sync.js?v=20261212_344';
-import { getAvatarDataUrl } from '../avatars.js?v=20261212_344';
-import { normalizeRole } from '../core/roles.js?v=20261212_344';
-import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261212_344';
+import { Storage } from '../storage.js?v=20261212_345';
+import { CloudSync } from '../cloud-sync.js?v=20261212_345';
+import { getAvatarDataUrl } from '../avatars.js?v=20261212_345';
+import { normalizeRole } from '../core/roles.js?v=20261212_345';
+import { AUTH_STORAGE_KEY } from '../auth/shared.js?v=20261212_345';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME_RE = /^[a-z0-9._-]{3,64}$/i;

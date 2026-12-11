@@ -58,7 +58,9 @@ const expectErr = async (p, code) => {
   assert.ok(r.scoreDelta > 0);
   assert.strictEqual(rtdb.db.arena_rooms['123456'].players.u1.score, r.scoreDelta);
   assert.strictEqual(rtdb.db.arena_rooms['123456'].players.u1.name, 'An', 'không ghi đè tên');
-  assert.deepStrictEqual(rtdb.db.arena_rooms['123456'].answers[0].u1, { a: 1, c: true, t: 5000 });
+  assert.deepStrictEqual(rtdb.db.arena_room_secrets['123456'].responses[0].u1, { a: 1, c: true, t: 5000 });
+  assert.deepStrictEqual(rtdb.db.arena_rooms['123456'].answered[0], { u1: true }, 'phòng công khai chỉ có dấu đã trả lời');
+  assert.ok(!('currentAnswer' in rtdb.db.arena_rooms['123456'].players.u1), 'không lộ phương án đã chọn');
   assert.ok(!('answer' in rtdb.db.arena_rooms['123456'].questions[0]), 'không ghi đáp án vào phòng công khai');
   // 2. Trả lời lần 2 bị chặn
   await expectErr(handleArenaAnswer({ rtdb, uid: 'u1', body: { pin: '123456', qIndex: 0, answerIndex: 0 }, now: T0 + 6000 }), 'ALREADY_ANSWERED');
@@ -141,11 +143,11 @@ console.log('\n🎉 arena-worker: tất cả test đã qua');
   const { applyStreamEvent, stripArenaQuestion } = await import('../js/arena/sync.js').catch(() => ({}));
   if (applyStreamEvent) {
     let s = applyStreamEvent(null, 'put', '/', { status: 'lobby', players: { a: { name: 'A' } } });
-    s = applyStreamEvent(s, 'patch', '/', { status: 'playing', 'answers/0/a': { a: 1 } });
+    s = applyStreamEvent(s, 'patch', '/', { status: 'playing', 'answered/0/a': true });
     s = applyStreamEvent(s, 'put', '/players/a/score', 900);
     s = applyStreamEvent(s, 'put', '/players/b', { name: 'B' });
     s = applyStreamEvent(s, 'put', '/players/b', null);
-    assert.deepStrictEqual(s, { status: 'playing', players: { a: { name: 'A', score: 900 } }, answers: { 0: { a: { a: 1 } } } });
+    assert.deepStrictEqual(s, { status: 'playing', players: { a: { name: 'A', score: 900 } }, answered: { 0: { a: true } } });
     assert.deepStrictEqual(stripArenaQuestion({ question: 'x', options: ['a'], answer: 2, explanation: 'lộ' }), { question: 'x', options: ['a'] });
     console.log('  ✔ Áp SSE đúng; câu hỏi công khai không có đáp án');
   } else {

@@ -278,7 +278,7 @@ let student1State, student2State;
 // ----------------------------------------------------------------------------
 {
   console.log('\n▶ TEST 5: Host công bố đáp án & Top 5 câu 1');
-  Arena.hostRevealQuestionResults();
+  await Arena.hostRevealQuestionResults();
   assert.strictEqual(Arena.activeRoom.status, 'question_result');
   assert.ok(Arena.container.innerHTML.includes('Kết Quả Câu 1'));
 

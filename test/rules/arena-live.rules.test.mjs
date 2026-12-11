@@ -41,6 +41,7 @@ async function seed() {
         hsB: { uid: 'hsB', name: 'B', score: 20, metadata: { gold: 80, shields: 0, canSteal: false } }
       }
     });
+    await set(ref(d, 'arena_room_secrets/123456'), { answers: [1, 2, 0], hostUid: 'gv1' });
     await set(ref(d, 'live_video_rooms/LV1'), {
       roomId: 'LV1', state: 'waiting', requireApproval: true, hostEmail: 'gv1@example.test',
       students: { hsK: { uid: 'hsK', queueStatus: 'kicked', score: 0 } }
@@ -60,21 +61,23 @@ await check('admin: ghi đè cả phòng (đồng bộ lượt chơi)', () => as
 await check('học sinh: KHÔNG tạo được phòng', () => assertFails(set(ref(db('hsA'), 'arena_rooms/555555'), { pin: '555555' })));
 await check('học sinh: KHÔNG đổi trạng thái phòng', () => assertFails(update(ref(db('hsA'), 'arena_rooms/123456'), { status: 'game_over' })));
 await check('học sinh: KHÔNG xóa phòng', () => assertFails(remove(ref(db('hsA'), 'arena_rooms/123456'))));
-await check('học sinh mới: vào phòng (ghi players/<uid mình>)', () => assertSucceeds(set(ref(db('hsC'), 'arena_rooms/123456/players/hsC'), { uid: 'hsC', name: 'C', score: 0, metadata: { gold: 0 } })));
-await check('học sinh: KHÔNG ghi players/<uid người khác>', () => assertFails(set(ref(db('hsC'), 'arena_rooms/123456/players/hsA'), { uid: 'hsA', score: 0 })));
-await check('học sinh: cập nhật điểm + metadata của mình', () => assertSucceeds(update(ref(db('hsA'), 'arena_rooms/123456/players/hsA'), { score: 30, streak: 2, metadata: { gold: 150, shields: 1, canSteal: true } })));
-await check('học sinh: KHÔNG sửa điểm người khác', () => assertFails(update(ref(db('hsA'), 'arena_rooms/123456/players/hsB'), { score: 999 })));
-await check('cướp vàng: giảm gold của nạn nhân', () => assertSucceeds(update(ref(db('hsA'), 'arena_rooms/123456/players/hsB/metadata'), { gold: 60 })));
-await check('cướp vàng: KHÔNG tăng gold của người khác', () => assertFails(update(ref(db('hsA'), 'arena_rooms/123456/players/hsB/metadata'), { gold: 5000 })));
-await check('cướp vàng: KHÔNG đặt gold âm', () => assertFails(update(ref(db('hsA'), 'arena_rooms/123456/players/hsB/metadata'), { gold: -1 })));
-await check('khiên chặn: giảm shields của nạn nhân', () => assertSucceeds(update(ref(db('hsB'), 'arena_rooms/123456/players/hsA/metadata'), { shields: 0 })));
-await check('KHÔNG sửa trường khác trong metadata người khác', () => assertFails(update(ref(db('hsB'), 'arena_rooms/123456/players/hsA/metadata'), { canSteal: false })));
-await check('KHÔNG ghi đè cả metadata người khác', () => assertFails(set(ref(db('hsB'), 'arena_rooms/123456/players/hsA/metadata'), { gold: 0 })));
-await check('người ngoài phòng: KHÔNG cướp vàng', () => assertFails(update(ref(db('hsZ'), 'arena_rooms/123456/players/hsB/metadata'), { gold: 1 })));
-await check('đánh boss: giảm máu boss', () => assertSucceeds(set(ref(db('hsA'), 'arena_rooms/123456/metadata/bossCurrentHp'), 450)));
-await check('đánh boss: KHÔNG hồi máu boss', () => assertFails(set(ref(db('hsA'), 'arena_rooms/123456/metadata/bossCurrentHp'), 900)));
-await check('người ngoài phòng: KHÔNG ghi máu boss', () => assertFails(set(ref(db('hsZ'), 'arena_rooms/123456/metadata/bossCurrentHp'), 1)));
-await check('học sinh: KHÔNG ghi metadata khác của phòng', () => assertFails(set(ref(db('hsA'), 'arena_rooms/123456/metadata/bossMaxHp'), 1)));
+await check('học sinh mới: vào phòng (chỉ tên/nhân vật)', () => assertSucceeds(update(ref(db('hsC'), 'arena_rooms/123456/players/hsC'), { name: 'C', blookId: 'bot', isReady: false, joinedAt: 1 })));
+await check('học sinh: đổi nhân vật / sẵn sàng', () => assertSucceeds(update(ref(db('hsA'), 'arena_rooms/123456/players/hsA'), { blookId: 'cat', isReady: true })));
+await check('học sinh: KHÔNG vào phòng không tồn tại', () => assertFails(update(ref(db('hsC'), 'arena_rooms/000000/players/hsC'), { name: 'C' })));
+await check('học sinh: KHÔNG ghi players/<uid người khác>', () => assertFails(update(ref(db('hsC'), 'arena_rooms/123456/players/hsA'), { name: 'X' })));
+await check('học sinh: KHÔNG tự ghi điểm', () => assertFails(update(ref(db('hsA'), 'arena_rooms/123456/players/hsA'), { score: 9999 })));
+await check('học sinh: KHÔNG tự ghi vàng/metadata', () => assertFails(update(ref(db('hsA'), 'arena_rooms/123456/players/hsA/metadata'), { gold: 5000 })));
+await check('học sinh: KHÔNG tạo người chơi kèm điểm', () => assertFails(set(ref(db('hsC'), 'arena_rooms/123456/players/hsC'), { name: 'C', score: 100 })));
+await check('học sinh: KHÔNG ghi dấu đã trả lời', () => assertFails(set(ref(db('hsA'), 'arena_rooms/123456/answered/0/hsA'), true)));
+await check('học sinh: KHÔNG trừ vàng người khác (cướp do máy chủ làm)', () => assertFails(update(ref(db('hsA'), 'arena_rooms/123456/players/hsB/metadata'), { gold: 60 })));
+await check('học sinh: KHÔNG ghi máu boss', () => assertFails(set(ref(db('hsA'), 'arena_rooms/123456/metadata/bossCurrentHp'), 450)));
+await check('học sinh: tên quá dài bị từ chối', () => assertFails(update(ref(db('hsA'), 'arena_rooms/123456/players/hsA'), { name: 'x'.repeat(61) })));
+await check('giáo viên: ghi điểm người chơi (chỉnh tay)', () => assertSucceeds(update(ref(db('gv1'), 'arena_rooms/123456/players/hsA'), { score: 50 })));
+await check('học sinh: KHÔNG đọc đáp án bí mật', () => assertFails(get(ref(db('hsA'), 'arena_room_secrets/123456'))));
+await check('không token: KHÔNG đọc đáp án bí mật', () => assertFails(get(ref(anon(), 'arena_room_secrets/123456'))));
+await check('học sinh: KHÔNG ghi đáp án bí mật', () => assertFails(set(ref(db('hsA'), 'arena_room_secrets/123456/answers/0'), 2)));
+await check('giáo viên: tạo & đọc đáp án bí mật', () => assertSucceeds(set(ref(db('gv1'), 'arena_room_secrets/999999'), { answers: [0, 1], hostUid: 'gv1' })));
+await check('admin: đọc đáp án bí mật', () => assertSucceeds(get(ref(db('ad1'), 'arena_room_secrets/123456'))));
 await check('học sinh: rời phòng (xóa players/<uid mình>)', () => assertSucceeds(remove(ref(db('hsC'), 'arena_rooms/123456/players/hsC'))));
 
 // ---------------- LIVE VIDEO ----------------

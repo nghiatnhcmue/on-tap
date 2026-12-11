@@ -2,15 +2,16 @@
  * js/arena/host-results.js — phần `ArenaHostResults` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261212_344';
-import { escapeHtml } from '../utils.js?v=20261212_344';
-import { answerToIndex } from '../core/question.js?v=20261212_344';
+import defaultGameEngine from '../game-engine.js?v=20261212_345';
+import { escapeHtml } from '../utils.js?v=20261212_345';
+import { dbGet } from '../core/db.js?v=20261212_345';
+import { answerToIndex } from '../core/question.js?v=20261212_345';
 
 export const ArenaHostResults = {
   // ==========================================
   // 6. CÔNG BỐ ĐÁP ÁN & BẢNG ĐIỂM SAU CÂU HỎI
   // ==========================================
-  hostRevealQuestionResults() {
+  async hostRevealQuestionResults() {
     const room = this.activeRoom;
     const qi = this.currentQuestionIndex;
     if (this._hostRevealedQ === qi) return;
@@ -25,10 +26,15 @@ export const ArenaHostResults = {
       updatedAt: { '.sv': 'timestamp' }
     });
 
-    // Phân bổ A/B/C/D từ bản ghi máy chủ (answers/<câu>/<uid>)
+    // Phân bổ A/B/C/D từ bản ghi máy chủ (chỉ GV/Admin đọc được)
     const counts = { 0: 0, 1: 0, 2: 0, 3: 0 };
     const players = Object.values(room.players || {});
-    Object.values(room.answers?.[qi] || {}).forEach(rec => {
+    let responses = {};
+    if (!room.isSoloPractice) {
+      try { responses = (await dbGet(`arena_room_secrets/${room.pin}/responses/${qi}`)) || {}; } catch {}
+    }
+    if (this.activeRoom !== room || this._hostRevealedQ !== qi) return;
+    Object.values(responses).forEach(rec => {
       const a = Number(rec?.a);
       if (a >= 0 && a <= 3) counts[a] = (counts[a] || 0) + 1;
     });
