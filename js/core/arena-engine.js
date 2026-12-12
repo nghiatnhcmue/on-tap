@@ -178,8 +178,13 @@ export class ResourceQuestHandler extends BaseGameModeHandler {
       .some(p => p && p.id !== playerId && (p.metadata?.gold || 0) > 0);
     const pool = othersHaveGold ? possibleRewards : possibleRewards.filter(r => r.type !== 'steal');
     // Xáo trộn chọn 3 phần thưởng cho 3 rương
-    const shuffled = shuffle(pool);
-    const rewardOptions = shuffled.slice(0, 3);
+    // "Độ kịch tính" GV chọn: low = chỉ vàng nhỏ/khiên; high = luôn có ít nhất 1 rương đặc biệt
+    const isSpecial = r => r.type === 'multiplier' || r.type === 'steal' || r.id === 'gold_200';
+    const freq = currentState.settings?.powerUpFrequency || 'normal';
+    const rewardOptions = shuffle(freq === 'low' ? pool.filter(r => !isSpecial(r)) : pool).slice(0, 3);
+    if (freq === 'high' && !rewardOptions.some(isSpecial)) {
+      rewardOptions[Math.floor(Math.random() * 3)] = shuffle(pool.filter(isSpecial))[0];
+    }
 
     // Lưu vào metadata của người chơi để server-authoritative xác thực khi pick
     player.metadata.pendingChests = rewardOptions;
@@ -389,7 +394,7 @@ export class SpeedRaceHandler extends BaseGameModeHandler {
     super(
       'speed_race',
       'Đua Top Tốc Độ & Power-ups (Speed Race)',
-      'Phản xạ nhanh nhận điểm cao, tạo combo x1.5, x2, x3 và mở khóa thẻ trợ giúp Đóng băng, 50/50'
+      'Phản xạ nhanh nhận điểm cao, chuỗi câu đúng nhân điểm tới x3 và tặng thẻ Đóng băng, Nhân đôi'
     );
   }
 
@@ -430,9 +435,10 @@ export class SpeedRaceHandler extends BaseGameModeHandler {
     // baseScore CHƯA nhân combo: submitAnswer nhân `multiplier` đúng một lần (trước đây bị nhân 2 lần)
     const baseScore = Math.round(1000 * timeFactor);
 
-    // Khi streak >= 3 -> Tặng power-up ngẫu nhiên vào inventory
+    // Cứ 3 câu đúng liên tiếp tặng 1 thẻ (GV chọn ít: 4 câu, nhiều: 2 câu)
     const grantedPowerups = [];
-    if (streak % 3 === 0) {
+    const every = { low: 4, high: 2 }[currentState.settings?.powerUpFrequency] || 3;
+    if (streak % every === 0) {
       const powerupList = [
         { id: `freeze_${Date.now()}`, type: 'freeze', name: 'Băng Giá Làm Chậm', description: 'Đóng băng đối thủ 4 giây' },
         { id: `double_${Date.now()}`, type: 'double_points', name: 'Nhân Đôi Điểm Câu Tới', description: 'Nhân đôi 2x điểm câu tiếp theo' }

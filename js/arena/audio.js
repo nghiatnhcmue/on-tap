@@ -2,7 +2,9 @@
  * js/arena/audio.js — phần `ArenaAudio` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import { getAudioContext, playTone } from '../core/audio.js?v=20261212_346';
+import { getAudioContext, playTone } from '../core/audio.js?v=20261212_347';
+
+import { ICONS } from './ui-kit.js?v=20261212_347';
 
 export const ArenaAudio = {
   // ==========================================
@@ -62,8 +64,8 @@ export const ArenaAudio = {
     this.isMuted = !this.isMuted;
     const btn = document.getElementById('arena-btn-toggle-sound');
     if (btn) {
-      btn.innerHTML = this.isMuted ? '<i class="fa-solid fa-volume-xmark text-rose-500"></i>' : '<i class="fa-solid fa-volume-high text-emerald-500"></i>';
-      btn.title = this.isMuted ? 'Đang tắt âm (Bấm để bật)' : 'Đang bật âm (Bấm để tắt)';
+      btn.innerHTML = this.isMuted ? ICONS.mute : ICONS.sound;
+      btn.setAttribute('aria-label', this.isMuted ? 'Bật âm thanh' : 'Tắt âm thanh');
     }
   },
 };

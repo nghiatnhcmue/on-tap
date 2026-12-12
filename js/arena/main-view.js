@@ -2,13 +2,14 @@
  * js/arena/main-view.js — phần `ArenaMainView` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261212_346';
-import { getDbBaseUrl } from '../core/db.js?v=20261212_346';
-import { Auth } from '../auth.js?v=20261212_346';
-import { CloudSync } from '../cloud-sync.js?v=20261212_346';
-import { escapeHtml } from '../utils.js?v=20261212_346';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261212_346';
-import { Arena } from './self.js?v=20261212_346';
+import { Storage } from '../storage.js?v=20261212_347';
+import { getDbBaseUrl } from '../core/db.js?v=20261212_347';
+import { Auth } from '../auth.js?v=20261212_347';
+import { CloudSync } from '../cloud-sync.js?v=20261212_347';
+import { escapeHtml } from '../utils.js?v=20261212_347';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261212_347';
+import { Arena } from './self.js?v=20261212_347';
+import { ICONS, MODES, ANSWER_COLORS } from './ui-kit.js?v=20261212_347';
 
 export const ArenaMainView = {
   // ==========================================
@@ -73,220 +74,50 @@ export const ArenaMainView = {
     const savedPlayer = Storage.getArenaPlayer() || {};
 
     this.container.innerHTML = `
-      <div class="space-y-8 animate-fadeIn pb-12">
-        
-        <!-- Header Banner Đấu Trường -->
-        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-purple-700 via-indigo-700 to-rose-600 text-white p-6 sm:p-10 shadow-2xl border border-white/10">
-          <div class="absolute -top-16 -right-16 w-80 h-80 bg-pink-500/20 rounded-full blur-3xl pointer-events-none"></div>
-          <div class="absolute -bottom-16 -left-16 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl pointer-events-none"></div>
-          
-          <div class="relative z-10 max-w-3xl space-y-4">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-bold uppercase tracking-wider">
-              <i class="fa-solid fa-gamepad text-amber-300"></i> Đấu Trường Game Trí Tuệ (Blooket & Wayground)
-            </div>
-
-            <h2 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
-              Học Mà Chơi, Chơi Mà Học Cùng <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-pink-200 to-cyan-200">TinHocHub Arena</span>!
-            </h2>
-            <p class="text-xs sm:text-sm text-white/90 leading-relaxed max-w-2xl">
-              Hóa thân thành các Linh thú Blooks ngộ nghĩnh, tham gia Đào Vàng Mở Rương, Đua Top Bứt Tốc hay Hợp Lực Cả Lớp Săn Boss để ôn luyện kiến thức cực đỉnh!
-            </p>
-
-            <div class="pt-2 flex flex-wrap items-center gap-3">
-              <button type="button" id="btn-open-create-arena" data-role-req="teacher" class="${isTeacher ? '' : 'hidden '}px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-900 text-xs font-black transition flex items-center gap-2 shadow-lg shadow-black/20 hover:scale-[1.02] active:scale-[0.98] cursor-pointer">
-                <i class="fa-solid fa-crown text-base"></i> Tạo Đấu Trường Mới (Dành Cho Giáo Viên)
-              </button>
-
-              <button type="button" id="arena-btn-toggle-sound" class="w-10 h-10 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md flex items-center justify-center text-white transition text-sm cursor-pointer" title="Bật/Tắt âm thanh">
-                ${this.isMuted ? '<i class="fa-solid fa-volume-xmark text-rose-300"></i>' : '<i class="fa-solid fa-volume-high text-emerald-300"></i>'}
-              </button>
-            </div>
+      <section class="ag-stage ag-home" aria-label="Đấu trường">
+        <div class="ag-top">
+          <h2 class="ag-title">Đấu trường Tin học</h2>
+          <div class="ag-hud">
+            <button type="button" id="arena-btn-toggle-sound" class="ag-btn ag-btn--sm" aria-label="${this.isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}">${this.isMuted ? ICONS.mute : ICONS.sound}</button>
+            <button type="button" id="btn-open-create-arena" data-role-req="teacher" class="${isTeacher ? '' : 'hidden '}ag-btn ag-btn--light">${ICONS.plus}<span>Tạo phòng cho lớp</span></button>
           </div>
         </div>
 
-        <!-- Khung 2 Cột: Tham Gia Ngay (Học Sinh) & Chọn Chế Độ Game -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          <!-- Cột Trái (lg:col-span-5): Cổng Vào Đấu Trường Học Sinh -->
-          <div class="lg:col-span-5 bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-xl space-y-6">
-            <div class="border-b border-slate-100 dark:border-slate-700 pb-4">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
-                <i class="fa-solid fa-right-to-bracket"></i> Dành Cho Học Sinh
-              </span>
-              <h3 class="text-xl font-black text-slate-800 dark:text-white mt-1">
-                Vào Phòng Đấu Trường Ngay
-              </h3>
-              <p class="text-xs text-slate-400 mt-0.5">Nhập mã PIN 6 chữ số do Thầy/Cô cung cấp trên máy chiếu lớp học</p>
-            </div>
-
-            <form id="form-join-arena" class="space-y-4">
-              <!-- Mã PIN -->
-              <div>
-                <label for="arena-input-pin" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Mã PIN Trận Đấu *</label>
-                <div class="relative">
-                  <input type="text" id="arena-input-pin" required maxlength="6" placeholder="Ví dụ: 829104" class="w-full text-center tracking-[0.35em] text-2xl font-black px-4 py-3 bg-purple-50 dark:bg-purple-950/30 border-2 border-purple-300 dark:border-purple-700 rounded-2xl text-purple-700 dark:text-purple-300 focus:ring-4 focus:ring-purple-500/20 uppercase" />
-                  <div class="absolute right-3.5 top-1/2 -translate-y-1/2 text-purple-400 pointer-events-none">
-                    <i class="fa-solid fa-hashtag text-sm"></i>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Tên Hiển Thị -->
-              <div>
-                <label for="arena-input-name" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Tên / Biệt Danh Của Em *</label>
-                <input type="text" id="arena-input-name" required value="${escapeHtml(currentUser?.fullName || savedPlayer.name || '')}" placeholder="Nhập họ tên (Ví dụ: Nguyễn Minh Khôi)" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs font-bold text-slate-800 dark:text-white focus:ring-2 focus:ring-purple-500" />
-              </div>
-
-              <!-- Gợi ý chọn Linh Thú tại Hàng Đợi Phòng Chờ -->
-              <div class="p-3.5 rounded-2xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200/70 dark:border-purple-800/50 flex items-center gap-3">
-                <div class="shrink-0">
-                  ${this.renderBlookIcon(savedPlayer.blookId || this.BLOOKS[0].id, 'w-11 h-11 rounded-xl', { badge: true })}
-                </div>
-                <div class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                  <strong class="font-black text-purple-700 dark:text-purple-300 block">🎭 Chọn Nhân Vật Ở Hàng Đợi Phòng Chờ</strong>
-                  Sau khi kết nối vào phòng chờ, em sẽ tự do chọn & đổi giữa <strong>${this.BLOOKS.length} Linh Thú Blook</strong> trong lúc đợi Thầy/Cô bấm Bắt đầu!
-                </div>
-              </div>
-
-              <button type="submit" id="btn-submit-join-arena" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-black text-sm transition shadow-lg shadow-purple-500/25 flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99] cursor-pointer">
-                <i class="fa-solid fa-rocket"></i> KẾT NỐI VÀO PHÒNG CHỜ NGAY
-              </button>
-            </form>
-          </div>
-
-          <!-- Cột Phải (lg:col-span-7): Giới Thiệu 4 Chế Độ Đấu Trường Gamification -->
-          <div class="lg:col-span-7 space-y-4">
+        <div class="ag-home__cols">
+          <form id="form-join-arena" class="ag-join">
+            <h3 class="ag-join__h">Vào phòng</h3>
             <div>
-              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Các Đấu Trường Nổi Bật</span>
-              <h3 class="text-lg font-black text-slate-800 dark:text-white mt-0.5">Khám Phá Cơ Chế Chơi Gamification Đỉnh Cao</h3>
+              <label for="arena-input-pin">Mã PIN trên màn chiếu</label>
+              <input type="text" id="arena-input-pin" class="ag-input ag-input--pin" required maxlength="8" inputmode="numeric" autocomplete="off" placeholder="000000" />
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <!-- Mode 1: Gold Quest -->
-              <div class="p-5 rounded-3xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-slate-800 dark:to-slate-800 border-2 border-amber-200 dark:border-amber-800/60 flex flex-col justify-between space-y-3 relative overflow-hidden group hover:shadow-lg transition">
-                <div class="space-y-3">
-                  <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-400 to-yellow-500 text-white flex items-center justify-center text-2xl shadow-sm">
-                    <i class="fa-solid fa-coins"></i>
-                  </div>
-                  <div>
-                    <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-200/60 dark:bg-amber-950 text-amber-900 dark:text-amber-300 text-[10px] font-bold uppercase">
-                      Blooket Style
-                    </div>
-                    <h4 class="text-base font-black text-slate-800 dark:text-white mt-1">Đào Vàng & Rương Báu</h4>
-                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-                      Trả lời đúng để mở 1 trong 3 rương báu bí mật: nhận Vàng, x2 Vàng Jackpot, Khiên Thần, hoặc Cướp vàng của bạn khác!
-                    </p>
-                  </div>
-                </div>
-                <div class="pt-2 flex items-center gap-2">
-                  <button type="button" data-solo-arena-mode="resource_quest" class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
-                    <i class="fa-solid fa-play"></i> Chơi Thử Ngay
-                  </button>
-                  <button type="button" data-host-arena-mode="resource_quest" data-role-req="teacher" class="${isTeacher ? '' : 'hidden '}py-2 px-3 rounded-xl bg-white dark:bg-slate-700 hover:bg-amber-100 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 text-xs font-black transition flex items-center justify-center gap-1 cursor-pointer" title="Tạo phòng cho lớp">
-                    <i class="fa-solid fa-crown"></i> Tạo Phòng
-                  </button>
-                </div>
-              </div>
-
-              <!-- Mode 2: Speed Racer -->
-              <div class="p-5 rounded-3xl bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-slate-800 dark:to-slate-800 border-2 border-blue-200 dark:border-blue-800/60 flex flex-col justify-between space-y-3 relative overflow-hidden group hover:shadow-lg transition">
-                <div class="space-y-3">
-                  <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-500 to-indigo-600 text-white flex items-center justify-center text-2xl shadow-sm">
-                    <i class="fa-solid fa-bolt-lightning"></i>
-                  </div>
-                  <div>
-                    <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-blue-200/60 dark:bg-blue-950 text-blue-900 dark:text-blue-300 text-[10px] font-bold uppercase">
-                      Wayground Style
-                    </div>
-                    <h4 class="text-base font-black text-slate-800 dark:text-white mt-1">Đua Top & Combo Power-Ups</h4>
-                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-                      Tốc độ phản xạ quyết định vị trí! Chuỗi trả lời đúng tạo combo x1.5, x2, x3 và mở khóa thẻ trợ giúp 50/50, Đóng băng đối thủ.
-                    </p>
-                  </div>
-                </div>
-                <div class="pt-2 flex items-center gap-2">
-                  <button type="button" data-solo-arena-mode="speed_race" class="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
-                    <i class="fa-solid fa-play"></i> Chơi Thử Ngay
-                  </button>
-                  <button type="button" data-host-arena-mode="speed_race" data-role-req="teacher" class="${isTeacher ? '' : 'hidden '}py-2 px-3 rounded-xl bg-white dark:bg-slate-700 hover:bg-blue-100 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700 text-xs font-black transition flex items-center justify-center gap-1 cursor-pointer" title="Tạo phòng cho lớp">
-                    <i class="fa-solid fa-crown"></i> Tạo Phòng
-                  </button>
-                </div>
-              </div>
-
-              <!-- Mode 3: Boss Raid -->
-              <div class="p-5 rounded-3xl bg-gradient-to-br from-rose-50 to-red-50 dark:from-slate-800 dark:to-slate-800 border-2 border-rose-200 dark:border-rose-800/60 flex flex-col justify-between space-y-3 relative overflow-hidden group hover:shadow-lg transition">
-                <div class="space-y-3">
-                  <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-500 to-red-600 text-white flex items-center justify-center text-2xl shadow-sm">
-                    <i class="fa-solid fa-dragon"></i>
-                  </div>
-                  <div>
-                    <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-rose-200/60 dark:bg-rose-950 text-rose-900 dark:text-rose-300 text-[10px] font-bold uppercase">
-                      Co-op Battle
-                    </div>
-                    <h4 class="text-base font-black text-slate-800 dark:text-white mt-1">Hợp Lực Diệt Siêu Trùm Bug</h4>
-                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-                      Cả lớp cùng nhìn lên máy chiếu hợp sức đánh Siêu Trùm! Mỗi câu đúng phóng một chưởng phép thuật trừ máu Boss trước khi hết giờ.
-                    </p>
-                  </div>
-                </div>
-                <div class="pt-2 flex items-center gap-2">
-                  <button type="button" data-solo-arena-mode="boss_hunt" class="flex-1 py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
-                    <i class="fa-solid fa-play"></i> Chơi Thử Ngay
-                  </button>
-                  <button type="button" data-host-arena-mode="boss_hunt" data-role-req="teacher" class="${isTeacher ? '' : 'hidden '}py-2 px-3 rounded-xl bg-white dark:bg-slate-700 hover:bg-rose-100 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700 text-xs font-black transition flex items-center justify-center gap-1 cursor-pointer" title="Tạo phòng cho lớp">
-                    <i class="fa-solid fa-crown"></i> Tạo Phòng
-                  </button>
-                </div>
-              </div>
-
-              <!-- Mode 4: Classic Arena -->
-              <div class="p-5 rounded-3xl bg-gradient-to-br from-purple-50 to-pink-50 dark:from-slate-800 dark:to-slate-800 border-2 border-purple-200 dark:border-purple-800/60 flex flex-col justify-between space-y-3 relative overflow-hidden group hover:shadow-lg transition">
-                <div class="space-y-3">
-                  <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-500 to-pink-600 text-white flex items-center justify-center text-2xl shadow-sm">
-                    <i class="fa-solid fa-stopwatch"></i>
-                  </div>
-                  <div>
-                    <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-purple-200/60 dark:bg-purple-950 text-purple-900 dark:text-purple-300 text-[10px] font-bold uppercase">
-                      Kahoot Style
-                    </div>
-                    <h4 class="text-base font-black text-slate-800 dark:text-white mt-1">Tốc Độ Cổ Điển & Bảng Điểm</h4>
-                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-                      Trải nghiệm cổ điển với biểu đồ cột thống kê đáp án A, B, C, D sau mỗi câu và bục vinh danh Podium 3D trao cúp rực rỡ.
-                    </p>
-                  </div>
-                </div>
-                <div class="pt-2 flex items-center gap-2">
-                  <button type="button" data-solo-arena-mode="classic" class="flex-1 py-2 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
-                    <i class="fa-solid fa-play"></i> Chơi Thử Ngay
-                  </button>
-                  <button type="button" data-host-arena-mode="classic" data-role-req="teacher" class="${isTeacher ? '' : 'hidden '}py-2 px-3 rounded-xl bg-white dark:bg-slate-700 hover:bg-purple-100 text-purple-700 dark:text-purple-300 border border-purple-300 dark:border-purple-700 text-xs font-black transition flex items-center justify-center gap-1 cursor-pointer" title="Tạo phòng cho lớp">
-                    <i class="fa-solid fa-crown"></i> Tạo Phòng
-                  </button>
-                </div>
-              </div>
+            <div>
+              <label for="arena-input-name">Tên của em</label>
+              <input type="text" id="arena-input-name" class="ag-input" required maxlength="40" autocomplete="name" value="${escapeHtml(currentUser?.fullName || savedPlayer.name || '')}" placeholder="Nguyễn Minh Khôi" />
             </div>
+            <button type="submit" id="btn-submit-join-arena" class="ag-btn ag-btn--go">${ICONS.play}<span>Vào phòng chờ</span></button>
+            <div class="ag-join__note">${this.renderBlookIcon(savedPlayer.blookId || this.BLOOKS[0].id, 'w-10 h-10 rounded-full')}<span>Em chọn nhân vật trong phòng chờ, có ${this.BLOOKS.length} linh thú.</span></div>
+          </form>
 
-            <!-- Classroom Random Games Banner -->
-            <div data-role-req="teacher" class="${isTeacher ? '' : 'hidden '}p-4 rounded-2xl bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white border border-white/10 flex items-center justify-between gap-3 shadow-md">
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center text-xl shrink-0 animate-bounce">
-                  🦆
+          <div class="ag-modes">
+            ${MODES.map(m => `
+              <article class="ag-mode">
+                <div class="ag-mode__icon" style="background:${ANSWER_COLORS[m.k]};color:${m.k === 2 ? '#2b1b00' : '#fff'}">${ICONS[m.icon]}</div>
+                <div class="ag-mode__txt"><h3>${m.name}</h3><p>${m.desc}</p></div>
+                <div class="ag-mode__act">
+                  <button type="button" data-solo-arena-mode="${m.id}" class="ag-btn ag-btn--sm" aria-label="Chơi thử ${m.name}"><span>Chơi thử</span></button>
+                  <button type="button" data-host-arena-mode="${m.id}" data-role-req="teacher" class="${isTeacher ? '' : 'hidden '}ag-btn ag-btn--sm ag-btn--light" aria-label="Tạo phòng ${m.name}"><span>Tạo phòng</span></button>
                 </div>
-                <div>
-                  <strong class="text-xs font-black block text-amber-300">9 Mini-Game Gọi Tên, Đua Vịt & Chia Nhóm Lớp Học</strong>
-                  <span class="text-[11px] text-slate-300 block">Đua vịt đường sông, gắp thú bông, rút thẻ bài ma thuật, vòng quay, quay xèng & bom hẹn giờ</span>
-                </div>
-              </div>
-              <button type="button" id="btn-arena-open-random-picker" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition shrink-0 shadow-sm cursor-pointer">
-                Mở Ngay ➔
-              </button>
-            </div>
+              </article>`).join('')}
           </div>
         </div>
 
         ${this.renderSavedRoomsAndHistoryHtml(isTeacher)}
-      </div>
+
+        <div data-role-req="teacher" class="${isTeacher ? '' : 'hidden '}ag-strip">
+          <p><b>Gọi tên, chia nhóm ngẫu nhiên.</b> 9 trò chơi nhỏ: đua vịt, vòng quay, gắp thú, rút thẻ…</p>
+          <button type="button" id="btn-arena-open-random-picker" class="ag-btn ag-btn--sm">${ICONS.dice}<span>Mở trò chơi gọi tên</span></button>
+        </div>
+      </section>
     `;
 
     this.bindMainEvents();
@@ -306,98 +137,52 @@ export const ArenaMainView = {
 
     if (activeRooms.length === 0 && historyList.length === 0) return '';
 
+    const meta = (...parts) => parts.filter(Boolean).join(' · ');
     return `
-      <div class="grid grid-cols-1 ${activeRooms.length > 0 && historyList.length > 0 ? 'lg:grid-cols-2' : ''} gap-6 pt-2">
+      <div class="ag-home__lists">
         ${activeRooms.length > 0 ? `
-          <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
-                <h3 class="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">
-                  Phòng Đấu Trường Đang Mở (${activeRooms.length})
-                </h3>
-              </div>
-              <span class="text-[11px] font-bold text-slate-400">Bấm 1 chạm để tham gia</span>
-            </div>
-            <div class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
-              ${activeRooms.map(r => {
-                const pCount = Object.keys(r.players || {}).length;
-                return `
-                  <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
-                    <div class="min-w-0 flex-1">
-                      <div class="flex items-center gap-2 flex-wrap">
-                        <span class="px-2 py-0.5 rounded-lg bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-mono text-xs font-black">
-                          PIN: ${escapeHtml(r.pin)}
-                        </span>
-                        <span class="text-xs font-black text-slate-800 dark:text-white truncate">${escapeHtml(r.title || 'Đấu Trường TinHocHub')}</span>
-                      </div>
-                      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                        ${this.getModeTitle(r.gameMode)} • ${r.totalQuestions || (r.questions || []).length || 15} câu • 👥 ${pCount} người chơi
-                      </p>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <button type="button" data-quick-join-arena-pin="${escapeHtml(r.pin)}" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black transition cursor-pointer">
-                        🚀 Vào Ngay
-                      </button>
-                      <div data-role-req="teacher" class="${isTeacher ? '' : 'hidden '}flex items-center gap-1.5 shrink-0">
-                        <button type="button" data-reopen-host-pin="${escapeHtml(r.pin)}" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-xs font-bold transition cursor-pointer" title="Mở màn hình Máy chiếu (Host)">
-                          <i class="fa-solid fa-tv"></i> Host
-                        </button>
-                        <button type="button" data-delete-arena-room="${escapeHtml(r.pin)}" class="px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 text-xs font-bold transition cursor-pointer" title="Đóng / Xóa phòng">
-                          <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                      </div>
-                    </div>
+          <section class="ag-panel">
+            <h3 class="ag-h">Phòng đang mở</h3>
+            <ul class="ag-list">
+              ${activeRooms.map(r => `
+                <li>
+                  <div class="ag-list__txt">
+                    <b>${escapeHtml(r.title || 'Đấu trường')}</b>
+                    <span>${meta(`PIN ${escapeHtml(r.pin)}`, escapeHtml(this.getModeTitle(r.gameMode)), `${Number(r.totalQuestions) || (r.questions || []).length || 0} câu`, `${Object.keys(r.players || {}).length} người chơi`)}</span>
                   </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        ` : ''}
-
+                  <div class="ag-list__act">
+                    <button type="button" data-quick-join-arena-pin="${escapeHtml(r.pin)}" class="ag-btn ag-btn--sm ag-btn--light"><span>Vào chơi</span></button>
+                    <span data-role-req="teacher" class="${isTeacher ? '' : 'hidden '}ag-hud">
+                      <button type="button" data-reopen-host-pin="${escapeHtml(r.pin)}" class="ag-btn ag-btn--sm">${ICONS.screen}<span>Màn chiếu</span></button>
+                      <button type="button" data-delete-arena-room="${escapeHtml(r.pin)}" class="ag-btn ag-btn--sm" aria-label="Đóng và xóa phòng ${escapeHtml(r.pin)}">${ICONS.trash}</button>
+                    </span>
+                  </div>
+                </li>`).join('')}
+            </ul>
+          </section>` : ''}
         ${historyList.length > 0 ? `
-          <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                <i class="fa-solid fa-trophy text-amber-500"></i> Lịch Sử Trận Đấu Gần Đây (${historyList.length})
-              </h3>
-              <span class="text-[11px] font-bold text-slate-400">Lưu tối đa 50 trận</span>
-            </div>
-            <div class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+          <section class="ag-panel">
+            <h3 class="ag-h">Trận gần đây</h3>
+            <ul class="ag-list">
               ${historyList.slice(0, 10).map(h => {
                 const hid = h.id || h.pin;
-                const topPlayer = h.rankings && h.rankings[0] ? h.rankings[0].name : 'Chưa có';
+                const ranked = Array.isArray(h.rankings) && h.rankings.length > 0;
                 return `
-                  <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
-                    <div class="min-w-0 flex-1">
-                      <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-xs font-black text-slate-800 dark:text-white truncate">${escapeHtml(h.title || 'Trận Đấu Arena')}</span>
-                        <span class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px] font-bold">
-                          🏆 Top 1: ${escapeHtml(topPlayer)}
-                        </span>
-                      </div>
-                      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                        ${this.getModeTitle(h.gameMode)} • 👥 ${h.playerCount || (h.rankings || []).length || 0} HS • ${h.finishedAt ? new Date(h.finishedAt).toLocaleDateString('vi-VN') : ''}
-                      </p>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      ${Array.isArray(h.rankings) && h.rankings.length > 0 ? `
-                        <button type="button" data-export-arena-hist="${escapeHtml(hid)}" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition cursor-pointer" title="Xuất báo cáo Excel">
-                          <i class="fa-solid fa-file-excel"></i> Excel
-                        </button>
-                      ` : ''}
-                      <div data-role-req="teacher" class="${isTeacher ? '' : 'hidden '}shrink-0">
-                        <button type="button" data-delete-arena-hist="${escapeHtml(hid)}" class="px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 text-xs font-bold transition cursor-pointer" title="Xóa lịch sử này">
-                          <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                      </div>
-                    </div>
+                <li>
+                  <div class="ag-list__txt">
+                    <b>${escapeHtml(h.title || 'Trận đấu')}</b>
+                    <span>${meta(escapeHtml(this.getModeTitle(h.gameMode)), `${Number(h.playerCount) || (h.rankings || []).length || 0} học sinh`, ranked ? `Hạng nhất: ${escapeHtml(h.rankings[0].name)}` : '', h.finishedAt ? new Date(h.finishedAt).toLocaleDateString('vi-VN') : '')}</span>
                   </div>
-                `;
+                  <div class="ag-list__act">
+                    ${ranked ? `<button type="button" data-export-arena-hist="${escapeHtml(hid)}" class="ag-btn ag-btn--sm">${ICONS.sheet}<span>Excel</span></button>` : ''}
+                    <span data-role-req="teacher" class="${isTeacher ? '' : 'hidden '}ag-hud">
+                      <button type="button" data-delete-arena-hist="${escapeHtml(hid)}" class="ag-btn ag-btn--sm" aria-label="Xóa trận này khỏi lịch sử">${ICONS.trash}</button>
+                    </span>
+                  </div>
+                </li>`;
               }).join('')}
-            </div>
-          </div>
-        ` : ''}
+            </ul>
+          </section>` : ''}
       </div>
     `;
   },

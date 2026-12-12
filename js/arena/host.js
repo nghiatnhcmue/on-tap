@@ -2,18 +2,18 @@
  * js/arena/host.js — phần `ArenaHost` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import { escapeHtml } from '../utils.js?v=20261212_346';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261212_346';
-import { ICONS } from './ui-kit.js?v=20261212_346';
-import { getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261212_346';
+import { escapeHtml } from '../utils.js?v=20261212_347';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261212_347';
+import { ICONS } from './ui-kit.js?v=20261212_347';
+import { getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261212_347';
 
 export const ArenaHost = {
   /** Danh sách học sinh trong phòng chờ (dùng chung cho vẽ lần đầu & cập nhật realtime). */
-  renderLobbyKids(players) {
+  renderLobbyKids(players, meId = null) {
     if (!players.length) return '<p class="ag-empty">Đang chờ học sinh nhập mã PIN…</p>';
     return players.map(p => {
       const blook = this.BLOOKS.find(b => b.id === p.blookId) || this.BLOOKS[0];
-      return `<div class="ag-kid${p.isReady ? ' is-ready' : ''}">${this.renderBlookIcon(blook.id, 'w-9 h-9 rounded-full')}<span>${escapeHtml(p.name)}</span></div>`;
+      return `<div class="ag-kid${p.isReady ? ' is-ready' : ''}${meId && (p.id || p.uid) === meId ? ' is-me' : ''}">${this.renderBlookIcon(blook.id, 'w-9 h-9 rounded-full')}<span>${escapeHtml(p.name)}</span></div>`;
     }).join('');
   },
 

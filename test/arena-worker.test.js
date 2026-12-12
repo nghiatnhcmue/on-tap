@@ -13,7 +13,8 @@ function fakeRtdb(initial) {
   const write = (p, v) => {
     const ks = parts(p); let o = db;
     ks.slice(0, -1).forEach(k => { if (o[k] == null || typeof o[k] !== 'object') o[k] = {}; o = o[k]; });
-    o[ks[ks.length - 1]] = JSON.parse(JSON.stringify(v));
+    const last = ks[ks.length - 1];
+    o[last] = v?.['.sv']?.increment !== undefined ? (Number(o[last]) || 0) + v['.sv'].increment : JSON.parse(JSON.stringify(v));
     etags.set(p, String(++ver));
   };
   return {
@@ -134,6 +135,47 @@ const expectErr = async (p, code) => {
   rtdb.db.arena_rooms['123456'].questionStartedAt = Date.now();
   await expectErr(handleArenaAnswer({ rtdb, uid: 'u2', body: { pin: '123456', qIndex: 0, answerIndex: 1 }, now: Date.now() }), 'FROZEN');
   console.log('  ✔ Thẻ trợ giúp kiểm tra trên máy chủ');
+}
+
+// Ghi đồng thời: bị cướp vàng đúng lúc đang được cộng điểm; bấm mở rương 2 lần
+{
+  const rtdb = fakeRtdb(room('resource_quest'));
+  const me = rtdb.db.arena_rooms['123456'].players;
+  me.u1.metadata.canSteal = true;
+  const orig = rtdb.getWithEtag.bind(rtdb);
+  rtdb.getWithEtag = async p => { if (p.endsWith('canSteal')) { me.u2.score = 900; me.u2.metadata.gold = 150; } return orig(p); };
+  await handleArenaAction({ rtdb, uid: 'u1', body: { pin: '123456', type: 'STEAL_EXECUTE', targetPlayerId: 'u2' } });
+  assert.strictEqual(me.u2.score, 900, 'nạn nhân không mất điểm vừa ghi');
+  assert.strictEqual(me.u2.metadata.gold, 130, 'vàng vừa nhận được giữ, chỉ trừ 20');
+  assert.strictEqual(me.u1.metadata.gold, 20);
+  me.u1.metadata.pendingChests = [{ id: 'g', type: 'resource', label: '+50', value: 50 }];
+  const pick = () => handleArenaAction({ rtdb, uid: 'u1', body: { pin: '123456', type: 'CHEST_PICK', chestIndex: 0 } });
+  const rs = await Promise.allSettled([pick(), pick()]);
+  assert.strictEqual(rs.filter(r => r.status === 'fulfilled').length, 1, 'mở rương đúng 1 lần');
+  assert.strictEqual(me.u1.metadata.gold, 70);
+  console.log('  ✔ Ghi đồng thời không mất điểm; rương mở đúng một lần');
+}
+
+// Tần suất rương / thẻ do GV chọn có tác dụng thật
+{
+  const { GameSessionManager } = await import('../js/core/arena-engine.js');
+  const eng = new GameSessionManager();
+  const special = r => ['multiplier', 'steal'].includes(r.type) || r.id === 'gold_200';
+  const run = (mode, freq, streak) => {
+    const st = { gameMode: mode, settings: { powerUpFrequency: freq, timeLimitPerQuestion: 20 }, players: {
+      a: { id: 'a', streak, metadata: {}, inventory: [] }, b: { id: 'b', metadata: { gold: 50 } } } };
+    return eng.getModeHandler(mode).onAnswerEvaluated('a', true, 3000, st).rewardOptions;
+  };
+  for (let i = 0; i < 200; i++) {
+    assert.ok(!run('resource_quest', 'low', 1).some(special));
+    const hi = run('resource_quest', 'high', 1);
+    assert.ok(hi.some(special) && hi.length === 3);
+  }
+  assert.strictEqual(run('speed_race', 'high', 2).length, 1);
+  assert.strictEqual(run('speed_race', 'normal', 2).length, 0);
+  assert.strictEqual(run('speed_race', 'low', 3).length, 0);
+  assert.strictEqual(run('speed_race', 'low', 4).length, 1);
+  console.log('  ✔ Tần suất rương/thẻ theo lựa chọn của giáo viên');
 }
 
 console.log('\n🎉 arena-worker: tất cả test đã qua');

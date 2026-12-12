@@ -2,16 +2,16 @@
  * js/arena/player.js — phần `ArenaPlayer` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261212_346';
-import { Storage } from '../storage.js?v=20261212_346';
-import { dbGet, dbPut, dbPatch, dbDelete } from '../core/db.js?v=20261212_346';
-import { getFirebaseUser, apiJson } from '../api.js?v=20261212_346';
-import { Auth } from '../auth.js?v=20261212_346';
-import { escapeHtml, shuffle } from '../utils.js?v=20261212_346';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261212_346';
-import { AVATAR_CATEGORIES, RARITY, randomAvatarId } from '../avatars.js?v=20261212_346';
-import { ICONS, answerTile, fmt } from './ui-kit.js?v=20261212_346';
-import { getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261212_346';
+import defaultGameEngine from '../game-engine.js?v=20261212_347';
+import { Storage } from '../storage.js?v=20261212_347';
+import { dbGet, dbPut, dbPatch, dbDelete } from '../core/db.js?v=20261212_347';
+import { getFirebaseUser, apiJson } from '../api.js?v=20261212_347';
+import { Auth } from '../auth.js?v=20261212_347';
+import { escapeHtml, shuffle } from '../utils.js?v=20261212_347';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261212_347';
+import { AVATAR_CATEGORIES, randomAvatarId } from '../avatars.js?v=20261212_347';
+import { ICONS, answerTile, fmt } from './ui-kit.js?v=20261212_347';
+import { getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261212_347';
 
 export const ArenaPlayer = {
   // ==========================================
@@ -155,10 +155,11 @@ export const ArenaPlayer = {
     const btnReady = document.getElementById('btn-player-toggle-ready');
     const txtReady = document.getElementById('btn-player-ready-text');
     if (btnReady) {
-      btnReady.className = `w-full sm:w-auto px-5 py-2.5 rounded-xl ${this.playerInfo.isReady ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-purple-600 hover:bg-purple-700 text-white'} text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm`;
+      btnReady.className = `ag-btn ${this.playerInfo.isReady ? 'ag-btn--go' : 'ag-btn--light'}`;
+      btnReady.setAttribute('aria-pressed', String(this.playerInfo.isReady));
     }
     if (txtReady) {
-      txtReady.textContent = this.playerInfo.isReady ? 'Đã Sẵn Sàng!' : 'Sẵn Sàng';
+      txtReady.textContent = this.playerInfo.isReady ? 'Đã sẵn sàng' : 'Em sẵn sàng';
     }
 
     this.playTone(this.playerInfo.isReady ? 659 : 440, 0.08, 'sine');
@@ -174,132 +175,54 @@ export const ArenaPlayer = {
   renderPlayerLobby() {
     const room = this.activeRoom;
     const blook = this.BLOOKS.find(b => b.id === this.playerInfo.blookId) || this.BLOOKS[0];
-    const rarInfo = RARITY[blook.rarity] || RARITY.common;
     const playersList = Object.values(room.players || {});
 
     this.container.innerHTML = `
-      <div class="max-w-3xl mx-auto space-y-6 py-4 animate-fadeIn">
-        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl space-y-6">
-          
-          <!-- Header Trạng thái kết nối hàng đợi -->
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 pb-4">
-            <div class="flex items-center gap-2.5">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 text-xs font-black uppercase tracking-wider">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Đang Ở Hàng Đợi Phòng Chờ
-              </span>
-              <span class="px-2.5 py-1 rounded-lg bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-mono text-xs font-black">
-                PIN: ${escapeHtml(room.pin)}
-              </span>
-            </div>
-            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">
-              👥 Hàng đợi: <strong id="lobby-player-queue-count" class="text-purple-600 dark:text-purple-400 font-black">${playersList.length}</strong> người chơi
-            </div>
+      <section class="ag-stage ag-waiting" aria-label="Phòng chờ">
+        <div class="ag-top">
+          <div class="ag-hud">
+            ${room.isSoloPractice ? '' : `<span class="ag-chip">PIN ${escapeHtml(room.pin)}</span>`}
+            <span class="ag-chip">${escapeHtml(this.getModeTitle(room.gameMode))}</span>
           </div>
+          <button type="button" id="btn-player-leave-room" class="ag-btn ag-btn--sm">${ICONS.exit}<span>Rời phòng</span></button>
+        </div>
 
-          <!-- Thông tin người chơi & Linh thú đại diện hiện tại -->
-          <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-purple-50 via-indigo-50 to-pink-50 dark:from-slate-900 dark:via-purple-950/30 dark:to-slate-900 border border-purple-200/80 dark:border-purple-800/50 flex flex-col sm:flex-row items-center gap-4">
-            <div id="lobby-selected-blook-avatar" class="shrink-0 animate-bounce">
-              ${this.renderBlookIcon(blook.id, 'w-20 h-20 rounded-3xl', { badge: true })}
-            </div>
-            <div class="min-w-0 flex-1 text-center sm:text-left space-y-1">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
-                Chiến Binh: <span class="text-slate-800 dark:text-white font-black">${escapeHtml(this.playerInfo.name)}</span>
-              </div>
-              <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
-                <h3 id="lobby-selected-blook-name" class="text-lg sm:text-xl font-black text-slate-800 dark:text-white">${escapeHtml(blook.name)}</h3>
-                <span id="lobby-selected-blook-rarity" class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-gradient-to-r ${rarInfo.badge} text-white shadow-xs">
-                  ${escapeHtml(rarInfo.label)}
-                </span>
-              </div>
-              <p id="lobby-selected-blook-desc" class="text-xs text-slate-600 dark:text-slate-400 font-medium">
-                ✨ Tuyệt kỹ: ${escapeHtml(blook.desc)}
-              </p>
-            </div>
-            <div class="p-3 rounded-2xl bg-white/80 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 text-center sm:text-right shrink-0">
-              <span class="text-[10px] text-slate-400 font-bold uppercase block">Đấu Trường</span>
-              <strong class="text-xs text-slate-800 dark:text-white block max-w-[180px] truncate">${escapeHtml(room.title)}</strong>
-              <span class="text-[11px] text-amber-600 dark:text-amber-400 font-black block mt-0.5">${this.getModeTitle(room.gameMode)}</span>
-            </div>
-          </div>
-
-          <!-- BỘ CHỌN / ĐỔI LINH THÚ BLOOK TRỰC TIẾP TRONG HÀNG ĐỢI PHÒNG CHỜ -->
-          <div class="space-y-3 text-left">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="text-xs sm:text-sm font-black text-slate-800 dark:text-white flex items-center gap-2">
-                <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i>
-                <span>Đổi Nhân Vật Linh Thú Blook Trong Lúc Chờ (${this.BLOOKS.length} Nhân Vật)</span>
-              </label>
-              <button type="button" id="btn-arena-random-blook" class="px-3 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 dark:bg-purple-950/70 dark:hover:bg-purple-900 text-purple-700 dark:text-purple-300 text-xs font-black transition flex items-center gap-1.5 cursor-pointer shadow-xs">
-                <i class="fa-solid fa-shuffle"></i> Chọn Ngẫu Nhiên
-              </button>
-            </div>
-
-            <!-- Bộ Lọc Chủ Đề Linh Thú -->
-            <div id="arena-blook-cat-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-              ${AVATAR_CATEGORIES.map(c => `
-                <button type="button" data-blook-cat="${escapeHtml(c.id)}" class="blook-cat-btn px-3 py-1.5 rounded-xl text-[11px] font-black whitespace-nowrap transition cursor-pointer ${c.id === 'all' ? 'bg-purple-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-200'}">
-                  ${c.icon} ${escapeHtml(c.name)}
-                </button>
-              `).join('')}
-            </div>
-
-            <!-- Lưới 44 Linh Thú Vector SVG -->
-            <div id="arena-blook-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 p-3 bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-h-72 overflow-y-auto">
-              ${this.BLOOKS.map(b => {
-                const isSelected = b.id === blook.id;
-                const rar = RARITY[b.rarity] || RARITY.common;
-                return `
-                  <button type="button" data-blook-id="${escapeHtml(b.id)}" data-blook-cat="${b.category || 'animals'}" class="blook-select-btn p-2 rounded-2xl flex flex-col items-center gap-1 transition cursor-pointer ${isSelected ? 'bg-purple-100 dark:bg-purple-900/70 ring-2 ring-purple-500 scale-[1.04]' : 'hover:bg-slate-200/70 dark:hover:bg-slate-800'}" title="${escapeHtml(b.name)} (${rar.label}) - ${escapeHtml(b.desc)}">
-                    <div class="pointer-events-none">
-                      ${this.renderBlookIcon(b.id, 'w-12 h-12 rounded-xl')}
-                    </div>
-                    <span class="text-[10px] font-bold text-slate-700 dark:text-slate-300 truncate w-full text-center leading-tight pointer-events-none">${escapeHtml(b.name)}</span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <!-- Danh sách bạn học đang cùng ở trong hàng đợi -->
-          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700 text-left space-y-2">
-            <span class="text-[11px] font-black uppercase text-slate-400 block">Các chiến binh đang ở phòng chờ</span>
-            <div id="lobby-players-list" class="flex flex-wrap gap-2">
-              ${playersList.map(p => {
-                const pb = this.BLOOKS.find(x => x.id === p.blookId) || this.BLOOKS[0];
-                const isMe = (p.id || p.uid) === this.playerInfo.uid;
-                return `
-                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl ${isMe ? 'bg-purple-100 dark:bg-purple-950/80 border border-purple-300 dark:border-purple-700' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700'} text-xs">
-                    ${this.renderBlookIcon(pb.id, 'w-5 h-5 rounded-md')}
-                    <span class="font-bold text-slate-700 dark:text-slate-200">${escapeHtml(p.name)}</span>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <!-- Footer hành động ở phòng chờ -->
-          <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
-            ${room.isSoloPractice ? `
-              <button type="button" id="btn-solo-start-from-lobby" class="w-full sm:flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-white font-black text-sm shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
-                <i class="fa-solid fa-play"></i> BẮT ĐẦU VÀO TRẬN ĐẤU NGAY
-              </button>
-            ` : `
-              <div class="flex flex-wrap items-center gap-2.5">
-                <button type="button" id="btn-player-toggle-ready" class="w-full sm:w-auto px-5 py-2.5 rounded-xl ${this.playerInfo.isReady ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-purple-600 hover:bg-purple-700 text-white'} text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
-                  <i class="fa-solid ${this.playerInfo.isReady ? 'fa-circle-check' : 'fa-hand'}"></i>
-                  <span id="btn-player-ready-text">${this.playerInfo.isReady ? 'Đã Sẵn Sàng!' : 'Sẵn Sàng'}</span>
-                </button>
-                <div class="py-2 text-xs font-bold text-purple-600 dark:text-purple-400 flex items-center gap-2">
-                  <i class="fa-solid fa-spinner fa-spin text-base"></i> Đang đợi Thầy/Cô bấm Bắt đầu trên máy chiếu...
-                </div>
-              </div>
-            `}
-            <button type="button" id="btn-player-leave-room" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-rose-600 text-xs font-bold transition cursor-pointer">
-              Rời Phòng Chờ
-            </button>
+        <div class="ag-hero">
+          <div id="lobby-selected-blook-avatar">${this.renderBlookIcon(blook.id, 'w-24 h-24 rounded-full')}</div>
+          <div class="ag-hero__txt">
+            <h2 class="ag-title">${escapeHtml(this.playerInfo.name)}</h2>
+            <p class="ag-sub">Nhân vật: <b id="lobby-selected-blook-name">${escapeHtml(blook.name)}</b></p>
           </div>
         </div>
-      </div>
+
+        ${room.isSoloPractice
+          ? `<button type="button" id="btn-solo-start-from-lobby" class="ag-btn ag-btn--go">${ICONS.play}<span>Bắt đầu chơi</span></button>`
+          : `<div class="ag-ready">
+              <button type="button" id="btn-player-toggle-ready" class="ag-btn ${this.playerInfo.isReady ? 'ag-btn--go' : 'ag-btn--light'}" aria-pressed="${this.playerInfo.isReady ? 'true' : 'false'}">${ICONS.check}<span id="btn-player-ready-text">${this.playerInfo.isReady ? 'Đã sẵn sàng' : 'Em sẵn sàng'}</span></button>
+              <p class="ag-sub">Chờ Thầy/Cô bấm Bắt đầu trên màn chiếu.</p>
+            </div>`}
+
+        <div class="ag-panel">
+          <div class="ag-top">
+            <h3 class="ag-h">Đổi nhân vật</h3>
+            <button type="button" id="btn-arena-random-blook" class="ag-btn ag-btn--sm">${ICONS.dice}<span>Chọn ngẫu nhiên</span></button>
+          </div>
+          <div id="arena-blook-cat-tabs" class="ag-tabs">
+            ${AVATAR_CATEGORIES.map(c => `<button type="button" data-blook-cat="${escapeHtml(c.id)}" class="blook-cat-btn ag-tab${c.id === 'all' ? ' is-on' : ''}" aria-pressed="${c.id === 'all'}">${escapeHtml(c.name)}</button>`).join('')}
+          </div>
+          <div id="arena-blook-grid" class="ag-blooks">
+            ${this.BLOOKS.map(b => `
+              <button type="button" data-blook-id="${escapeHtml(b.id)}" data-blook-cat="${escapeHtml(b.category || 'animals')}" class="blook-select-btn ag-blook${b.id === blook.id ? ' is-on' : ''}" aria-pressed="${b.id === blook.id}">
+                ${this.renderBlookIcon(b.id, 'w-12 h-12 rounded-full')}<span>${escapeHtml(b.name)}</span>
+              </button>`).join('')}
+          </div>
+        </div>
+
+        <div>
+          <h3 class="ag-h" style="margin-bottom:12px">${ICONS.users}<span><span id="lobby-player-queue-count">${playersList.length}</span> bạn trong phòng</span></h3>
+          <div id="lobby-players-list" class="ag-crowd">${this.renderLobbyKids(playersList, this.playerInfo.uid)}</div>
+        </div>
+      </section>
     `;
 
     // Hàm cập nhật Linh Thú Blook của học sinh ngay trong phòng chờ & đồng bộ lên Firebase
@@ -323,40 +246,20 @@ export const ArenaPlayer = {
       // Cập nhật giao diện thẻ preview & lưới
       this.container.querySelectorAll('.blook-select-btn').forEach(b => {
         const match = b.getAttribute('data-blook-id') === found.id;
-        b.classList.toggle('bg-purple-100', match);
-        b.classList.toggle('dark:bg-purple-900/70', match);
-        b.classList.toggle('ring-2', match);
-        b.classList.toggle('ring-purple-500', match);
-        b.classList.toggle('scale-[1.04]', match);
+        b.classList.toggle('is-on', match);
+        b.setAttribute('aria-pressed', String(match));
       });
 
-      const rar = RARITY[found.rarity] || RARITY.common;
       const avatarEl = document.getElementById('lobby-selected-blook-avatar');
       const nameEl = document.getElementById('lobby-selected-blook-name');
-      const rarityEl = document.getElementById('lobby-selected-blook-rarity');
-      const descEl = document.getElementById('lobby-selected-blook-desc');
 
-      if (avatarEl) avatarEl.innerHTML = this.renderBlookIcon(found.id, 'w-20 h-20 rounded-3xl', { badge: true });
+      if (avatarEl) avatarEl.innerHTML = this.renderBlookIcon(found.id, 'w-24 h-24 rounded-full');
       if (nameEl) nameEl.textContent = found.name;
-      if (rarityEl) {
-        rarityEl.className = `px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-gradient-to-r ${rar.badge} text-white shadow-xs`;
-        rarityEl.textContent = rar.label;
-      }
-      if (descEl) descEl.textContent = `✨ Tuyệt kỹ: ${found.desc}`;
 
       // Cập nhật danh sách hàng đợi nhỏ
       const listEl = document.getElementById('lobby-players-list');
       if (listEl) {
-        listEl.innerHTML = Object.values(room.players || {}).map(p => {
-          const pb = this.BLOOKS.find(x => x.id === p.blookId) || this.BLOOKS[0];
-          const isMe = (p.id || p.uid) === this.playerInfo.uid;
-          return `
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl ${isMe ? 'bg-purple-100 dark:bg-purple-950/80 border border-purple-300 dark:border-purple-700' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700'} text-xs">
-              ${this.renderBlookIcon(pb.id, 'w-5 h-5 rounded-md')}
-              <span class="font-bold text-slate-700 dark:text-slate-200">${escapeHtml(p.name)}</span>
-            </div>
-          `;
-        }).join('');
+        listEl.innerHTML = this.renderLobbyKids(Object.values(room.players || {}), this.playerInfo.uid);
       }
 
       if (playSound) this.playTone(620, 0.08, 'sine');
@@ -385,7 +288,8 @@ export const ArenaPlayer = {
         const cat = catBtn.getAttribute('data-blook-cat') || 'all';
         this.container.querySelectorAll('.blook-cat-btn').forEach(b => {
           const active = b.getAttribute('data-blook-cat') === cat;
-          b.className = `blook-cat-btn px-3 py-1.5 rounded-xl text-[11px] font-black whitespace-nowrap transition cursor-pointer ${active ? 'bg-purple-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-200'}`;
+          b.classList.toggle('is-on', active);
+          b.setAttribute('aria-pressed', String(active));
         });
         this.container.querySelectorAll('.blook-select-btn').forEach(item => {
           const itemCat = item.getAttribute('data-blook-cat');

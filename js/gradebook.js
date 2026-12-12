@@ -4,11 +4,11 @@
  * đánh giá xu hướng tiến độ (Đang tiến bộ 🚀 / Cần cố gắng ⚠️ / Xuất sắc 🏆), và xuất file Excel chuẩn.
  */
 
-import { Storage } from './storage.js?v=20261212_346';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261212_346';
-import { escapeHtml } from './utils.js?v=20261212_346';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261212_346';
-import { enrichHistoryWithAccounts } from './core/leaderboard-core.js?v=20261212_346';
+import { Storage } from './storage.js?v=20261212_347';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261212_347';
+import { escapeHtml } from './utils.js?v=20261212_347';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261212_347';
+import { enrichHistoryWithAccounts } from './core/leaderboard-core.js?v=20261212_347';
 
 export const Gradebook = {
   container: null,

@@ -2,10 +2,10 @@
  * js/arena/podium.js — phần `ArenaPodium` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261212_346';
-import { Storage } from '../storage.js?v=20261212_346';
-import { escapeHtml } from '../utils.js?v=20261212_346';
-import { ICONS, fmt } from './ui-kit.js?v=20261212_346';
+import defaultGameEngine from '../game-engine.js?v=20261212_347';
+import { Storage } from '../storage.js?v=20261212_347';
+import { escapeHtml } from '../utils.js?v=20261212_347';
+import { ICONS, fmt } from './ui-kit.js?v=20261212_347';
 
 export const ArenaPodium = {
   // ==========================================
