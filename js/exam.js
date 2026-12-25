@@ -2137,9 +2137,12 @@ export const Exam = {
   },
 
   renderReviewItems(details, filter) {
-    let list = details;
-    if (filter === 'wrong') list = details.filter(d => !d.isCorrect);
-    if (filter === 'correct') list = details.filter(d => d.isCorrect);
+    // Máy chủ trả theo thứ tự đề gốc; xếp lại theo thứ tự câu học sinh đã làm (đề được trộn riêng cho từng em)
+    const list = (details || []).map((item, i) => {
+      const q = item.question || (this.examQuestions && this.examQuestions.find(eq => eq.id === item.questionId)) || {};
+      return { item, q, qIndex: q.examIndex || (i + 1) };
+    }).filter(({ item }) => (filter === 'wrong' ? !item.isCorrect : (filter === 'correct' ? item.isCorrect : true)))
+      .sort((a, b) => a.qIndex - b.qIndex);
 
     if (list.length === 0) {
       return `
@@ -2149,9 +2152,7 @@ export const Exam = {
       `;
     }
 
-    return list.map((item, idx) => {
-      const q = item.question || (this.examQuestions && this.examQuestions.find(eq => eq.id === item.questionId)) || {};
-      const qIndex = q.examIndex || (idx + 1);
+    return list.map(({ item, q, qIndex }) => {
       const qLevel = q.level || item.level || '1';
       const letters = ['A', 'B', 'C', 'D'];
       const qOptions = q.displayOptions || q.options || [];
