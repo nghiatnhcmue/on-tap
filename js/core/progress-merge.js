@@ -5,6 +5,8 @@
  * bản trên Cloud là bản đúng, nên những gì đã xóa ở máy khác không bị dựng lại.
  */
 
+import { mergeArena3D } from './arena3d-progress.js?v=20261212_347';
+
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
 const time = (v) => { const t = new Date(v || 0).getTime(); return Number.isNaN(t) ? 0 : t; };
@@ -16,7 +18,8 @@ export const EMPTY_PROGRESS = {
   masteredQuestions: {},
   studyStreak: { streak: 0, lastDate: null, todayCount: 0 },
   userNotes: {},
-  videoProgress: {}
+  videoProgress: {},
+  arena3d: {}
 };
 
 /** Bản đầy đủ mọi trường (Cloud không lưu mảng/đối tượng rỗng nên trường thiếu nghĩa là rỗng). */
@@ -31,7 +34,8 @@ export function normalizeProgress(snap) {
     masteredQuestions: obj(s.masteredQuestions),
     studyStreak: { ...EMPTY_PROGRESS.studyStreak, ...obj(s.studyStreak) },
     userNotes: obj(s.userNotes),
-    videoProgress: obj(s.videoProgress)
+    videoProgress: obj(s.videoProgress),
+    arena3d: obj(s.arena3d)
   };
 }
 
@@ -91,6 +95,7 @@ export function mergeProgress(localSnap, remoteSnap) {
     masteredQuestions: mastered,
     studyStreak: mergeStreak(l.studyStreak, r.studyStreak),
     userNotes: { ...r.userNotes, ...l.userNotes },
-    videoProgress: video
+    videoProgress: video,
+    arena3d: mergeArena3D(l.arena3d, r.arena3d)
   };
 }

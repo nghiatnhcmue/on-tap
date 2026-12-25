@@ -169,6 +169,8 @@ export const VersionGuard = {
     const nextBuild = String(serverBuild || '').trim();
     if (!BUILD_RE.test(nextBuild) || nextBuild === BUILD) return false;
     if (this.isReloading) return true;
+    // Đang mở Đấu trường 3D: tải lại sẽ mất trận. Lần kiểm tra định kỳ sau khi đóng sẽ tải lại.
+    if (typeof document !== 'undefined' && document.getElementById?.('arena3d')) return false;
 
     const isTakingExam = this.saveInProgressExamBeforeReload();
 

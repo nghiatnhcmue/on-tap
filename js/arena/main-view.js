@@ -10,6 +10,7 @@ import { escapeHtml } from '../utils.js?v=20261212_347';
 import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261212_347';
 import { Arena } from './self.js?v=20261212_347';
 import { ICONS, MODES, ANSWER_COLORS } from './ui-kit.js?v=20261212_347';
+import { openArena3D } from './arena3d.js?v=20261212_347';
 
 export const ArenaMainView = {
   // ==========================================
@@ -81,6 +82,15 @@ export const ArenaMainView = {
             <button type="button" id="arena-btn-toggle-sound" class="ag-btn ag-btn--sm" aria-label="${this.isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}">${this.isMuted ? ICONS.mute : ICONS.sound}</button>
             <button type="button" id="btn-open-create-arena" data-role-req="teacher" class="${isTeacher ? '' : 'hidden '}ag-btn ag-btn--light">${ICONS.plus}<span>Tạo phòng cho lớp</span></button>
           </div>
+        </div>
+
+        <div class="ag-3d">
+          <img src="assets/arena3d/portraits/cooltiger.jpg" alt="" width="96" height="96" loading="lazy" />
+          <div class="ag-3d__txt">
+            <h3>Đấu trường 3D</h3>
+            <p>Luyện câu hỏi bằng trận đấu đối kháng: 10 chế độ, 80 nhân vật, mỗi bài học là một ải. Chơi một mình hoặc hai người một máy.</p>
+          </div>
+          <button type="button" id="btn-open-arena3d" class="ag-btn ag-btn--go">${ICONS.play}<span>Vào đấu</span></button>
         </div>
 
         <div class="ag-home__cols">
@@ -238,6 +248,18 @@ export const ArenaMainView = {
         if (window.AppInstance && typeof window.AppInstance.switchTab === 'function') {
           window.AppInstance.switchTab('random-picker');
         }
+      };
+    }
+
+    const btn3D = document.getElementById('btn-open-arena3d');
+    if (btn3D) {
+      btn3D.onclick = async () => {
+        const label = btn3D.querySelector('span');
+        btn3D.setAttribute('aria-busy', 'true');
+        label.textContent = 'Đang tải…';
+        await openArena3D({ loadGradeFn: this.loadGradeFn || undefined });
+        btn3D.removeAttribute('aria-busy');
+        label.textContent = 'Vào đấu';
       };
     }
 

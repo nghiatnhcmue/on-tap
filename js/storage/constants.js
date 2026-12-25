@@ -35,6 +35,8 @@ export const STORAGE_KEYS = {
   ARENA_ROOMS: 'tinhoc_arena_rooms',
   ARENA_HISTORY: 'tinhoc_arena_history',
   ARENA_PLAYER: 'tinhoc_arena_player',
+  ARENA3D: 'tinhoc_arena3d',             // tiến trình Đấu trường 3D (đồng bộ cùng tiến trình học)
+  ARENA3D_MUTED: 'tinhoc_arena3d_muted',
   CLASSROOM_PRESETS: 'tinhoc_classroom_presets'
 };
 export const DEFAULT_FIREBASE_API_KEY = FIREBASE_API_KEY;

@@ -147,6 +147,8 @@ app-on-tap/
 │   ├── exam.js            # Hệ thống thi thử (Timer, cấu trúc đề BGD 2025, chấm điểm)
 │   ├── search.js          # Công cụ tra cứu tức thì 4.005 câu hỏi
 │   └── print.js           # Bộ xuất đề thi in ấn chuẩn A4 kèm đáp án
+├── arena3d/               # Mã nguồn Đấu trường 3D (React). Sửa xong: npm install, npm test, npm run build
+├── assets/arena3d/        # Bản build của Đấu trường 3D, nhân vật và ảnh (CC0, xem CREDITS.md)
 └── data/
     ├── manifest.json      # Thống kê tổng hợp cấu trúc khối, chủ đề, bài học
     ├── grade_10.json      # 1.378 câu hỏi Tin học Khối 10

@@ -146,7 +146,7 @@ export const LearningStore = {
     }
   },
 
-  recordMasteredQuestion(questionId, grade = null, topic = null, lesson = null) {
+  recordMasteredQuestion(questionId, grade = null, topic = null, lesson = null, { push = true } = {}) {
     if (!questionId) return;
     try {
       const all = this.getAllMasteredQuestions();
@@ -158,20 +158,20 @@ export const LearningStore = {
       };
       localStorage.setItem(STORAGE_KEYS.MASTERED_QUESTIONS, JSON.stringify(all));
       this.markWrongQuestionResolved(questionId);
-      this.notifyUserProgressChanged();
+      if (push) this.notifyUserProgressChanged();
     } catch (e) {
       console.warn('Error recording mastered question:', e);
     }
   },
 
-  removeMasteredQuestion(questionId) {
+  removeMasteredQuestion(questionId, { push = true } = {}) {
     if (!questionId) return;
     try {
       const all = this.getAllMasteredQuestions();
       if (all[questionId]) {
         delete all[questionId];
         localStorage.setItem(STORAGE_KEYS.MASTERED_QUESTIONS, JSON.stringify(all));
-        this.notifyUserProgressChanged();
+        if (push) this.notifyUserProgressChanged();
       }
     } catch (e) {}
   },
@@ -286,7 +286,8 @@ export const LearningStore = {
     }
   },
 
-  recordPracticeResult(isCorrect, question = null) {
+  /** `push: false`: chỉ lưu trên máy và đánh dấu chờ đẩy, nơi gọi tự đẩy sau (Đấu trường 3D trả lời rất nhanh). */
+  recordPracticeResult(isCorrect, question = null, { push = true } = {}) {
     try {
       const stats = this.getPracticeStats();
       stats.total += 1;
@@ -294,18 +295,19 @@ export const LearningStore = {
         stats.correct += 1;
         if (question?.id) {
           this.markWrongQuestionResolved(question.id);
-          this.recordMasteredQuestion(question.id, question.grade, question.topic, question.lesson);
+          this.recordMasteredQuestion(question.id, question.grade, question.topic, question.lesson, { push: false });
         }
       } else {
         stats.wrong += 1;
         if (question?.id) {
-          this.removeMasteredQuestion(question.id);
+          this.removeMasteredQuestion(question.id, { push: false });
           this.recordWrongQuestion(question);
         }
       }
       localStorage.setItem(STORAGE_KEYS.PRACTICE_STATS, JSON.stringify(stats));
       this.recordDailyActivity();
-      this.notifyUserProgressChanged();
+      if (push) this.notifyUserProgressChanged();
+      else this.setProgressSyncState({ dirtyAt: Date.now() });
       return stats;
     } catch (e) {
       console.error('Error recording practice result', e);
