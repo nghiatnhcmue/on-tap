@@ -2,16 +2,16 @@
  * js/arena/player.js — phần `ArenaPlayer` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261212_347';
-import { Storage } from '../storage.js?v=20261212_347';
-import { dbGet, dbPut, dbPatch, dbDelete } from '../core/db.js?v=20261212_347';
-import { getFirebaseUser, apiJson } from '../api.js?v=20261212_347';
-import { Auth } from '../auth.js?v=20261212_347';
-import { escapeHtml, shuffle } from '../utils.js?v=20261212_347';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261212_347';
-import { AVATAR_CATEGORIES, randomAvatarId } from '../avatars.js?v=20261212_347';
-import { ICONS, answerTile, fmt } from './ui-kit.js?v=20261212_347';
-import { getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261212_347';
+import defaultGameEngine from '../game-engine.js?v=20261226_348';
+import { Storage } from '../storage.js?v=20261226_348';
+import { dbGet, dbPut, dbPatch, dbDelete } from '../core/db.js?v=20261226_348';
+import { getFirebaseUser, apiJson } from '../api.js?v=20261226_348';
+import { Auth } from '../auth.js?v=20261226_348';
+import { escapeHtml, shuffle } from '../utils.js?v=20261226_348';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261226_348';
+import { AVATAR_CATEGORIES, randomAvatarId } from '../avatars.js?v=20261226_348';
+import { ICONS, answerTile, fmt } from './ui-kit.js?v=20261226_348';
+import { getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261226_348';
 
 export const ArenaPlayer = {
   // ==========================================

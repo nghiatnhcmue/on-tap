@@ -5,7 +5,7 @@
  * bản trên Cloud là bản đúng, nên những gì đã xóa ở máy khác không bị dựng lại.
  */
 
-import { mergeArena3D } from './arena3d-progress.js?v=20261212_347';
+import { mergeArena3D } from './arena3d-progress.js?v=20261226_348';
 
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);

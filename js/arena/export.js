@@ -2,10 +2,10 @@
  * js/arena/export.js — phần `ArenaExport` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261212_347';
-import { CloudSync } from '../cloud-sync.js?v=20261212_347';
-import { alertDialog } from '../ui/dialog.js?v=20261212_347';
-import { csvLine } from '../utils.js?v=20261212_347';
+import { Storage } from '../storage.js?v=20261226_348';
+import { CloudSync } from '../cloud-sync.js?v=20261226_348';
+import { alertDialog } from '../ui/dialog.js?v=20261226_348';
+import { csvLine } from '../utils.js?v=20261226_348';
 
 export const ArenaExport = {
   // ==========================================

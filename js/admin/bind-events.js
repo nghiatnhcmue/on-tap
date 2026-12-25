@@ -2,14 +2,14 @@
  * js/admin/bind-events.js — phần `AdminBindEvents` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { apiJson } from '../api.js?v=20261212_347';
-import { Storage } from '../storage.js?v=20261212_347';
-import { Auth } from '../auth.js?v=20261212_347';
-import { genId } from '../utils.js?v=20261212_347';
-import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261212_347';
-import { dbPut } from '../core/db.js?v=20261212_347';
-import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261212_347';
-import { clearAllScores, downloadBackup } from './clear-scores.js?v=20261212_347';
+import { apiJson } from '../api.js?v=20261226_348';
+import { Storage } from '../storage.js?v=20261226_348';
+import { Auth } from '../auth.js?v=20261226_348';
+import { genId } from '../utils.js?v=20261226_348';
+import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261226_348';
+import { dbPut } from '../core/db.js?v=20261226_348';
+import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261226_348';
+import { clearAllScores, downloadBackup } from './clear-scores.js?v=20261226_348';
 
 export const AdminBindEvents = {
   bindEvents() {

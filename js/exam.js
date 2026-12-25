@@ -3,15 +3,15 @@
  * Hỗ trợ đề chuẩn Bộ GD&ĐT 2025, kiểm tra định kỳ 15p, 45p và tùy biến đề thi
  */
 
-import { Storage } from './storage.js?v=20261212_347';
-import { Auth } from './auth.js?v=20261212_347';
-import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261212_347';
-import { fireConfetti } from './lazy-libs.js?v=20261212_347';
-import { Proctor } from './proctor.js?v=20261212_347';
-import { apiJson } from './api.js?v=20261212_347';
-import { renderMath, hasMathDelimiters, normalizeQuestionForGrading, filterIndependentQuestions } from './core/question.js?v=20261212_347';
-import { gradeSubmission } from './core/grading-core.js?v=20261212_347';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261212_347';
+import { Storage } from './storage.js?v=20261226_348';
+import { Auth } from './auth.js?v=20261226_348';
+import { escapeHtml, genId, shuffle, formatMMSS, safeJsonParse } from './utils.js?v=20261226_348';
+import { fireConfetti } from './lazy-libs.js?v=20261226_348';
+import { Proctor } from './proctor.js?v=20261226_348';
+import { apiJson } from './api.js?v=20261226_348';
+import { renderMath, hasMathDelimiters, normalizeQuestionForGrading, filterIndependentQuestions } from './core/question.js?v=20261226_348';
+import { gradeSubmission } from './core/grading-core.js?v=20261226_348';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261226_348';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };

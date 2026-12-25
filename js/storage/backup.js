@@ -3,8 +3,8 @@
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
 
-import { STORAGE_KEYS } from './constants.js?v=20261212_347';
-import { mergeProgress } from '../core/progress-merge.js?v=20261212_347';
+import { STORAGE_KEYS } from './constants.js?v=20261226_348';
+import { mergeProgress } from '../core/progress-merge.js?v=20261226_348';
 
 const fail = (message) => ({ success: false, message });
 const time = (v) => new Date(v || 0).getTime() || 0;

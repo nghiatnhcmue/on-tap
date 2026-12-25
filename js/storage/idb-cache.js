@@ -7,7 +7,7 @@
 // Cache tồn tại lâu dài, tự động vô hiệu khi có bản build mới (CURRENT_BUILD)
 // ============================================================================
 
-import { BUILD } from '../version.js?v=20261212_347';
+import { BUILD } from '../version.js?v=20261226_348';
 export const CURRENT_BUILD = BUILD;
 
 const IDB_CACHE_NAME = 'tinhochub_cache';
