@@ -14,7 +14,7 @@ import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './co
 import { getFirebaseUser } from './api.js?v=20261212_347';
 import { Storage } from './storage.js?v=20261212_347';
 import { Auth, SCHOOLS_DATA } from './auth.js?v=20261212_347';
-import { escapeHtml, formatMMSS, toNum } from './utils.js?v=20261212_347';
+import { escapeHtml, formatMMSS, toNum, csvLine } from './utils.js?v=20261212_347';
 import { fireConfetti } from './lazy-libs.js?v=20261212_347';
 import { Proctor } from './proctor.js?v=20261212_347';
 import { Gradebook } from './gradebook.js?v=20261212_347';
@@ -4818,20 +4818,20 @@ export const LiveVideo = {
     const headers = ['Hạng', 'Họ và Tên', 'Trường Học', 'Lớp', ...milestoneCols, 'Số Câu Đúng', 'Tổng Số Mốc', 'Tỷ Lệ Đúng (%)', 'Tổng Điểm', 'Thời Gian Ghi Nhận'];
     const rows = students.map((s, idx) => {
       const mCells = (s.milestoneResults || []).map(mr => {
-        if (!mr.answered) return '"Chưa nộp"';
-        return `"${mr.isCorrect ? 'Đúng' : 'Sai'} (${mr.selected})"` ;
+        if (!mr.answered) return 'Chưa nộp';
+        return `${mr.isCorrect ? 'Đúng' : 'Sai'} (${mr.selected})`;
       });
       return [
         idx + 1,
-        `"${(s.name || '').replace(/"/g, '""')}"`,
-        `"${(s.school || remote.school || '').replace(/"/g, '""')}"`,
-        `"${(s.className || remote.className || '').replace(/"/g, '""')}"`,
+        s.name || '',
+        s.school || remote.school || '',
+        s.className || remote.className || '',
         ...mCells,
         s.correctUpToNow || 0,
         stats.totalMilestones,
         `${s.accuracyUpToNow || 0}%`,
         s.scoreUpToNow || 0,
-        `"${new Date().toLocaleString('vi-VN')}"`
+        new Date().toLocaleString('vi-VN')
       ];
     });
 
@@ -4842,7 +4842,7 @@ export const LiveVideo = {
       ...milestones.map(m => [
         `Mốc ${m.number}`,
         this.formatTime(m.sec),
-        `"${(m.question || '').replace(/"/g, '""')}"`,
+        m.question || '',
         m.answer,
         m.submittedCount,
         m.correctCount,
@@ -4852,13 +4852,7 @@ export const LiveVideo = {
       ])
     ];
 
-    const allLines = [
-      headers.join(','),
-      ...rows.map(r => r.join(',')),
-      ...summarySection.map(r => r.join(','))
-    ];
-
-    const csvContent = '\uFEFF' + allLines.join('\r\n');
+    const csvContent = '\uFEFF' + [headers, ...rows, ...summarySection].map(csvLine).join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

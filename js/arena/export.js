@@ -5,6 +5,7 @@
 import { Storage } from '../storage.js?v=20261212_347';
 import { CloudSync } from '../cloud-sync.js?v=20261212_347';
 import { alertDialog } from '../ui/dialog.js?v=20261212_347';
+import { csvLine } from '../utils.js?v=20261212_347';
 
 export const ArenaExport = {
   // ==========================================
@@ -91,7 +92,7 @@ export const ArenaExport = {
       ]);
     });
 
-    const csvContent = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const csvContent = '\uFEFF' + rows.map(csvLine).join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);

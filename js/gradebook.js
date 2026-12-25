@@ -6,7 +6,7 @@
 
 import { Storage } from './storage.js?v=20261212_347';
 import { Auth, SCHOOLS_DATA } from './auth.js?v=20261212_347';
-import { escapeHtml } from './utils.js?v=20261212_347';
+import { escapeHtml, csvLine } from './utils.js?v=20261212_347';
 import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261212_347';
 import { enrichHistoryWithAccounts } from './core/leaderboard-core.js?v=20261212_347';
 
@@ -1285,26 +1285,26 @@ export const Gradebook = {
     ];
 
     const rows = studentsList.map((st, idx) => {
-      const diffText = st.scoreDiff > 0 ? `+${st.scoreDiff}` : (st.scoreDiff < 0 ? `${st.scoreDiff}` : '0');
+      const diffText = st.scoreDiff > 0 ? `Tăng ${st.scoreDiff}` : (st.scoreDiff < 0 ? `Giảm ${Math.abs(st.scoreDiff)}` : 'Không đổi');
       return [
         idx + 1,
-        `"${(st.name || '').replace(/"/g, '""')}"`,
-        `"${(st.className || '').replace(/"/g, '""')}"`,
+        st.name || '',
+        st.className || '',
         st.grade || '12',
-        `"${(st.school || '').replace(/"/g, '""')}"`,
-        `"${(st.email || '').replace(/"/g, '""')}"`,
+        st.school || '',
+        st.email || '',
         st.totalExams,
-        st.maxScore.toFixed(1),
-        st.avgScore.toFixed(2),
-        st.latestScore.toFixed(1),
-        `"${diffText} điểm"`,
-        `"${st.accuracyRate}%"`,
-        `"${st.trendLabel}"`,
-        `"${(st.trendNote || '').replace(/"/g, '""')}"`
+        Number(st.maxScore.toFixed(1)),
+        Number(st.avgScore.toFixed(2)),
+        Number(st.latestScore.toFixed(1)),
+        st.scoreDiff ? `${diffText} điểm` : diffText,
+        `${st.accuracyRate}%`,
+        st.trendLabel,
+        st.trendNote || ''
       ];
     });
 
-    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+    const csvContent = '\uFEFF' + [headers, ...rows].map(csvLine).join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1347,28 +1347,28 @@ export const Gradebook = {
       const statusText = item.isDisqualified ? 'Bị đình chỉ thi' : (item.violationCount > 0 ? `Cảnh báo (${item.violationCount} lần)` : 'Hợp lệ');
       return [
         idx + 1,
-        `"${(item.studentName || '').replace(/"/g, '""')}"`,
-        `"${(item.studentClass || '').replace(/"/g, '""')}"`,
+        item.studentName || '',
+        item.studentClass || '',
         item.grade || '12',
-        `"${(item.studentSchool || '').replace(/"/g, '""')}"`,
-        `"${(item.studentEmail || '').replace(/"/g, '""')}"`,
-        `"${(item.roomId || 'Tự do').replace(/"/g, '""')}"`,
-        `"${(item.title || '').replace(/"/g, '""')}"`,
-        `"${(item.examCode || '101')}"`,
+        item.studentSchool || '',
+        item.studentEmail || '',
+        item.roomId || 'Tự do',
+        item.title || '',
+        item.examCode || '101',
         item.score,
         item.part1Score ?? (item.score >= 6 ? 6 : item.score),
         item.part2Score ?? (item.score >= 6 ? item.score - 6 : 0),
         item.correctCount,
         item.totalQuestions,
-        `"${mins}p ${secs}s"`,
+        `${mins}p ${secs}s`,
         item.isProctored ? 'Bật' : 'Tắt',
         item.violationCount || 0,
-        `"${statusText}"`,
-        `"${new Date(item.date).toLocaleString('vi-VN')}"`
+        statusText,
+        new Date(item.date).toLocaleString('vi-VN')
       ];
     });
 
-    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+    const csvContent = '\uFEFF' + [headers, ...rows].map(csvLine).join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

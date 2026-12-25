@@ -299,6 +299,9 @@ export const ResultsStore = {
       if (updatedData.roomId !== undefined) {
         item.roomId = String(updatedData.roomId).trim() || null;
       }
+      if (updatedData.teacherNote !== undefined) {
+        item.teacherNote = String(updatedData.teacherNote || '').trim().slice(0, 1000);
+      }
       if (updatedData.violationCount !== undefined) {
         item.violationCount = parseInt(updatedData.violationCount, 10) || 0;
       }

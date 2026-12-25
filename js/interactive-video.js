@@ -735,8 +735,7 @@ export const InteractiveVideo = {
       btn.onclick = async () => {
         const vidId = btn.getAttribute('data-iv-submit-video');
         if (await confirmDialog('Bạn có chắc muốn gửi video bài giảng này lên Kho chung để Ban Quản Trị (Admin) phê duyệt?')) {
-          Storage.submitVideoForApproval(vidId);
-          alertDialog('🚀 Đã gửi video bài giảng lên Kho chung thành công! Vui lòng đợi Admin kiểm duyệt.');
+          alertDialog(Storage.submitVideoForApproval(vidId).message);
           this.render();
         }
       };
@@ -747,7 +746,8 @@ export const InteractiveVideo = {
       btn.onclick = async () => {
         const vidId = btn.getAttribute('data-iv-delete-video');
         if (await confirmDialog('Bạn có chắc chắn muốn xóa video bài giảng này không?')) {
-          Storage.deleteTeacherVideo(vidId);
+          const res = await Storage.deleteTeacherVideo(vidId);
+          if (!res.success) alertDialog(res.message);
           this.render();
         }
       };

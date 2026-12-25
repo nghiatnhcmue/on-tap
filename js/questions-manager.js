@@ -382,6 +382,7 @@ Quản trị viên (Admin) sẽ xem xét và phê duyệt trong thời gian sớ
 
   async render() {
     if (!this.container) return;
+    const myContributions = Storage.getTeacherContributions(Auth.getCurrentUser()?.email);
 
     // Kiểm tra quyền hạn
     if (!Auth.isTeacher()) {
@@ -564,9 +565,6 @@ ${mainTabContentHtml}
     const topicsList = (this.manifest && this.manifest.grades[this.currentGrade])
       ? Object.keys(this.manifest.grades[this.currentGrade].topics || {})
       : [];
-
-    const currentUser = Auth.getCurrentUser();
-    const myContributions = Storage.getTeacherContributions(currentUser?.email);
 
     const activeEl = document.activeElement;
     const isKwFocused = activeEl && activeEl.id === 'qm-filter-keyword';
@@ -1068,7 +1066,14 @@ ${mainTabContentHtml}
 
     // Nút Khôi phục dữ liệu gốc
     this.container.querySelector('#btn-qm-reset-default')?.addEventListener('click', async () => {
-      if (await confirmDialog(`Khôi phục ngân hàng câu hỏi Khối ${this.currentGrade} về mặc định ban đầu? Mọi câu hỏi Thầy/Cô đã thêm hoặc sửa của khối này sẽ bị hủy bỏ.`)) {
+      const { custom, changed } = Storage.countCustomizations(this.currentGrade);
+      if (custom + changed === 0) {
+        alertDialog(`Ngân hàng câu hỏi Khối ${this.currentGrade} đang là bản gốc, không có gì để khôi phục.`);
+        return;
+      }
+      if (await confirmDialog(
+        `Khôi phục ngân hàng câu hỏi Khối ${this.currentGrade} về bản gốc?\n• Xóa ${custom} câu giáo viên đã thêm\n• Bỏ ${changed} chỗ sửa hoặc xóa câu gốc\nNgân hàng dùng chung nên thay đổi áp dụng cho tất cả giáo viên và không hoàn tác được.`,
+        { okText: 'Khôi phục', danger: true })) {
         Storage.resetQuestionsToDefault(this.currentGrade);
         alertDialog('Đã khôi phục ngân hàng câu hỏi về dữ liệu gốc ban đầu!');
         this.render();
@@ -1106,22 +1111,16 @@ ${mainTabContentHtml}
               alertDialog('Tệp JSON không hợp lệ hoặc không chứa danh sách câu hỏi!');
               return;
             }
-            let added = 0;
-            list.forEach(q => {
-              if (q && q.question) {
-                Storage.saveQuestion({
-                  grade: String(q.grade || this.currentGrade),
-                  level: String(q.level || '1'),
-                  topic: q.topic || 'Chủ đề nhập từ JSON',
-                  lesson: q.lesson || 'Bài học nhập từ JSON',
-                  question: q.question,
-                  options: Array.isArray(q.options) ? q.options : [],
-                  answer: String(q.answer || 'A'),
-                  note: q.note || ''
-                });
-                added++;
-              }
-            });
+            const added = Storage.saveQuestions(list.filter(q => q && q.question).map(q => ({
+              grade: String(q.grade || this.currentGrade),
+              level: String(q.level || '1'),
+              topic: q.topic || 'Chủ đề nhập từ JSON',
+              lesson: q.lesson || 'Bài học nhập từ JSON',
+              question: q.question,
+              options: Array.isArray(q.options) ? q.options : [],
+              answer: String(q.answer || 'A'),
+              note: q.note || ''
+            }))).length;
             alertDialog(`Đã nhập thành công ${added} câu hỏi vào ngân hàng đề!`);
             this.render();
           } catch (err) {
@@ -1246,8 +1245,7 @@ ${mainTabContentHtml}
       btn.onclick = async () => {
         const pkgId = btn.getAttribute('data-qm-submit-pkg');
         if (await confirmDialog('Bạn có chắc muốn gửi gói câu hỏi này lên Kho chung để Ban Quản Trị (Admin) phê duyệt?')) {
-          Storage.submitContributionForApproval(pkgId);
-          alertDialog('🚀 Đã gửi gói câu hỏi lên Kho chung thành công! Vui lòng đợi Admin kiểm duyệt.');
+          alertDialog(Storage.submitContributionForApproval(pkgId).message);
           this.render();
         }
       };
@@ -1258,7 +1256,8 @@ ${mainTabContentHtml}
       btn.onclick = async () => {
         const pkgId = btn.getAttribute('data-qm-delete-pkg');
         if (await confirmDialog('Bạn có chắc chắn muốn xóa gói câu hỏi này không?')) {
-          Storage.deleteTeacherContribution(pkgId);
+          const res = await Storage.deleteTeacherContribution(pkgId);
+          if (!res.success) alertDialog(res.message);
           this.render();
         }
       };

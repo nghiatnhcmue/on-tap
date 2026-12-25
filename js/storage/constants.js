@@ -12,6 +12,7 @@ export const STORAGE_KEYS = {
   CUSTOM_QUESTIONS: 'tinhoc_custom_questions',
   MODIFIED_QUESTIONS: 'tinhoc_modified_questions',
   DELETED_QUESTIONS: 'tinhoc_deleted_question_ids',
+  QUESTION_LOG: 'tinhoc_question_log', // { id: ms } lần đổi gần nhất của từng câu tùy biến
   ACCOUNTS: 'tinhoc_user_accounts',
   ADMIN_CONFIG: 'tinhoc_admin_config',
   EXAM_ROOMS: 'tinhoc_exam_rooms',

@@ -5,7 +5,6 @@
 import { Storage } from '../storage.js?v=20261212_347';
 import { Auth } from '../auth.js?v=20261212_347';
 import { escapeHtml } from '../utils.js?v=20261212_347';
-import { CloudSync } from '../cloud-sync.js?v=20261212_347';
 import { alertDialog, promptDialog } from '../ui/dialog.js?v=20261212_347';
 
 export const AdminContributions = {
@@ -110,14 +109,8 @@ export const AdminContributions = {
       closeModal();
       const user = Auth.getCurrentUser();
       const res = Storage.approveContribution(pkg.id, user?.fullName || 'Admin');
-      if (res.success) {
-        CloudSync.pushTeacherContributionsToCloud();
-        CloudSync.pushQuestionsToCloud();
-        alertDialog(res.message);
-        this.render();
-      } else {
-        alertDialog('Lỗi: ' + res.message);
-      }
+      alertDialog(res.message);
+      if (res.success) this.render();
     });
 
     modal.querySelector('#btn-modal-reject-contrib')?.addEventListener('click', async () => {
@@ -126,13 +119,8 @@ export const AdminContributions = {
         closeModal();
         const user = Auth.getCurrentUser();
         const res = Storage.rejectContribution(pkg.id, reason.trim(), user?.fullName || 'Admin');
-        if (res.success) {
-          CloudSync.pushTeacherContributionsToCloud();
-          alertDialog(res.message);
-          this.render();
-        } else {
-          alertDialog('Lỗi: ' + res.message);
-        }
+        alertDialog(res.message);
+        if (res.success) this.render();
       }
     });
   },

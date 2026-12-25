@@ -1377,9 +1377,6 @@ export const ExamRooms = {
       // 3. Nếu chọn lưu vào ngân hàng câu hỏi chung
       if (chkSaveBank?.checked) {
         Storage.saveQuestion(qObj);
-        if (typeof CloudSync !== 'undefined' && CloudSync.pushQuestionsToCloud) {
-          CloudSync.pushQuestionsToCloud();
-        }
       }
 
       // 4. Cập nhật UI
@@ -1950,25 +1947,22 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
 
     // Lưu vào selectedQuestionsMap
     this.selectedQuestionsMap.clear();
-    this.importedQuestionsList.forEach((q, idx) => {
-      const qKey = q.id || `imp_${idx}`;
-      this.selectedQuestionsMap.set(qKey, q);
+    this.importedQuestionsList.forEach((q, idx) => this.selectedQuestionsMap.set(q.id || `imp_${idx}`, q));
 
-      // Nếu giáo viên chọn lưu luôn vào ngân hàng câu hỏi
-      if (shouldSaveToBank) {
-        Storage.saveQuestion({
-          grade: q.grade || '12',
-          level: q.level || '2',
-          topic: q.topic || 'Đề thi phòng',
-          lesson: q.lesson || 'Tùy chỉnh',
-          question: q.question,
-          options: q.options || [],
-          answer: q.answer || 'A',
-          subItems: q.subItems || null,
-          note: q.note || ''
-        });
-      }
-    });
+    // Nếu giáo viên chọn lưu luôn vào ngân hàng câu hỏi
+    if (shouldSaveToBank) {
+      Storage.saveQuestions(this.importedQuestionsList.map(q => ({
+        grade: q.grade || '12',
+        level: q.level || '2',
+        topic: q.topic || 'Đề thi phòng',
+        lesson: q.lesson || 'Tùy chỉnh',
+        question: q.question,
+        options: q.options || [],
+        answer: q.answer || 'A',
+        subItems: q.subItems || null,
+        note: q.note || ''
+      })));
+    }
 
     if (countInput) {
       countInput.value = this.importedQuestionsList.length;

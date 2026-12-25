@@ -990,14 +990,8 @@ export const AdminBindEvents = {
         if (await confirmDialog('Thầy/Cô có chắc chắn muốn phê duyệt gói câu hỏi này và đưa toàn bộ câu hỏi vào ngân hàng chung?')) {
           const user = Auth.getCurrentUser();
           const res = Storage.approveContribution(pkgId, user?.fullName || 'Admin');
-          if (res.success) {
-            CloudSync.pushTeacherContributionsToCloud();
-            CloudSync.pushQuestionsToCloud();
-            alertDialog(res.message);
-            this.render();
-          } else {
-            alertDialog('Lỗi: ' + res.message);
-          }
+          alertDialog(res.message);
+          if (res.success) this.render();
         }
       };
     });
@@ -1010,13 +1004,8 @@ export const AdminBindEvents = {
         if (reason && reason.trim()) {
           const user = Auth.getCurrentUser();
           const res = Storage.rejectContribution(pkgId, reason.trim(), user?.fullName || 'Admin');
-          if (res.success) {
-            CloudSync.pushTeacherContributionsToCloud();
-            alertDialog(res.message);
-            this.render();
-          } else {
-            alertDialog('Lỗi: ' + res.message);
-          }
+          alertDialog(res.message);
+          if (res.success) this.render();
         }
       };
     });
@@ -1028,13 +1017,8 @@ export const AdminBindEvents = {
         if (await confirmDialog('Thầy/Cô có chắc chắn muốn phê duyệt và phát hành video bài giảng này cho học sinh và giáo viên toàn trường cùng xem?')) {
           const user = Auth.getCurrentUser();
           const res = Storage.approveVideo(vidId, user?.fullName || 'Admin');
-          if (res.success) {
-            CloudSync.pushTeacherVideosToCloud();
-            alertDialog(res.message);
-            this.render();
-          } else {
-            alertDialog('Lỗi: ' + res.message);
-          }
+          alertDialog(res.message);
+          if (res.success) this.render();
         }
       };
     });
@@ -1047,13 +1031,8 @@ export const AdminBindEvents = {
         if (reason && reason.trim()) {
           const user = Auth.getCurrentUser();
           const res = Storage.rejectVideo(vidId, reason.trim(), user?.fullName || 'Admin');
-          if (res.success) {
-            CloudSync.pushTeacherVideosToCloud();
-            alertDialog(res.message);
-            this.render();
-          } else {
-            alertDialog('Lỗi: ' + res.message);
-          }
+          alertDialog(res.message);
+          if (res.success) this.render();
         }
       };
     });

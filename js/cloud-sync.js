@@ -16,6 +16,7 @@ import { normalizeVideoBaseUrl } from './core/video-url.js?v=20261212_347';
 import { getFirebaseUser, authedFetch } from './api.js?v=20261212_347';
 import { showToast } from './ui/toast.js?v=20261212_347';
 import { mergeProgress, normalizeProgress } from './core/progress-merge.js?v=20261212_347';
+import { mergeQuestionBanks } from './core/question-bank.js?v=20261212_347';
 import {
   CLOUD_CONFIG_KEY, getDbBaseUrl, normalizeDbBaseUrl, firebaseKey,
   dbGet, dbPut, dbPatch, dbDelete, dbSoftDelete
@@ -1419,90 +1420,38 @@ export const CloudSync = {
     const url = baseUrl || this.getBaseUrl();
     try {
       const remoteData = await dbGet(`custom_questions`, { base: url });
-      if (remoteData === undefined) return;
-      if (!remoteData) {
-        // Nếu trên Cloud chưa có gì mà máy có câu hỏi tự tạo, đẩy lên Cloud
-        const customAll = Storage.getCustomQuestions ? Storage.getCustomQuestions() : {};
-        const modified = Storage.getModifiedQuestions ? Storage.getModifiedQuestions() : {};
-        const deleted = Storage.getDeletedQuestionIds ? Storage.getDeletedQuestionIds() : [];
-        const hasLocal = (customAll['10']?.length || customAll['11']?.length || customAll['12']?.length || Object.keys(modified).length || deleted.length);
-        if (hasLocal) {
-          await this.pushCustomQuestionsToCloud();
-        }
-        return;
+      if (remoteData === undefined) return false;
+      // Học sinh nhận đúng bản trên Cloud; giáo viên/admin gộp thêm các câu máy này vừa đổi
+      const before = Storage.getQuestionBank();
+      const canWrite = this.isCurrentUserPrivileged();
+      const { bank, patch } = mergeQuestionBanks(canWrite ? before : null, remoteData);
+      if (JSON.stringify(bank) !== JSON.stringify(before)) {
+        Storage.setQuestionBank(bank);
+        if (typeof window !== 'undefined' && window.App) window.App.gradeCache = {};
       }
+      if (!canWrite || Object.keys(patch).length === 0) return true;
 
-      let changed = false;
-
-      // 1. Đồng bộ câu hỏi tự tạo (custom)
-      if (remoteData.custom && typeof remoteData.custom === 'object') {
-        const localCustom = Storage.getCustomQuestions ? Storage.getCustomQuestions() : { '10': [], '11': [], '12': [] };
-        ['10', '11', '12'].forEach(grade => {
-          const remoteList = remoteData.custom[grade] || [];
-          if (Array.isArray(remoteList) && remoteList.length > 0) {
-            const map = new Map();
-            (localCustom[grade] || []).forEach(q => { if (q && q.id) map.set(q.id, q); });
-            remoteList.forEach(q => {
-              if (q && q.id && !map.has(q.id)) {
-                map.set(q.id, q);
-                changed = true;
-              }
-            });
-            localCustom[grade] = Array.from(map.values());
-          }
-        });
-        localStorage.setItem('tinhoc_custom_questions', JSON.stringify(localCustom));
-      }
-
-      // 2. Đồng bộ câu hỏi gốc được sửa (modified)
-      if (remoteData.modified && typeof remoteData.modified === 'object') {
-        const localModified = Storage.getModifiedQuestions ? Storage.getModifiedQuestions() : {};
-        Object.entries(remoteData.modified).forEach(([id, q]) => {
-          if (q && id && !localModified[id]) {
-            localModified[id] = q;
-            changed = true;
-          }
-        });
-        localStorage.setItem('tinhoc_modified_questions', JSON.stringify(localModified));
-      }
-
-      // 3. Đồng bộ câu hỏi gốc bị xóa (deleted)
-      if (Array.isArray(remoteData.deleted)) {
-        const localDeleted = new Set(Storage.getDeletedQuestionIds ? Storage.getDeletedQuestionIds() : []);
-        remoteData.deleted.forEach(id => {
-          if (id && !localDeleted.has(id)) {
-            localDeleted.add(id);
-            changed = true;
-          }
-        });
-        localStorage.setItem('tinhoc_deleted_question_ids', JSON.stringify(Array.from(localDeleted)));
-      }
-
-      if (changed) {
-        console.log('✅ Đã cập nhật ngân hàng câu hỏi mới nhất từ Cloud');
-        if (typeof window !== 'undefined' && window.App) {
-          window.App.gradeCache = {};
-        }
-      }
+      const res = await dbPatch(`custom_questions`, { ...patch, updatedAt: new Date().toISOString() }, { base: url });
+      if (!res.ok) this.warnPushRejected('ngân hàng câu hỏi', res.status);
+      return res.ok;
     } catch (e) {
-      console.warn('Lỗi đồng bộ câu hỏi từ cloud:', e);
+      console.warn('Lỗi đồng bộ câu hỏi với cloud:', e);
+      return false;
     }
   },
 
+  /** Đẩy các câu vừa đổi (đọc bản trên Cloud, gộp rồi chỉ ghi phần khác). */
   async pushCustomQuestionsToCloud() {
-    const url = this.getBaseUrl();
-    try {
-      const payload = {
-        custom: Storage.getCustomQuestions ? Storage.getCustomQuestions() : { '10': [], '11': [], '12': [] },
-        modified: Storage.getModifiedQuestions ? Storage.getModifiedQuestions() : {},
-        deleted: Storage.getDeletedQuestionIds ? Storage.getDeletedQuestionIds() : [],
-        updatedAt: new Date().toISOString()
-      };
-      await dbPut(`custom_questions`, payload, { base: url });
-      console.log('✅ Đã đẩy cập nhật ngân hàng câu hỏi lên Cloud thành công!');
-    } catch (e) {
-      console.warn('Lỗi đẩy câu hỏi lên cloud:', e);
-    }
+    return this.syncCustomQuestions();
+  },
+
+  /** Máy chủ từ chối ghi: báo một lần, không lặp lại mỗi chu kỳ đồng bộ. */
+  warnPushRejected(what, status) {
+    console.warn(`Cloud từ chối ghi ${what}: HTTP ${status}`);
+    this._rejected = this._rejected || new Set();
+    if (this._rejected.has(what)) return;
+    this._rejected.add(what);
+    showToast(`Chưa đưa được ${what} lên Cloud. Dữ liệu vẫn được giữ trên máy này; Thầy/Cô thử đăng nhập lại nhé.`, 'warning');
   },
 
   async pushQuestionsToCloud(grade = null) {
@@ -1668,110 +1617,74 @@ export const CloudSync = {
 
   // 12. ĐỒNG BỘ CÂU HỎI ĐÓNG GÓP TỪ GIÁO VIÊN (EXCEL / SOẠN TAY)
   async syncTeacherContributions(baseUrl = null) {
-    const url = baseUrl || this.getBaseUrl();
-    if (!url || !url.startsWith('http')) return;
-
-    try {
-      const cloudData = await dbGet(`teacher_contributions`, { base: url });
-      if (cloudData !== undefined) {
-        if (cloudData && typeof cloudData === 'object') {
-          const cloudList = Array.isArray(cloudData) ? cloudData : Object.values(cloudData);
-          const localList = Storage.getAllTeacherContributions();
-          const map = new Map();
-          localList.forEach(item => { if (item?.id) map.set(item.id, item); });
-          cloudList.forEach(item => {
-            if (item?.id) {
-              const existing = map.get(item.id);
-              if (!existing) {
-                map.set(item.id, item);
-              } else {
-                const cTime = new Date(item.updatedAt || item.submittedAt || item.createdAt || 0).getTime();
-                const lTime = new Date(existing.updatedAt || existing.submittedAt || existing.createdAt || 0).getTime();
-                if (cTime >= lTime) map.set(item.id, item);
-              }
-            }
-          });
-          const merged = Array.from(map.values());
-          localStorage.setItem('tinhoc_teacher_contributions', JSON.stringify(merged));
-        } else {
-          const localList = Storage.getAllTeacherContributions();
-          if (localList.length > 0) await this.pushTeacherContributionsToCloud();
-        }
-      }
-    } catch (e) {
-      console.warn('Lỗi syncTeacherContributions:', e);
-    }
-  },
-
-  async pushTeacherContributionsToCloud() {
-    const url = this.getBaseUrl();
-    if (!url || !url.startsWith('http')) return false;
-
-    try {
-      const list = Storage.getAllTeacherContributions();
-      const obj = {};
-      list.forEach(item => {
-        if (item?.id) obj[item.id] = item;
-      });
-      await dbPut(`teacher_contributions`, obj, { base: url });
-      return true;
-    } catch (e) {
-      console.warn('Lỗi pushTeacherContributionsToCloud:', e);
-      return false;
-    }
+    return this.syncTeacherItems('teacher_contributions', 'gói câu hỏi đóng góp',
+      () => Storage.getAllTeacherContributions(), (list) => Storage.setAllTeacherContributions(list), baseUrl);
   },
 
   // 13. ĐỒNG BỘ VIDEO BÀI GIẢNG ĐÓNG GÓP TỰ DO TỪ GIÁO VIÊN
   async syncTeacherVideos(baseUrl = null) {
-    const url = baseUrl || this.getBaseUrl();
-    if (!url || !url.startsWith('http')) return;
+    return this.syncTeacherItems('teacher_videos', 'video bài giảng',
+      () => Storage.getAllTeacherVideos(), (list) => Storage.setAllTeacherVideos(list), baseUrl);
+  },
 
+  /**
+   * Gộp từng mục theo lần sửa gần nhất rồi chỉ ghi các mục máy này mới hơn (Rules chỉ cho ghi từng mục).
+   * `cloudSyncedAt` chỉ lưu ở máy: mục đã từng có trên Cloud mà nay không còn nghĩa là đã bị xóa ở máy khác.
+   */
+  async syncTeacherItems(node, what, read, write, baseUrl = null) {
+    const url = baseUrl || this.getBaseUrl();
+    const time = (x) => new Date(x.updatedAt || x.submittedAt || x.createdAt || 0).getTime() || 0;
     try {
-      const cloudData = await dbGet(`teacher_videos`, { base: url });
-      if (cloudData !== undefined) {
-        if (cloudData && typeof cloudData === 'object') {
-          const cloudList = Array.isArray(cloudData) ? cloudData : Object.values(cloudData);
-          const localList = Storage.getAllTeacherVideos();
-          const map = new Map();
-          localList.forEach(item => { if (item?.id) map.set(item.id, item); });
-          cloudList.forEach(item => {
-            if (item?.id) {
-              const existing = map.get(item.id);
-              if (!existing) {
-                map.set(item.id, item);
-              } else {
-                const cTime = new Date(item.updatedAt || item.submittedAt || item.createdAt || 0).getTime();
-                const lTime = new Date(existing.updatedAt || existing.submittedAt || existing.createdAt || 0).getTime();
-                if (cTime >= lTime) map.set(item.id, item);
-              }
-            }
-          });
-          const merged = Array.from(map.values());
-          localStorage.setItem('tinhoc_teacher_videos', JSON.stringify(merged));
-        } else {
-          const localList = Storage.getAllTeacherVideos();
-          if (localList.length > 0) await this.pushTeacherVideosToCloud();
+      const cloudData = await dbGet(node, { base: url });
+      if (cloudData === undefined) return false;
+      const cloud = new Map(Object.values(cloudData || {}).filter(x => x?.id).map(x => [x.id, x]));
+      const canWrite = this.isCurrentUserPrivileged();
+      const merged = [];
+      const patch = {};
+      read().forEach(item => {
+        if (!item?.id) return;
+        const remote = cloud.get(item.id);
+        cloud.delete(item.id);
+        if (remote && (!canWrite || time(remote) >= time(item))) {
+          merged.push({ ...remote, cloudSyncedAt: item.cloudSyncedAt || Date.now() });
+        } else if (canWrite && (remote || !item.cloudSyncedAt)) {
+          const { cloudSyncedAt, ...clean } = item;
+          patch[firebaseKey(item.id)] = clean;
+          merged.push(item);
         }
+      });
+      cloud.forEach(remote => merged.push({ ...remote, cloudSyncedAt: Date.now() }));
+      merged.sort((a, b) => time(b) - time(a));
+      write(merged);
+
+      const pushed = Object.values(patch);
+      if (pushed.length === 0) return true;
+      const res = await dbPatch(node, patch, { base: url });
+      if (!res.ok) {
+        this.warnPushRejected(what, res.status);
+        return false;
       }
+      const ids = new Set(pushed.map(x => x.id));
+      write(read().map(x => (ids.has(x.id) ? { ...x, cloudSyncedAt: Date.now() } : x)));
+      return true;
     } catch (e) {
-      console.warn('Lỗi syncTeacherVideos:', e);
+      console.warn(`Lỗi đồng bộ ${node}:`, e);
+      return false;
     }
   },
 
-  async pushTeacherVideosToCloud() {
-    const url = this.getBaseUrl();
-    if (!url || !url.startsWith('http')) return false;
+  async deleteTeacherContributionFromCloud(id) {
+    return this.deleteTeacherItemFromCloud('teacher_contributions', id);
+  },
 
+  async deleteTeacherVideoFromCloud(id) {
+    return this.deleteTeacherItemFromCloud('teacher_videos', id);
+  },
+
+  async deleteTeacherItemFromCloud(node, id) {
     try {
-      const list = Storage.getAllTeacherVideos();
-      const obj = {};
-      list.forEach(item => {
-        if (item?.id) obj[item.id] = item;
-      });
-      await dbPut(`teacher_videos`, obj, { base: url });
-      return true;
+      return (await dbPatch(node, { [firebaseKey(id)]: null })).ok;
     } catch (e) {
-      console.warn('Lỗi pushTeacherVideosToCloud:', e);
       return false;
     }
   },

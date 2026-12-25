@@ -4,7 +4,7 @@
  */
 import { Storage } from '../storage.js?v=20261212_347';
 import { Auth } from '../auth.js?v=20261212_347';
-import { escapeHtml } from '../utils.js?v=20261212_347';
+import { escapeHtml, csvLine } from '../utils.js?v=20261212_347';
 import { alertDialog } from '../ui/dialog.js?v=20261212_347';
 
 export const AdminEditors = {
@@ -223,15 +223,15 @@ export const AdminEditors = {
     users.forEach((u, i) => {
       const row = [
         i + 1,
-        `"${(u.fullName || '').replace(/"/g, '""')}"`,
-        `"${(u.email || u.username || '').replace(/"/g, '""')}"`,
+        u.fullName || '',
+        u.email || u.username || '',
         u.role || 'student',
         u.grade || '12',
-        `"${(u.className || '').replace(/"/g, '""')}"`,
-        `"${(u.school || '').replace(/"/g, '""')}"`,
-        `"${(u.uid || '').replace(/"/g, '""')}"`
+        u.className || '',
+        u.school || '',
+        u.uid || ''
       ];
-      csv += row.join(',') + '\n';
+      csv += csvLine(row) + '\n';
     });
 
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -259,22 +259,22 @@ export const AdminEditors = {
       const secs = (item.timeSpentSeconds || 0) % 60;
       const row = [
         i + 1,
-        `"${(item.studentName || '').replace(/"/g, '""')}"`,
-        `"${(item.studentClass || '').replace(/"/g, '""')}"`,
+        item.studentName || '',
+        item.studentClass || '',
         item.grade || '12',
-        `"${(item.studentSchool || '').replace(/"/g, '""')}"`,
-        `"${(item.title || '').replace(/"/g, '""')}"`,
-        `"${(item.examCode || '101').replace(/"/g, '""')}"`,
-        `"${(item.roomId || 'Tự do').replace(/"/g, '""')}"`,
+        item.studentSchool || '',
+        item.title || '',
+        item.examCode || '101',
+        item.roomId || 'Tự do',
         Number(item.score) || 0,
         item.correctCount || 0,
         item.totalQuestions || 28,
         item.violationCount || 0,
         item.isDisqualified ? 'Có' : 'Không',
-        `"${mins}p ${secs}s"`,
-        `"${dateStr}"`
+        `${mins}p ${secs}s`,
+        dateStr
       ];
-      csv += row.join(',') + '\n';
+      csv += csvLine(row) + '\n';
     });
 
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
