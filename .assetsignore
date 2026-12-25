@@ -18,6 +18,8 @@ plan-antigravity.md
 *.md
 
 # Internal Scripts & Tools
+# Mã nguồn đấu trường 3D (bản build nằm ở assets/arena3d/, có phục vụ)
+/arena3d/
 worker/
 scripts/
 *.py
