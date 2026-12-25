@@ -21,8 +21,9 @@ function sanitizeArenaRoom(room) {
   room.currentQuestionIndex = toNum(room.currentQuestionIndex, 0);
   if (room.pin !== undefined) room.pin = String(room.pin).replace(/[^0-9A-Za-z]/g, '');
   if (room.players && typeof room.players === 'object') {
-    Object.values(room.players).forEach(p => {
+    Object.entries(room.players).forEach(([uid, p]) => {
       if (!p || typeof p !== 'object') return;
+      p.uid = p.id = uid;   // Cloud chỉ lưu uid ở tên khóa; bảng xếp hạng và Sổ điểm cần nó trong bản ghi
       ['score', 'correctCount', 'streak', 'responseTime'].forEach(k => { if (p[k] !== undefined) p[k] = toNum(p[k], 0); });
       if (p.metadata && typeof p.metadata === 'object') {
         ['gold', 'shields', 'damage', 'distance'].forEach(k => { if (p.metadata[k] !== undefined) p.metadata[k] = toNum(p.metadata[k], 0); });
@@ -78,9 +79,10 @@ export const ArenaSync = {
     const poll = async () => {
       if (this._arenaSyncToken !== token) return;
       if (this.arenaEventSource && this.arenaEventSource.readyState === 1) return;
-      let remote = null;
+      let remote;
       try { remote = await dbGet(roomPath); } catch {}
       if (this._arenaSyncToken !== token) return;
+      if (remote === null && this.activeRole === 'player') { this.handleRoomClosed(); return; }
       if (!remote && typeof Storage !== 'undefined' && typeof Storage.getArenaRoom === 'function') {
         remote = Storage.getArenaRoom(pin);
       }
@@ -108,6 +110,10 @@ export const ArenaSync = {
         const payload = JSON.parse(e.data);
         if (!payload) return;
         this._streamState = applyStreamEvent(this._streamState, kind, payload.path, payload.data);
+        if (kind === 'put' && payload.path === '/' && payload.data === null && this._arenaSyncToken === token) {
+          this.handleRoomClosed();
+          return;
+        }
         this.scheduleRemoteUpdate(token);
       } catch {}
     };

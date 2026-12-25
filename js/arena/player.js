@@ -59,7 +59,7 @@ export const ArenaPlayer = {
       return;
     }
 
-    if (room.state === 'finished' || room.state === 'closed' || room.status === 'ended') {
+    if (room.status === 'game_over' || room.status === 'ended' || room.state === 'finished' || room.state === 'closed') {
       alertDialog(`Trận đấu trường [${cleanPin}] hiện đã kết thúc!\nEm hãy đợi Thầy/Cô mở lượt chơi mới nhé.`);
       return;
     }
@@ -88,6 +88,24 @@ export const ArenaPlayer = {
     });
     playerState.uid = uid;
 
+    // Đăng ký người chơi trước khi vào phòng chờ: chỉ ghi tên/nhân vật (điểm, vàng... do máy chủ chấm & ghi)
+    let joined = false;
+    try {
+      const res = await dbPatch(`arena_rooms/${room.pin}/players/${uid}`, {
+        name: String(finalName).slice(0, 60),
+        blookId: String(blookId || 'bot').slice(0, 40),
+        isReady: false,
+        joinedAt: { '.sv': 'timestamp' }
+      });
+      joined = res.ok;
+    } catch (e) {
+      console.warn('Không đăng ký được vào phòng đấu trường:', e);
+    }
+    if (!joined) {
+      alertDialog(`Chưa vào được phòng [${room.pin}].\nPhòng có thể đã đóng hoặc mạng đang chập chờn. Em kiểm tra lại mã PIN rồi thử lại nhé!`);
+      return;
+    }
+
     this.playerInfo = playerState;
     this.activeRoom = room;
     this.activeRole = 'player';
@@ -99,19 +117,23 @@ export const ArenaPlayer = {
       Storage.saveArenaRoom(room);
     }
 
-    // Đăng ký người chơi: chỉ ghi tên/nhân vật (điểm, vàng... do máy chủ chấm & ghi)
-    try {
-      await dbPatch(`arena_rooms/${room.pin}/players/${uid}`, {
-        name: String(finalName).slice(0, 60),
-        blookId: String(blookId || 'bot').slice(0, 40),
-        isReady: false,
-        joinedAt: { '.sv': 'timestamp' }
-      });
-    } catch {}
-
     // Lắng nghe cập nhật phòng
     this.listenToRoomUpdates(room.pin);
     this.renderPlayerLobby();
+  },
+
+  /** Giáo viên đã đóng (xóa) phòng: báo cho em và đưa về trang Đấu trường. */
+  handleRoomClosed() {
+    if (this.activeRole !== 'player' || !this.isCloudRoom(this.activeRoom)) return;
+    const finished = this.activeRoom.status === 'game_over';
+    this.cleanupRoomListener();
+    if (this.gameTimer) { clearInterval(this.gameTimer); this.gameTimer = null; }
+    if (finished) return;   // đang xem bảng xếp hạng cuối trận thì cứ để em xem
+    this.activeRoom = null;
+    this.playerInfo = null;
+    this.activeRole = null;
+    this.renderMainView();
+    alertDialog('Thầy/Cô đã đóng phòng đấu trường này. Em chờ mã PIN mới nhé!');
   },
 
   /** Phòng có đồng bộ lên Cloud không (chế độ tự luyện solo chỉ chạy trên máy). */

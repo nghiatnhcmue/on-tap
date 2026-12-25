@@ -1749,11 +1749,14 @@ export const CloudSync = {
   },
 
   async deleteArenaRoomFromCloud(pin, baseUrl = null) {
-    if (!pin) return;
+    if (!pin) return false;
     const url = baseUrl || this.getBaseUrl();
     try {
-      await dbDelete(`arena_rooms/${pin}`, { base: url });
+      const res = await dbDelete(`arena_rooms/${pin}`, { base: url });
       await dbDelete(`arena_room_secrets/${pin}`, { base: url });
-    } catch (e) {}
+      return res.ok;
+    } catch (e) {
+      return false;
+    }
   },
 };

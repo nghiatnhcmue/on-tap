@@ -94,6 +94,7 @@ export const ResultsStore = {
     return history.filter(item => {
       const itemEmail = (item.studentEmail || '').trim().toLowerCase();
       const itemName = (item.studentName || '').trim().toLowerCase();
+      if (uid && String(item.uid || '').toLowerCase() === uid) return true;
       if (email && itemEmail && itemEmail === email) return true;
       if (uid && itemEmail && (itemEmail === uid || itemEmail.split('@')[0] === uid)) return true;
       if (username && itemEmail && itemEmail.split('@')[0] === username) return true;
@@ -118,6 +119,10 @@ export const ResultsStore = {
           if (parsed.email) student.email = parsed.email;
         }
       } catch (err) {}
+      // Giáo viên lưu điểm hộ học sinh (Đấu trường, Live Video): không điền tên/email của giáo viên vào chỗ thiếu
+      if (result.uid && result.studentEmail !== undefined && result.studentEmail !== student.email) {
+        student = { fullName: '', className: '', school: '', email: '' };
+      }
 
       const safeScore = Math.min(10, Math.max(0, Number.isFinite(Number(result.score)) ? Number(result.score) : 0));
       const safeGradeRaw = String(result.grade ?? '12').trim();

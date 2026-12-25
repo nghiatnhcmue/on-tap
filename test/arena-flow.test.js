@@ -78,6 +78,9 @@ globalThis.fetch = async (url, opts = {}) => {
     const path = new URL(u).pathname.replace(/\.json$/, '');
     if (method === 'GET') return jsonRes(200, dbRead(path));
     const body = opts.body ? JSON.parse(opts.body) : null;
+    // Rules: chỉ đăng ký được vào phòng đang tồn tại
+    const playerPath = path.match(/arena_rooms\/([^/]+)\/players\//);
+    if (playerPath && method !== 'DELETE' && !dbRead(`arena_rooms/${playerPath[1]}/status`)) return jsonRes(401, { error: 'Permission denied' });
     if (method === 'PUT') dbWrite(path, body);
     if (method === 'PATCH') Object.entries(body || {}).forEach(([k, v]) => dbWrite(`${path}/${k}`, v));
     if (method === 'DELETE') dbWrite(path, null);
@@ -333,6 +336,7 @@ let student1State, student2State;
   student1State.handleRemoteRoomUpdate(currentRoom);
   student2State.handleRemoteRoomUpdate(currentRoom);
   assert.ok(student1State.container.innerHTML.includes('Trận đấu kết thúc'));
+  assert.ok(Object.entries(student1State.activeRoom.players).every(([k, p]) => p.uid === k), 'mỗi người chơi có uid để tính đúng hạng');
   console.log('  ✔ Học sinh đã nhận thông báo kết thúc trận đấu và thứ hạng chung cuộc');
 }
 
@@ -353,8 +357,22 @@ let student1State, student2State;
   const originalAlert = global.alert;
   global.alert = (msg) => { alertMsg = msg; };
 
+  // Máy giáo viên có danh sách tài khoản: điểm phải gắn đúng tài khoản học sinh, không bịa email
+  localStorage.setItem('tinhoc_user_accounts', JSON.stringify([{ uid: 'fb_hs1', email: 'hs1@example.test', fullName: 'Nguyễn Minh Khôi', className: '12E', school: 'EMASI', role: 'student' }]));
+  Arena.saveMatchToLmsGradebook(Arena.activeRoom, sorted);
   Arena.saveMatchToLmsGradebook(Arena.activeRoom, sorted);
   console.log = origLog;
+  const saved = Storage.getExamHistory().filter(r => r.arenaPin === hostRoomPin);
+  assert.strictEqual(saved.length, 2, 'bấm lưu hai lần không tạo dòng trùng');
+  assert.strictEqual(saved.find(r => r.uid === 'fb_hs1').studentEmail, 'hs1@example.test');
+  assert.strictEqual(saved.find(r => r.uid === 'fb_hs2').studentEmail, '', 'không có tài khoản thì để trống, không bịa');
+
+  // Lịch sử trận: đủ số học sinh và bảng xếp hạng để xuất Excel lại
+  const hist = Storage.getArenaHistory().find(h => h.pin === hostRoomPin);
+  assert.strictEqual(hist.playerCount, 2);
+  assert.strictEqual(hist.rankings.length, 2);
+  assert.strictEqual(hist.rankings[0].name, sorted[0].name);
+  assert.ok(hist.finishedAt > 0);
   assert.ok(alertMsg.includes('ĐÃ LƯU THÀNH CÔNG VÀO SỔ ĐIỂM'));
 
   // Kiểm tra kết quả trong Storage
@@ -458,5 +476,40 @@ let student1State, student2State;
   console.log('  ✔ Phiên tự luyện không tạo bản ghi rác trên Cloud');
 }
 
-console.log('\n🎉 TOÀN BỘ 9/9 KỊCH BẢN GIÁO VIÊN & HỌC SINH ĐÃ VƯỢT QUA 100% THÀNH CÔNG!');
+// ----------------------------------------------------------------------------
+// TEST 10: PHÒNG ĐÃ KẾT THÚC / BỊ ĐÓNG
+// ----------------------------------------------------------------------------
+{
+  console.log('\n▶ TEST 10: Phòng đã kết thúc hoặc bị đóng');
+  delete global.document.body;   // DOM giả của phần xuất Excel không dùng cho hộp thoại
+  const late = Object.create(Arena);
+  late.container = createContainerMock();
+  late.playerInfo = null; late.activeRoom = null; late.activeRole = null;
+  fbCurrentUser = { uid: 'fb_hs3', email: 'hs3@example.test' };
+  await new Promise(r => setTimeout(r, 550));
+  await late.joinArenaByPin(hostRoomPin, 'Đến muộn', 'bot');
+  assert.strictEqual(late.playerInfo, null, 'không vào được phòng đã kết thúc');
+  assert.ok(!cloudRoom(hostRoomPin).players.fb_hs3);
+  console.log('  ✔ Phòng đã kết thúc: báo rõ, không cho ngồi chờ');
+
+  // Máy còn bản cũ của phòng nhưng trên Cloud đã xóa -> Rules từ chối đăng ký
+  Storage.saveArenaRoom({ pin: '777777', status: 'lobby', title: 'Cũ', gameMode: 'classic', questions: mockQuestions, players: {} });
+  await new Promise(r => setTimeout(r, 550));
+  await late.joinArenaByPin('777777', 'Đến muộn', 'bot');
+  assert.strictEqual(late.playerInfo, null, 'đăng ký bị từ chối thì không vào phòng chờ');
+  console.log('  ✔ Đăng ký bị từ chối: báo lỗi');
+
+  dbWrite('arena_rooms/888888', { pin: '888888', status: 'lobby', title: 'Mới', gameMode: 'classic', totalQuestions: 3, questions: mockQuestions });
+  await new Promise(r => setTimeout(r, 550));
+  await late.joinArenaByPin('888888', 'Bạn An', 'bot');
+  assert.strictEqual(late.activeRole, 'player');
+  dbWrite('arena_rooms/888888', null);   // giáo viên bấm "Đóng phòng"
+  late.listenToRoomUpdates('888888');
+  await flush();
+  assert.strictEqual(late.activeRoom, null, 'học sinh được đưa ra khỏi phòng đã đóng');
+  assert.strictEqual(late.activeRole, null);
+  console.log('  ✔ Giáo viên đóng phòng: máy học sinh tự thoát');
+}
+
+console.log('\n🎉 TOÀN BỘ 10/10 KỊCH BẢN GIÁO VIÊN & HỌC SINH ĐÃ VƯỢT QUA 100% THÀNH CÔNG!');
 process.exit(0);

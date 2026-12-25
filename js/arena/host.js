@@ -5,6 +5,8 @@
 import { escapeHtml } from '../utils.js?v=20261212_347';
 import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261212_347';
 import { ICONS } from './ui-kit.js?v=20261212_347';
+import { Storage } from '../storage.js?v=20261212_347';
+import { CloudSync } from '../cloud-sync.js?v=20261212_347';
 import { getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261212_347';
 
 export const ArenaHost = {
@@ -81,8 +83,14 @@ export const ArenaHost = {
     if (btnExit) {
       btnExit.onclick = async () => {
         if (await confirmDialog('Thầy/Cô có chắc chắn muốn đóng phòng đấu trường này không?')) {
+          const pin = room.pin;
           this.cleanupRoomListener();
+          Storage.deleteArenaRoom(pin);
+          const closed = await CloudSync.deleteArenaRoomFromCloud(pin);   // máy học sinh thấy phòng mất thì tự báo và thoát
+          this.activeRoom = null;
+          this.activeRole = null;
           this.renderMainView();
+          if (!closed) alertDialog('Chưa đóng được phòng trên hệ thống do lỗi kết nối. Thầy/Cô kiểm tra mạng rồi xóa phòng trong danh sách ở trang Đấu trường nhé.');
         }
       };
     }

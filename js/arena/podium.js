@@ -39,9 +39,14 @@ export const ArenaPodium = {
       title: room.title,
       gameMode: room.gameMode,
       totalQuestions: room.totalQuestions,
-      playersCount: sortedPlayers.length,
+      playerCount: sortedPlayers.length,
       accuracyPct,
-      topPlayers: sortedPlayers.slice(0, 10)
+      // Đủ cả lớp để xuất Excel lại từ "Trận gần đây"; chỉ giữ các trường cần dùng
+      rankings: sortedPlayers.map(p => ({
+        uid: p.uid || p.id || '', name: p.name, blookId: p.blookId, score: p.score || 0,
+        correctCount: p.correctCount || 0, metadata: { gold: p.metadata?.gold ?? 0 }
+      })),
+      finishedAt: Date.now()
     });
 
     const isGold = this.isGoldMode(room.gameMode);

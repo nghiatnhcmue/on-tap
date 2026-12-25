@@ -27,11 +27,15 @@ export const ArenaExport = {
       className = parts[1];
     }
 
+    const total = Number(room.totalQuestions) || 0;
+    const seconds = room.startedAt && room.endedAt ? Math.round((room.endedAt - room.startedAt) / 1000) : 0;
     let savedCount = 0;
     sortedPlayers.forEach(p => {
-      const score10 = Number((( (p.correctCount || 0) / room.totalQuestions ) * 10).toFixed(2));
+      const score10 = total > 0 ? Number((((p.correctCount || 0) / total) * 10).toFixed(2)) : 0;
+      const account = Storage.getAccountByUid(p.uid);
       const examResult = {
-        id: `arena_${room.pin}_${p.uid || Date.now()}`,
+        id: `arena_${room.pin}_${p.uid || p.name}`,
+        uid: p.uid || null,
         examTitle: `[Đấu Trường ${this.getModeTitle(room.gameMode)}] ${room.title}`,
         grade: String(room.grade || (/^grade_(10|11|12)$/.test(String(room.quizId || '')) ? String(room.quizId).slice(6) : '12')),
         score: score10,
@@ -40,11 +44,11 @@ export const ArenaExport = {
         totalQuestions: room.totalQuestions,
         completedAt: new Date().toISOString(),
         date: new Date().toISOString(),
-        timeSpentSeconds: Math.round((Number(room.totalQuestions) || 0) * (Number(room.settings?.timeLimitPerQuestion ?? room.timerPerQuestion) || 20)),
-        studentName: p.name,
-        studentEmail: p.email || `${p.name.toLowerCase().replace(/\s+/g, '')}@student.edu.vn`,
-        school: p.school || school,
-        className: p.className || className,
+        timeSpentSeconds: seconds,
+        studentName: account?.fullName || p.name,
+        studentEmail: account?.email || p.email || '',
+        school: account?.school || p.school || school,
+        className: account?.className || p.className || className,
         isArenaGame: true,
         gameMode: room.gameMode,
         arenaPin: room.pin,

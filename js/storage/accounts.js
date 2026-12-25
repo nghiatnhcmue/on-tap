@@ -20,6 +20,11 @@ export const AccountsStore = {
       acc.createdAt === '2026-10-30T00:00:00.000Z');
   },
 
+  /** Tài khoản theo Firebase uid (máy giáo viên/admin có danh sách này). */
+  getAccountByUid(uid) {
+    return uid ? this.getAccountsList().find(a => a?.uid === uid) || null : null;
+  },
+
   getAccountsList() {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.ACCOUNTS) || localStorage.getItem('tinhoc_accounts');

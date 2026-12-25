@@ -4777,18 +4777,20 @@ export const LiveVideo = {
         const score10 = stats.totalMilestones > 0
           ? Number(((s.correctUpToNow / stats.totalMilestones) * 10).toFixed(1))
           : 0;
+        const account = Storage.getAccountByUid(s.uid);
         const record = {
-          id: `live_${Date.now()}_${s.uid}`,
-          studentName: s.name,
-          studentEmail: s.email || `${s.uid}@tinhoc.edu.vn`,
-          school: s.school || remote.school || '',
-          className: s.className || remote.className || '',
+          id: `live_${remote.roomId || remote.id}_${s.uid}`,   // cố định theo phòng + em: bấm lưu nhiều lần vẫn một dòng
+          uid: s.uid,
+          studentName: account?.fullName || s.name,
+          studentEmail: account?.email || s.email || '',
+          school: account?.school || s.school || remote.school || '',
+          className: account?.className || s.className || remote.className || '',
           grade: String(remote.grade || '12'),
           examTitle: `[Live Video] ${remote.lessonTitle || remote.title}`,
           score: score10,
           correctCount: Number(s.correctUpToNow) || 0,
           totalQuestions: Number(stats.totalMilestones) || 0,
-          timeSpentSeconds: 1200,
+          timeSpentSeconds: remote.startedAt && remote.updatedAt ? Math.max(0, Math.round((remote.updatedAt - remote.startedAt) / 1000)) : 0,
           submittedAt: new Date().toISOString(),
           status: 'valid'
         };
