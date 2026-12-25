@@ -226,5 +226,31 @@ console.log('  ✔ ghi chú phúc khảo được lưu');
   console.log('  ✔ một học sinh chỉ có một dòng dù bài lưu từ phòng thi hay Đấu trường');
 }
 
+// ---------- 8. Màn hình Ngân hàng câu hỏi: hai tab ----------
+{
+  use('gv1', 'teacher');
+  const { QuestionsManager } = await import('../js/questions-manager.js');
+  const { BUILD } = await import('../js/version.js');
+  const { Auth } = await import(`../js/auth.js?v=${BUILD}`);   // đúng bản mà màn hình này đang dùng
+  Auth.currentUser = JSON.parse(store.get('tinhoc_user'));
+  Storage.saveTeacherContribution({ teacherEmail: 'gv1@gmail.com', teacherName: 'gv1', packageTitle: 'Gói <img src=x>', questions: [mcq('Nháp')] });
+  const page = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
+  QuestionsManager.container = page;
+  QuestionsManager.loadGradeDataCallback = async () => [mcq('Câu trong ngân hàng chung', { id: 'q_12_1' })];
+  const show = async (tab) => { QuestionsManager.activeManagerTab = tab; await QuestionsManager.render(); return page.innerHTML; };
+
+  const mine = await show('my-contributions');
+  assert.ok(mine.includes('Gói &lt;img src=x&gt;') && !mine.includes('<img src=x>'), 'giáo viên thấy gói của mình, tên gói được thoát ký tự');
+  assert.match(mine, /data-qm-submit-pkg=/, 'có nút Gửi duyệt');
+  assert.ok(!mine.includes('Câu trong ngân hàng chung'), 'không lẫn ngân hàng chung');
+  const bank = await show('all');
+  assert.ok(bank.includes('Câu trong ngân hàng chung') && !bank.includes('data-qm-submit-pkg='));
+
+  Auth.currentUser = { uid: 'hs', email: 'hs@gmail.com', role: 'student' };
+  const student = await show('my-contributions');
+  assert.ok(student.includes('Khu Vực Dành Cho Giáo Viên') && !student.includes('data-qm-submit-pkg='), 'học sinh chỉ thấy thông báo');
+  console.log('  ✔ tab đóng góp hiện đúng gói của giáo viên, học sinh không vào được');
+}
+
 console.log('\n🎉 teacher-content.test.js: PASS');
 process.exit(0);

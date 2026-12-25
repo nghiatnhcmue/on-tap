@@ -380,21 +380,14 @@ Quản trị viên (Admin) sẽ xem xét và phê duyệt trong thời gian sớ
     return false;
   },
 
-  async render() {
-    if (!this.container) return;
-    const myContributions = Storage.getTeacherContributions(Auth.getCurrentUser()?.email);
-
-    // Kiểm tra quyền hạn
-    if (!Auth.isTeacher()) {
-  
-    let mainTabContentHtml = '';
-    if (this.activeManagerTab === 'my-contributions') {
-      mainTabContentHtml = `
+  /** Nội dung tab "Kho Câu Hỏi Đóng Góp Của Tôi". */
+  renderMyContributions(myContributions) {
+    return `
         <div class="space-y-4">
           <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/60 text-xs text-emerald-900 dark:text-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
               <i class="fa-solid fa-cloud-arrow-up text-emerald-600 dark:text-emerald-400 text-base shrink-0"></i>
-              <span><b>Kho Câu Hỏi Đóng Góp Của Bạn:</b> Soạn hoặc nhập câu hỏi từ Excel. Bấm <b>"Gửi Lên Kho Chung"</b> để Ban Quản Trị (Admin) phê duyệt đưa vào hệ thống dùng chung.</span>
+              <span><b>Kho Câu Hỏi Đóng Góp Của Bạn:</b> Soạn hoặc nhập câu hỏi từ Excel. Bấm <b>"Gửi duyệt"</b> để Ban Quản Trị (Admin) phê duyệt đưa vào hệ thống dùng chung.</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <button id="btn-qm-inner-download-excel" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 font-bold hover:bg-emerald-100 transition shadow-xs">
@@ -502,13 +495,15 @@ Quản trị viên (Admin) sẽ xem xét và phê duyệt trong thời gian sớ
           `}
         </div>
       `;
-    } else {
-      mainTabContentHtml = `
-${mainTabContentHtml}
-      `;
-    }
+  },
 
-    this.container.innerHTML = `
+  async render() {
+    if (!this.container) return;
+    const myContributions = Storage.getTeacherContributions(Auth.getCurrentUser()?.email);
+
+    // Kiểm tra quyền hạn
+    if (!Auth.isTeacher()) {
+      this.container.innerHTML = `
         <div class="text-center py-20 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-8 shadow-sm">
           <div class="w-16 h-16 rounded-3xl bg-rose-100 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center text-3xl mx-auto mb-4">
             <i class="fa-solid fa-lock"></i>
@@ -627,6 +622,7 @@ ${mainTabContentHtml}
           </button>
         </div>
 
+        ${this.activeManagerTab === 'my-contributions' ? this.renderMyContributions(myContributions) : `
         <!-- Thanh Tìm Kiếm & Bộ Lọc Nâng Cao -->
         <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
@@ -707,6 +703,7 @@ ${mainTabContentHtml}
             </button>
           </div>
         ` : ''}
+        `}
 
       </div>
 
