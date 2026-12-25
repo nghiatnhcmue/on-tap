@@ -4,7 +4,7 @@
  */
 import { Storage } from '../storage.js?v=20261226_348';
 import { Auth } from '../auth.js?v=20261226_348';
-import { escapeHtml, csvLine } from '../utils.js?v=20261226_348';
+import { escapeHtml, csvLine, localDay } from '../utils.js?v=20261226_348';
 import { alertDialog } from '../ui/dialog.js?v=20261226_348';
 
 export const AdminEditors = {
@@ -238,7 +238,7 @@ export const AdminEditors = {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Danh_Sach_Tai_Khoan_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `Danh_Sach_Tai_Khoan_${localDay()}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -281,7 +281,7 @@ export const AdminEditors = {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Ket_Qua_Bai_Thi_Admin_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `Ket_Qua_Bai_Thi_Admin_${localDay()}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

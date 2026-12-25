@@ -4,6 +4,7 @@
 import { Storage } from '../storage.js?v=20261226_348';
 import { CloudSync } from '../cloud-sync.js?v=20261226_348';
 import { alertDialog, promptDialog } from '../ui/dialog.js?v=20261226_348';
+import { localDay } from '../utils.js?v=20261226_348';
 
 const CONFIRM_WORD = 'XOA';
 
@@ -11,7 +12,7 @@ export function downloadBackup() {
   const url = URL.createObjectURL(new Blob([Storage.exportBackup()], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = `TinHocHub_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `TinHocHub_Backup_${localDay()}.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();

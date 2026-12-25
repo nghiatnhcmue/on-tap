@@ -14,7 +14,7 @@ import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './co
 import { getFirebaseUser } from './api.js?v=20261226_348';
 import { Storage } from './storage.js?v=20261226_348';
 import { Auth, SCHOOLS_DATA } from './auth.js?v=20261226_348';
-import { escapeHtml, formatMMSS, toNum, csvLine } from './utils.js?v=20261226_348';
+import { escapeHtml, formatMMSS, toNum, csvLine, localDay } from './utils.js?v=20261226_348';
 import { fireConfetti } from './lazy-libs.js?v=20261226_348';
 import { Proctor } from './proctor.js?v=20261226_348';
 import { Gradebook } from './gradebook.js?v=20261226_348';
@@ -4859,7 +4859,7 @@ export const LiveVideo = {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Ket_Qua_Tiet_Hoc_Live_${remote.roomId}_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `Ket_Qua_Tiet_Hoc_Live_${remote.roomId}_${localDay()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   },

@@ -3,6 +3,7 @@
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
 import { STORAGE_KEYS } from './constants.js?v=20261226_348';
+import { localDay } from '../utils.js?v=20261226_348';
 
 export const LearningStore = {
   // --- NGÂN HÀNG CÂU HỎI HAY SAI (SMART MISTAKE BANK) ---
@@ -236,8 +237,8 @@ export const LearningStore = {
       const raw = localStorage.getItem(STORAGE_KEYS.STUDY_STREAK);
       if (!raw) return { streak: 0, lastDate: null, todayCount: 0 };
       const data = JSON.parse(raw);
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const yesterdayStr = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      const todayStr = localDay();
+      const yesterdayStr = localDay(-1);
       if (data.lastDate !== todayStr && data.lastDate !== yesterdayStr) {
         return { streak: 0, lastDate: data.lastDate, todayCount: 0 };
       }
@@ -253,8 +254,8 @@ export const LearningStore = {
 
   recordDailyActivity() {
     try {
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const yesterdayStr = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      const todayStr = localDay();
+      const yesterdayStr = localDay(-1);
       const raw = localStorage.getItem(STORAGE_KEYS.STUDY_STREAK);
       let data = raw ? JSON.parse(raw) : { streak: 0, lastDate: null, todayCount: 0 };
 
