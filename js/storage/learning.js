@@ -57,6 +57,7 @@ export const LearningStore = {
 
   clearWrongQuestions() {
     localStorage.removeItem(STORAGE_KEYS.WRONG_QUESTIONS);
+    this.notifyUserProgressChanged();
   },
 
   // --- QUẢN LÝ CÂU HỎI ĐÃ THÀNH THẠO / ĐÃ LÀM ĐÚNG (SMART LEARNING / MASTERY) ---

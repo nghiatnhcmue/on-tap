@@ -365,11 +365,22 @@ export const ResultsStore = {
   },
 
   // --- LƯU NHÁP & KHÔI PHỤC BÀI THI ĐANG LÀM DỞ (AUTO-SAVE SESSION) ---
+  /** Người đang dùng máy (email hoặc uid) — để bài thi lưu nháp không bị bạn khác trên máy dùng chung mở ra. */
+  getSessionOwner() {
+    try {
+      const u = JSON.parse(localStorage.getItem('tinhoc_user') || 'null');
+      return String(u?.email || u?.uid || '').trim().toLowerCase();
+    } catch (e) {
+      return '';
+    }
+  },
+
   saveActiveExamSession(sessionData) {
     try {
       if (!sessionData || !sessionData.examQuestions || sessionData.examQuestions.length === 0) return;
       const payload = {
         ...sessionData,
+        owner: this.getSessionOwner(),
         savedAt: Date.now()
       };
       localStorage.setItem(STORAGE_KEYS.ACTIVE_EXAM_SESSION, JSON.stringify(payload));
@@ -378,15 +389,28 @@ export const ResultsStore = {
     }
   },
 
+  /**
+   * Phiên thi chưa nộp. Hết giờ mà chưa nộp được (mất mạng) thì phiên vẫn còn, kèm `isLocked: true`:
+   * không làm tiếp được nữa, chỉ nộp. Phòng thi tính giờ theo mốc kết thúc nên đóng tab giờ vẫn chạy.
+   */
   getActiveExamSession() {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.ACTIVE_EXAM_SESSION);
       if (!raw) return null;
       const data = JSON.parse(raw);
-      // Chỉ khôi phục các phiên làm bài trong vòng 3 giờ gần nhất và còn thời gian
-      if (!data.savedAt || (Date.now() - data.savedAt) > 3 * 3600 * 1000 || (data.remainingSeconds || 0) <= 5) {
+      const isRoom = Boolean(data?.examConfig?.roomId);
+      const maxAge = isRoom ? 7 * 86400_000 : 3 * 3600_000;
+      if (!data?.savedAt || (Date.now() - data.savedAt) > maxAge) {
         this.clearActiveExamSession();
         return null;
+      }
+      const owner = this.getSessionOwner();
+      if (data.owner && owner && data.owner !== owner) return null;
+      const isUnlimited = data.isUnlimitedTime || data.examConfig?.duration === 0;
+      if (!isUnlimited) {
+        if (isRoom && data.deadlineAt) data.remainingSeconds = Math.ceil((data.deadlineAt - Date.now()) / 1000);
+        data.remainingSeconds = Math.max(0, Math.floor(Number(data.remainingSeconds) || 0));
+        if (data.remainingSeconds === 0) data.isLocked = true;
       }
       return data;
     } catch (e) {

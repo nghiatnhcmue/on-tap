@@ -125,7 +125,23 @@ export const SettingsStore = {
     }
   },
 
+  /** Tiến trình học trên máy thuộc tài khoản nào và có thay đổi chưa đẩy lên Cloud không. */
+  getProgressSyncState() {
+    try {
+      return { owner: '', dirtyAt: 0, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS_SYNC) || '{}') };
+    } catch (e) {
+      return { owner: '', dirtyAt: 0 };
+    }
+  },
+
+  setProgressSyncState(patch) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.PROGRESS_SYNC, JSON.stringify({ ...this.getProgressSyncState(), ...patch }));
+    } catch (e) {}
+  },
+
   notifyUserProgressChanged() {
+    this.setProgressSyncState({ dirtyAt: Date.now() });
     try {
       const cs = this.getCloudSync();
       if (cs && typeof cs.pushUserProgressToCloud === 'function') {

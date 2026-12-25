@@ -20,6 +20,7 @@ export const STORAGE_KEYS = {
   WRONG_QUESTIONS: 'tinhoc_wrong_questions',
   MASTERED_QUESTIONS: 'tinhoc_mastered_questions',
   USER_NOTES: 'tinhoc_user_notes',
+  PROGRESS_SYNC: 'tinhoc_progress_sync', // { owner: uid, dirtyAt: ms|0 }
   STUDY_STREAK: 'tinhoc_study_streak',
   VIDEO_CONFIG: 'tinhoc_video_config',
   VIDEO_PROGRESS: 'tinhoc_video_progress',

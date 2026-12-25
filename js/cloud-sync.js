@@ -15,6 +15,7 @@ import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261212_347';
 import { normalizeVideoBaseUrl } from './core/video-url.js?v=20261212_347';
 import { getFirebaseUser, authedFetch } from './api.js?v=20261212_347';
 import { showToast } from './ui/toast.js?v=20261212_347';
+import { mergeProgress, normalizeProgress } from './core/progress-merge.js?v=20261212_347';
 import {
   CLOUD_CONFIG_KEY, getDbBaseUrl, normalizeDbBaseUrl, firebaseKey,
   dbGet, dbPut, dbPatch, dbDelete, dbSoftDelete
@@ -935,12 +936,13 @@ export const CloudSync = {
     const fbUser = getFirebaseUser();
     if (!fbUser || !fbUser.uid) return;
     const url = (baseUrl || this.getBaseUrl()).replace(/\/+$/, '');
+    const askedAt = Date.now();
     try {
       const qUrl = `${url}/exam_history.json?orderBy=${encodeURIComponent('"uid"')}&equalTo=${encodeURIComponent(JSON.stringify(fbUser.uid))}`;
       const res = await authedFetch(qUrl, { cache: 'no-cache' });
       if (!res || !res.ok) return;
-      const remoteData = await res.json();
-      if (!remoteData || typeof remoteData !== 'object') return;
+      const remoteData = (await res.json()) || {};
+      if (typeof remoteData !== 'object') return;
 
       const localHistory = Storage.getExamHistory();
       const localMap = new Map();
@@ -949,6 +951,17 @@ export const CloudSync = {
       });
 
       let updated = false;
+      // Bài phòng thi đã từng lên Cloud mà nay không còn -> giáo viên đã xóa để em làm lại
+      const remoteKeys = new Set(Object.values(remoteData).filter(r => r && !r.isDeleted).map(r => this.getResultUniqueKey(r)));
+      for (const [key, item] of localMap) {
+        const wasOnCloud = item.cloudSyncedAt || item.isSyncedByWorker;
+        const isOwn = item.uid ? item.uid === fbUser.uid : String(item.studentEmail || '').toLowerCase() === fbUser.email;
+        const settled = askedAt - new Date(item.date || 0).getTime() > 5 * 60_000;   // không đụng bài vừa nộp
+        if (item.roomId && wasOnCloud && isOwn && settled && !remoteKeys.has(key)) {
+          localMap.delete(key);
+          updated = true;
+        }
+      }
       Object.entries(remoteData).forEach(([, remoteItem]) => {
         if (!remoteItem || remoteItem.isDeleted) return;
         const key = this.getResultUniqueKey(remoteItem);
@@ -1077,6 +1090,8 @@ export const CloudSync = {
   async pushExamResultToCloud(result) {
     if (!result) return false;
     if (result.scoreHiddenByServer) return true; // Worker đã ghi bản có điểm thật; bản máy chỉ là chỗ trống
+    // Điểm phòng thi của học sinh chỉ do Worker ghi; máy học sinh chỉ được cập nhật hồ sơ trên bài đã có
+    if (result.roomId && !result.cloudSyncedAt && !result.isSyncedByWorker && !this.isCurrentUserPrivileged()) return false;
     const key = this.getCleanKey(this.getResultUniqueKey(result));
     const url = this.getBaseUrl();
     const fbUser = getFirebaseUser();
@@ -1157,37 +1172,28 @@ export const CloudSync = {
     try {
       const remoteSnap = await dbGet(`user_progress/${userKey}`, { base: url });
       if (remoteSnap === undefined) return null;
-      const localSnap = Storage.getUserProgressSnapshot ? Storage.getUserProgressSnapshot() : null;
-
-      if (!remoteSnap) {
-        if (localSnap && (localSnap.practiceStats?.total > 0 || localSnap.bookmarks?.length > 0 || localSnap.wrongQuestions?.length > 0)) {
-          await this.pushUserProgressToCloud(user);
-        }
-        return localSnap;
-      }
+      const localSnap = Storage.getUserProgressSnapshot();
+      const { owner, dirtyAt } = Storage.getProgressSyncState();
+      const isOthers = Boolean(owner) && owner !== userKey;   // máy dùng chung: dữ liệu của tài khoản trước
 
       // Khôi phục tên file .mp4 cho videoProgress
-      const restoredVidProg = {};
-      if (remoteSnap.videoProgress && typeof remoteSnap.videoProgress === 'object') {
-        Object.entries(remoteSnap.videoProgress).forEach(([k, val]) => {
-          const restoredName = this.restoreVideoFileName(k);
-          restoredVidProg[restoredName || k] = val;
-        });
-      }
+      const remote = remoteSnap ? {
+        ...remoteSnap,
+        videoProgress: Object.fromEntries(Object.entries(remoteSnap.videoProgress || {})
+          .map(([k, val]) => [this.restoreVideoFileName(k) || k, val]))
+      } : null;
 
-      const merged = {
-        practiceStats: remoteSnap.practiceStats || localSnap?.practiceStats || { total: 0, correct: 0, wrong: 0 },
-        bookmarks: Array.isArray(remoteSnap.bookmarks) ? remoteSnap.bookmarks : (localSnap?.bookmarks || []),
-        wrongQuestions: Array.isArray(remoteSnap.wrongQuestions) ? remoteSnap.wrongQuestions : (localSnap?.wrongQuestions || []),
-        studyStreak: remoteSnap.studyStreak || localSnap?.studyStreak || { streak: 0, lastDate: null, todayCount: 0 },
-        userNotes: remoteSnap.userNotes || localSnap?.userNotes || {},
-        videoProgress: Object.keys(restoredVidProg).length > 0 ? restoredVidProg : (localSnap?.videoProgress || {}),
-        updatedAt: remoteSnap.updatedAt || new Date().toISOString()
-      };
+      let merged;
+      if (isOthers) merged = normalizeProgress(remote);
+      else if (!remote || dirtyAt) merged = mergeProgress(localSnap, remote);
+      else merged = normalizeProgress(remote);
+      merged.updatedAt = remoteSnap?.updatedAt || new Date().toISOString();
 
-      if (Storage.applyUserProgressSnapshot) {
-        Storage.applyUserProgressSnapshot(merged);
-      }
+      // Trong lúc chờ mạng em có thể đã làm thêm câu -> để lượt đồng bộ sau xử lý, không ghi đè
+      if (Storage.getProgressSyncState().dirtyAt !== dirtyAt) return localSnap;
+      Storage.applyUserProgressSnapshot(merged);
+      Storage.setProgressSyncState({ owner: userKey, ...(isOthers ? { dirtyAt: 0 } : {}) });
+      if (!isOthers && (dirtyAt || !remote)) await this.pushUserProgressToCloud(user);
       return merged;
     } catch (e) {
       console.warn('Lỗi đồng bộ tiến trình học tập cá nhân:', e);
@@ -1200,6 +1206,11 @@ export const CloudSync = {
     if (!userKey || !Storage.getUserProgressSnapshot) return false;
     const url = this.getBaseUrl();
     try {
+      const { owner, dirtyAt } = Storage.getProgressSyncState();
+      if (owner !== userKey) {   // chưa biết dữ liệu trên máy là của ai: đồng bộ (và gộp) trước rồi mới đẩy
+        await this.syncUserProgress(null, user);
+        return true;
+      }
       const snap = Storage.getUserProgressSnapshot();
       const cleanVidProg = {};
       if (snap.videoProgress && typeof snap.videoProgress === 'object') {
@@ -1213,6 +1224,7 @@ export const CloudSync = {
         updatedAt: new Date().toISOString()
       };
       const res = await dbPut(`user_progress/${userKey}`, payload, { base: url });
+      if (res.ok && Storage.getProgressSyncState().dirtyAt === dirtyAt) Storage.setProgressSyncState({ dirtyAt: 0 });
       return res.ok;
     } catch (e) {
       console.warn('Lỗi đẩy tiến trình học tập cá nhân lên cloud:', e);

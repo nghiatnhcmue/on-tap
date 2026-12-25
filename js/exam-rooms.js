@@ -46,6 +46,14 @@ export function buildRoomExamConfig(room) {
   };
 }
 
+const JOIN_TIMEOUT_MS = 10000;
+
+function withTimeout(promise, ms) {
+  let timer;
+  const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Quá thời gian chờ')), ms); });
+  return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
+}
+
 export const ExamRooms = {
   container: null,
   manifest: null,
@@ -109,15 +117,6 @@ export const ExamRooms = {
       btn.dataset.prevHtml = prevHtml;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Đang vào phòng...';
 
-      // Watchdog an toàn 8 giây nếu kết nối mạng treo
-      const safetyTimer = setTimeout(() => {
-        this.isJoining = false;
-        btn.disabled = false;
-        btn.innerHTML = prevHtml;
-        delete btn.dataset.prevHtml;
-        alertDialog('Quá thời gian kết nối phòng thi (8 giây). Vui lòng thử lại!');
-      }, 8000);
-
       try {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -128,7 +127,8 @@ export const ExamRooms = {
         // Xác thực mật khẩu, thời gian & nhận đề ĐÃ GỠ ĐÁP ÁN hoàn toàn qua Worker API (/api/exam/enter)
         let enteredRoom = null;
         try {
-          const serverRes = await apiJson('/api/exam/enter', {
+          // Quá JOIN_TIMEOUT_MS thì bỏ hẳn lượt này: phản hồi đến muộn không được mở đề sau khi đã báo lỗi
+          const serverRes = await withTimeout(apiJson('/api/exam/enter', {
             method: 'POST',
             body: {
               roomId: sanitizedPin,
@@ -140,8 +140,8 @@ export const ExamRooms = {
                 className: currentUser?.className || ''
               }
             },
-            timeoutMs: 10000
-          });
+            timeoutMs: JOIN_TIMEOUT_MS
+          }), JOIN_TIMEOUT_MS);
 
           if (serverRes && serverRes.ok && serverRes.data && serverRes.data.valid && serverRes.data.room) {
             enteredRoom = {
@@ -179,14 +179,17 @@ export const ExamRooms = {
           }
         }
 
-        if (enteredRoom && window.AppInstance && typeof window.AppInstance.startExam === 'function') {
+        // Đang làm dở chính phòng này (đóng tab, tải lại trang): làm tiếp bài cũ với giờ cũ, không phát đề mới
+        const saved = isPrivileged ? null : Storage.getActiveExamSession();
+        if (enteredRoom && saved && saved.examConfig?.roomId === enteredRoom.id && window.AppInstance?.resumeActiveExam) {
+          await window.AppInstance.resumeActiveExam(saved);
+        } else if (enteredRoom && window.AppInstance && typeof window.AppInstance.startExam === 'function') {
           await window.AppInstance.startExam(buildRoomExamConfig(enteredRoom));
         }
       } catch (err) {
         console.error('Lỗi khi vào phòng kiểm tra:', err);
         alertDialog('Có lỗi xảy ra khi kết nối phòng thi. Em vui lòng kiểm tra mạng rồi thử lại.');
       } finally {
-        clearTimeout(safetyTimer);
         this.isJoining = false;
         btn.disabled = false;
         btn.innerHTML = prevHtml;

@@ -204,7 +204,7 @@ const { Proctor } = await import('../js/proctor.js');
 
 const ORIGINAL_TIMING = { ...Proctor.TIMING };
 Object.assign(Proctor.TIMING, {
-  cooldownMs: 30,
+  cooldownMs: 120, // phải dài hơn hẳn desktopGateDelayMs như bản thật (1800 / 250), nếu không test chập chờn
   resizeDebounceMs: 30,
   touchVisibilityGraceMs: 350,
   touchBlurGraceMs: 80,

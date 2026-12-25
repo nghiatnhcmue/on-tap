@@ -84,6 +84,9 @@ export const Exam = {
     this.remainingSeconds = 0;
     this.isUnlimitedTime = false;
     this.elapsedSeconds = 0;
+    this.deadlineAt = 0;
+    this.isLocked = false;
+    this.closePendingSubmitPanel();
     this.examConfig = null;
     this.examState = 'idle';
     this.examResult = null;
@@ -317,7 +320,7 @@ export const Exam = {
 
       // Nếu khối đang chọn thiếu câu Đúng/Sai (ví dụ K11), lấy thêm từ ngân hàng DS của khối 12/10 để đảm bảo đủ 4 câu
       if (dsPool.length < 4) {
-        const extraDs = this.allQuestions.filter(q => q.level === 'DS');
+        const extraDs = this.allQuestions.filter(q => q.level === 'DS' && !dsPool.includes(q));
         dsPool = [...dsPool, ...extraDs];
       }
 
@@ -511,13 +514,14 @@ export const Exam = {
         this.totalSeconds = (Number.isFinite(rawTotal) && rawTotal > 0) ? rawTotal : 3000;
 
         const rawRem = parseInt(savedSession.remainingSeconds, 10);
-        this.remainingSeconds = (Number.isFinite(rawRem) && rawRem > 0) ? Math.min(this.totalSeconds, rawRem) : 600;
+        this.remainingSeconds = (Number.isFinite(rawRem) && rawRem > 0) ? Math.min(this.totalSeconds, rawRem) : 0;
       }
 
       this.isProctored = !!savedSession.isProctored;
       this.maxViolations = Number.isFinite(savedSession.maxViolations) && savedSession.maxViolations > 0 ? savedSession.maxViolations : 3;
-      this.isDisqualified = false;
-      this.disqualifiedReason = '';
+      this.isDisqualified = Boolean(savedSession.isDisqualified);
+      this.disqualifiedReason = this.isDisqualified ? String(savedSession.disqualifiedReason || '') : '';
+      this.isLocked = Boolean(savedSession.isLocked) || this.isDisqualified || (!this.isUnlimitedTime && this.remainingSeconds <= 0);
       this.isSubmitting = false;
       this.hasSubmitted = false;
       this.examState = 'taking';
@@ -541,13 +545,14 @@ export const Exam = {
             this.terminateExamDueToCheating(logs);
           }
         );
-        Proctor.start();
+        if (!this.isLocked) Proctor.start();   // bài đã khóa chỉ còn việc nộp: giữ biên bản cũ, không giám sát thêm
       }
 
       document.body.classList.add('in-exam');
       this.saveCurrentSession(true);
-      this.startTimer();
+      if (!this.isLocked) this.startTimer();
       this.renderExamInterface();
+      if (this.isLocked) this.submitExam(true, this.disqualifiedReason || 'Hết giờ làm bài');
       return true;
     } catch (err) {
       console.error('Lỗi khôi phục phiên làm bài:', err);
@@ -579,6 +584,10 @@ export const Exam = {
           remainingSeconds: this.remainingSeconds,
           isUnlimitedTime: !!this.isUnlimitedTime,
           elapsedSeconds: this.elapsedSeconds || 0,
+          deadlineAt: this.deadlineAt || 0,
+          isLocked: Boolean(this.isLocked),
+          isDisqualified: Boolean(this.isDisqualified),
+          disqualifiedReason: this.disqualifiedReason || '',
           isProctored: this.isProctored,
           maxViolations: this.maxViolations,
           violationCount: this.isProctored ? Proctor.violationCount : 0,
@@ -611,42 +620,50 @@ export const Exam = {
 
   // --- TIMER ---
   startTimer() {
+    // Tính theo mốc giờ thật: trình duyệt làm chậm setInterval khi tab chạy nền nên không được đếm từng nhịp.
     if (this.timerInterval) clearInterval(this.timerInterval);
+    let savedAt = Date.now();
+    const autoSave = () => {
+      if (Date.now() - savedAt < 5000) return;
+      savedAt = Date.now();
+      this.saveCurrentSession();
+    };
+
     if (this.isUnlimitedTime) {
+      const startedAt = Date.now() - (this.elapsedSeconds || 0) * 1000;
       this.elapsedSeconds = this.elapsedSeconds || 0;
       this.updateTimerDisplay();
       this.timerInterval = setInterval(() => {
-        this.elapsedSeconds++;
+        this.elapsedSeconds = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
         this.remainingSeconds = this.elapsedSeconds;
         this.updateTimerDisplay();
-        if (this.elapsedSeconds % 5 === 0) {
-          this.saveCurrentSession();
-        }
+        autoSave();
       }, 1000);
       return;
     }
 
+    this.deadlineAt = Date.now() + this.remainingSeconds * 1000;
+    this.saveCurrentSession(true);
     this.timerInterval = setInterval(() => {
-      this.remainingSeconds--;
+      this.remainingSeconds = Math.max(0, Math.ceil((this.deadlineAt - Date.now()) / 1000));
       this.updateTimerDisplay();
-      if (this.remainingSeconds % 5 === 0) {
-        this.saveCurrentSession();
-      }
-
-      if (this.remainingSeconds <= 0) {
-        if (this.timerInterval) {
-          clearInterval(this.timerInterval);
-          this.timerInterval = null;
-        }
-        // Atomic race condition guard: If user already submitted or is currently submitting, do NOT trigger a second submit!
-        if (this.hasSubmitted || this.isSubmitting) {
-          return;
-        }
-        this.closeSubmitConfirmationModal();
-        alertDialog('Hết giờ làm bài! Hệ thống sẽ tự động nộp bài.');
-        this.submitExam(true, 'Hết giờ làm bài');
-      }
+      autoSave();
+      if (this.remainingSeconds <= 0) this.onTimeUp();
     }, 1000);
+  },
+
+  /** Hết giờ: khóa bài làm rồi tự nộp. Đang nộp dở thì chỉ khóa; lượt nộp đó sẽ tự lo phần còn lại. */
+  onTimeUp() {
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+      this.timerInterval = null;
+    }
+    this.isLocked = true;
+    this.saveCurrentSession(true);
+    if (this.hasSubmitted || this.isSubmitting) return;
+    this.closeSubmitConfirmationModal();
+    alertDialog('Hết giờ làm bài! Hệ thống sẽ tự động nộp bài.');
+    this.submitExam(true, 'Hết giờ làm bài');
   },
 
   updateTimerDisplay() {
@@ -1368,7 +1385,9 @@ export const Exam = {
   terminateExamDueToCheating(logs) {
     if (this.isDisqualified || this.hasSubmitted || this.isSubmitting) return;
     this.isDisqualified = true;
+    this.isLocked = true;
     this.disqualifiedReason = `Đình chỉ thi do vi phạm quy chế quá ${this.maxViolations} lần cho phép (rời khỏi màn hình làm bài)`;
+    this.saveCurrentSession(true);   // tải lại trang lúc đang nộp cũng không gỡ được đình chỉ
     this.closeSubmitConfirmationModal();
     const warnModals = document.querySelectorAll('#proctor-warning-modal');
     warnModals.forEach(m => m.remove());
@@ -1438,12 +1457,12 @@ export const Exam = {
       this.closeSubmitConfirmationModal();
     };
 
-    const timeSpent = this.isUnlimitedTime ? (this.elapsedSeconds || 0) : (this.totalSeconds - Math.max(0, this.remainingSeconds));
+    let timeSpent = this.isUnlimitedTime ? (this.elapsedSeconds || 0) : (this.totalSeconds - Math.max(0, this.remainingSeconds));
     // Hết giờ (isForced) chỉ là nộp bài tự động — CHỈ đình chỉ khi Proctor đã đặt cờ vi phạm.
-    const isDisqualified = Boolean(this.isDisqualified);
-    const disqualifiedReason = isDisqualified ? (this.disqualifiedReason || forceReason || '') : '';
+    let isDisqualified = Boolean(this.isDisqualified);
+    let disqualifiedReason = isDisqualified ? (this.disqualifiedReason || forceReason || '') : '';
     const violationLogs = forcedLogs || (this.isProctored ? Proctor.violationLogs : []);
-    const violationCount = this.isProctored ? Proctor.violationCount : 0;
+    let violationCount = this.isProctored ? Proctor.violationCount : 0;
     const user = (typeof Auth !== 'undefined')
       ? (typeof Auth.getCurrentUser === 'function' ? Auth.getCurrentUser() : Auth.currentUser)
       : null;
@@ -1510,12 +1529,15 @@ export const Exam = {
     };
 
     let serverProfile = null;
+    let savedEarlier = null;     // bài đã nộp từ trước: máy chủ trả lại kết quả đã lưu
+    let failure = { status: 0, message: '' };
     try {
-      // 10s timeout bảo vệ chống treo spinner nhưng đủ thời gian trên mạng 3G/4G
-      const res = await apiJson('/api/exam/submit', { method: 'POST', body: payload, timeoutMs: 10000 });
+      // 15s: đủ cho mạng 3G/4G và lúc cả lớp nộp cùng lúc, nhưng không treo spinner mãi
+      const res = await apiJson('/api/exam/submit', { method: 'POST', body: payload, timeoutMs: 15000 });
 
       if (res && res.ok) {
         const sRes = res.data;
+        if (sRes?.alreadySubmitted) savedEarlier = sRes;
         if (sRes?.resolvedProfile && typeof sRes.resolvedProfile === 'object') {
           serverProfile = sRes.resolvedProfile;
         }
@@ -1550,20 +1572,27 @@ export const Exam = {
           }));
         }
       } else {
-        console.warn('Máy chủ chấm điểm phản hồi HTTP ' + (res?.status || 'lỗi') + ', chuyển sang chấm cục bộ an toàn.');
+        failure = { status: res?.status || 0, message: String(res?.data?.message || '') };
+        console.warn('Máy chủ chấm điểm phản hồi HTTP ' + (res?.status || 'lỗi'));
       }
     } catch (err) {
-      console.warn('Không thể kết nối Worker API hoặc quá hạn (10s timeout), chuyển sang chấm cục bộ an toàn:', err);
+      console.warn('Không thể kết nối Worker API hoặc quá thời gian chờ:', err);
     }
 
-    // Nếu là phòng thi bảo mật (máy chủ đã gỡ đáp án khỏi đề) mà không kết nối được máy chủ chấm điểm ->
-    // KHÔNG tự chấm bừa thành 0/sai đáp án; giữ nguyên bài làm để học sinh nộp lại khi có mạng.
-    const isServerStrippedRoomExam = Boolean(this.examConfig?.roomId) && this.examQuestions.some(q => !q.answer);
-    if (!serverGraded && isServerStrippedRoomExam) {
-      this.saveCurrentSession(true);
+    // Bài phòng thi của học sinh chỉ máy chủ được chấm và lưu. Chưa nộp được -> giữ nguyên bài trên máy
+    // để nộp lại; không tự chấm ở máy vì điểm đó không vào Sổ điểm.
+    // Giáo viên/admin làm thử: chỉ chấm ở máy khi đề còn đủ đáp án, thiếu thì cũng không chấm bừa.
+    const answersStripped = Boolean(this.examConfig?.roomId) && this.examQuestions.some(q => !q.answer);
+    if (!serverGraded && (this.isStudentRoomExam() || answersStripped)) {
       restoreButtonsOnFailure();
-      alertDialog('Không thể kết nối máy chủ để nộp và chấm bài phòng thi lúc này.\nBài làm của em vẫn được lưu an toàn trên máy — hãy kiểm tra kết nối mạng rồi bấm "Nộp bài" lại nhé!');
+      this.keepForResubmit(failure);
       return;
+    }
+    if (savedEarlier) {
+      timeSpent = savedEarlier.timeSpentSeconds || timeSpent;
+      isDisqualified = Boolean(savedEarlier.isDisqualified);
+      disqualifiedReason = savedEarlier.disqualifiedReason || '';
+      violationCount = savedEarlier.violationCount || 0;
     }
 
     try {
@@ -1571,6 +1600,7 @@ export const Exam = {
       this.hasSubmitted = true;
       this.isSubmitting = false;
       this.closeSubmitConfirmationModal();
+      this.closePendingSubmitPanel();
       document.body.classList.remove('in-exam');
       this.examState = 'submitted';
 
@@ -1643,9 +1673,10 @@ export const Exam = {
         rawScore,
         part1Score: Math.round(part1Score * 100) / 100,
         part2Score: Math.round(part2Score * 100) / 100,
-        totalQuestions: this.examQuestions.length,
+        totalQuestions: savedEarlier?.totalQuestions || this.examQuestions.length,
         correctCount: Math.round(correctCount),
         timeSpentSeconds: timeSpent,
+        ...(savedEarlier?.submittedAt ? { date: savedEarlier.submittedAt } : {}),
         studentName: serverProfile?.studentName || studentNameVal,
         studentClass: serverProfile?.studentClass || studentClassVal,
         className: serverProfile?.studentClass || studentClassVal,
@@ -1683,6 +1714,7 @@ export const Exam = {
       }
 
       this.renderResultView();
+      if (savedEarlier) alertDialog('Bài của em đã được nộp trước đó rồi. Đây là kết quả đã lưu.');
     } catch (fatalErr) {
       console.error('Lỗi nghiêm trọng khi nộp bài:', fatalErr);
       if (!this.hasSubmitted) {
@@ -1690,6 +1722,77 @@ export const Exam = {
         alertDialog('Đã xảy ra lỗi trong quá trình xử lý nộp bài. Vui lòng bấm Nộp bài lại!');
       }
     }
+  },
+
+  /** Bài trong phòng thi do học sinh làm (giáo viên/admin làm thử thì không tính). */
+  isStudentRoomExam() {
+    return Boolean(this.examConfig?.roomId) && !(Auth.isAdmin() || Auth.isTeacher());
+  },
+
+  /**
+   * Chưa nộp được bài phòng thi: lưu lại bài làm. Còn giờ thì em tự bấm nộp lại; hết giờ (hoặc bị đình chỉ)
+   * thì khóa bài, hiện bảng chờ và tự nộp lại khi có mạng.
+   */
+  keepForResubmit({ status, message }) {
+    const text = status === 0
+      ? 'Chưa kết nối được máy chủ để nộp bài.\nBài làm của em vẫn được giữ trên máy này. Em kiểm tra mạng rồi nộp lại nhé!'
+      : (message || 'Máy chủ chưa nhận được bài của em. Bài làm vẫn được giữ trên máy này, em nộp lại sau ít phút nhé!');
+    if (!this.isLocked && !this.isUnlimitedTime && this.deadlineAt) {
+      this.remainingSeconds = Math.max(0, Math.ceil((this.deadlineAt - Date.now()) / 1000));
+      this.isLocked = this.remainingSeconds <= 0;
+    }
+    if (!this.isLocked) {
+      this.startTimer();   // lượt nộp đã dừng đồng hồ: chạy tiếp theo đúng mốc giờ cũ
+      this.saveCurrentSession(true);
+      alertDialog(text);
+      return;
+    }
+    try { Proctor.stop(); } catch {}
+    this.saveCurrentSession(true);
+    this.showPendingSubmitPanel(text, [0, 401, 408, 409, 429].includes(status) || status >= 500);
+  },
+
+  showPendingSubmitPanel(message, autoRetry) {
+    this.closePendingSubmitPanel();
+    if (!document.body?.appendChild) return;
+    const panel = document.createElement('div');
+    panel.id = 'exam-pending-submit-panel';
+    panel.className = 'fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-labelledby', 'exam-pending-submit-title');
+    panel.innerHTML = `
+      <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4">
+        <h3 id="exam-pending-submit-title" class="text-base font-bold text-slate-800 dark:text-white">Bài làm đã khóa, đang chờ nộp</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(message)}</p>
+        ${autoRetry ? '<p class="text-xs text-slate-500 dark:text-slate-400">Hệ thống tự nộp lại khi có mạng. Em đừng xóa dữ liệu trình duyệt.</p>' : ''}
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" data-pending-later class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">Về trang chủ</button>
+          <button type="button" data-pending-retry class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Nộp lại ngay</button>
+        </div>
+      </div>`;
+    const retry = () => { if (!this.isSubmitting) this.submitExam(true, this.disqualifiedReason || 'Hết giờ làm bài'); };
+    panel.querySelector('[data-pending-retry]').onclick = (e) => {
+      e.currentTarget.disabled = true;
+      e.currentTarget.textContent = 'Đang nộp...';
+      retry();
+    };
+    panel.querySelector('[data-pending-later]').onclick = () => {
+      this.resetState();   // phiên vẫn còn trong Storage; trang chủ hiện nút nộp lại
+      window.dispatchEvent(new CustomEvent('nav-to-tab', { detail: 'home' }));
+    };
+    document.body.appendChild(panel);
+    if (autoRetry) {
+      window.addEventListener('online', retry);
+      const timer = setInterval(retry, 20000);
+      this._stopAutoRetry = () => { clearInterval(timer); window.removeEventListener('online', retry); };
+    }
+  },
+
+  closePendingSubmitPanel() {
+    this._stopAutoRetry?.();
+    this._stopAutoRetry = null;
+    document.getElementById('exam-pending-submit-panel')?.remove?.();
   },
 
   viewSavedResult(savedItem) {

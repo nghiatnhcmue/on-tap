@@ -723,6 +723,18 @@ export const AppExamSetup = {
       }
     }
 
+    // Máy chỉ giữ một bài đang làm: không để bài mới xóa mất bài phòng thi chưa nộp
+    const unsent = (Auth.isTeacher() || Auth.isAdmin()) ? null : Storage.getActiveExamSession();
+    if (unsent?.examConfig?.roomId && unsent.examConfig.roomId !== config.roomId) {
+      const goOn = await confirmDialog(
+        `Bài "${unsent.examConfig.title || 'phòng thi'}" của em chưa được nộp.\nLàm bài mới thì bài đó sẽ bị xóa khỏi máy này.`,
+        { okText: 'Bỏ bài cũ, làm bài mới', cancelText: 'Quay lại bài cũ', danger: true });
+      if (!goOn) {
+        await this.resumeActiveExam(unsent);
+        return false;
+      }
+    }
+
     let questions = [];
     if (Array.isArray(config.fixedQuestions) && config.fixedQuestions.length > 0) {
       questions = config.fixedQuestions;

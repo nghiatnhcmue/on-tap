@@ -135,20 +135,13 @@ class App {
     this.enforceAuthentication();
 
     // Tự động khôi phục bài thi đang làm dở nếu vừa reload bắt buộc để cập nhật phiên bản
+    // hoặc còn bài phòng thi hết giờ mà lần trước chưa nộp được
     try {
-      if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(AUTO_RESUME_KEY) === '1') {
-        sessionStorage.removeItem(AUTO_RESUME_KEY);
-        const savedSession = Storage.getActiveExamSession();
-        if (savedSession) {
-          const resumeGrade = savedSession.examConfig?.grade || this.currentGrade;
-          await this.loadGradeData(resumeGrade);
-          const resumeQuestions = [...(this.gradeCache[resumeGrade] || [])];
-          await this.switchTab('exam-room');
-          const roomEl = document.getElementById('view-exam-room');
-          Exam.init(roomEl, resumeQuestions, this.manifest);
-          Exam.resumeSavedSession(savedSession);
-        }
-      }
+      const afterUpdate = typeof sessionStorage !== 'undefined' && sessionStorage.getItem(AUTO_RESUME_KEY) === '1';
+      if (afterUpdate) sessionStorage.removeItem(AUTO_RESUME_KEY);
+      const savedSession = Auth.isLoggedIn() ? Storage.getActiveExamSession() : null;
+      const unsent = Boolean(savedSession?.isLocked && savedSession.examConfig?.roomId);
+      if (savedSession && (afterUpdate || unsent)) await this.resumeActiveExam(savedSession);
     } catch (e) {
       console.warn('Không thể tự động khôi phục phiên thi sau khi cập nhật:', e);
     }
