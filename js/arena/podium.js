@@ -17,6 +17,7 @@ export const ArenaPodium = {
     if (this._hostFinished) return;
     this._hostFinished = true;
     room.status = 'game_over';
+    room.endedAt = Number(room.endedAt) || this.serverNow();   // đã ngừng nghe phòng nên giờ máy chủ ghi không về tới đây
     this.hostPatchRoom({ status: 'game_over', endedAt: { '.sv': 'timestamp' } });
 
     this.playFanfare();

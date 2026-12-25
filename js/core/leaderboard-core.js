@@ -233,6 +233,27 @@ export function enrichHistoryWithAccounts(historyList, accountsData = null, curr
 }
 
 /**
+ * Hàm cho khóa định danh của học sinh trong một danh sách bài. Bài phòng thi có cả uid lẫn email, bài Đấu trường
+ * hoặc Live Video có khi chỉ có uid, bài cũ chỉ có email: nối uid với email để một em không tách thành hai dòng.
+ */
+export function studentKeyFor(historyList) {
+  const uidOf = (item) => {
+    const uid = String(item?.uid || item?.studentUid || item?.firebaseUid || '').trim().toLowerCase().replace(/^google_/, '');
+    return uid === 'guest' ? '' : uid;
+  };
+  const emailOf = (item) => String(item?.studentEmail || '').trim().toLowerCase();
+  const emailOfUid = new Map();
+  for (const item of historyList || []) {
+    const [uid, email] = [uidOf(item), emailOf(item)];
+    if (uid && email && !emailOfUid.has(uid)) emailOfUid.set(uid, email);
+  }
+  return (item) => {
+    const uid = uidOf(item);
+    return emailOfUid.get(uid) || emailOf(item) || (uid ? `uid:${uid}` : '');
+  };
+}
+
+/**
  * Tổng hợp bảng vinh danh từ danh sách kết quả thi.
  * @param {Array<object>} historyList
  * @param {{timeframe?: string, grade?: string, now?: Date|number, limit?: number, stripPii?: boolean, tzOffsetMinutes?: number, accounts?: Array<object>|Record<string, object>|null, currentUser?: object|null}} opts
@@ -288,12 +309,11 @@ export function computeLeaderboard(historyList, {
 
   // Gom theo học sinh: mỗi học sinh lấy thành tích tốt nhất trong kỳ
   const bestByStudent = new Map();
+  const keyOf = studentKeyFor(sourceList);
   for (const entry of filtered) {
     const it = entry.item;
-    const emailKey = String(it.studentEmail || '').trim().toLowerCase();
-    const uidKey = String(it.uid || '').trim();
     const fallbackKey = `${String(it.studentName || '').trim()}_${String(it.studentClass || it.className || '').trim()}_${String(it.studentSchool || it.school || '').trim()}`.toLowerCase();
-    const studentKey = emailKey || (uidKey ? `uid:${uidKey}` : fallbackKey);
+    const studentKey = keyOf(it) || fallbackKey;
 
     const existing = bestByStudent.get(studentKey);
     if (!existing) {

@@ -358,12 +358,15 @@ let student1State, student2State;
   global.alert = (msg) => { alertMsg = msg; };
 
   // Máy giáo viên có danh sách tài khoản: điểm phải gắn đúng tài khoản học sinh, không bịa email
-  localStorage.setItem('tinhoc_user_accounts', JSON.stringify([{ uid: 'fb_hs1', email: 'hs1@example.test', fullName: 'Nguyễn Minh Khôi', className: '12E', school: 'EMASI', role: 'student' }]));
+  localStorage.setItem('tinhoc_user_accounts', JSON.stringify([{ uid: 'google_fb_hs1', firebaseUid: 'fb_hs1', email: 'hs1@example.test', fullName: 'Nguyễn Minh Khôi', className: '12E', school: 'EMASI', role: 'student' }]));
+  assert.ok(Number(Arena.activeRoom.endedAt) > 0, 'giáo viên kết thúc trận: máy giáo viên biết giờ kết thúc');
+  Arena.activeRoom.startedAt = Arena.activeRoom.endedAt - 125000;
   Arena.saveMatchToLmsGradebook(Arena.activeRoom, sorted);
   Arena.saveMatchToLmsGradebook(Arena.activeRoom, sorted);
   console.log = origLog;
   const saved = Storage.getExamHistory().filter(r => r.arenaPin === hostRoomPin);
   assert.strictEqual(saved.length, 2, 'bấm lưu hai lần không tạo dòng trùng');
+  assert.ok(saved.every(r => r.timeSpentSeconds === 125), 'lưu đúng thời gian trận, không phải 0 giây');
   assert.strictEqual(saved.find(r => r.uid === 'fb_hs1').studentEmail, 'hs1@example.test');
   assert.strictEqual(saved.find(r => r.uid === 'fb_hs2').studentEmail, '', 'không có tài khoản thì để trống, không bịa');
 

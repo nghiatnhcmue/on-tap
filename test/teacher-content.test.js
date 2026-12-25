@@ -209,6 +209,22 @@ Storage.setExamHistory([{ id: 'b1', title: 'KT', score: 5, date: new Date().toIS
 assert.equal(Storage.updateExamResult('b1', { score: 6, teacherNote: ' Cộng 1đ câu 3 ' }).success, true);
 assert.equal(Storage.getExamHistory()[0].teacherNote, 'Cộng 1đ câu 3');
 console.log('  ✔ ghi chú phúc khảo được lưu');
+{
+  // Một em có bài đủ email (phòng thi), bài chỉ có uid (Đấu trường) và bài cũ chỉ có email
+  const day = (n) => new Date(Date.now() - n * 60000).toISOString();
+  const list = [
+    { id: 'r1', uid: 'fb1', studentName: 'An', studentClass: '12A1', score: 4, date: day(3) },
+    { id: 'r2', uid: 'fb1', studentEmail: 'An@gmail.com', studentName: 'An', studentClass: '12A1', score: 9, date: day(2) },
+    { id: 'r3', studentEmail: 'an@gmail.com', studentName: 'An', studentClass: '12A1', score: 6, date: day(1) },
+    { id: 'r4', uid: 'google_fb1', studentName: 'An', studentClass: '12A1', score: 5, date: day(4) },
+    { id: 'r5', uid: 'fb2', studentName: 'An', studentClass: '12A1', score: 7, date: day(1) }
+  ];
+  const { Gradebook } = await import('../js/gradebook.js');
+  const { computeLeaderboard } = await import('../js/core/leaderboard-core.js');
+  assert.deepEqual(Gradebook.getStudentsProgress(list).map(s => s.exams.length).sort(), [1, 4], 'Sổ điểm: một em một dòng, em trùng tên ở tài khoản khác vẫn tách riêng');
+  assert.deepEqual(computeLeaderboard(list, { timeframe: 'all' }).map(r => r.score), [9, 7], 'Vinh danh: một em một hạng');
+  console.log('  ✔ một học sinh chỉ có một dòng dù bài lưu từ phòng thi hay Đấu trường');
+}
 
 console.log('\n🎉 teacher-content.test.js: PASS');
 process.exit(0);
