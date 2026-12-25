@@ -15,7 +15,7 @@
  * - Các request còn lại: Chuyển giao phục vụ Static Assets (HTML, CSS, JS, JSON)
  */
 
-import { verifyFirebaseIdToken } from './auth.js';
+import { verifyFirebaseIdToken, AuthError } from './auth.js';
 import { gradeSubmission, normalizeQuestionForGrading } from './grading.js';
 import { answerStore } from './data/answer_store.js';
 import { computeLeaderboard, enrichHistoryWithAccounts, getCurrentSchoolYearLabel } from '../js/core/leaderboard-core.js';
@@ -35,6 +35,16 @@ import {
   uploadMedia
 } from './media.js';
 import { createAdminRtdb, handleArenaAnswer, handleArenaAction, ArenaError } from './arena.js';
+import {
+  ExamRoomError,
+  assertCanSubmit,
+  claimSubmission,
+  expectedExamShape,
+  findLegacySubmission,
+  recordEntry,
+  ALREADY_SUBMITTED_MESSAGE,
+  submitDeadlineMs
+} from './exam-room.js';
 
 // Tiêu đề CORS chuẩn cho các phản hồi API
 const CORS_HEADERS = {
@@ -46,7 +56,6 @@ const CORS_HEADERS = {
 };
 
 // Cache tạm thời trong RAM Worker
-const roomBundleCache = new Map();
 const customBankCache = new Map();
 const leaderboardHistoryCache = new Map();
 const leaderboardAccountsCache = new Map();
@@ -56,7 +65,6 @@ const LEADERBOARD_ACCOUNTS_CACHE_MS = 5_000;
 
 /** Xóa toàn bộ cache trong RAM Worker (dùng khi cần làm mới hoặc trong unit test). */
 export function clearWorkerCaches() {
-  roomBundleCache.clear();
   customBankCache.clear();
   leaderboardHistoryCache.clear();
   leaderboardAccountsCache.clear();
@@ -152,15 +160,9 @@ async function readRtdbPrivilegedOrUser(env, dbUrl, path, userToken, timeoutMs =
  * Tìm phòng thi theo roomId / PIN (chấp nhận có hoặc không dấu gạch ngang) và tải phần bí mật
  * (/exam_room_secrets/$roomKey) bằng quyền Admin Worker.
  */
-async function loadRoomBundle(env, dbUrl, rawRoomId, userToken, isTeacherOrAdmin = false, { useCache = false } = {}) {
+async function loadRoomBundle(env, dbUrl, rawRoomId, userToken, isTeacherOrAdmin = false) {
   const raw = String(rawRoomId || '').trim().toUpperCase();
   if (!raw) return { room: null, roomKey: '', secret: null, secretUnavailable: false };
-
-  const cacheKey = `${dbUrl}|${raw}`;
-  if (useCache) {
-    const cached = roomBundleCache.get(cacheKey);
-    if (cached && cached.expiresAt > Date.now()) return cached.bundle;
-  }
 
   const key = sanitizeKey(raw);
   const compactKey = raw.replace(/[-_\s#]/g, '');
@@ -220,36 +222,29 @@ async function loadRoomBundle(env, dbUrl, rawRoomId, userToken, isTeacherOrAdmin
 
   const hasLegacySecrets = Boolean(String(room.password || '').trim() || listOf(room.fixedQuestions).length > 0);
   const needsSecretNode = Boolean(room.hasPassword || room.hasFixedQuestions);
-  const secretUnavailable = Boolean(needsSecretNode && !secret && !hasLegacySecrets && !hasAdminRtdbAuth(env) && !isTeacherOrAdmin);
-
-  const bundle = { room, roomKey: secretKey, secret, secretUnavailable };
-  if (useCache && !secretUnavailable) {
-    roomBundleCache.set(cacheKey, { bundle, expiresAt: Date.now() + ANSWER_CACHE_MS });
-  }
-  return bundle;
+  // Không đọc được phần bí mật (chưa có khóa quản trị, hoặc đọc lỗi/quá giờ) -> phải từ chối, KHÔNG được
+  // coi như phòng không có mật khẩu.
+  const secretUnavailable = Boolean(needsSecretNode && !secret && !hasLegacySecrets && !isTeacherOrAdmin);
+  return { room, roomKey: secretKey, secret, secretUnavailable };
 }
 
 /** Câu hỏi của phòng thi (ưu tiên /exam_room_secrets, dự phòng bản cũ chưa di trú). */
-function extractRoomAnswersMap(bundle) {
-  const map = {};
-  if (!bundle) return map;
-  const fromSecret = listOf(bundle.secret?.fixedQuestions);
-  const fromLegacy = listOf(bundle.room?.fixedQuestions);
-  const questions = fromSecret.length > 0 ? fromSecret : fromLegacy;
-  questions.forEach(q => {
-    if (q && q.id) map[q.id] = q;
-  });
-  return map;
+function roomQuestions(bundle) {
+  const fromSecret = listOf(bundle?.secret?.fixedQuestions);
+  return (fromSecret.length > 0 ? fromSecret : listOf(bundle?.room?.fixedQuestions)).filter(q => q && q.id);
 }
 
 /**
  * Ngân hàng do giáo viên chỉnh: câu tự tạo (custom/{10,11,12}) + câu gốc đã sửa (modified/{id}).
  */
-async function loadCustomBank(env, dbUrl, token) {
+async function loadCustomBank(env, dbUrl, token, { fresh = false } = {}) {
   const cached = customBankCache.get(dbUrl);
-  if (cached && cached.expiresAt > Date.now()) return cached.map;
-  const data = await readRtdbPrivilegedOrUser(env, dbUrl, 'custom_questions', token, 2500);
-  if (!data) return {};
+  if (!fresh && cached && cached.expiresAt > Date.now()) return cached.bank;
+  // `fresh`: chấm bài phòng thi — đọc lỗi thì ném lỗi, không được lẫn với "không có câu tự tạo nào"
+  const data = fresh
+    ? await (hasAdminRtdbAuth(env) ? createAdminRtdb(env, dbUrl) : createUserRtdb(dbUrl, token)).get('custom_questions')
+    : await readRtdbPrivilegedOrUser(env, dbUrl, 'custom_questions', token, 2500);
+  if (!data) return { map: {}, deletedIds: [] };
   const map = {};
   Object.values(data.custom || {}).forEach(list => {
     listOf(list).forEach(q => { if (q && q.id) map[q.id] = q; });
@@ -257,8 +252,9 @@ async function loadCustomBank(env, dbUrl, token) {
   Object.entries(data.modified || {}).forEach(([id, q]) => {
     if (q && typeof q === 'object') map[q.id || id] = { ...(answerStore[q.id || id] || {}), ...q };
   });
-  customBankCache.set(dbUrl, { map, expiresAt: Date.now() + ANSWER_CACHE_MS });
-  return map;
+  const bank = { map, deletedIds: listOf(data.deleted).map(String) };
+  customBankCache.set(dbUrl, { bank, expiresAt: Date.now() + ANSWER_CACHE_MS });
+  return bank;
 }
 
 /** Tạo phản hồi JSON chuẩn kèm CORS */
@@ -323,7 +319,7 @@ async function requireTeacherOrAdmin(request, projectId, dbUrl, actionLabel, env
 }
 
 /** Kiểm tra quyền vào phòng cho học sinh trên máy chủ (thời gian + trường/khối/lớp). */
-function checkStudentRoomEligibility(room, profile) {
+function checkStudentRoomEligibility(room, profile, { ignoreEndTime = false } = {}) {
   const nowMs = Date.now();
   if (room.startTime) {
     const start = new Date(room.startTime);
@@ -335,7 +331,7 @@ function checkStudentRoomEligibility(room, profile) {
       };
     }
   }
-  if (room.endTime) {
+  if (room.endTime && !ignoreEndTime) {
     const end = new Date(room.endTime);
     if (!Number.isNaN(end.getTime()) && nowMs > end.getTime()) {
       return {
@@ -409,6 +405,260 @@ function stripAnswersFromDetails(details) {
     }
     return rest;
   });
+}
+
+/** Hồ sơ trên /accounts/$uid (hoặc bản google_$uid cũ) — nguồn chính cho tên, lớp, trường. */
+async function loadAccount(env, dbUrl, uid, token) {
+  try {
+    const [directAcc, googlePrefixedAcc] = await Promise.all([
+      readRtdbPrivilegedOrUser(env, dbUrl, `accounts/${encodeURIComponent(uid)}`, token, 2000).catch(() => null),
+      readRtdbPrivilegedOrUser(env, dbUrl, `accounts/${encodeURIComponent('google_' + uid)}`, token, 2000).catch(() => null)
+    ]);
+    if (directAcc && googlePrefixedAcc) {
+      const isDef = (a) => String(a?.className || '').trim().toLowerCase() === '12a1' &&
+        String(a?.school || '').trim().toLowerCase() === 'tt gdnn gdtx chu văn an';
+      return (!isDef(googlePrefixedAcc) && isDef(directAcc)) ? googlePrefixedAcc : directAcc;
+    }
+    return directAcc || googlePrefixedAcc;
+  } catch {
+    return null;
+  }
+}
+
+/** Tên, lớp, trường ghi vào Sổ điểm: ưu tiên hồ sơ trên máy chủ, bỏ các giá trị giữ chỗ. */
+function resolveStudentProfile(body, account, authUser) {
+  const pickReal = (val, placeholders) => {
+    const s = clampStr(val, 150);
+    return placeholders.includes(s.toLowerCase()) ? '' : s;
+  };
+  const noName = ['', 'thí sinh', 'thi sinh', 'thí sinh tự do', 'thi sinh tu do', 'học sinh', 'unnamed'];
+  const noPlace = ['', '-', 'tự do', 'tu do', 'chưa cập nhật'];
+  const name = pickReal(account?.fullName || account?.name, noName) || pickReal(body.studentName, noName);
+  const className = pickReal(account?.className || account?.studentClass, noPlace) || pickReal(body.studentClass || body.className, noPlace);
+  const school = pickReal(account?.school || account?.studentSchool, noPlace) || pickReal(body.studentSchool || body.school, noPlace);
+  return {
+    studentName: clampStr(name || authUser?.name || authUser?.email || 'Thí sinh tự do', 150),
+    studentClass: clampStr(className, 80),
+    studentSchool: clampStr(school, 150)
+  };
+}
+
+/** Bản ghi /exam_history từ kết quả máy chủ chấm. */
+function buildHistoryEntry({ submissionId, authUser, account, profile, body, config, displayMode, room, result }) {
+  const nowIso = new Date().toISOString();
+  const score = (n) => Math.min(10, Math.max(0, Number.isFinite(Number(n)) ? Number(n) : 0));
+  const int = (n, max) => Math.min(max, Math.max(0, Math.round(Number(n) || 0)));
+  return {
+    id: submissionId,
+    uid: authUser.uid,
+    date: nowIso,
+    updatedAt: nowIso,
+    title: clampStr(config.title || 'Đề thi Tin học', 300),
+    type: clampStr(config.type || 'bgd_2025', 64),
+    grade: normalizeGrade(config.grade),
+    examCode: clampStr(body.examCode || '101', 32),
+    score: score(result.score),
+    rawScore: score(result.rawScore),
+    part1Score: score(result.part1Score),
+    part2Score: score(result.part2Score),
+    part3Score: score(result.part3Score),
+    totalQuestions: int(result.totalQuestions, 5000),
+    correctCount: int(result.correctCount, 5000),
+    timeSpentSeconds: int(body.timeSpentSeconds, 86400),
+    studentName: profile.studentName,
+    studentEmail: clampStr(authUser.email || account?.email || '', 150),
+    studentClass: profile.studentClass,
+    className: profile.studentClass,
+    studentSchool: profile.studentSchool,
+    school: profile.studentSchool,
+    ...(config.emasiExamId ? { emasiExamId: clampStr(config.emasiExamId, 64) } : {}),
+    ...(room ? { roomId: clampStr(room.id, 100), roomTitle: clampStr(room.title || '', 300) } : {}),
+    ...(config.topic ? { topic: clampStr(config.topic, 150) } : {}),
+    ...(config.lesson ? { lesson: clampStr(config.lesson, 150) } : {}),
+    resultDisplayMode: displayMode,
+    status: 'completed',
+    isProctored: Boolean(body.proctor?.isProctored),
+    violationCount: int(result.violationCount, 1000),
+    violationLogs: Array.isArray(result.violationLogs) ? result.violationLogs : [],
+    isDisqualified: Boolean(result.isDisqualified),
+    disqualifiedReason: clampStr(result.disqualifiedReason || '', 300),
+    details: result.details
+  };
+}
+
+/** Ghi /exam_history bằng khóa quản trị (hoặc token người dùng khi chưa cấu hình). Trả true nếu đã ghi. */
+async function saveHistoryEntry(env, dbUrl, token, entry) {
+  const path = `exam_history/${encodeURIComponent(entry.id)}`;
+  const init = { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) };
+  try {
+    let res;
+    if (hasAdminRtdbAuth(env)) {
+      res = await adminRtdbFetch(env, dbUrl, path, init, { timeoutMs: 5000 });
+    } else {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      try {
+        res = await fetch(buildRtdbUrl(dbUrl, path, `auth=${encodeURIComponent(token)}`), { ...init, signal: ctrl.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    if (res && res.ok) {
+      leaderboardHistoryCache.delete(dbUrl);
+      return true;
+    }
+    console.warn('[Worker] RTDB từ chối ghi exam_history:', res && res.status);
+  } catch (e) {
+    console.warn('[Worker] Lỗi mạng khi ghi exam_history:', e.message);
+  }
+  return false;
+}
+
+/** Bộ đọc RTDB bằng token người dùng, ném lỗi khi không đọc được (dùng khi Worker chưa có khóa quản trị). */
+function createUserRtdb(dbUrl, token) {
+  return {
+    async get(path) {
+      const res = await fetch(buildRtdbUrl(dbUrl, path, `auth=${encodeURIComponent(token)}`));
+      if (!res.ok) throw new ArenaError(502, 'RTDB_READ', 'Không đọc được dữ liệu phòng.');
+      return res.json();
+    }
+  };
+}
+
+/** Phản hồi kết quả cho học sinh theo chế độ hiển thị của phòng (tránh lộ điểm/đáp án trong Network tab). */
+function submitResponse(result, { submissionId, displayMode, saved, profile = null, isTeacherOrAdmin = false, extra = {} }) {
+  const common = { success: true, submissionId, isSyncedByWorker: saved, ...extra };
+  if (!isTeacherOrAdmin && displayMode === 'hidden' && saved) {
+    return jsonResponse({
+      ...common,
+      resultDisplayMode: 'hidden',
+      resultHidden: true,
+      totalQuestions: result.totalQuestions,
+      isDisqualified: result.isDisqualified,
+      disqualifiedReason: result.disqualifiedReason,
+      violationCount: result.violationCount,
+      violationLogs: result.violationLogs,
+      unknownIds: result.unknownIds,
+      details: []
+    });
+  }
+  const hideAnswers = !isTeacherOrAdmin && displayMode === 'score_only';
+  return jsonResponse({
+    ...result,
+    ...common,
+    resultDisplayMode: displayMode,
+    details: hideAnswers ? stripAnswersFromDetails(result.details) : result.details,
+    ...(profile ? { resolvedProfile: profile } : {})
+  });
+}
+
+/** Bản ghi Sổ điểm đã lưu -> cùng dạng với kết quả vừa chấm. */
+function resultFromHistory(rec) {
+  return {
+    score: rec.score, rawScore: rec.rawScore ?? rec.score,
+    part1Score: rec.part1Score || 0, part2Score: rec.part2Score || 0, part3Score: rec.part3Score || 0,
+    totalQuestions: rec.totalQuestions, correctCount: rec.correctCount || 0,
+    timeSpentSeconds: rec.timeSpentSeconds || 0,
+    isDisqualified: Boolean(rec.isDisqualified), disqualifiedReason: rec.disqualifiedReason || '',
+    violationCount: rec.violationCount || 0, violationLogs: listOf(rec.violationLogs),
+    unknownIds: [], details: listOf(rec.details)
+  };
+}
+
+/**
+ * Nộp bài trong phòng thi: bắt buộc đăng nhập, mỗi học sinh một bài, chấm theo đề của máy chủ,
+ * và chỉ báo thành công khi điểm đã vào Sổ điểm.
+ */
+async function handleRoomSubmit({ env, dbUrl, token, authUser, isTeacherOrAdmin, roomId, body }) {
+  const now = Date.now();
+  const bundle = await loadRoomBundle(env, dbUrl, roomId, token, isTeacherOrAdmin);
+  const { room, roomKey, secret } = bundle;
+  if (!room) throw new ExamRoomError(404, 'NOT_FOUND', 'Không tìm thấy phòng thi. Bài làm vẫn được giữ trên máy, em báo Thầy/Cô để được hỗ trợ nhé.');
+  if (bundle.secretUnavailable) {
+    throw new ExamRoomError(503, 'SERVER_CONFIG_MISSING', 'Máy chủ chưa đọc được đề của phòng thi. Bài làm vẫn được giữ trên máy, em bấm "Nộp bài" lại sau ít phút nhé.');
+  }
+
+  const account = await loadAccount(env, dbUrl, authUser.uid, token);
+  const profile = resolveStudentProfile(body, account, authUser);
+  const displayMode = normalizeDisplayMode(room.resultDisplayMode);
+  const submissionId = 'exam_' + now + '_' + Math.random().toString(36).substring(2, 7);
+  let release = async () => {};
+
+  if (!isTeacherOrAdmin) {
+    const check = (attempt) => assertCanSubmit(room, attempt, now, {
+      hasPassword: Boolean(String(secret?.password ?? room.password ?? '').trim()),
+      eligibility: () => checkStudentRoomEligibility(room, {
+        grade: account?.grade || '', school: profile.studentSchool, className: profile.studentClass
+      }, { ignoreEndTime: true })
+    });
+    let previous;
+    if (hasAdminRtdbAuth(env)) {
+      const claim = await claimSubmission(createAdminRtdb(env, dbUrl), room, roomKey, authUser.uid, submissionId, now, { check });
+      previous = claim.submission;
+      release = claim.release || release;
+    } else {
+      previous = await findLegacySubmission(createUserRtdb(dbUrl, token), authUser.uid, room);
+      if (!previous) check(null);
+    }
+    if (previous) {
+      return submitResponse(resultFromHistory(previous), {
+        submissionId: previous.id, displayMode, saved: true,
+        profile: { studentName: previous.studentName, studentClass: previous.studentClass, studentSchool: previous.studentSchool },
+        extra: { alreadySubmitted: true, submittedAt: previous.date || null }
+      });
+    }
+  }
+
+  try {
+    const fixed = roomQuestions(bundle);
+    let bank = await loadCustomBank(env, dbUrl, token);
+    let customAnswersMap = bank.map;
+    let ids = fixed.map(q => q.id);
+    if (fixed.length > 0) {
+      customAnswersMap = { ...bank.map, ...Object.fromEntries(fixed.map(q => [q.id, q])) };
+    } else {
+      const sent = listOf(body.examQuestions).map(q => (typeof q === 'string' ? q : q?.id)).filter(Boolean).map(String);
+      const isKnown = (id) => Boolean(customAnswersMap[id] || answerStore[id]);
+      if (!sent.every(isKnown)) {   // câu giáo viên vừa thêm có thể chưa vào bộ nhớ đệm
+        bank = await loadCustomBank(env, dbUrl, token, { fresh: true });
+        customAnswersMap = bank.map;
+      }
+      ids = sent.filter(isKnown);   // câu không có trong ngân hàng không được tính điểm
+    }
+    const grade = String(room.grade || '12');
+    const config = {
+      ...(body.examConfig || {}),
+      emasiExamId: null,
+      type: room.type || 'bgd_2025',
+      title: room.title || 'Đề thi Tin học',
+      grade
+    };
+    const result = gradeSubmission(
+      {
+        ...body,
+        examConfig: config,
+        examQuestions: ids.map(id => ({ id })),
+        // chỉ giữ câu trả lời của các câu được chấm: danh sách câu rỗng không được rơi về đáp án client tự khai
+        answers: Object.fromEntries(ids.filter(id => body.answers?.[id]).map(id => [id, body.answers[id]]))
+      },
+      {
+        customAnswersMap,
+        answerStore,
+        expected: fixed.length > 0 ? null : expectedExamShape(room, {
+          deletedCount: bank.deletedIds.filter(id => id.startsWith(`q_${grade}_`)).length
+        })
+      }
+    );
+    const entry = buildHistoryEntry({ submissionId, authUser, account, profile, body, config, displayMode, room, result });
+    const saved = await saveHistoryEntry(env, dbUrl, token, entry);
+    if (!saved && !isTeacherOrAdmin) {
+      throw new ExamRoomError(503, 'SAVE_FAILED', 'Máy chủ chưa lưu được bài của em. Bài làm vẫn được giữ trên máy, em bấm "Nộp bài" lại nhé.');
+    }
+    return submitResponse(result, { submissionId, displayMode, saved, profile, isTeacherOrAdmin });
+  } catch (e) {
+    await release();
+    throw e;
+  }
 }
 
 export default {
@@ -575,7 +825,7 @@ export default {
         }
 
         const isTeacherOrAdmin = await checkTeacherOrAdminRole(authUser.uid, token, dbUrl, env);
-        const bundle = await loadRoomBundle(env, dbUrl, rawRoomId, token, isTeacherOrAdmin, { useCache: false });
+        const bundle = await loadRoomBundle(env, dbUrl, rawRoomId, token, isTeacherOrAdmin);
 
         if (!bundle.room) {
           return jsonResponse({
@@ -629,9 +879,15 @@ export default {
           }
         }
 
-        const rawFixed = listOf(bundle.secret?.fixedQuestions).length > 0
-          ? listOf(bundle.secret?.fixedQuestions)
-          : listOf(room.fixedQuestions);
+        if (!isTeacherOrAdmin) {
+          if (hasAdminRtdbAuth(env)) {
+            await recordEntry(createAdminRtdb(env, dbUrl), room, bundle.roomKey, authUser.uid, Date.now());
+          } else if (await findLegacySubmission(createUserRtdb(dbUrl, token), authUser.uid, room)) {
+            throw new ExamRoomError(403, 'ALREADY_SUBMITTED', ALREADY_SUBMITTED_MESSAGE);
+          }
+        }
+
+        const rawFixed = roomQuestions(bundle);
         const safeFixedQuestions = rawFixed.length > 0
           ? rawFixed.map(q => (isTeacherOrAdmin ? normalizeQuestionForGrading(q) : stripQuestionAnswers(q)))
           : null;
@@ -678,219 +934,53 @@ export default {
           return jsonResponse({ error: 'Method Not Allowed' }, 405);
         }
 
-        const token = extractBearerToken(request);
-        let authUser = null;
-        if (token) {
-          try {
-            authUser = await verifyFirebaseIdToken(token, projectId);
-          } catch (tokenErr) {
-            console.warn('[Worker] Không thể xác thực ID token:', tokenErr.message);
-          }
-        }
-
         let body;
         try {
           body = await request.json();
         } catch (e) {
           return jsonResponse({ error: 'Bad Request', message: 'Payload JSON không hợp lệ' }, 400);
         }
-
         if (!body || typeof body !== 'object') {
           return jsonResponse({ error: 'Bad Request', message: 'Thiếu dữ liệu nộp bài' }, 400);
         }
 
-        const roomId = body.roomId ? String(body.roomId).trim() : null;
+        const roomId = body.roomId ? clampStr(body.roomId, 100) : null;
+        const token = extractBearerToken(request);
+        if (roomId && !token) {
+          throw new ExamRoomError(401, 'UNAUTHORIZED', 'Em cần đăng nhập để nộp bài phòng thi. Bài làm vẫn được giữ trên máy, em đăng nhập rồi bấm "Nộp bài" lại nhé.');
+        }
+        let authUser = null;
+        if (token) {
+          try {
+            authUser = await verifyFirebaseIdToken(token, projectId);
+          } catch (tokenErr) {
+            if (roomId) throw tokenErr;
+            console.warn('[Worker] Không thể xác thực ID token:', tokenErr.message);
+          }
+        }
         const isTeacherOrAdmin = authUser ? await checkTeacherOrAdminRole(authUser.uid, token, dbUrl, env) : false;
+        if (roomId) {
+          return await handleRoomSubmit({ env, dbUrl, token, authUser, isTeacherOrAdmin, roomId, body });
+        }
 
-        // Nguồn đáp án phía máy chủ: câu tự tạo/đã sửa + bí mật phòng thi (/exam_room_secrets ưu tiên)
-        const [bankMap, roomBundle] = await Promise.all([
-          loadCustomBank(env, dbUrl, token),
-          roomId ? loadRoomBundle(env, dbUrl, roomId, token, isTeacherOrAdmin, { useCache: true }) : Promise.resolve(null)
-        ]);
-        const roomMap = extractRoomAnswersMap(roomBundle);
-        const customAnswersMap = { ...bankMap, ...roomMap };
-
-        // Nếu là phòng thi, lấy cấu hình chính chủ từ RTDB thay vì tin examConfig client gửi
-        const authoritativeRoom = roomBundle?.room || null;
-        const effectiveDisplayMode = normalizeDisplayMode(authoritativeRoom?.resultDisplayMode || body.examConfig?.resultDisplayMode || 'both');
-        const effectiveExamConfig = {
-          ...(body.examConfig || {}),
-          ...(authoritativeRoom ? {
-            type: authoritativeRoom.type || body.examConfig?.type || 'bgd_2025',
-            title: authoritativeRoom.title || body.examConfig?.title || 'Đề thi Tin học',
-            grade: authoritativeRoom.grade || body.examConfig?.grade || '12',
-            roomTitle: authoritativeRoom.title || body.examConfig?.roomTitle || null,
-            resultDisplayMode: effectiveDisplayMode
-          } : { resultDisplayMode: effectiveDisplayMode })
-        };
-
-        // CHẤM ĐIỂM SERVER-AUTHORITATIVE: Bỏ qua hoàn toàn score do client gửi
-        const gradeResult = gradeSubmission({ ...body, examConfig: effectiveExamConfig }, { customAnswersMap, answerStore });
-
+        // Bài ngoài phòng thi (tự luyện, thi thử): khách cũng được chấm, nhưng chỉ người đã đăng nhập mới được lưu.
+        // examConfig do client gửi nên không bao giờ dùng để mở quyền ghi bằng khóa quản trị.
+        const { roomTitle, ...clientConfig } = (body.examConfig && typeof body.examConfig === 'object') ? body.examConfig : {};
+        const displayMode = normalizeDisplayMode(clientConfig.resultDisplayMode);
+        const { map: customAnswersMap } = await loadCustomBank(env, dbUrl, token);
+        const result = gradeSubmission({ ...body, examConfig: clientConfig }, { customAnswersMap, answerStore });
         const submissionId = 'exam_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
 
-        // Ghi /exam_history khi máy chủ có đủ đáp án VÀ (có token hợp lệ HOẶC là bài thi thử EMASI với quyền Admin Worker).
-        let isSyncedByWorker = false;
-        let resolvedProfile = null;
-        const isEmasiMock = Boolean(effectiveExamConfig?.emasiExamId);
-        // Chỉ ghi khi có người dùng Firebase đã xác thực: examConfig (kể cả emasiExamId) do client gửi,
-        // không được dùng nó để mở quyền ghi bằng khóa quản trị cho khách ẩn danh (giả mạo bảng vinh danh).
-        const canPersistToRtdb = gradeResult.unknownIds.length === 0 && Boolean(authUser && authUser.uid);
-
-        if (canPersistToRtdb) {
-          let remoteAcc = null;
-          if (authUser && authUser.uid) {
-            try {
-              const [directAcc, googlePrefixedAcc] = await Promise.all([
-                readRtdbPrivilegedOrUser(env, dbUrl, `accounts/${encodeURIComponent(authUser.uid)}`, token, 2000).catch(() => null),
-                readRtdbPrivilegedOrUser(env, dbUrl, `accounts/${encodeURIComponent('google_' + authUser.uid)}`, token, 2000).catch(() => null)
-              ]);
-              if (directAcc && googlePrefixedAcc) {
-                const isDef = (a) => String(a?.className || '').trim().toLowerCase() === '12a1' &&
-                  String(a?.school || '').trim().toLowerCase() === 'tt gdnn gdtx chu văn an';
-                remoteAcc = (!isDef(googlePrefixedAcc) && isDef(directAcc)) ? googlePrefixedAcc : directAcc;
-              } else {
-                remoteAcc = directAcc || googlePrefixedAcc;
-              }
-            } catch {}
-          }
-
-          const pickReal = (val, placeholders) => {
-            const s = clampStr(val, 150);
-            return placeholders.includes(s.toLowerCase()) ? '' : s;
-          };
-          const bodyName = pickReal(body.studentName, ['', 'thí sinh', 'thi sinh', 'thí sinh tự do', 'thi sinh tu do', 'học sinh', 'unnamed']);
-          const accName = pickReal(remoteAcc?.fullName || remoteAcc?.name, ['', 'thí sinh', 'thi sinh', 'thí sinh tự do', 'unnamed', 'học sinh']);
-          const bodyClass = pickReal(body.studentClass || body.className, ['', 'tự do', 'tu do', 'chưa cập nhật', '-']);
-          const accClass = pickReal(remoteAcc?.className || remoteAcc?.studentClass, ['', 'tự do', 'tu do', 'chưa cập nhật', '-']);
-          const bodySchool = pickReal(body.studentSchool || body.school, ['', '-', 'tự do', 'tu do', 'chưa cập nhật']);
-          const accSchool = pickReal(remoteAcc?.school || remoteAcc?.studentSchool, ['', '-', 'tự do', 'tu do', 'chưa cập nhật']);
-
-          const resolvedName = clampStr(accName || bodyName || authUser?.name || authUser?.email || 'Thí sinh tự do', 150);
-          const resolvedClass = clampStr(accClass || bodyClass || '', 80);
-          const resolvedSchool = clampStr(accSchool || bodySchool || '', 150);
-          resolvedProfile = {
-            studentName: resolvedName,
-            studentClass: resolvedClass,
-            studentSchool: resolvedSchool
-          };
-
-          const nowIso = new Date().toISOString();
-          const clampScore = (n) => Math.min(10, Math.max(0, Number.isFinite(Number(n)) ? Number(n) : 0));
-          const examHistoryEntry = {
-            id: submissionId,
-            uid: authUser.uid,
-            date: nowIso,
-            updatedAt: nowIso,
-            title: clampStr(effectiveExamConfig.title || 'Đề thi Tin học', 300),
-            type: clampStr(effectiveExamConfig.type || 'bgd_2025', 64),
-            grade: normalizeGrade(effectiveExamConfig.grade),
-            examCode: clampStr(body.examCode || '101', 32),
-            score: clampScore(gradeResult.score),
-            rawScore: clampScore(gradeResult.rawScore),
-            part1Score: clampScore(gradeResult.part1Score),
-            part2Score: clampScore(gradeResult.part2Score),
-            totalQuestions: Math.min(5000, Math.max(0, Math.round(Number(gradeResult.totalQuestions) || 0))),
-            correctCount: Math.min(5000, Math.max(0, Math.round(Number(gradeResult.correctCount) || 0))),
-            timeSpentSeconds: Math.min(86400, Math.max(0, Math.round(Number(body.timeSpentSeconds) || 0))),
-            studentName: resolvedName,
-            studentEmail: clampStr(authUser?.email || remoteAcc?.email || '', 150),
-            studentClass: resolvedClass,
-            className: resolvedClass,
-            studentSchool: resolvedSchool,
-            school: resolvedSchool,
-            ...(isEmasiMock ? { emasiExamId: clampStr(effectiveExamConfig.emasiExamId, 64) } : {}),
-            ...(roomId ? { roomId: clampStr(roomId, 100) } : {}),
-            ...(effectiveExamConfig.roomTitle ? { roomTitle: clampStr(effectiveExamConfig.roomTitle, 300) } : {}),
-            ...(effectiveExamConfig.topic ? { topic: clampStr(effectiveExamConfig.topic, 150) } : {}),
-            ...(effectiveExamConfig.lesson ? { lesson: clampStr(effectiveExamConfig.lesson, 150) } : {}),
-            resultDisplayMode: effectiveDisplayMode,
-            status: 'completed',
-            isProctored: Boolean(body.proctor?.isProctored),
-            violationCount: Math.min(1000, Math.max(0, Math.round(Number(gradeResult.violationCount) || 0))),
-            violationLogs: Array.isArray(gradeResult.violationLogs) ? gradeResult.violationLogs : [],
-            isDisqualified: Boolean(gradeResult.isDisqualified),
-            disqualifiedReason: clampStr(gradeResult.disqualifiedReason || '', 300),
-            details: gradeResult.details
-          };
-
-          try {
-            let putRes;
-            if (hasAdminRtdbAuth(env)) {
-              putRes = await adminRtdbFetch(
-                env,
-                dbUrl,
-                `exam_history/${encodeURIComponent(submissionId)}`,
-                {
-                  method: 'PUT',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(examHistoryEntry)
-                },
-                { timeoutMs: 5000 }
-              );
-            } else if (token) {
-              const putCtrl = new AbortController();
-              const putTimer = setTimeout(() => putCtrl.abort(), 5000);
-              putRes = await fetch(
-                buildRtdbUrl(dbUrl, `exam_history/${encodeURIComponent(submissionId)}`, `auth=${encodeURIComponent(token)}`),
-                {
-                  method: 'PUT',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(examHistoryEntry),
-                  signal: putCtrl.signal
-                }
-              );
-              clearTimeout(putTimer);
-            }
-            isSyncedByWorker = Boolean(putRes && putRes.ok);
-            if (isSyncedByWorker) {
-              leaderboardHistoryCache.delete(dbUrl);
-            } else {
-              console.warn('[Worker] RTDB từ chối ghi exam_history:', putRes && putRes.status);
-            }
-          } catch (e) {
-            console.warn('[Worker] Lỗi mạng khi ghi exam_history:', e.message);
-          }
+        let saved = false;
+        let profile = null;
+        if (authUser?.uid && result.unknownIds.length === 0) {
+          const account = await loadAccount(env, dbUrl, authUser.uid, token);
+          profile = resolveStudentProfile(body, account, authUser);
+          saved = await saveHistoryEntry(env, dbUrl, token, buildHistoryEntry({
+            submissionId, authUser, account, profile, body, config: clientConfig, displayMode, room: null, result
+          }));
         }
-
-        // Lọc dữ liệu trả về cho học sinh theo chế độ bảo mật phòng thi (tránh lộ điểm/đáp án trong Network tab)
-        if (!isTeacherOrAdmin && effectiveDisplayMode === 'hidden' && isSyncedByWorker) {
-          return jsonResponse({
-            success: true,
-            submissionId,
-            resultDisplayMode: 'hidden',
-            resultHidden: true,
-            totalQuestions: gradeResult.totalQuestions,
-            isDisqualified: gradeResult.isDisqualified,
-            disqualifiedReason: gradeResult.disqualifiedReason,
-            violationCount: gradeResult.violationCount,
-            violationLogs: gradeResult.violationLogs,
-            unknownIds: gradeResult.unknownIds,
-            details: [],
-            isSyncedByWorker
-          }, 200);
-        }
-
-        if (!isTeacherOrAdmin && effectiveDisplayMode === 'score_only') {
-          return jsonResponse({
-            success: true,
-            submissionId,
-            ...gradeResult,
-            resultDisplayMode: 'score_only',
-            details: stripAnswersFromDetails(gradeResult.details),
-            ...(resolvedProfile ? { resolvedProfile } : {}),
-            isSyncedByWorker
-          }, 200);
-        }
-
-        return jsonResponse({
-          success: true,
-          submissionId,
-          ...gradeResult,
-          resultDisplayMode: effectiveDisplayMode,
-          ...(resolvedProfile ? { resolvedProfile } : {}),
-          isSyncedByWorker
-        }, 200);
+        return submitResponse(result, { submissionId, displayMode, saved, profile, isTeacherOrAdmin });
       }
 
       // -----------------------------------------------------------------------
@@ -902,7 +992,12 @@ export default {
           return jsonResponse({ error: 'Method Not Allowed' }, 405);
         }
 
-        const targetRoomId = answersMatch ? decodeURIComponent(answersMatch[1]) : url.searchParams.get('roomId');
+        let targetRoomId;
+        try {
+          targetRoomId = answersMatch ? decodeURIComponent(answersMatch[1]) : url.searchParams.get('roomId');
+        } catch {
+          return jsonResponse({ error: 'Bad Request', message: 'Mã phòng thi không hợp lệ.' }, 400);
+        }
         if (!targetRoomId) {
           return jsonResponse({ error: 'Bad Request', message: 'Thiếu roomId' }, 400);
         }
@@ -917,7 +1012,7 @@ export default {
 
         const authUser = await verifyFirebaseIdToken(token, projectId);
         const isTeacherOrAdmin = await checkTeacherOrAdminRole(authUser.uid, token, dbUrl, env);
-        const bundle = await loadRoomBundle(env, dbUrl, targetRoomId, token, isTeacherOrAdmin, { useCache: false });
+        const bundle = await loadRoomBundle(env, dbUrl, targetRoomId, token, isTeacherOrAdmin);
         const roomData = bundle.room;
 
         if (!isTeacherOrAdmin && roomData && roomData.resultDisplayMode && roomData.resultDisplayMode !== 'both') {
@@ -929,20 +1024,17 @@ export default {
 
         let canViewAnswers = isTeacherOrAdmin;
         if (!canViewAnswers) {
-          if (roomData && roomData.endTime) {
-            const endTs = new Date(roomData.endTime).getTime();
-            if (!Number.isNaN(endTs) && Date.now() > endTs) {
-              canViewAnswers = true;
-            }
-          }
+          // Chỉ mở cho người chưa nộp khi không còn ai có thể đang làm bài (đã qua hạn nộp chung của phòng)
+          const deadline = submitDeadlineMs(roomData);
+          canViewAnswers = deadline !== null && Date.now() > deadline;
 
           if (!canViewAnswers) {
             const histQuery = `exam_history?orderBy=%22uid%22&equalTo=%22${encodeURIComponent(authUser.uid)}%22`;
             const histList = await readRtdbPrivilegedOrUser(env, dbUrl, histQuery, token, 3000);
             if (histList && typeof histList === 'object') {
-              const normTarget = targetRoomId.trim().toUpperCase();
+              const names = [targetRoomId, roomData?.id, roomData?.pin].filter(Boolean).map(v => String(v).trim().toUpperCase());
               const hasSubmitted = Object.values(histList).some(
-                h => h && !h.isDeleted && String(h.roomId || '').trim().toUpperCase() === normTarget
+                h => h && !h.isDeleted && names.includes(String(h.roomId || '').trim().toUpperCase())
               );
               if (hasSubmitted) canViewAnswers = true;
             }
@@ -957,19 +1049,14 @@ export default {
         }
 
         const roomAnswers = {};
-        const questions = listOf(bundle.secret?.fixedQuestions).length > 0
-          ? listOf(bundle.secret?.fixedQuestions)
-          : listOf(roomData?.fixedQuestions);
-        questions.forEach(q => {
-          if (q && q.id) {
-            const norm = normalizeQuestionForGrading(q);
-            const fromStore = answerStore[q.id];
-            roomAnswers[q.id] = {
-              answer: norm.answer || fromStore?.answer || '',
-              level: norm.level || fromStore?.level || '1',
-              options: norm.options || fromStore?.options || []
-            };
-          }
+        roomQuestions(bundle).forEach(q => {
+          const norm = normalizeQuestionForGrading(q);
+          const fromStore = answerStore[q.id];
+          roomAnswers[q.id] = {
+            answer: norm.answer || fromStore?.answer || '',
+            level: norm.level || fromStore?.level || '1',
+            options: norm.options || fromStore?.options || []
+          };
         });
 
         return jsonResponse({
@@ -1262,9 +1349,15 @@ export default {
       }, 404);
 
     } catch (err) {
-      const errMsg = String(err && err.message || '');
-      if (/token|jwt|audience|issuer|hết hạn|chữ ký|thuật toán|algorithm|\bkid\b|khóa công khai/i.test(errMsg)) {
-        console.warn(`[Worker] Xác thực thất bại ${method} ${path}:`, errMsg);
+      if (err instanceof ExamRoomError) {
+        return jsonResponse({ valid: false, success: false, reason: err.reason, error: err.reason, message: err.message }, err.status);
+      }
+      if (err instanceof ArenaError) {   // không đọc/ghi được RTDB bằng khóa quản trị
+        console.warn(`[Worker] RTDB lỗi ${method} ${path}:`, err.code);
+        return jsonResponse({ valid: false, success: false, reason: 'BUSY', error: err.code, message: 'Máy chủ đang bận. Vui lòng thử lại sau ít phút.' }, 503);
+      }
+      if (err instanceof AuthError) {
+        console.warn(`[Worker] Xác thực thất bại ${method} ${path}:`, err.message);
         return jsonResponse({
           error: 'Unauthorized',
           message: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.'

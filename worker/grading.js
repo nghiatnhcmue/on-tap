@@ -19,11 +19,12 @@ export { normalizeShortAnswer, normalizeQuestionForGrading, checkShortAnswer, TI
 
 /**
  * @param {object} submissionData bài nộp của thí sinh
- * @param {{answerStore?: object, customAnswersMap?: object}} options nguồn đáp án (mặc định: kho máy chủ)
+ * @param {{answerStore?: object, customAnswersMap?: object, expected?: object}} options nguồn đáp án (mặc định: kho máy chủ)
  */
 export function gradeSubmission(submissionData, options = {}) {
   return gradeWithSources(submissionData, {
     answerStore: options.answerStore || answerStore,
-    customAnswersMap: options.customAnswersMap || {}
+    customAnswersMap: options.customAnswersMap || {},
+    expected: options.expected || null
   });
 }

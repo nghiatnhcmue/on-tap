@@ -119,8 +119,9 @@ const round = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
 
 /**
  * @param {object} submissionData {answers, examConfig, examQuestions:[{id,level,options}], proctor}
- * @param {{answerStore?: object, customAnswersMap?: object}} sources nguồn đáp án phía người chấm.
- *        customAnswersMap ưu tiên hơn answerStore (câu tự tạo / câu đã sửa / câu của phòng thi).
+ * @param {{answerStore?: object, customAnswersMap?: object, expected?: {count: number, maxPoints: number}}} sources
+ *        nguồn đáp án phía người chấm. customAnswersMap ưu tiên hơn answerStore (câu tự tạo / câu đã sửa /
+ *        câu của phòng thi). `expected`: quy mô đề do máy chủ biết — nộp thiếu câu vẫn chia cho điểm tối đa này.
  * @returns kết quả; `unknownIds` = câu không có đáp án trong mọi nguồn (chấm theo dữ liệu client gửi).
  */
 export function gradeSubmission(submissionData = {}, sources = {}) {
@@ -141,6 +142,8 @@ export function gradeSubmission(submissionData = {}, sources = {}) {
   } else {
     questionIds = Object.keys(answers);
   }
+
+  questionIds = [...new Set(questionIds)];   // một câu gửi lặp nhiều lần chỉ tính một lần
 
   const items = [];
   const unknownIds = [];
@@ -204,6 +207,7 @@ export function gradeSubmission(submissionData = {}, sources = {}) {
     // Mức độ không nhận dạng được: bỏ qua, không tính vào điểm tối đa.
   }
 
+  maxPoints = Math.max(maxPoints, Number(sources.expected?.maxPoints) || 0);
   const scale = maxPoints > 0 ? 10 / maxPoints : 0;
   const partSum = [0, 0, 0, 0];
   let totalPoints = 0;
@@ -228,7 +232,7 @@ export function gradeSubmission(submissionData = {}, sources = {}) {
     part2Score: round(partSum[2] * scale),
     part3Score: round(partSum[3] * scale),
     maxPoints: round(maxPoints, 3),
-    totalQuestions: questionIds.length || 1,
+    totalQuestions: Math.max(questionIds.length, Number(sources.expected?.count) || 0) || 1,
     correctCount: Math.round(correctCount),
     isDisqualified,
     disqualifiedReason: isDisqualified ? disqualifiedReason : '',
