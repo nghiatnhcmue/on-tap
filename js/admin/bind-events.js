@@ -9,6 +9,7 @@ import { genId } from '../utils.js?v=20261212_347';
 import { CloudSync, DEFAULT_FIREBASE_DB_URL } from '../cloud-sync.js?v=20261212_347';
 import { dbPut } from '../core/db.js?v=20261212_347';
 import { alertDialog, confirmDialog, promptDialog } from '../ui/dialog.js?v=20261212_347';
+import { clearAllScores, downloadBackup } from './clear-scores.js?v=20261212_347';
 
 export const AdminBindEvents = {
   bindEvents() {
@@ -832,14 +833,14 @@ export const AdminBindEvents = {
         return;
       }
 
-      if (!await confirmDialog(`CẢNH BÁO NGUY HIỂM: Thầy/Cô có chắc chắn muốn xóa vĩnh viễn ${filtered.length} bài thi đang được lọc không?\n\nHành động này sẽ xóa dữ liệu cả trên thiết bị và Firebase Cloud, không thể khôi phục!`)) {
+      if (!await confirmDialog(`CẢNH BÁO NGUY HIỂM: Thầy/Cô có chắc chắn muốn xóa vĩnh viễn ${filtered.length} bài thi đang được lọc không?\n\nBài thi bị xóa trên cả Cloud và mọi máy, chỉ phục hồi được từ tệp sao lưu.`)) {
         return;
       }
 
       const idsToDelete = filtered.map(f => f.id);
-      const res = Storage.deleteExamResultsBulk(idsToDelete);
+      const res = await Storage.deleteExamResultsBulk(idsToDelete);
       alertDialog(res.message);
-      if (res.success) {
+      if (res.count > 0) {
         this.render();
       }
     });
@@ -914,18 +915,7 @@ export const AdminBindEvents = {
 
 
     // Xuất backup
-    this.container.querySelector('#btn-admin-export-backup')?.addEventListener('click', () => {
-      const backupData = Storage.exportBackup();
-      const blob = new Blob([backupData], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `TinHocHub_Backup_${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    });
+    this.container.querySelector('#btn-admin-export-backup')?.addEventListener('click', downloadBackup);
 
     // Nhập backup
     const importBtn = this.container.querySelector('#btn-admin-import-backup');
@@ -936,14 +926,10 @@ export const AdminBindEvents = {
         const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = (ev) => {
-          const ok = Storage.importBackup(ev.target.result);
-          if (ok) {
-            alertDialog('Đã phục hồi toàn bộ dữ liệu sao lưu thành công!');
-            this.render();
-          } else {
-            alertDialog('Tệp sao lưu không hợp lệ! Vui lòng chọn đúng tệp JSON sao lưu của TinHocHub.');
-          }
+        reader.onload = async (ev) => {
+          importFileInput.value = '';   // chọn lại đúng tệp này vẫn chạy
+          alertDialog((await Storage.importBackup(ev.target.result)).message);
+          this.render();
         };
         reader.readAsText(file);
       });
@@ -951,21 +937,12 @@ export const AdminBindEvents = {
 
     // Xóa lịch sử thi
     this.container.querySelector('#btn-admin-clear-history')?.addEventListener('click', async () => {
-      if (await confirmDialog('CẢNH BÁO: Thầy/Cô có chắc chắn muốn xóa TOÀN BỘ lịch sử bài thi và bảng xếp hạng? Hành động này không thể hoàn tác.')) {
-        Storage.clearExamHistory();
-        alertDialog('Đã xóa sạch lịch sử thi thử!');
-        this.render();
-      }
+      if (await clearAllScores()) this.render();
     });
 
     // Khôi phục gốc
     this.container.querySelector('#btn-admin-reset-all')?.addEventListener('click', async () => {
-      if (await confirmDialog('NGUY HIỂM: Thầy/Cô có chắc chắn muốn khôi phục toàn bộ hệ thống về mặc định ban đầu? Mọi câu hỏi thêm/sửa và bảng điểm sẽ được đặt lại.')) {
-        Storage.resetQuestionsToDefault();
-        Storage.clearExamHistory();
-        alertDialog('Đã đặt lại toàn bộ hệ thống về dữ liệu gốc ban đầu!');
-        this.render();
-      }
+      if (await clearAllScores({ resetQuestions: true })) this.render();
     });
 
     // --- SỰ KIỆN DUYỆT ĐÓNG GÓP TỪ GIÁO VIÊN (CÂU HỎI EXCEL & VIDEO BÀI GIẢNG) ---

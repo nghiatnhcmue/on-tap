@@ -993,6 +993,7 @@ export const CloudSync = {
     }
   },
 
+  /** Trả về true khi đã đọc đủ /exam_history (giáo viên, admin); false khi mất mạng hoặc không có quyền đọc hết. */
   async syncHistory(baseUrl) {
     const url = baseUrl || this.getBaseUrl();
     try {
@@ -1001,7 +1002,7 @@ export const CloudSync = {
         // Học sinh không có quyền đọc toàn bộ exam_history -> kéo lịch sử của chính mình & đẩy bù bài chưa lên
         await this.syncOwnHistory(url);
         await this.pushUnsyncedOwnResults();
-        return;
+        return false;
       }
       const remoteData = remoteDataRaw || {};
 
@@ -1067,8 +1068,10 @@ export const CloudSync = {
           this.pushExamResultToCloud(localItem).catch(() => {});
         }
       }
+      return true;
     } catch (e) {
       console.warn('Sync history error', e);
+      return false;
     }
   },
 
@@ -1133,16 +1136,76 @@ export const CloudSync = {
     return ok;
   },
 
-  async deleteExamResultFromCloud(resultOrId) {
-    if (!resultOrId) return;
-    const idVal = typeof resultOrId === 'object' ? (resultOrId.id || '') : String(resultOrId);
-    const key = this.getCleanKey(typeof resultOrId === 'object' ? this.getResultUniqueKey(resultOrId) : String(resultOrId));
-    const url = this.getBaseUrl();
-    try {
-      await dbSoftDelete(`exam_history/${key}`, { id: idVal, updatedAt: new Date().toISOString() }, { base: url });
-    } catch (e) {
-      console.warn('Lỗi xóa kết quả thi trên cloud:', e);
+  /** Xóa một bài. Trả về false (và báo cho giáo viên) nếu máy chủ chưa nhận: lần đồng bộ sau bài sẽ hiện lại. */
+  async deleteExamResultFromCloud(result) {
+    if (!result) return false;
+    const done = await this.deleteExamResultsFromCloud([result]);
+    if (done.size) return true;
+    showToast('Chưa xóa được bài thi trên Cloud nên bài sẽ hiện lại sau khi đồng bộ. Thầy/Cô kiểm tra mạng hoặc đăng nhập lại rồi xóa lại nhé.', 'warning', { duration: 8000 });
+    return false;
+  },
+
+  /** Đánh dấu xóa nhiều bài. Trả về tập getResultUniqueKey() của các bài máy chủ đã nhận. */
+  async deleteExamResultsFromCloud(results) {
+    const marks = {};
+    const keyOf = {};
+    results.forEach(item => {
+      const unique = this.getResultUniqueKey(item);
+      const key = this.getCleanKey(unique);
+      keyOf[key] = unique;
+      marks[key] = { isDeleted: true, deletedAt: Date.now(), id: String(item.id || '').slice(0, 128), updatedAt: new Date().toISOString() };
+    });
+    return new Set([...await this.writeExamHistory(marks)].map(key => keyOf[key]));
+  },
+
+  /**
+   * Ghi nhiều bản ghi /exam_history theo lô. Firebase nhận cả lô hoặc không nhận gì, nên lô bị từ chối
+   * được chia đôi để tìm đúng bản ghi hỏng. Trả về tập khóa đã ghi được.
+   */
+  async writeExamHistory(records) {
+    const entries = Object.entries(records);
+    const queue = [];
+    for (let i = 0; i < entries.length; i += 200) queue.push(entries.slice(i, i + 200));
+    const done = new Set();
+    let refused = 0;
+    while (queue.length) {
+      const chunk = queue.shift();
+      let ok;
+      try {
+        ok = (await dbPatch('exam_history', Object.fromEntries(chunk), { base: this.getBaseUrl() })).ok;
+      } catch (e) {
+        console.warn('Mất kết nối khi ghi Sổ điểm:', e);
+        break;
+      }
+      if (ok) chunk.forEach(([key]) => done.add(key));
+      else if (chunk.length > 1) queue.unshift(chunk.slice(0, chunk.length >> 1), chunk.slice(chunk.length >> 1));
+      else if (++refused >= 5 && !done.size) break;   // tài khoản không có quyền: dừng, không thử từng bài
     }
+    return done;
+  },
+
+  /**
+   * Đưa bảng điểm trong tệp sao lưu lên lại Cloud rồi đồng bộ về máy. Bài trên Cloud mới hơn thì giữ nguyên.
+   * Trả về {restored, failed}, hoặc null khi chưa đọc được Cloud (chưa thay đổi gì).
+   */
+  async restoreExamHistory(results) {
+    let remote;
+    try {
+      remote = await dbGet('exam_history', { base: this.getBaseUrl() });
+    } catch (e) { /* mất mạng */ }
+    if (remote === undefined) return null;
+    const time = (r) => new Date(r.updatedAt || 0).getTime() || 0;
+    const records = {};
+    results.forEach(item => {
+      if (!item || typeof item !== 'object' || item.isDeleted || item.scoreHiddenByServer) return;
+      const key = this.getCleanKey(this.getResultUniqueKey(item));
+      const current = remote?.[key];
+      if (current && !current.isDeleted && time(current) >= time(item)) return;
+      records[key] = this.normalizeExamResultForCloud(item);
+    });
+    const done = await this.writeExamHistory(records);
+    await this.syncHistory();
+    return { restored: done.size, failed: Object.keys(records).length - done.size };
   },
 
   // --- ĐỒNG BỘ TIẾN TRÌNH HỌC TẬP CÁ NHÂN THEO TỪNG TÀI KHOẢN (PRACTICE, BOOKMARKS, WRONG QS, VIDEO) ---

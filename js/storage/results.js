@@ -217,20 +217,6 @@ export const ResultsStore = {
     }
   },
 
-  clearExamHistory() {
-    const authObj = (typeof window !== 'undefined' && window.Auth) ? window.Auth : (typeof Auth !== 'undefined' ? Auth : null);
-    const isAllowed = authObj && (
-      (typeof authObj.isAdmin === 'function' && authObj.isAdmin()) ||
-      (typeof authObj.isTeacher === 'function' && authObj.isTeacher())
-    );
-    if (!isAllowed) {
-      console.warn('Học sinh không có quyền xóa toàn bộ lịch sử thi.');
-      return false;
-    }
-    localStorage.removeItem(STORAGE_KEYS.EXAM_HISTORY);
-    return true;
-  },
-
   deleteExamResult(id) {
     if (!id) return { success: false, message: 'Thiếu ID bài thi!' };
     const authObj = (typeof window !== 'undefined' && window.Auth) ? window.Auth : (typeof Auth !== 'undefined' ? Auth : null);
@@ -332,7 +318,11 @@ export const ResultsStore = {
     }
   },
 
-  deleteExamResultsBulk(idsOrFilterFn) {
+  /**
+   * Xóa nhiều bài: xóa trên Cloud trước, bài nào Cloud đã nhận mới xóa trên máy.
+   * @param {string[]|((item) => boolean)} idsOrFilterFn
+   */
+  async deleteExamResultsBulk(idsOrFilterFn) {
     const authObj = (typeof window !== 'undefined' && window.Auth) ? window.Auth : (typeof Auth !== 'undefined' ? Auth : null);
     const isAllowed = authObj && (
       (typeof authObj.isAdmin === 'function' && authObj.isAdmin()) ||
@@ -340,35 +330,29 @@ export const ResultsStore = {
     );
     if (!isAllowed) {
       console.warn('Học sinh không có quyền xóa hàng loạt kết quả thi.');
-      return { success: false, message: 'Học sinh không có quyền xóa hàng loạt kết quả thi!' };
+      return { success: false, count: 0, failed: 0, message: 'Học sinh không có quyền xóa hàng loạt kết quả thi!' };
     }
     try {
-      let history = this.getExamHistory();
-      let toDelete = [];
-      if (Array.isArray(idsOrFilterFn)) {
-        const idSet = new Set(idsOrFilterFn);
-        toDelete = history.filter(item => idSet.has(item.id));
-        history = history.filter(item => !idSet.has(item.id));
-      } else if (typeof idsOrFilterFn === 'function') {
-        toDelete = history.filter(idsOrFilterFn);
-        history = history.filter(item => !idsOrFilterFn(item));
-      } else {
-        return { success: false, message: 'Tham số không hợp lệ!' };
-      }
-
-      localStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(history));
-
       const cs = this.getCloudSync();
-      if (cs && typeof cs.deleteExamResultFromCloud === 'function') {
-        toDelete.forEach(item => {
-          cs.deleteExamResultFromCloud(item).catch(() => {});
-        });
-      }
-      this.notifyUserProgressChanged();
-      return { success: true, message: `Đã xóa ${toDelete.length} bài thi thành công!`, count: toDelete.length };
+      const ids = Array.isArray(idsOrFilterFn) ? new Set(idsOrFilterFn) : null;
+      const toDelete = this.getExamHistory().filter(ids ? item => ids.has(item.id) : idsOrFilterFn);
+      const done = await cs.deleteExamResultsFromCloud(toDelete);
+      // Đọc lại: trong lúc chờ có thể vừa đồng bộ thêm bài mới
+      const kept = this.getExamHistory().filter(item => !done.has(cs.getResultUniqueKey(item)));
+      localStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(kept));
+
+      const failed = toDelete.length - done.size;
+      return {
+        success: failed === 0,
+        count: done.size,
+        failed,
+        message: failed === 0
+          ? `Đã xóa ${done.size} bài thi thành công!`
+          : `Đã xóa ${done.size} bài thi. Còn ${failed} bài chưa xóa được trên Cloud nên vẫn giữ nguyên. Thầy/Cô kiểm tra mạng hoặc đăng nhập lại rồi thử lại nhé.`
+      };
     } catch (e) {
       console.error('Error bulk deleting exam results', e);
-      return { success: false, message: 'Lỗi khi xóa hàng loạt: ' + e.message };
+      return { success: false, count: 0, failed: 0, message: 'Lỗi khi xóa hàng loạt: ' + e.message };
     }
   },
 

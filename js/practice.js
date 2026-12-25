@@ -917,9 +917,10 @@ export const Practice = {
     // Phím tắt mũi tên Trái / Phải để chuyển câu
     if (!this._onPracticeKeyDown) {
       this._onPracticeKeyDown = (e) => {
-        if (this.viewMode !== 'single') return;
+        // Trình nghe gắn vào window nên vẫn chạy khi đã sang trang khác hoặc khi có cửa sổ che lên
+        if (this.viewMode !== 'single' || !this.container?.offsetParent || document.getElementById('arena3d')) return;
         const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
-        if (tag === 'input' || tag === 'textarea') return;
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
 
         if (e.key === 'ArrowLeft') {
           e.preventDefault();

@@ -66,6 +66,14 @@ await check('giáo viên: sửa điểm, ghi chú, xóa mềm', async () => {
 });
 await check('học sinh: KHÔNG dựng lại bài giáo viên đã xóa', () => assertFails(set(ref(db('hsA'), 'exam_history/phong'), rec('hsA', { score: 10 }))));
 
+const mark = id => ({ isDeleted: true, deletedAt: 1, id, updatedAt: '2026-12-26T00:00:00Z' });
+await check('xóa và phục hồi hàng loạt: admin được, học sinh và không token thì không', async () => {
+  for (const d of [db('hsA'), anon()]) await assertFails(update(ref(d, 'exam_history'), { luyen: mark('luyen'), nhap: mark('nhap') }));
+  await assertSucceeds(update(ref(db('ad1'), 'exam_history'), { luyen: mark('luyen'), nhap: mark('nhap'), cuaB: mark('cuaB') }));
+  await assertFails(update(ref(db('hsA'), 'exam_history'), { luyen: rec('hsA'), nhap: rec('hsA') }));
+  await assertSucceeds(update(ref(db('ad1'), 'exam_history'), { luyen: rec('hsA', { roomId: 'P1' }), cuaB: rec('hsB') }));
+});
+
 console.log('Lượt làm bài (/exam_attempts): chỉ Worker dùng khóa quản trị');
 await check('học sinh, giáo viên, không token: không đọc, không ghi', async () => {
   for (const d of [db('hsA'), db('gv1'), anon()]) {

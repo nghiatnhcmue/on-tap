@@ -110,6 +110,34 @@ export const QuestionsStore = {
     }
   },
 
+  /** Đưa phần tùy biến trong tệp sao lưu trở lại. Câu không có trong tệp (soạn sau khi sao lưu) giữ nguyên. */
+  restoreQuestionBank(saved) {
+    const old = normalizeQuestionBank(saved);
+    const updatedAt = new Date().toISOString();
+    return this._updateQuestionBank((bank, touch) => {
+      const inCustom = (id) => Object.values(bank.custom).flat().find(q => q.id === id);
+      const changed = (now, before) => JSON.stringify(now) !== JSON.stringify(before);
+      const remove = (id) => {
+        Object.keys(bank.custom).forEach(g => { bank.custom[g] = bank.custom[g].filter(q => q.id !== id); });
+        delete bank.modified[id];
+        bank.deleted = bank.deleted.filter(d => d !== id);
+        touch(id);
+      };
+      Object.entries(old.custom).forEach(([grade, list]) => list.filter(q => changed(inCustom(q.id), q)).forEach(q => {
+        remove(q.id);
+        bank.custom[grade].push({ ...q, updatedAt });
+      }));
+      Object.entries(old.modified).filter(([id, q]) => changed(bank.modified[id], q)).forEach(([id, q]) => {
+        remove(id);
+        bank.modified[id] = { ...q, updatedAt };
+      });
+      old.deleted.filter(id => !bank.deleted.includes(id)).forEach(id => {
+        remove(id);
+        bank.deleted.push(id);
+      });
+    });
+  },
+
   /** Số câu tùy biến của một khối, để báo trước khi khôi phục mặc định. */
   countCustomizations(grade) {
     const bank = this.getQuestionBank();

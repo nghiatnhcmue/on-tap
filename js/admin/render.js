@@ -1443,20 +1443,20 @@ export const AdminRender = {
             <button id="btn-admin-import-backup" class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-left transition group">
               <i class="fa-solid fa-upload text-emerald-600 text-lg mb-2 block"></i>
               <h4 class="text-xs font-bold text-slate-800 dark:text-white">Phục Hồi Sao Lưu (Restore)</h4>
-              <p class="text-[11px] text-slate-400 mt-1">Khôi phục dữ liệu hệ thống từ tệp JSON sao lưu.</p>
+              <p class="text-[11px] text-slate-400 mt-1">Đưa điểm, câu hỏi, phòng thi trong tệp trở lại Cloud. Dữ liệu mới hơn được giữ.</p>
             </button>
             <input type="file" id="input-admin-import-backup" accept=".json,application/json" class="hidden" />
 
             <button id="btn-admin-clear-history" class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-amber-500 text-left transition group">
               <i class="fa-solid fa-trash-can text-amber-600 text-lg mb-2 block"></i>
               <h4 class="text-xs font-bold text-slate-800 dark:text-white">Xóa Toàn Bộ Điểm Thi</h4>
-              <p class="text-[11px] text-slate-400 mt-1">Dọn sạch lịch sử thi thử và bảng xếp hạng để đón đợt thi mới.</p>
+              <p class="text-[11px] text-slate-400 mt-1">Xóa điểm của mọi lớp trên Cloud để đón đợt thi mới. Tự tải tệp sao lưu trước khi xóa.</p>
             </button>
 
             <button id="btn-admin-reset-all" class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-rose-500 text-left transition group">
               <i class="fa-solid fa-triangle-exclamation text-rose-600 text-lg mb-2 block"></i>
               <h4 class="text-xs font-bold text-rose-600">Khôi Phục Gốc (Factory Reset)</h4>
-              <p class="text-[11px] text-slate-400 mt-1">Đặt lại ngân hàng đề và hệ thống về trạng thái ban đầu.</p>
+              <p class="text-[11px] text-slate-400 mt-1">Xóa điểm của mọi lớp và đưa ngân hàng câu hỏi về ban đầu. Tự tải tệp sao lưu trước.</p>
             </button>
           </div>
         </div>

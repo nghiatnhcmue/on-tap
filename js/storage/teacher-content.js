@@ -167,26 +167,4 @@ export const TeacherContentStore = {
     }, 'Đã từ chối video và gửi lý do cho giáo viên.');
   },
 
-  importBackup(jsonString) {
-    try {
-      const data = JSON.parse(jsonString);
-      if (data.bookmarks) localStorage.setItem(STORAGE_KEYS.BOOKMARKS, JSON.stringify(data.bookmarks));
-      if (data.history) localStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(data.history));
-      if (data.settings) localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(data.settings));
-      if (data.stats) localStorage.setItem(STORAGE_KEYS.PRACTICE_STATS, JSON.stringify(data.stats));
-      if (data.examRooms) localStorage.setItem(STORAGE_KEYS.EXAM_ROOMS, JSON.stringify(data.examRooms));
-      if (data.accounts) localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(data.accounts));
-      if (data.adminConfig) localStorage.setItem(STORAGE_KEYS.ADMIN_CONFIG, JSON.stringify(data.adminConfig));
-      if (data.customQuestions) localStorage.setItem(STORAGE_KEYS.CUSTOM_QUESTIONS, JSON.stringify(data.customQuestions));
-      if (data.modifiedQuestions) localStorage.setItem(STORAGE_KEYS.MODIFIED_QUESTIONS, JSON.stringify(data.modifiedQuestions));
-      if (data.deletedQuestions) localStorage.setItem(STORAGE_KEYS.DELETED_QUESTIONS, JSON.stringify(data.deletedQuestions));
-      if (data.schoolsData) this.saveSchoolsData(data.schoolsData);
-      if (data.subjectsList) this.saveSubjectsList(data.subjectsList);
-      if (data.teacherAssignments) this.saveAllTeacherAssignments(data.teacherAssignments);
-      return true;
-    } catch (e) {
-      console.error('Invalid backup data', e);
-      return false;
-    }
-  },
 };
