@@ -27590,7 +27590,7 @@ function h9({ className: e = "", labeled: t = !1 }) {
 		},
 		"aria-label": n ? "Bật âm thanh" : "Tắt âm thanh",
 		"aria-pressed": n,
-		className: e || (t ? "inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-white/20 bg-white/5 text-[13.5px] font-semibold hover:bg-white/10" : "w-8 h-8 rounded-lg bg-black/45 flex items-center justify-center hover:bg-black/65"),
+		className: e || (t ? "inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-white/20 bg-white/5 text-[13.5px] font-semibold hover:bg-white/10" : "w-8 h-8 shrink-0 rounded-lg bg-black/45 flex items-center justify-center hover:bg-black/65"),
 		children: [n ? /* @__PURE__ */ Q.jsx(ei, {
 			size: 15,
 			className: "text-rose-300"
@@ -27685,7 +27685,7 @@ function _9({ effects: e }) {
 						r.who.title
 					]
 				}), /* @__PURE__ */ Q.jsx("span", {
-					className: "arena-title block text-[26px] sm:text-[52px]",
+					className: "arena-title block text-[23px] sm:text-[52px]",
 					children: r.name.toUpperCase()
 				})]
 			})]
@@ -27864,7 +27864,7 @@ function w9({ title: e, tone: t, note: n, stats: r, misses: i, filed: a = !0, ac
 	return /* @__PURE__ */ Q.jsx("div", {
 		className: "absolute inset-0 overflow-y-auto bg-slate-950/70 backdrop-blur-[2px] flex items-start sm:items-center justify-center p-3 sm:p-6",
 		children: /* @__PURE__ */ Q.jsxs("div", {
-			className: "arena-panel w-full max-w-xl rounded-3xl border border-white/15 bg-slate-900/95 p-4 sm:p-6 shadow-2xl",
+			className: "arena-panel max-h-none w-full max-w-xl rounded-3xl border border-white/15 bg-slate-900/95 p-4 sm:p-6 shadow-2xl",
 			children: [
 				/* @__PURE__ */ Q.jsx("p", {
 					className: `arena-title text-center text-[34px] sm:text-[42px] ${t === "win" ? "text-amber-300" : "text-rose-400"}`,
@@ -37365,7 +37365,7 @@ function xF({ setup: e, heroId: t, level: n, rounds: r, misses: i, retries: a, o
 									children: pe?.again ? `Làm lại ${a.size + 1}` : `Câu ${an}/${r}`
 								}),
 								d === "training" ? /* @__PURE__ */ Q.jsxs("div", {
-									className: "flex items-center justify-center gap-1",
+									className: "-mx-6 flex items-center justify-center gap-1",
 									children: [/* @__PURE__ */ Q.jsxs("button", {
 										type: "button",
 										"aria-label": "Xong, kết thúc buổi luyện",

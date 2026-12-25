@@ -430,7 +430,7 @@ export function Match({ setup, heroId, level, rounds, misses, retries, onExit, o
               <p className={`arena-title text-[30px] sm:text-[42px] tabular-nums drop-shadow ${counting && seconds <= (mode === 'blitz' ? 10 : 3) ? 'text-rose-400' : ''}`}>{counting ? seconds : '∞'}</p>
               {fixed && <p className="mb-1 whitespace-nowrap text-[11.5px] font-bold tabular-nums text-amber-200 drop-shadow">{question?.again ? `Làm lại ${retries.size + 1}` : `Câu ${number}/${rounds}`}</p>}
               {mode === 'training' ? (
-                <div className="flex items-center justify-center gap-1">
+                <div className="-mx-6 flex items-center justify-center gap-1">
                   <button type="button" aria-label="Xong, kết thúc buổi luyện" onClick={stopTraining} disabled={phase === 'act' || phase === 'over'} className="flex h-8 items-center gap-1 whitespace-nowrap rounded-lg bg-black/55 px-2 text-[11.5px] font-bold disabled:opacity-30"><Flag size={13} />Xong</button>
                   <MuteToggle />
                 </div>

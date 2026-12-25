@@ -28,7 +28,7 @@ interface Props {
 export function Result({ title, tone, note, stats, misses, filed = true, actions }: Props) {
   return (
     <div className="absolute inset-0 overflow-y-auto bg-slate-950/70 backdrop-blur-[2px] flex items-start sm:items-center justify-center p-3 sm:p-6">
-      <div className="arena-panel w-full max-w-xl rounded-3xl border border-white/15 bg-slate-900/95 p-4 sm:p-6 shadow-2xl">
+      <div className="arena-panel max-h-none w-full max-w-xl rounded-3xl border border-white/15 bg-slate-900/95 p-4 sm:p-6 shadow-2xl">
         <p className={`arena-title text-center text-[34px] sm:text-[42px] ${tone === 'win' ? 'text-amber-300' : 'text-rose-400'}`}>{title}</p>
         {note && <p className="text-center text-[13.5px] font-semibold text-emerald-300">{note}</p>}
         <dl className="mt-3 grid grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(110px,1fr))] gap-2 text-center">

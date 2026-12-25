@@ -29,7 +29,7 @@ export function MuteToggle({ className = '', labeled = false }: { className?: st
       onClick={toggle}
       aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
       aria-pressed={muted}
-      className={className || (labeled ? 'inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-white/20 bg-white/5 text-[13.5px] font-semibold hover:bg-white/10' : 'w-8 h-8 rounded-lg bg-black/45 flex items-center justify-center hover:bg-black/65')}
+      className={className || (labeled ? 'inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-white/20 bg-white/5 text-[13.5px] font-semibold hover:bg-white/10' : 'w-8 h-8 shrink-0 rounded-lg bg-black/45 flex items-center justify-center hover:bg-black/65')}
     >
       {muted ? <VolumeX size={15} className="text-rose-300" /> : <Volume2 size={15} />}
       {labeled && <span>{muted ? 'Âm thanh: Đang tắt — Bật lên' : 'Âm thanh: Đang bật'}</span>}
@@ -79,7 +79,7 @@ export function Callouts({ effects }: { effects: Effects }) {
           <img src={portrait(cutin.who)} alt="" />
           <p className="min-w-0 px-2">
             <span className="block text-[11px] sm:text-[13px] font-bold uppercase tracking-[0.3em] text-white/80">{cutin.who.name} · {cutin.who.title}</span>
-            <span className="arena-title block text-[26px] sm:text-[52px]">{cutin.name.toUpperCase()}</span>
+            <span className="arena-title block text-[23px] sm:text-[52px]">{cutin.name.toUpperCase()}</span>
           </p>
         </div>
       )}
