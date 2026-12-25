@@ -208,7 +208,6 @@ export const ArenaMainView = {
     if (formJoin) {
       formJoin.onsubmit = (e) => {
         e.preventDefault();
-        if (!this.debounceAction('tim_tran', 500)) return;
         const rawPin = document.getElementById('arena-input-pin')?.value || '';
         const pin = String(rawPin).replace(/[\s\-_]/g, '').trim();
         const name = document.getElementById('arena-input-name')?.value.trim();
@@ -266,7 +265,6 @@ export const ArenaMainView = {
     // 6. Các nút Chơi Thử Ngay (Solo Practice) trên 4 thẻ Game Mode
     this.container.querySelectorAll('[data-solo-arena-mode]').forEach(btn => {
       btn.onclick = () => {
-        if (!this.debounceAction('tim_tran', 500)) return;
         const mode = btn.getAttribute('data-solo-arena-mode') || 'resource_quest';
         const nameInput = document.getElementById('arena-input-name')?.value.trim();
         Storage.saveArenaPlayer({
@@ -289,7 +287,6 @@ export const ArenaMainView = {
     // 8. Các nút Vào Nhanh / Mở Host / Xóa Phòng Đấu Trường đang lưu
     this.container.querySelectorAll('[data-quick-join-arena-pin]').forEach(btn => {
       btn.onclick = () => {
-        if (!this.debounceAction('tim_tran', 500)) return;
         const rawPin = btn.getAttribute('data-quick-join-arena-pin') || '';
         const pin = String(rawPin).replace(/[\s\-_]/g, '').trim();
         const nameInput = document.getElementById('arena-input-name')?.value.trim();

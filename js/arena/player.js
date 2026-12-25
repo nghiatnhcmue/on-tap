@@ -17,6 +17,7 @@ export const ArenaPlayer = {
   // ==========================================
   // 9. MÀN HÌNH HỌC SINH (PLAYER CONTROLLER - MOBILE/PC)
   // ==========================================
+  // Khóa chống bấm nhanh chỉ đặt ở đây: nút gọi hàm này mà giữ cùng khóa thì tự chặn chính nó.
   async joinArenaByPin(pin, studentName = null, blookId = 'bot') {
     if (!this.debounceAction('tim_tran', 500)) {
       return;

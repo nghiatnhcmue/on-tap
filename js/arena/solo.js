@@ -14,6 +14,7 @@ export const ArenaSolo = {
   // ==========================================
   // 2B. CHẾ ĐỘ CHƠI THỬ / TỰ LUYỆN SOLO CÙNG AI BLOOKS
   // ==========================================
+  // Khóa chống bấm nhanh chỉ đặt ở đây: nút gọi hàm này mà giữ cùng khóa thì tự chặn chính nó.
   async startSoloArenaGame(mode = 'resource_quest', blookId = null, customName = '') {
     if (!this.debounceAction('tim_tran', 500)) {
       return;
