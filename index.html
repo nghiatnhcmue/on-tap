@@ -577,6 +577,9 @@
 
       <!-- BỘ 12 ĐỀ THI THỬ CUỐI HK1 EMASI NAM LONG (MỞ VÔ WEB LÀ THẤY NGAY - KHÔNG GIỚI HẠN) -->
       <div id="home-emasi-exams-hub" class="space-y-4"></div>
+
+      <!-- Bài ôn hôm nay của học sinh (js/app/study.js) -->
+      <div id="home-study-today" class="hidden"></div>
       
       <!-- Hero Banner -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white p-6 sm:p-10 lg:p-12 shadow-2xl border border-white/10">
@@ -897,24 +900,30 @@
     <!-- VIEW: ÔN TẬP CHUYÊN ĐỀ & TỰ THI THỬ (PRACTICE & MOCK EXAMS) -->
     <section id="view-practice" class="hidden space-y-6">
       
-      <!-- Thanh Chuyển Chế Độ: Ôn Tập Câu Hỏi vs Tự Thi Thử -->
-      <div class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+      <!-- Thanh Chuyển Chế Độ: Hôm Nay / Ôn Theo Bài / Tự Thi Thử -->
+      <div class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white flex items-center gap-2">
             <i class="fa-solid fa-book-open-reader text-blue-600"></i> Ôn Tập & Tự Thi Thử
           </h2>
-          <p class="text-xs text-slate-400 mt-0.5">Lựa chọn hình thức ôn luyện câu hỏi theo bài hoặc tự làm bài thi thử để rèn luyện kỹ năng</p>
+          <p class="text-xs text-slate-400 mt-0.5">Làm bài ôn mỗi ngày, luyện từng bài hoặc tự làm bài thi thử</p>
         </div>
         
-        <div class="inline-flex p-1 bg-slate-100 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shrink-0">
-          <button type="button" id="btn-practice-submode-questions" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm">
-            <i class="fa-solid fa-list-check"></i> Ôn tập câu hỏi
+        <div class="flex w-full sm:w-auto p-1 bg-slate-100 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shrink-0">
+          <button type="button" id="btn-practice-submode-today" class="flex-1 px-2 sm:px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            <i class="fa-solid fa-calendar-check"></i> Hôm nay
           </button>
-          <button type="button" id="btn-practice-submode-mockexam" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-            <i class="fa-solid fa-stopwatch text-amber-500"></i> Tự thi thử (Đề chuẩn, 15p)
+          <button type="button" id="btn-practice-submode-questions" class="flex-1 px-2 sm:px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            <i class="fa-solid fa-list-check"></i> Ôn theo bài
+          </button>
+          <button type="button" id="btn-practice-submode-mockexam" class="flex-1 px-2 sm:px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            <i class="fa-solid fa-stopwatch"></i> Tự thi thử
           </button>
         </div>
       </div>
+
+      <!-- PHÂN KHU "HÔM NAY": BÀI ÔN MỖI NGÀY, LỊCH ÔN THI, BẢN ĐỒ KIẾN THỨC (js/app/study.js) -->
+      <div id="practice-subview-today" class="hidden space-y-6 max-w-4xl mx-auto"></div>
 
       <!-- PHÂN KHU 1: ÔN TẬP CÂU HỎI THEO CHUYÊN ĐỀ -->
       <div id="practice-subview-questions" class="space-y-6">

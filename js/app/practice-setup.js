@@ -6,55 +6,55 @@ import { Practice } from '../practice.js?v=20261226_349';
 import { escapeHtml, shuffle } from '../utils.js?v=20261226_349';
 import { alertDialog } from '../ui/dialog.js?v=20261226_349';
 
+const PRACTICE_SUBMODES = ['today', 'questions', 'mockexam'];
+const ACTIVE_TAB = ['bg-white', 'dark:bg-slate-800', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm'];
+const IDLE_TAB = ['text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white'];
+
 export const AppPracticeSetup = {
-  async initPracticeView(targetSubmode = 'questions') {
-    // 1. Chuyển đổi giữa 2 phân khu: Ôn tập câu hỏi vs Tự thi thử
-    const btnSubQuestions = document.getElementById('btn-practice-submode-questions');
-    const btnSubMockexam = document.getElementById('btn-practice-submode-mockexam');
-    const subviewQuestions = document.getElementById('practice-subview-questions');
-    const subviewMockexam = document.getElementById('practice-subview-mockexam');
+  /** Mở trang Ôn Tập. Không nêu phân khu (vd vừa đổi khối) thì giữ phân khu đang mở. */
+  async initPracticeView(targetSubmode = this.practiceSubmode || 'questions') {
+    PRACTICE_SUBMODES.forEach(mode => {
+      const btn = document.getElementById(`btn-practice-submode-${mode}`);
+      if (btn) btn.onclick = () => this.switchPracticeSubmode(mode);
+    });
+    this.practiceLoadedGrade = null;
+    await this.switchPracticeSubmode(targetSubmode);
+  },
 
-    const switchSubmode = (mode) => {
-      const isMock = (mode === 'mockexam');
-      if (subviewQuestions) subviewQuestions.classList.toggle('hidden', isMock);
-      if (subviewMockexam) subviewMockexam.classList.toggle('hidden', !isMock);
+  /** 'today' bài ôn mỗi ngày | 'questions' ôn theo bài | 'mockexam' tự thi thử */
+  async switchPracticeSubmode(submode) {
+    const mode = PRACTICE_SUBMODES.includes(submode) ? submode : 'questions';
+    this.practiceSubmode = mode;
+    PRACTICE_SUBMODES.forEach(name => {
+      const active = name === mode;
+      document.getElementById(`practice-subview-${name}`)?.classList.toggle('hidden', !active);
+      const btn = document.getElementById(`btn-practice-submode-${name}`);
+      if (!btn) return;
+      ACTIVE_TAB.forEach(cls => btn.classList.toggle(cls, active));
+      IDLE_TAB.forEach(cls => btn.classList.toggle(cls, !active));
+      btn.setAttribute('aria-pressed', String(active));
+    });
 
-      if (btnSubQuestions) {
-        btnSubQuestions.classList.toggle('bg-white', !isMock);
-        btnSubQuestions.classList.toggle('dark:bg-slate-800', !isMock);
-        btnSubQuestions.classList.toggle('text-blue-600', !isMock);
-        btnSubQuestions.classList.toggle('dark:text-blue-400', !isMock);
-        btnSubQuestions.classList.toggle('shadow-sm', !isMock);
-        btnSubQuestions.classList.toggle('text-slate-600', isMock);
-        btnSubQuestions.classList.toggle('dark:text-slate-400', isMock);
-      }
-
-      if (btnSubMockexam) {
-        btnSubMockexam.classList.toggle('bg-white', isMock);
-        btnSubMockexam.classList.toggle('dark:bg-slate-800', isMock);
-        btnSubMockexam.classList.toggle('text-blue-600', isMock);
-        btnSubMockexam.classList.toggle('dark:text-blue-400', isMock);
-        btnSubMockexam.classList.toggle('shadow-sm', isMock);
-        btnSubMockexam.classList.toggle('text-slate-600', !isMock);
-        btnSubMockexam.classList.toggle('dark:text-slate-400', !isMock);
-      }
-
-      if (isMock) {
-        this.renderMockExamSetup();
-      }
-    };
-
-    if (btnSubQuestions) btnSubQuestions.onclick = () => switchSubmode('questions');
-    if (btnSubMockexam) btnSubMockexam.onclick = () => switchSubmode('mockexam');
-
-    if (targetSubmode === 'mockexam') {
-      switchSubmode('mockexam');
-    } else {
-      switchSubmode('questions');
+    // Practice chỉ vẽ ở một chỗ tại một thời điểm: rời phân khu nào thì dọn vùng câu hỏi của phân khu đó
+    if (mode === 'today') {
+      const area = document.getElementById('practice-question-area');
+      if (area) area.innerHTML = '';
+      this.practiceLoadedGrade = null;
+      await this.renderStudyToday();
+      return;
     }
+    this.leaveStudyToday();
+    if (mode === 'mockexam') this.renderMockExamSetup();
+    if (this.practiceLoadedGrade !== this.currentGrade) await this.loadPracticeQuestions();
+  },
 
-    // 2. Khởi tạo dữ liệu câu hỏi luyện tập
-    const questions = await this.loadGradeData(this.currentGrade);
+  /** Nạp ngân hàng của khối vào phân khu "Ôn theo bài". */
+  async loadPracticeQuestions() {
+    const grade = this.currentGrade;
+    this.practiceLoadedGrade = grade;
+    const questions = await this.loadGradeData(grade);
+    // Trong lúc chờ tải, học sinh có thể đã sang phân khu khác hoặc đổi khối
+    if (this.practiceSubmode === 'today' || this.practiceLoadedGrade !== grade) return;
     const container = document.getElementById('practice-question-area');
     Practice.init(container, questions, this.manifest);
     this.populatePracticeFilters();
@@ -86,6 +86,21 @@ export const AppPracticeSetup = {
       pShuffleQ.onchange = onPracticeShuffleChange;
       pShuffleOpt.onchange = onPracticeShuffleChange;
     }
+  },
+
+  /** Mở "Ôn theo bài" với bộ lọc đặt sẵn đúng chủ đề và bài. */
+  async practiceLesson(topic, lesson) {
+    if (this.currentTab === 'practice') await this.switchPracticeSubmode('questions');
+    else if (await this.switchTab('practice', 'questions') === false) return;
+    const pick = (id, value) => {
+      const select = document.getElementById(id);
+      if (!select || ![...select.options].some(o => o.value === value)) return;
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+    };
+    pick('practice-topic-select', topic);
+    pick('practice-lesson-select', lesson);
+    document.getElementById('practice-question-area')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   },
 
   populatePracticeFilters() {

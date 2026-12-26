@@ -20,6 +20,7 @@ import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261226_349';
 import { getAdminManager, getInteractiveVideo, getLiveVideo, getArena, getRandomPicker } from './app/lazy-modules.js?v=20261226_349';
 import { AppHome } from './app/home.js?v=20261226_349';
 import { AppPracticeSetup } from './app/practice-setup.js?v=20261226_349';
+import { AppStudy } from './app/study.js?v=20261226_349';
 import { AppExamSetup } from './app/exam-setup.js?v=20261226_349';
 import { AppLibrary } from './app/library.js?v=20261226_349';
 import { AppAuthUi } from './app/auth-ui.js?v=20261226_349';
@@ -73,6 +74,8 @@ class App {
     window.addEventListener('tinhoc-cloud-synced', () => {
       if (this.currentTab === 'home') {
         this.renderHome();
+      } else if (this.currentTab === 'practice') {
+        this.refreshStudyToday();
       } else if (this.currentTab === 'gradebook') {
         this.renderGradebook();
       } else if (this.currentTab === 'leaderboard') {
@@ -522,7 +525,9 @@ class App {
         if (mobileMenu && mobileMenu.contains(tabBtn)) {
           mobileMenu.classList.add('hidden');
         }
-        await this.switchTab(tab);
+        // Học sinh bấm Ôn Tập thì vào bài ôn hôm nay; Thầy/Cô vào thẳng ngân hàng câu hỏi
+        const isStaff = Auth.isTeacher() || Auth.isAdmin();
+        await this.switchTab(tab, tab === 'practice' && !isStaff ? 'today' : null);
         return;
       }
 
@@ -595,7 +600,7 @@ class App {
 }
 
 // Các nhóm phương thức lớn nằm ở js/app/*.js; gắn vào prototype dạng non-enumerable như method của class.
-for (const part of [AppHome, AppPracticeSetup, AppExamSetup, AppLibrary, AppAuthUi]) {
+for (const part of [AppHome, AppPracticeSetup, AppStudy, AppExamSetup, AppLibrary, AppAuthUi]) {
   for (const [key, desc] of Object.entries(Object.getOwnPropertyDescriptors(part))) {
     Object.defineProperty(App.prototype, key, { ...desc, enumerable: false });
   }

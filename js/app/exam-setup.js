@@ -652,9 +652,6 @@ export const AppExamSetup = {
           </div>
         </div>
       `;
-      container.querySelector('[data-tab-target="practice"]')?.addEventListener('click', () => {
-        this.switchTab('practice');
-      });
       return;
     }
 
