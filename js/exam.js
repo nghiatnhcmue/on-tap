@@ -12,6 +12,7 @@ import { apiJson } from './api.js?v=20261226_349';
 import { renderMath, hasMathDelimiters, normalizeQuestionForGrading, filterIndependentQuestions } from './core/question.js?v=20261226_349';
 import { gradeSubmission } from './core/grading-core.js?v=20261226_349';
 import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261226_349';
+import { clipButtonHtml, bindClipButtons } from './ui/video-clip.js?v=20261226_349';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };
@@ -2136,6 +2137,11 @@ export const Exam = {
     renderMath(this.container);
   },
 
+  /** Câu hỏi của một dòng xem lại, luôn có id và khối để tìm được đoạn video. */
+  reviewQuestion(item, q = item.question || this.examQuestions?.find(eq => eq.id === item.questionId) || {}) {
+    return { ...q, id: q.id || item.questionId, grade: q.grade || this.examResult?.grade || this.examConfig?.grade };
+  },
+
   renderReviewItems(details, filter) {
     // Máy chủ trả theo thứ tự đề gốc; xếp lại theo thứ tự câu học sinh đã làm (đề được trộn riêng cho từng em)
     const list = (details || []).map((item, i) => {
@@ -2228,12 +2234,17 @@ export const Exam = {
               <div><strong class="text-blue-700 dark:text-blue-300">Giải thích:</strong> ${escapeHtml(q.explanation)}</div>
             </div>
           ` : ''}
+          ${item.isCorrect ? '' : clipButtonHtml(this.reviewQuestion(item, q))}
         </div>
       `;
     }).join('');
   },
 
   bindResultEvents() {
+    bindClipButtons(this.container, id => {
+      const item = this.examResult?.details?.find(d => this.reviewQuestion(d).id === id);
+      return item && this.reviewQuestion(item);
+    });
     const retakeBtn = this.container.querySelector('#btn-retake-exam');
     const newExamBtn = this.container.querySelector('#btn-new-exam');
     const lbBtn = this.container.querySelector('#btn-view-leaderboard');
