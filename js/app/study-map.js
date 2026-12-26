@@ -2,9 +2,9 @@
  * js/app/study-map.js — Bản đồ kiến thức: mức của từng bài trong khối, bấm để luyện hoặc xem video.
  * Mức của bài tính ở js/core/study-core.js (lessonState); file này chỉ dựng giao diện.
  */
-import { escapeHtml } from '../utils.js?v=20261226_349';
-import { lessonTarget } from '../core/study-core.js?v=20261226_349';
-import { LESSON_STATES } from './study-states.js?v=20261226_349';
+import { escapeHtml } from '../utils.js?v=20261226_350';
+import { lessonTarget } from '../core/study-core.js?v=20261226_350';
+import { LESSON_STATES } from './study-states.js?v=20261226_350';
 
 const HINTS = {
   review: 'Câu sai và câu để quá lâu nhiều hơn câu em đang nhớ.',

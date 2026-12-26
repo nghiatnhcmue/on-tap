@@ -4,7 +4,7 @@
  * Mỗi câu đã làm đúng có `box` (đã nhớ được mấy lần) và `due` (ngày cần hỏi lại, 'YYYY-MM-DD' theo giờ trên máy).
  * Hai trường này nằm ngay trong masteredQuestions[id]. Câu làm sai nằm ở wrongQuestions.
  */
-import { questionKey } from './question-bank.js?v=20261226_349';
+import { questionKey } from './question-bank.js?v=20261226_350';
 
 /** Nhớ được lần thứ mấy -> bao nhiêu ngày sau hỏi lại. */
 const INTERVALS = { 1: 1, 2: 3, 3: 10, 4: 30, 5: 60 };

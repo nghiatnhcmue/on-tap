@@ -5,11 +5,11 @@
  * Hình dạng: { updatedAt: ms, lessons: { '10': <tên bài> }, exam: { name, date, grade, lessons: [], createdAt, need } | null,
  *              days: { '10': { date, ids: [], done: { <id>: 1 đúng | 0 sai }, review, fresh } } }
  */
-import { STORAGE_KEYS } from './constants.js?v=20261226_349';
-import { localDay } from '../utils.js?v=20261226_349';
+import { STORAGE_KEYS } from './constants.js?v=20261226_350';
+import { localDay } from '../utils.js?v=20261226_350';
 import {
   buildDailySet, planStatus, summarizeLessons, lessonNeeds, lessonStats, lessonState, lessonKey, dueCount, DAILY_SIZE, DAILY_MAX
-} from '../core/study-core.js?v=20261226_349';
+} from '../core/study-core.js?v=20261226_350';
 
 /** Khối này có những bài nào, theo thứ tự trong sách: [{ topic, name, total, video, checkpoints }] */
 export function lessonsOfGrade(manifest, grade) {

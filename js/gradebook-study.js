@@ -4,15 +4,15 @@
  * Số liệu là bản tóm tắt do máy học sinh gửi lên user_progress/<uid>/lessons (xem summarizeLessons ở
  * js/core/study-core.js). Chỉ tải phần đó, không tải từng câu trả lời. Đây không phải điểm.
  */
-import { Storage } from './storage.js?v=20261226_349';
-import { Auth } from './auth.js?v=20261226_349';
-import { dbGet } from './core/db.js?v=20261226_349';
-import { roleOf } from './core/roles.js?v=20261226_349';
-import { loadManifest } from './core/grade-data.js?v=20261226_349';
-import { lessonsOfGrade } from './storage/study.js?v=20261226_349';
-import { lessonKey, lessonStats, lessonState } from './core/study-core.js?v=20261226_349';
-import { LESSON_STATES } from './app/study-states.js?v=20261226_349';
-import { escapeHtml, localDay } from './utils.js?v=20261226_349';
+import { Storage } from './storage.js?v=20261226_350';
+import { Auth } from './auth.js?v=20261226_350';
+import { dbGet } from './core/db.js?v=20261226_350';
+import { roleOf } from './core/roles.js?v=20261226_350';
+import { loadManifest } from './core/grade-data.js?v=20261226_350';
+import { lessonsOfGrade } from './storage/study.js?v=20261226_350';
+import { lessonKey, lessonStats, lessonState } from './core/study-core.js?v=20261226_350';
+import { LESSON_STATES } from './app/study-states.js?v=20261226_350';
+import { escapeHtml, localDay } from './utils.js?v=20261226_350';
 
 const PARALLEL = 6;
 const FRESH_MS = 5 * 60 * 1000;

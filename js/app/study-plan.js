@@ -2,12 +2,12 @@
  * js/app/study-plan.js — Lịch ôn trước kỳ thi: lập, xem tình hình, sửa, xóa.
  * Phép tính ở js/core/study-core.js (planStatus), lưu ở js/storage/study.js; file này chỉ dựng giao diện.
  */
-import { Storage } from '../storage.js?v=20261226_349';
-import { escapeHtml, localDay } from '../utils.js?v=20261226_349';
-import { confirmDialog } from '../ui/dialog.js?v=20261226_349';
-import { lessonNeeds, planStatus, DAILY_MAX } from '../core/study-core.js?v=20261226_349';
-import { lessonsOfGrade } from '../storage/study.js?v=20261226_349';
-import { shortDay } from './study-states.js?v=20261226_349';
+import { Storage } from '../storage.js?v=20261226_350';
+import { escapeHtml, localDay } from '../utils.js?v=20261226_350';
+import { confirmDialog } from '../ui/dialog.js?v=20261226_350';
+import { lessonNeeds, planStatus, DAILY_MAX } from '../core/study-core.js?v=20261226_350';
+import { lessonsOfGrade } from '../storage/study.js?v=20261226_350';
+import { shortDay } from './study-states.js?v=20261226_350';
 
 const DEFAULT_NAME = 'Kỳ thi';
 const NAME_MAX = 60;

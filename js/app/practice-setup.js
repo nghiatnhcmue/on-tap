@@ -1,10 +1,10 @@
 /**
  * js/app/practice-setup.js — nhóm phương thức `AppPracticeSetup` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261226_349';
-import { Practice } from '../practice.js?v=20261226_349';
-import { escapeHtml, shuffle } from '../utils.js?v=20261226_349';
-import { alertDialog } from '../ui/dialog.js?v=20261226_349';
+import { Storage } from '../storage.js?v=20261226_350';
+import { Practice } from '../practice.js?v=20261226_350';
+import { escapeHtml, shuffle } from '../utils.js?v=20261226_350';
+import { alertDialog } from '../ui/dialog.js?v=20261226_350';
 
 const PRACTICE_SUBMODES = ['today', 'questions', 'mockexam'];
 const ACTIVE_TAB = ['bg-white', 'dark:bg-slate-800', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm'];

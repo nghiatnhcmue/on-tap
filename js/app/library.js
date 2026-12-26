@@ -1,15 +1,15 @@
 /**
  * js/app/library.js — nhóm phương thức `AppLibrary` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261226_349';
-import { Practice } from '../practice.js?v=20261226_349';
-import { Exam } from '../exam.js?v=20261226_349';
-import { Search } from '../search.js?v=20261226_349';
-import { PrintManager } from '../print.js?v=20261226_349';
-import { Auth } from '../auth.js?v=20261226_349';
-import { escapeHtml, shuffle } from '../utils.js?v=20261226_349';
-import { Gradebook } from '../gradebook.js?v=20261226_349';
-import { clearAllScores } from '../admin/clear-scores.js?v=20261226_349';
+import { Storage } from '../storage.js?v=20261226_350';
+import { Practice } from '../practice.js?v=20261226_350';
+import { Exam } from '../exam.js?v=20261226_350';
+import { Search } from '../search.js?v=20261226_350';
+import { PrintManager } from '../print.js?v=20261226_350';
+import { Auth } from '../auth.js?v=20261226_350';
+import { escapeHtml, shuffle } from '../utils.js?v=20261226_350';
+import { Gradebook } from '../gradebook.js?v=20261226_350';
+import { clearAllScores } from '../admin/clear-scores.js?v=20261226_350';
 
 export const AppLibrary = {
   async initSearchView() {

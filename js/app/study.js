@@ -3,14 +3,14 @@
  * Phân khu "Hôm nay" của trang Ôn Tập: bài ôn mỗi ngày, lịch ôn thi, bản đồ kiến thức.
  * Chọn câu và tính mức bài nằm ở js/core/study-core.js; lưu trữ ở js/storage/study.js.
  */
-import { Storage } from '../storage.js?v=20261226_349';
-import { Auth } from '../auth.js?v=20261226_349';
-import { Practice } from '../practice.js?v=20261226_349';
-import { escapeHtml, localDay } from '../utils.js?v=20261226_349';
-import { daysBetween, DAILY_SIZE } from '../core/study-core.js?v=20261226_349';
-import { lessonsOfGrade } from '../storage/study.js?v=20261226_349';
-import { renderStudyMap } from './study-map.js?v=20261226_349';
-import { renderExamPlan } from './study-plan.js?v=20261226_349';
+import { Storage } from '../storage.js?v=20261226_350';
+import { Auth } from '../auth.js?v=20261226_350';
+import { Practice } from '../practice.js?v=20261226_350';
+import { escapeHtml, localDay } from '../utils.js?v=20261226_350';
+import { daysBetween, DAILY_SIZE } from '../core/study-core.js?v=20261226_350';
+import { lessonsOfGrade } from '../storage/study.js?v=20261226_350';
+import { renderStudyMap } from './study-map.js?v=20261226_350';
+import { renderExamPlan } from './study-plan.js?v=20261226_350';
 
 const CARD = 'bg-white dark:bg-slate-800 p-5 sm:p-6 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4';
 const PRIMARY = 'w-full sm:w-auto px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold transition shadow-sm flex items-center justify-center gap-2';
@@ -174,7 +174,7 @@ export const AppStudy = {
   },
 
   async openLessonVideo(lesson) {
-    const { openVideoClip } = await import('../ui/video-clip.js?v=20261226_349');
+    const { openVideoClip } = await import('../ui/video-clip.js?v=20261226_350');
     openVideoClip({ video: lesson.video, lesson: lesson.name, start: 0, end: null });
   },
 

@@ -5,13 +5,13 @@
  * Đoạn này chỉ gần đúng (có câu hỏi về phần không nằm trong đoạn), nên luôn có nút xem từ đầu bài và tua tự do được.
  * Đây là cửa sổ riêng: không giám sát, không tính điểm, không đổi tiến độ của Video tương tác.
  */
-import { Storage } from '../storage.js?v=20261226_349';
-import { escapeHtml, formatMMSS } from '../utils.js?v=20261226_349';
-import { loadGrade, loadManifest } from '../core/grade-data.js?v=20261226_349';
-import { resolveVideoUrl } from '../core/video-url.js?v=20261226_349';
-import { lessonsOfGrade } from '../storage/study.js?v=20261226_349';
-import { openModal, closeModal, isModalOpen } from './modal.js?v=20261226_349';
-import { alertDialog } from './dialog.js?v=20261226_349';
+import { Storage } from '../storage.js?v=20261226_350';
+import { escapeHtml, formatMMSS } from '../utils.js?v=20261226_350';
+import { loadGrade, loadManifest } from '../core/grade-data.js?v=20261226_350';
+import { resolveVideoUrl } from '../core/video-url.js?v=20261226_350';
+import { lessonsOfGrade } from '../storage/study.js?v=20261226_350';
+import { openModal, closeModal, isModalOpen } from './modal.js?v=20261226_350';
+import { alertDialog } from './dialog.js?v=20261226_350';
 
 const MODAL_ID = 'modal-video-clip';
 const BANK_ID = /^q_(10|11|12)_\d+$/;

@@ -3,12 +3,12 @@
  * Quản lý tính năng Ôn tập chuyên đề, luyện tập trắc nghiệm, đúng/sai, trả lời ngắn
  */
 
-import { Storage } from './storage.js?v=20261226_349';
-import { Auth } from './auth.js?v=20261226_349';
-import { escapeHtml, shuffle, shuffleInPlace } from './utils.js?v=20261226_349';
-import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer, LEVEL_LABELS, filterIndependentQuestions } from './core/question.js?v=20261226_349';
-import { promptDialog } from './ui/dialog.js?v=20261226_349';
-import { clipButtonHtml, bindClipButtons, isClipOpen } from './ui/video-clip.js?v=20261226_349';
+import { Storage } from './storage.js?v=20261226_350';
+import { Auth } from './auth.js?v=20261226_350';
+import { escapeHtml, shuffle, shuffleInPlace } from './utils.js?v=20261226_350';
+import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer, LEVEL_LABELS, filterIndependentQuestions } from './core/question.js?v=20261226_350';
+import { promptDialog } from './ui/dialog.js?v=20261226_350';
+import { clipButtonHtml, bindClipButtons, isClipOpen } from './ui/video-clip.js?v=20261226_350';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };
