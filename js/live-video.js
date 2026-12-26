@@ -10,19 +10,19 @@
  * - Tổng kết buổi học: Bục vinh danh Podium Top 1-2-3, lưu vào Sổ điểm lớp (Gradebook) và xuất Excel BOM tiếng Việt.
  */
 
-import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261226_348';
-import { getFirebaseUser } from './api.js?v=20261226_348';
-import { Storage } from './storage.js?v=20261226_348';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261226_348';
-import { escapeHtml, formatMMSS, toNum, csvLine, localDay } from './utils.js?v=20261226_348';
-import { fireConfetti } from './lazy-libs.js?v=20261226_348';
-import { Proctor } from './proctor.js?v=20261226_348';
-import { Gradebook } from './gradebook.js?v=20261226_348';
-import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261226_348';
-import { loadGrade, loadManifest } from './core/grade-data.js?v=20261226_348';
-import { showToast } from './ui/toast.js?v=20261226_348';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261226_348';
-import { resolveVideoUrl } from './core/video-url.js?v=20261226_348';
+import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261226_349';
+import { getFirebaseUser } from './api.js?v=20261226_349';
+import { Storage } from './storage.js?v=20261226_349';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261226_349';
+import { escapeHtml, formatMMSS, toNum, csvLine, localDay } from './utils.js?v=20261226_349';
+import { fireConfetti } from './lazy-libs.js?v=20261226_349';
+import { Proctor } from './proctor.js?v=20261226_349';
+import { Gradebook } from './gradebook.js?v=20261226_349';
+import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261226_349';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261226_349';
+import { showToast } from './ui/toast.js?v=20261226_349';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261226_349';
+import { resolveVideoUrl } from './core/video-url.js?v=20261226_349';
 
 export const LiveVideo = {
   manifest: null,

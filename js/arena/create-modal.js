@@ -2,14 +2,14 @@
  * js/arena/create-modal.js — phần `ArenaCreateModal` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261226_348';
-import { Storage } from '../storage.js?v=20261226_348';
-import { Auth } from '../auth.js?v=20261226_348';
-import { escapeHtml, shuffle } from '../utils.js?v=20261226_348';
-import { loadGrade } from '../core/grade-data.js?v=20261226_348';
-import { filterIndependentQuestions, answerToIndex, getLevelLabel } from '../core/question.js?v=20261226_348';
-import { alertDialog } from '../ui/dialog.js?v=20261226_348';
-import { ICONS, MODES, ANSWER_COLORS, LETTERS } from './ui-kit.js?v=20261226_348';
+import defaultGameEngine from '../game-engine.js?v=20261226_349';
+import { Storage } from '../storage.js?v=20261226_349';
+import { Auth } from '../auth.js?v=20261226_349';
+import { escapeHtml, shuffle } from '../utils.js?v=20261226_349';
+import { loadGrade } from '../core/grade-data.js?v=20261226_349';
+import { filterIndependentQuestions, answerToIndex, getLevelLabel } from '../core/question.js?v=20261226_349';
+import { alertDialog } from '../ui/dialog.js?v=20261226_349';
+import { ICONS, MODES, ANSWER_COLORS, LETTERS } from './ui-kit.js?v=20261226_349';
 
 const PICK_PAGE = 40;
 

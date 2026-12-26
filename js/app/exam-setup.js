@@ -1,14 +1,14 @@
 /**
  * js/app/exam-setup.js — nhóm phương thức `AppExamSetup` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261226_348';
-import { Exam } from '../exam.js?v=20261226_348';
-import { Auth } from '../auth.js?v=20261226_348';
-import { escapeHtml } from '../utils.js?v=20261226_348';
-import { CloudSync } from '../cloud-sync.js?v=20261226_348';
-import { getLevelLabel } from '../core/question.js?v=20261226_348';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261226_348';
-import { VersionGuard } from '../core/version-guard.js?v=20261226_348';
+import { Storage } from '../storage.js?v=20261226_349';
+import { Exam } from '../exam.js?v=20261226_349';
+import { Auth } from '../auth.js?v=20261226_349';
+import { escapeHtml } from '../utils.js?v=20261226_349';
+import { CloudSync } from '../cloud-sync.js?v=20261226_349';
+import { getLevelLabel } from '../core/question.js?v=20261226_349';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261226_349';
+import { VersionGuard } from '../core/version-guard.js?v=20261226_349';
 
 export const AppExamSetup = {
   renderMockExamSetup() {

@@ -2,16 +2,16 @@
  * js/arena/player.js — phần `ArenaPlayer` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261226_348';
-import { Storage } from '../storage.js?v=20261226_348';
-import { dbGet, dbPut, dbPatch, dbDelete } from '../core/db.js?v=20261226_348';
-import { getFirebaseUser, apiJson } from '../api.js?v=20261226_348';
-import { Auth } from '../auth.js?v=20261226_348';
-import { escapeHtml, shuffle } from '../utils.js?v=20261226_348';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261226_348';
-import { AVATAR_CATEGORIES, randomAvatarId } from '../avatars.js?v=20261226_348';
-import { ICONS, answerTile, fmt } from './ui-kit.js?v=20261226_348';
-import { getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261226_348';
+import defaultGameEngine from '../game-engine.js?v=20261226_349';
+import { Storage } from '../storage.js?v=20261226_349';
+import { dbGet, dbPut, dbPatch, dbDelete } from '../core/db.js?v=20261226_349';
+import { waitForFirebaseUser, apiJson } from '../api.js?v=20261226_349';
+import { Auth } from '../auth.js?v=20261226_349';
+import { escapeHtml, shuffle } from '../utils.js?v=20261226_349';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261226_349';
+import { AVATAR_CATEGORIES, randomAvatarId } from '../avatars.js?v=20261226_349';
+import { ICONS, answerTile, fmt } from './ui-kit.js?v=20261226_349';
+import { getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261226_349';
 
 export const ArenaPlayer = {
   // ==========================================
@@ -32,11 +32,22 @@ export const ArenaPlayer = {
       return;
     }
 
+    // Kiểm tra đăng nhập TRƯỚC khi tìm phòng: Rules chỉ cho người đã đăng nhập đọc phòng.
+    // Khóa người chơi trên Cloud = Firebase uid (Rules chỉ cho mỗi em ghi vào players/<uid của mình>)
+    const fbUser = await waitForFirebaseUser();
+    if (!fbUser) {
+      await alertDialog('Em cần đăng nhập tài khoản để tham gia đấu trường cùng lớp nhé!');
+      if (typeof window !== 'undefined' && typeof window.openLoginModal === 'function') window.openLoginModal('login');
+      return;
+    }
+
     // Lấy thông tin phòng từ Firebase hoặc Storage
     let room = null;
+    let reached = false;
     try {
       const fetched = await dbGet(`arena_rooms/${cleanPin}`);
-      if (fetched !== undefined) room = fetched;
+      reached = fetched !== undefined;
+      if (reached) room = fetched;
     } catch (e) {
       console.warn('Lỗi kết nối máy chủ Firebase khi tìm phòng đấu trường:', e);
     }
@@ -55,6 +66,10 @@ export const ArenaPlayer = {
       }
     }
 
+    if (!room && !reached) {
+      alertDialog('Chưa kết nối được máy chủ để tìm phòng.\nEm kiểm tra mạng rồi bấm vào phòng lại nhé!');
+      return;
+    }
     if (!room) {
       alertDialog(`Không tìm thấy phòng đấu trường có mã PIN [${cleanPin}]!\nEm vui lòng kiểm tra lại mã PIN hiển thị trên màn hình máy chiếu của Thầy/Cô nhé.`);
       return;
@@ -69,13 +84,6 @@ export const ArenaPlayer = {
     room.players = room.players || {};
     room.pin = room.pin || cleanPin;
 
-    // Khóa người chơi trên Cloud = Firebase uid (Rules chỉ cho mỗi em ghi vào players/<uid của mình>)
-    const fbUser = getFirebaseUser();
-    if (!fbUser) {
-      alertDialog('Em cần đăng nhập tài khoản để tham gia đấu trường cùng lớp nhé!');
-      if (typeof window !== 'undefined' && typeof window.openLoginModal === 'function') window.openLoginModal('login');
-      return;
-    }
     const currentUser = typeof Auth !== 'undefined' ? Auth.getCurrentUser() : null;
     const finalName = studentName || currentUser?.fullName || 'Học sinh ẩn danh';
     const uid = fbUser.uid;

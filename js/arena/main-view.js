@@ -2,15 +2,15 @@
  * js/arena/main-view.js — phần `ArenaMainView` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261226_348';
-import { getDbBaseUrl } from '../core/db.js?v=20261226_348';
-import { Auth } from '../auth.js?v=20261226_348';
-import { CloudSync } from '../cloud-sync.js?v=20261226_348';
-import { escapeHtml } from '../utils.js?v=20261226_348';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261226_348';
-import { Arena } from './self.js?v=20261226_348';
-import { ICONS, MODES, ANSWER_COLORS } from './ui-kit.js?v=20261226_348';
-import { openArena3D } from './arena3d.js?v=20261226_348';
+import { Storage } from '../storage.js?v=20261226_349';
+import { getDbBaseUrl } from '../core/db.js?v=20261226_349';
+import { Auth } from '../auth.js?v=20261226_349';
+import { CloudSync } from '../cloud-sync.js?v=20261226_349';
+import { escapeHtml } from '../utils.js?v=20261226_349';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261226_349';
+import { Arena } from './self.js?v=20261226_349';
+import { ICONS, MODES, ANSWER_COLORS } from './ui-kit.js?v=20261226_349';
+import { openArena3D } from './arena3d.js?v=20261226_349';
 
 export const ArenaMainView = {
   // ==========================================

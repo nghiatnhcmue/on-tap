@@ -4,10 +4,10 @@
  * Phần React chỉ nhận dữ liệu qua đối tượng `host` dưới đây: câu hỏi, tiến trình và các hàm lưu.
  * Game chấm trên máy học sinh nên KHÔNG ghi Sổ điểm, bảng vinh danh hay lịch sử thi.
  */
-import { Storage, CURRENT_BUILD } from '../storage.js?v=20261226_348';
-import { Auth } from '../auth.js?v=20261226_348';
-import { loadGrade } from '../core/grade-data.js?v=20261226_348';
-import { alertDialog } from '../ui/dialog.js?v=20261226_348';
+import { Storage, CURRENT_BUILD } from '../storage.js?v=20261226_349';
+import { Auth } from '../auth.js?v=20261226_349';
+import { loadGrade } from '../core/grade-data.js?v=20261226_349';
+import { alertDialog } from '../ui/dialog.js?v=20261226_349';
 
 const ASSETS = new URL('../../assets/arena3d/', import.meta.url);
 const GRADES = ['10', '11', '12'];

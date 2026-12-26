@@ -11,12 +11,19 @@ globalThis.window = { location: { origin: 'https://example.test', pathname: '/',
 const els = {};
 globalThis.document = { getElementById: id => els[id] || null, querySelectorAll: () => [], querySelector: () => null, addEventListener() {}, hidden: false };
 globalThis.CustomEvent = class { constructor(n, o) { this.type = n; this.detail = o?.detail; } };
-globalThis.firebase = { auth: () => ({ currentUser: { uid: 'hs', email: 'hs@example.test', getIdToken: async () => 't' } }) };
+const hs = { uid: 'hs', email: 'hs@example.test', getIdToken: async () => 't' };
+const authState = { currentUser: hs, onAuthStateChanged: (cb) => { setTimeout(() => cb(authState.currentUser), 0); return () => {}; } };
+globalThis.firebase = { auth: () => authState };
+const messages = [];
+const log = console.log;
+console.log = (...a) => (String(a[0]).startsWith('[dialog:') ? messages.push(String(a[0])) : log(...a));   // hộp thoại khi không có trang
 
 const calls = [];
+let reply = 503;
 globalThis.fetch = async (url, init = {}) => {
   calls.push(`${init.method || 'GET'} ${new URL(url).pathname}`);
-  return { ok: false, status: 503, json: async () => null };
+  if (reply === 'mất mạng') throw new Error('offline');
+  return { ok: reply === 200, status: reply, json: async () => null };
 };
 console.warn = () => {};
 
@@ -43,6 +50,24 @@ assert.deepEqual(await press(() => quick.onclick()), ['GET /arena_rooms/222222.j
 console.log('  ✔ nút vào nhanh phòng đang mở');
 assert.deepEqual(await press(() => solo.onclick()), ['câu hỏi khối 12']);
 console.log('  ✔ nút "Chơi thử"');
+
+// Báo đúng lý do: đọc phòng cần đăng nhập, nên chưa đăng nhập hoặc mất mạng không được báo là "không tìm thấy phòng"
+const join = async () => { Arena._actionLocks = {}; calls.length = 0; messages.length = 0; await Arena.joinArenaByPin('333333'); return messages.join(' | '); };
+reply = 200;
+assert.match(await join(), /Không tìm thấy phòng/);
+for (reply of [503, 'mất mạng']) assert.match(await join(), /Chưa kết nối được/, String(reply));
+reply = 200;
+authState.currentUser = null;
+let loginOpened = 0;
+window.openLoginModal = () => { loginOpened++; };
+assert.match(await join(), /đăng nhập/);
+assert.deepEqual([calls.length, loginOpened], [0, 1], 'chưa đăng nhập: mở bảng đăng nhập, không hỏi máy chủ');
+// Mở bằng link/QR: tài khoản nạp xong sau khi trang đã bắt đầu tìm phòng
+authState.onAuthStateChanged = (cb) => { setTimeout(() => { authState.currentUser = hs; cb(hs); }, 120); return () => {}; };
+await join();
+assert.deepEqual(calls, ['GET /arena_rooms/333333.json'], 'chờ tài khoản nạp xong rồi mới tìm phòng');
+assert.equal(loginOpened, 1, 'em đã đăng nhập không bị bắt đăng nhập lại');
+console.log('  ✔ báo đúng lý do khi chưa đăng nhập, mất mạng, sai mã; link/QR chờ tài khoản');
 
 console.log('\n🎉 arena-join.test.js: PASS');
 process.exit(0);
