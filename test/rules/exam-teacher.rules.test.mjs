@@ -104,6 +104,15 @@ await check('user_progress: chỉ chủ tài khoản ghi (kèm tiến trình đ�
   await assertSucceeds(set(ref(db('hsA'), 'user_progress/hsA'), { arena3d: { xp: 1 }, updatedAt: 'x' }));
   await assertFails(set(ref(db('hsB'), 'user_progress/hsA'), { arena3d: { xp: 1 } }));
 });
+await check('user_progress/<uid>/lessons: chủ tài khoản, giáo viên, admin đọc được; học sinh khác và khách thì không; giáo viên không sửa được', async () => {
+  await assertSucceeds(set(ref(db('hsA'), 'user_progress/hsA'), { lessons: { 10: { 'Bài 1': { due: { '2026-12-29': 2 }, wrong: 1 } } } }));
+  const path = 'user_progress/hsA/lessons';
+  for (const uid of ['hsA', 'gv1', 'ad1']) await assertSucceeds(get(ref(db(uid), path)));
+  await assertFails(get(ref(db('hsB'), path)));
+  await assertFails(get(ref(anon(), path)));
+  await assertFails(set(ref(db('gv1'), path), { 10: null }));
+  await assertFails(get(ref(db('gv1'), 'user_progress')));   // giáo viên đọc từng em, không tải cả trường một lần
+});
 
 await env.cleanup();
 console.log(`\n${failed ? '❌' : '🎉'} ${passed} đạt, ${failed} lỗi`);
