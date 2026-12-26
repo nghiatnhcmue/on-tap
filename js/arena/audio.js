@@ -2,9 +2,9 @@
  * js/arena/audio.js — phần `ArenaAudio` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import { getAudioContext, playTone } from '../core/audio.js?v=20261226_348';
+import { getAudioContext, playTone } from '../core/audio.js?v=20261226_349';
 
-import { ICONS } from './ui-kit.js?v=20261226_348';
+import { ICONS } from './ui-kit.js?v=20261226_349';
 
 export const ArenaAudio = {
   // ==========================================

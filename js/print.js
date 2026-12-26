@@ -3,7 +3,7 @@
  * Tạo đề thi in ấn chuẩn A4 kèm phiếu đáp án dành cho giáo viên và học sinh
  */
 
-import { escapeHtml, shuffle } from './utils.js?v=20261226_348';
+import { escapeHtml, shuffle } from './utils.js?v=20261226_349';
 
 export const PrintManager = {
   generatePrintView(options) {

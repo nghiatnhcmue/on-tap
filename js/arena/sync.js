@@ -2,14 +2,14 @@
  * js/arena/sync.js — phần `ArenaSync` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261226_348';
-import { Storage } from '../storage.js?v=20261226_348';
-import { dbGet, dbPut, dbPatch, dbStreamUrl } from '../core/db.js?v=20261226_348';
-import { answerToIndex, getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261226_348';
-import { getFirebaseUser } from '../api.js?v=20261226_348';
-import { showToast } from '../ui/toast.js?v=20261226_348';
-import { ICONS, LETTERS, fmt } from './ui-kit.js?v=20261226_348';
-import { escapeHtml, toNum } from '../utils.js?v=20261226_348';
+import defaultGameEngine from '../game-engine.js?v=20261226_349';
+import { Storage } from '../storage.js?v=20261226_349';
+import { dbGet, dbPut, dbPatch, dbStreamUrl } from '../core/db.js?v=20261226_349';
+import { answerToIndex, getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261226_349';
+import { getFirebaseUser } from '../api.js?v=20261226_349';
+import { showToast } from '../ui/toast.js?v=20261226_349';
+import { ICONS, LETTERS, fmt } from './ui-kit.js?v=20261226_349';
+import { escapeHtml, toNum } from '../utils.js?v=20261226_349';
 
 /**
  * Phòng Arena trên Cloud ai đăng nhập cũng ghi được (Rules: auth != null) -> các trường số

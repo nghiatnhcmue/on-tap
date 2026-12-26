@@ -4,8 +4,8 @@
  * Tuân thủ chuẩn ES Modules thuần.
  */
 
-import { BUILD } from './version.js?v=20261226_348';
-import { VersionGuard } from './core/version-guard.js?v=20261226_348';
+import { BUILD } from './version.js?v=20261226_349';
+import { VersionGuard } from './core/version-guard.js?v=20261226_349';
 
 /** Người dùng Firebase đang đăng nhập ({uid, email}) hoặc null (tài khoản cục bộ / chưa đăng nhập). */
 export function getFirebaseUser() {
@@ -16,6 +16,24 @@ export function getFirebaseUser() {
     }
   } catch (e) { /* SDK chưa sẵn sàng */ }
   return null;
+}
+
+/**
+ * Chờ Firebase nạp xong trạng thái đăng nhập rồi trả người dùng (null = chưa đăng nhập).
+ * Dùng khi thao tác chạy ngay lúc mở trang, ví dụ vào phòng bằng link/QR.
+ */
+export async function waitForFirebaseUser(timeoutMs = 5000) {
+  const deadline = Date.now() + timeoutMs;
+  let known = false;
+  let stop = null;
+  while (!getFirebaseUser() && !known && Date.now() < deadline) {
+    if (!stop) {
+      try { stop = firebase.auth().onAuthStateChanged(() => { known = true; }); } catch (e) { /* SDK chưa sẵn sàng, thử lại */ }
+    }
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  if (typeof stop === 'function') stop();
+  return getFirebaseUser();
 }
 
 export async function getIdToken(forceRefresh = false) {
