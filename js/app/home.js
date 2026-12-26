@@ -1,17 +1,17 @@
 /**
  * js/app/home.js — nhóm phương thức `AppHome` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261212_346';
-import { dbGet } from '../core/db.js?v=20261212_346';
-import { Practice } from '../practice.js?v=20261212_346';
-import { Exam } from '../exam.js?v=20261212_346';
-import { Auth } from '../auth.js?v=20261212_346';
-import { escapeHtml, toNum } from '../utils.js?v=20261212_346';
-import { CloudSync } from '../cloud-sync.js?v=20261212_346';
-import { confirmDialog } from '../ui/dialog.js?v=20261212_346';
-import { showToast } from '../ui/toast.js?v=20261212_346';
-import { getLiveVideo } from './lazy-modules.js?v=20261212_346';
-import { loadEmasiExams, getEmasiExamById, getEmasiExamStats, resolveUserGrade } from '../core/emasi-exams.js?v=20261212_346';
+import { Storage } from '../storage.js?v=20261226_348';
+import { dbGet } from '../core/db.js?v=20261226_348';
+import { Practice } from '../practice.js?v=20261226_348';
+import { Exam } from '../exam.js?v=20261226_348';
+import { Auth } from '../auth.js?v=20261226_348';
+import { escapeHtml, toNum } from '../utils.js?v=20261226_348';
+import { CloudSync } from '../cloud-sync.js?v=20261226_348';
+import { confirmDialog } from '../ui/dialog.js?v=20261226_348';
+import { showToast } from '../ui/toast.js?v=20261226_348';
+import { getLiveVideo } from './lazy-modules.js?v=20261226_348';
+import { loadEmasiExams, getEmasiExamById, getEmasiExamStats, resolveUserGrade } from '../core/emasi-exams.js?v=20261226_348';
 
 export const AppHome = {
   renderHome() {
@@ -237,6 +237,7 @@ export const AppHome = {
     const answered = Object.keys(activeSession.userAnswers || {}).length;
     const total = (activeSession.examQuestions || []).length;
     const title = activeSession.examConfig?.title || 'Đề thi thử Tin học';
+    const locked = Boolean(activeSession.isLocked);   // hết giờ mà chưa nộp được: chỉ còn việc nộp
 
     return `
       <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -245,23 +246,34 @@ export const AppHome = {
             <i class="fa-solid fa-clock-rotate-left"></i>
           </div>
           <div>
-            <span class="text-[10px] font-black uppercase tracking-wider bg-black/20 px-2 py-0.5 rounded">Phát hiện bài thi đang làm dở</span>
+            <span class="text-[10px] font-black uppercase tracking-wider bg-black/20 px-2 py-0.5 rounded">${locked ? 'Bài thi chưa nộp được' : 'Phát hiện bài thi đang làm dở'}</span>
             <h4 class="text-sm font-black mt-1">${escapeHtml(title)}</h4>
             <p class="text-xs text-amber-100 mt-0.5">
-              Đã làm: <b>${answered}/${total} câu</b> • Thời gian còn lại: <b>${mins} phút ${secs} giây</b>
+              Đã làm: <b>${answered}/${total} câu</b> • ${locked ? 'Bài đã khóa và vẫn được giữ trên máy này' : `Thời gian còn lại: <b>${mins} phút ${secs} giây</b>`}
             </p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button type="button" data-resume-exam-session class="px-4 py-2.5 bg-white text-orange-600 hover:bg-orange-50 font-black rounded-xl text-xs transition shadow-sm flex items-center gap-1.5">
-            <i class="fa-solid fa-play"></i> Tiếp tục làm bài
+            ${locked ? '<i class="fa-solid fa-cloud-arrow-up"></i> Nộp bài ngay' : '<i class="fa-solid fa-play"></i> Tiếp tục làm bài'}
           </button>
           <button type="button" data-discard-exam-session class="px-3 py-2.5 bg-black/20 hover:bg-black/30 text-white font-bold rounded-xl text-xs transition">
-            Hủy nháp
+            ${locked ? 'Bỏ bài này' : 'Hủy nháp'}
           </button>
         </div>
       </div>
     `;
+  },
+
+  /** Mở lại bài thi đang dở (hoặc nộp nốt bài đã hết giờ). Trả false nếu không có bài nào. */
+  async resumeActiveExam(session = Storage.getActiveExamSession()) {
+    if (!session) return false;
+    const grade = session.examConfig?.grade || this.currentGrade;
+    await this.loadGradeData(grade);
+    const questions = [...(this.gradeCache[grade] || [])];
+    await this.switchTab('exam-room');
+    Exam.init(document.getElementById('view-exam-room'), questions, this.manifest);
+    return Exam.resumeSavedSession(session);
   },
 
   bindActiveSessionBannerEvents(containerEl) {
@@ -271,21 +283,16 @@ export const AppHome = {
 
     if (resumeBtn) {
       resumeBtn.onclick = async () => {
-        const session = Storage.getActiveExamSession();
-        if (!session) return;
-        const grade = session.examConfig?.grade || this.currentGrade;
-        await this.loadGradeData(grade);
-        const questions = [...(this.gradeCache[grade] || [])];
-        await this.switchTab('exam-room');
-        const roomEl = document.getElementById('view-exam-room');
-        Exam.init(roomEl, questions, this.manifest);
-        Exam.resumeSavedSession(session);
+        await this.resumeActiveExam();
       };
     }
 
     if (discardBtn) {
       discardBtn.onclick = async () => {
-        if (await confirmDialog('Bạn có chắc chắn muốn hủy bỏ bài thi đang làm dở này không?')) {
+        const locked = Storage.getActiveExamSession()?.isLocked;
+        if (await confirmDialog(locked
+          ? 'Bài này chưa được nộp. Bỏ bài thì Thầy/Cô sẽ không nhận được bài làm của em. Em chắc chắn muốn bỏ?'
+          : 'Bạn có chắc chắn muốn hủy bỏ bài thi đang làm dở này không?')) {
           Storage.clearActiveExamSession();
           if (this.currentTab === 'home') this.renderHome();
           else if (this.currentTab === 'exam-setup') this.renderExamSetup();

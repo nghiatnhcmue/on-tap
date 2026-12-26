@@ -2,9 +2,10 @@
  * js/arena/export.js — phần `ArenaExport` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261212_346';
-import { CloudSync } from '../cloud-sync.js?v=20261212_346';
-import { alertDialog } from '../ui/dialog.js?v=20261212_346';
+import { Storage } from '../storage.js?v=20261226_348';
+import { CloudSync } from '../cloud-sync.js?v=20261226_348';
+import { alertDialog } from '../ui/dialog.js?v=20261226_348';
+import { csvLine } from '../utils.js?v=20261226_348';
 
 export const ArenaExport = {
   // ==========================================
@@ -26,11 +27,15 @@ export const ArenaExport = {
       className = parts[1];
     }
 
+    const total = Number(room.totalQuestions) || 0;
+    const seconds = room.startedAt && room.endedAt ? Math.round((room.endedAt - room.startedAt) / 1000) : 0;
     let savedCount = 0;
     sortedPlayers.forEach(p => {
-      const score10 = Number((( (p.correctCount || 0) / room.totalQuestions ) * 10).toFixed(2));
+      const score10 = total > 0 ? Number((((p.correctCount || 0) / total) * 10).toFixed(2)) : 0;
+      const account = Storage.getAccountByUid(p.uid);
       const examResult = {
-        id: `arena_${room.pin}_${p.uid || Date.now()}`,
+        id: `arena_${room.pin}_${p.uid || p.name}`,
+        uid: p.uid || null,
         examTitle: `[Đấu Trường ${this.getModeTitle(room.gameMode)}] ${room.title}`,
         grade: String(room.grade || (/^grade_(10|11|12)$/.test(String(room.quizId || '')) ? String(room.quizId).slice(6) : '12')),
         score: score10,
@@ -39,11 +44,11 @@ export const ArenaExport = {
         totalQuestions: room.totalQuestions,
         completedAt: new Date().toISOString(),
         date: new Date().toISOString(),
-        timeSpentSeconds: Math.round((Number(room.totalQuestions) || 0) * (Number(room.settings?.timeLimitPerQuestion ?? room.timerPerQuestion) || 20)),
-        studentName: p.name,
-        studentEmail: p.email || `${p.name.toLowerCase().replace(/\s+/g, '')}@student.edu.vn`,
-        school: p.school || school,
-        className: p.className || className,
+        timeSpentSeconds: seconds,
+        studentName: account?.fullName || p.name,
+        studentEmail: account?.email || p.email || '',
+        school: account?.school || p.school || school,
+        className: account?.className || p.className || className,
         isArenaGame: true,
         gameMode: room.gameMode,
         arenaPin: room.pin,
@@ -91,7 +96,7 @@ export const ArenaExport = {
       ]);
     });
 
-    const csvContent = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const csvContent = '\uFEFF' + rows.map(csvLine).join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);

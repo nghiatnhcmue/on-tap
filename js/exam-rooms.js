@@ -1,17 +1,17 @@
-﻿import { ensureXLSX, ensureMammoth } from './lazy-libs.js?v=20261212_346';
+﻿import { ensureXLSX, ensureMammoth } from './lazy-libs.js?v=20261226_348';
 /**
  * TIN HỌC HUB - EXAM ROOMS & ASSIGNMENT CONTROLLER
  * Quản lý giao đề thi theo khung giờ, trường học, lớp học, mật khẩu và chống gian lận cho Giáo viên & Admin
  */
 
-import { Storage, CURRENT_BUILD } from './storage.js?v=20261212_346';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261212_346';
-import { escapeHtml, genId, shuffle } from './utils.js?v=20261212_346';
-import { loadGrade } from './core/grade-data.js?v=20261212_346';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261212_346';
-import { apiJson } from './api.js?v=20261212_346';
-import { normalizeQuestionForGrading, parseTrueFalseAnswer, filterIndependentQuestions } from './core/question.js?v=20261212_346';
-import { VersionGuard } from './core/version-guard.js?v=20261212_346';
+import { Storage, CURRENT_BUILD } from './storage.js?v=20261226_348';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261226_348';
+import { escapeHtml, genId, shuffle } from './utils.js?v=20261226_348';
+import { loadGrade } from './core/grade-data.js?v=20261226_348';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261226_348';
+import { apiJson } from './api.js?v=20261226_348';
+import { normalizeQuestionForGrading, parseTrueFalseAnswer, filterIndependentQuestions } from './core/question.js?v=20261226_348';
+import { VersionGuard } from './core/version-guard.js?v=20261226_348';
 
 /**
  * Cấu hình đề thi cho học sinh vào phòng — NGUỒN DUY NHẤT (trước đây 2 handler tự ghép và
@@ -44,6 +44,14 @@ export function buildRoomExamConfig(room) {
     resultDisplayMode: room.resultDisplayMode || 'both',
     antiCheat: room.antiCheat || { enabled: false }
   };
+}
+
+const JOIN_TIMEOUT_MS = 10000;
+
+function withTimeout(promise, ms) {
+  let timer;
+  const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Quá thời gian chờ')), ms); });
+  return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
 }
 
 export const ExamRooms = {
@@ -109,15 +117,6 @@ export const ExamRooms = {
       btn.dataset.prevHtml = prevHtml;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Đang vào phòng...';
 
-      // Watchdog an toàn 8 giây nếu kết nối mạng treo
-      const safetyTimer = setTimeout(() => {
-        this.isJoining = false;
-        btn.disabled = false;
-        btn.innerHTML = prevHtml;
-        delete btn.dataset.prevHtml;
-        alertDialog('Quá thời gian kết nối phòng thi (8 giây). Vui lòng thử lại!');
-      }, 8000);
-
       try {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -128,7 +127,8 @@ export const ExamRooms = {
         // Xác thực mật khẩu, thời gian & nhận đề ĐÃ GỠ ĐÁP ÁN hoàn toàn qua Worker API (/api/exam/enter)
         let enteredRoom = null;
         try {
-          const serverRes = await apiJson('/api/exam/enter', {
+          // Quá JOIN_TIMEOUT_MS thì bỏ hẳn lượt này: phản hồi đến muộn không được mở đề sau khi đã báo lỗi
+          const serverRes = await withTimeout(apiJson('/api/exam/enter', {
             method: 'POST',
             body: {
               roomId: sanitizedPin,
@@ -140,8 +140,8 @@ export const ExamRooms = {
                 className: currentUser?.className || ''
               }
             },
-            timeoutMs: 10000
-          });
+            timeoutMs: JOIN_TIMEOUT_MS
+          }), JOIN_TIMEOUT_MS);
 
           if (serverRes && serverRes.ok && serverRes.data && serverRes.data.valid && serverRes.data.room) {
             enteredRoom = {
@@ -179,14 +179,17 @@ export const ExamRooms = {
           }
         }
 
-        if (enteredRoom && window.AppInstance && typeof window.AppInstance.startExam === 'function') {
+        // Đang làm dở chính phòng này (đóng tab, tải lại trang): làm tiếp bài cũ với giờ cũ, không phát đề mới
+        const saved = isPrivileged ? null : Storage.getActiveExamSession();
+        if (enteredRoom && saved && saved.examConfig?.roomId === enteredRoom.id && window.AppInstance?.resumeActiveExam) {
+          await window.AppInstance.resumeActiveExam(saved);
+        } else if (enteredRoom && window.AppInstance && typeof window.AppInstance.startExam === 'function') {
           await window.AppInstance.startExam(buildRoomExamConfig(enteredRoom));
         }
       } catch (err) {
         console.error('Lỗi khi vào phòng kiểm tra:', err);
         alertDialog('Có lỗi xảy ra khi kết nối phòng thi. Em vui lòng kiểm tra mạng rồi thử lại.');
       } finally {
-        clearTimeout(safetyTimer);
         this.isJoining = false;
         btn.disabled = false;
         btn.innerHTML = prevHtml;
@@ -1374,9 +1377,6 @@ export const ExamRooms = {
       // 3. Nếu chọn lưu vào ngân hàng câu hỏi chung
       if (chkSaveBank?.checked) {
         Storage.saveQuestion(qObj);
-        if (typeof CloudSync !== 'undefined' && CloudSync.pushQuestionsToCloud) {
-          CloudSync.pushQuestionsToCloud();
-        }
       }
 
       // 4. Cập nhật UI
@@ -1947,25 +1947,22 @@ Trí tuệ nhân tạo (AI) thường được ứng dụng phổ biến trong l
 
     // Lưu vào selectedQuestionsMap
     this.selectedQuestionsMap.clear();
-    this.importedQuestionsList.forEach((q, idx) => {
-      const qKey = q.id || `imp_${idx}`;
-      this.selectedQuestionsMap.set(qKey, q);
+    this.importedQuestionsList.forEach((q, idx) => this.selectedQuestionsMap.set(q.id || `imp_${idx}`, q));
 
-      // Nếu giáo viên chọn lưu luôn vào ngân hàng câu hỏi
-      if (shouldSaveToBank) {
-        Storage.saveQuestion({
-          grade: q.grade || '12',
-          level: q.level || '2',
-          topic: q.topic || 'Đề thi phòng',
-          lesson: q.lesson || 'Tùy chỉnh',
-          question: q.question,
-          options: q.options || [],
-          answer: q.answer || 'A',
-          subItems: q.subItems || null,
-          note: q.note || ''
-        });
-      }
-    });
+    // Nếu giáo viên chọn lưu luôn vào ngân hàng câu hỏi
+    if (shouldSaveToBank) {
+      Storage.saveQuestions(this.importedQuestionsList.map(q => ({
+        grade: q.grade || '12',
+        level: q.level || '2',
+        topic: q.topic || 'Đề thi phòng',
+        lesson: q.lesson || 'Tùy chỉnh',
+        question: q.question,
+        options: q.options || [],
+        answer: q.answer || 'A',
+        subItems: q.subItems || null,
+        note: q.note || ''
+      })));
+    }
 
     if (countInput) {
       countInput.value = this.importedQuestionsList.length;

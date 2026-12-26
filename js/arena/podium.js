@@ -2,10 +2,10 @@
  * js/arena/podium.js — phần `ArenaPodium` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261212_346';
-import { Storage } from '../storage.js?v=20261212_346';
-import { escapeHtml } from '../utils.js?v=20261212_346';
-import { ICONS, fmt } from './ui-kit.js?v=20261212_346';
+import defaultGameEngine from '../game-engine.js?v=20261226_348';
+import { Storage } from '../storage.js?v=20261226_348';
+import { escapeHtml } from '../utils.js?v=20261226_348';
+import { ICONS, fmt } from './ui-kit.js?v=20261226_348';
 
 export const ArenaPodium = {
   // ==========================================
@@ -17,6 +17,7 @@ export const ArenaPodium = {
     if (this._hostFinished) return;
     this._hostFinished = true;
     room.status = 'game_over';
+    room.endedAt = Number(room.endedAt) || this.serverNow();   // đã ngừng nghe phòng nên giờ máy chủ ghi không về tới đây
     this.hostPatchRoom({ status: 'game_over', endedAt: { '.sv': 'timestamp' } });
 
     this.playFanfare();
@@ -39,9 +40,14 @@ export const ArenaPodium = {
       title: room.title,
       gameMode: room.gameMode,
       totalQuestions: room.totalQuestions,
-      playersCount: sortedPlayers.length,
+      playerCount: sortedPlayers.length,
       accuracyPct,
-      topPlayers: sortedPlayers.slice(0, 10)
+      // Đủ cả lớp để xuất Excel lại từ "Trận gần đây"; chỉ giữ các trường cần dùng
+      rankings: sortedPlayers.map(p => ({
+        uid: p.uid || p.id || '', name: p.name, blookId: p.blookId, score: p.score || 0,
+        correctCount: p.correctCount || 0, metadata: { gold: p.metadata?.gold ?? 0 }
+      })),
+      finishedAt: Date.now()
     });
 
     const isGold = this.isGoldMode(room.gameMode);

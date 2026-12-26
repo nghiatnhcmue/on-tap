@@ -2,9 +2,9 @@
  * js/arena/host-gameplay.js — phần `ArenaHostGameplay` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import { escapeHtml } from '../utils.js?v=20261212_346';
-import { ICONS, answerTile, fmt } from './ui-kit.js?v=20261212_346';
-import defaultGameEngine, { getQuestionTimeLimitSec } from '../game-engine.js?v=20261212_346';
+import { escapeHtml } from '../utils.js?v=20261226_348';
+import { ICONS, answerTile, fmt } from './ui-kit.js?v=20261226_348';
+import defaultGameEngine, { getQuestionTimeLimitSec } from '../game-engine.js?v=20261226_348';
 
 export const ArenaHostGameplay = {
   // ==========================================

@@ -2,10 +2,10 @@
  * js/admin/editors.js — phần `AdminEditors` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261212_346';
-import { Auth } from '../auth.js?v=20261212_346';
-import { escapeHtml } from '../utils.js?v=20261212_346';
-import { alertDialog } from '../ui/dialog.js?v=20261212_346';
+import { Storage } from '../storage.js?v=20261226_348';
+import { Auth } from '../auth.js?v=20261226_348';
+import { escapeHtml, csvLine, localDay } from '../utils.js?v=20261226_348';
+import { alertDialog } from '../ui/dialog.js?v=20261226_348';
 
 export const AdminEditors = {
   renderVideoRowsHtml(manifestVideos, uploadedRecord) {
@@ -223,22 +223,22 @@ export const AdminEditors = {
     users.forEach((u, i) => {
       const row = [
         i + 1,
-        `"${(u.fullName || '').replace(/"/g, '""')}"`,
-        `"${(u.email || u.username || '').replace(/"/g, '""')}"`,
+        u.fullName || '',
+        u.email || u.username || '',
         u.role || 'student',
         u.grade || '12',
-        `"${(u.className || '').replace(/"/g, '""')}"`,
-        `"${(u.school || '').replace(/"/g, '""')}"`,
-        `"${(u.uid || '').replace(/"/g, '""')}"`
+        u.className || '',
+        u.school || '',
+        u.uid || ''
       ];
-      csv += row.join(',') + '\n';
+      csv += csvLine(row) + '\n';
     });
 
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Danh_Sach_Tai_Khoan_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `Danh_Sach_Tai_Khoan_${localDay()}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -259,29 +259,29 @@ export const AdminEditors = {
       const secs = (item.timeSpentSeconds || 0) % 60;
       const row = [
         i + 1,
-        `"${(item.studentName || '').replace(/"/g, '""')}"`,
-        `"${(item.studentClass || '').replace(/"/g, '""')}"`,
+        item.studentName || '',
+        item.studentClass || '',
         item.grade || '12',
-        `"${(item.studentSchool || '').replace(/"/g, '""')}"`,
-        `"${(item.title || '').replace(/"/g, '""')}"`,
-        `"${(item.examCode || '101').replace(/"/g, '""')}"`,
-        `"${(item.roomId || 'Tự do').replace(/"/g, '""')}"`,
+        item.studentSchool || '',
+        item.title || '',
+        item.examCode || '101',
+        item.roomId || 'Tự do',
         Number(item.score) || 0,
         item.correctCount || 0,
         item.totalQuestions || 28,
         item.violationCount || 0,
         item.isDisqualified ? 'Có' : 'Không',
-        `"${mins}p ${secs}s"`,
-        `"${dateStr}"`
+        `${mins}p ${secs}s`,
+        dateStr
       ];
-      csv += row.join(',') + '\n';
+      csv += csvLine(row) + '\n';
     });
 
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Ket_Qua_Bai_Thi_Admin_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `Ket_Qua_Bai_Thi_Admin_${localDay()}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

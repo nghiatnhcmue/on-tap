@@ -3,11 +3,11 @@
  * Quản lý tính năng Ôn tập chuyên đề, luyện tập trắc nghiệm, đúng/sai, trả lời ngắn
  */
 
-import { Storage } from './storage.js?v=20261212_346';
-import { Auth } from './auth.js?v=20261212_346';
-import { escapeHtml, shuffle, shuffleInPlace } from './utils.js?v=20261212_346';
-import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer, LEVEL_LABELS, filterIndependentQuestions } from './core/question.js?v=20261212_346';
-import { promptDialog } from './ui/dialog.js?v=20261212_346';
+import { Storage } from './storage.js?v=20261226_348';
+import { Auth } from './auth.js?v=20261226_348';
+import { escapeHtml, shuffle, shuffleInPlace } from './utils.js?v=20261226_348';
+import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer, LEVEL_LABELS, filterIndependentQuestions } from './core/question.js?v=20261226_348';
+import { promptDialog } from './ui/dialog.js?v=20261226_348';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };
@@ -917,9 +917,10 @@ export const Practice = {
     // Phím tắt mũi tên Trái / Phải để chuyển câu
     if (!this._onPracticeKeyDown) {
       this._onPracticeKeyDown = (e) => {
-        if (this.viewMode !== 'single') return;
+        // Trình nghe gắn vào window nên vẫn chạy khi đã sang trang khác hoặc khi có cửa sổ che lên
+        if (this.viewMode !== 'single' || !this.container?.offsetParent || document.getElementById('arena3d')) return;
         const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
-        if (tag === 'input' || tag === 'textarea') return;
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
 
         if (e.key === 'ArrowLeft') {
           e.preventDefault();

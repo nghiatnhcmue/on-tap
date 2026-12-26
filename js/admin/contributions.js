@@ -2,11 +2,10 @@
  * js/admin/contributions.js — phần `AdminContributions` của AdminManager (ghép tại js/admin-manager.js).
  * Phương thức dùng `this` = AdminManager, gọi chéo được sang các phần khác.
  */
-import { Storage } from '../storage.js?v=20261212_346';
-import { Auth } from '../auth.js?v=20261212_346';
-import { escapeHtml } from '../utils.js?v=20261212_346';
-import { CloudSync } from '../cloud-sync.js?v=20261212_346';
-import { alertDialog, promptDialog } from '../ui/dialog.js?v=20261212_346';
+import { Storage } from '../storage.js?v=20261226_348';
+import { Auth } from '../auth.js?v=20261226_348';
+import { escapeHtml } from '../utils.js?v=20261226_348';
+import { alertDialog, promptDialog } from '../ui/dialog.js?v=20261226_348';
 
 export const AdminContributions = {
   showContributionPreviewModal(pkg) {
@@ -110,14 +109,8 @@ export const AdminContributions = {
       closeModal();
       const user = Auth.getCurrentUser();
       const res = Storage.approveContribution(pkg.id, user?.fullName || 'Admin');
-      if (res.success) {
-        CloudSync.pushTeacherContributionsToCloud();
-        CloudSync.pushQuestionsToCloud();
-        alertDialog(res.message);
-        this.render();
-      } else {
-        alertDialog('Lỗi: ' + res.message);
-      }
+      alertDialog(res.message);
+      if (res.success) this.render();
     });
 
     modal.querySelector('#btn-modal-reject-contrib')?.addEventListener('click', async () => {
@@ -126,13 +119,8 @@ export const AdminContributions = {
         closeModal();
         const user = Auth.getCurrentUser();
         const res = Storage.rejectContribution(pkg.id, reason.trim(), user?.fullName || 'Admin');
-        if (res.success) {
-          CloudSync.pushTeacherContributionsToCloud();
-          alertDialog(res.message);
-          this.render();
-        } else {
-          alertDialog('Lỗi: ' + res.message);
-        }
+        alertDialog(res.message);
+        if (res.success) this.render();
       }
     });
   },

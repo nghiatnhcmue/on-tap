@@ -4,11 +4,11 @@
  * đánh giá xu hướng tiến độ (Đang tiến bộ 🚀 / Cần cố gắng ⚠️ / Xuất sắc 🏆), và xuất file Excel chuẩn.
  */
 
-import { Storage } from './storage.js?v=20261212_346';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261212_346';
-import { escapeHtml } from './utils.js?v=20261212_346';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261212_346';
-import { enrichHistoryWithAccounts } from './core/leaderboard-core.js?v=20261212_346';
+import { Storage } from './storage.js?v=20261226_348';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261226_348';
+import { escapeHtml, csvLine, localDay } from './utils.js?v=20261226_348';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261226_348';
+import { enrichHistoryWithAccounts, studentKeyFor } from './core/leaderboard-core.js?v=20261226_348';
 
 export const Gradebook = {
   container: null,
@@ -31,14 +31,11 @@ export const Gradebook = {
     const isEmptyClass = (v) => !v || ['tự do', 'tu do', 'chưa cập nhật', '-'].includes(String(v).trim().toLowerCase());
     const isEmptySchool = (v) => !v || ['chưa cập nhật', 'chua cap nhat', 'tự do', 'tu do', '-'].includes(String(v).trim().toLowerCase());
 
+    const keyOf = studentKeyFor(historyList);
     historyList.forEach(item => {
-      // Key định danh học sinh: ưu tiên Email, nếu không có thì dùng uid hoặc Họ tên + Lớp
-      const uidKey = (item.uid || item.studentUid || item.firebaseUid || '').trim().toLowerCase();
-      const studentKey = (item.studentEmail && item.studentEmail.trim())
-        ? item.studentEmail.trim().toLowerCase()
-        : (uidKey && uidKey !== 'guest'
-          ? `uid:${uidKey}`
-          : `${(item.studentName || 'unnamed').trim().toLowerCase()}__${(item.studentClass || item.className || 'noclass').trim().toLowerCase()}`);
+      // Không có uid lẫn email (bài cũ, thí sinh tự do) thì dùng Họ tên + Lớp
+      const studentKey = keyOf(item)
+        || `${(item.studentName || 'unnamed').trim().toLowerCase()}__${(item.studentClass || item.className || 'noclass').trim().toLowerCase()}`;
 
       const itemCls = (item.studentClass || item.className || '').trim();
       const itemSch = (item.studentSchool || item.school || '').trim();
@@ -60,6 +57,7 @@ export const Gradebook = {
         if (isEmptySchool(groups[studentKey].school) && !isEmptySchool(itemSch)) {
           groups[studentKey].school = itemSch;
         }
+        if (!groups[studentKey].email && item.studentEmail) groups[studentKey].email = item.studentEmail;
         if ((!groups[studentKey].name || groups[studentKey].name === 'Thí sinh tự do') && item.studentName) {
           groups[studentKey].name = item.studentName;
         }
@@ -1285,31 +1283,31 @@ export const Gradebook = {
     ];
 
     const rows = studentsList.map((st, idx) => {
-      const diffText = st.scoreDiff > 0 ? `+${st.scoreDiff}` : (st.scoreDiff < 0 ? `${st.scoreDiff}` : '0');
+      const diffText = st.scoreDiff > 0 ? `Tăng ${st.scoreDiff}` : (st.scoreDiff < 0 ? `Giảm ${Math.abs(st.scoreDiff)}` : 'Không đổi');
       return [
         idx + 1,
-        `"${(st.name || '').replace(/"/g, '""')}"`,
-        `"${(st.className || '').replace(/"/g, '""')}"`,
+        st.name || '',
+        st.className || '',
         st.grade || '12',
-        `"${(st.school || '').replace(/"/g, '""')}"`,
-        `"${(st.email || '').replace(/"/g, '""')}"`,
+        st.school || '',
+        st.email || '',
         st.totalExams,
-        st.maxScore.toFixed(1),
-        st.avgScore.toFixed(2),
-        st.latestScore.toFixed(1),
-        `"${diffText} điểm"`,
-        `"${st.accuracyRate}%"`,
-        `"${st.trendLabel}"`,
-        `"${(st.trendNote || '').replace(/"/g, '""')}"`
+        Number(st.maxScore.toFixed(1)),
+        Number(st.avgScore.toFixed(2)),
+        Number(st.latestScore.toFixed(1)),
+        st.scoreDiff ? `${diffText} điểm` : diffText,
+        `${st.accuracyRate}%`,
+        st.trendLabel,
+        st.trendNote || ''
       ];
     });
 
-    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+    const csvContent = '\uFEFF' + [headers, ...rows].map(csvLine).join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Bao_Cao_Tien_Trinh_Hoc_Sinh_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `Bao_Cao_Tien_Trinh_Hoc_Sinh_${localDay()}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1347,33 +1345,33 @@ export const Gradebook = {
       const statusText = item.isDisqualified ? 'Bị đình chỉ thi' : (item.violationCount > 0 ? `Cảnh báo (${item.violationCount} lần)` : 'Hợp lệ');
       return [
         idx + 1,
-        `"${(item.studentName || '').replace(/"/g, '""')}"`,
-        `"${(item.studentClass || '').replace(/"/g, '""')}"`,
+        item.studentName || '',
+        item.studentClass || '',
         item.grade || '12',
-        `"${(item.studentSchool || '').replace(/"/g, '""')}"`,
-        `"${(item.studentEmail || '').replace(/"/g, '""')}"`,
-        `"${(item.roomId || 'Tự do').replace(/"/g, '""')}"`,
-        `"${(item.title || '').replace(/"/g, '""')}"`,
-        `"${(item.examCode || '101')}"`,
+        item.studentSchool || '',
+        item.studentEmail || '',
+        item.roomId || 'Tự do',
+        item.title || '',
+        item.examCode || '101',
         item.score,
         item.part1Score ?? (item.score >= 6 ? 6 : item.score),
         item.part2Score ?? (item.score >= 6 ? item.score - 6 : 0),
         item.correctCount,
         item.totalQuestions,
-        `"${mins}p ${secs}s"`,
+        `${mins}p ${secs}s`,
         item.isProctored ? 'Bật' : 'Tắt',
         item.violationCount || 0,
-        `"${statusText}"`,
-        `"${new Date(item.date).toLocaleString('vi-VN')}"`
+        statusText,
+        new Date(item.date).toLocaleString('vi-VN')
       ];
     });
 
-    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+    const csvContent = '\uFEFF' + [headers, ...rows].map(csvLine).join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Chi_Tiet_Bai_Thi_Tin_Hoc_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `Chi_Tiet_Bai_Thi_Tin_Hoc_${localDay()}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

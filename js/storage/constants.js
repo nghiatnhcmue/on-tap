@@ -1,7 +1,7 @@
 /**
  * js/storage/constants.js — Khóa localStorage và dữ liệu mặc định của Storage.
  */
-import { FIREBASE_API_KEY } from '../core/firebase-config.js?v=20261212_346';
+import { FIREBASE_API_KEY } from '../core/firebase-config.js?v=20261226_348';
 
 
 export const STORAGE_KEYS = {
@@ -12,6 +12,7 @@ export const STORAGE_KEYS = {
   CUSTOM_QUESTIONS: 'tinhoc_custom_questions',
   MODIFIED_QUESTIONS: 'tinhoc_modified_questions',
   DELETED_QUESTIONS: 'tinhoc_deleted_question_ids',
+  QUESTION_LOG: 'tinhoc_question_log', // { id: ms } lần đổi gần nhất của từng câu tùy biến
   ACCOUNTS: 'tinhoc_user_accounts',
   ADMIN_CONFIG: 'tinhoc_admin_config',
   EXAM_ROOMS: 'tinhoc_exam_rooms',
@@ -20,6 +21,7 @@ export const STORAGE_KEYS = {
   WRONG_QUESTIONS: 'tinhoc_wrong_questions',
   MASTERED_QUESTIONS: 'tinhoc_mastered_questions',
   USER_NOTES: 'tinhoc_user_notes',
+  PROGRESS_SYNC: 'tinhoc_progress_sync', // { owner: uid, dirtyAt: ms|0 }
   STUDY_STREAK: 'tinhoc_study_streak',
   VIDEO_CONFIG: 'tinhoc_video_config',
   VIDEO_PROGRESS: 'tinhoc_video_progress',
@@ -33,6 +35,8 @@ export const STORAGE_KEYS = {
   ARENA_ROOMS: 'tinhoc_arena_rooms',
   ARENA_HISTORY: 'tinhoc_arena_history',
   ARENA_PLAYER: 'tinhoc_arena_player',
+  ARENA3D: 'tinhoc_arena3d',             // tiến trình Đấu trường 3D (đồng bộ cùng tiến trình học)
+  ARENA3D_MUTED: 'tinhoc_arena3d_muted',
   CLASSROOM_PRESETS: 'tinhoc_classroom_presets'
 };
 export const DEFAULT_FIREBASE_API_KEY = FIREBASE_API_KEY;

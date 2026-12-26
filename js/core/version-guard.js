@@ -3,8 +3,8 @@
  * Bộ giám sát phiên bản & bắt buộc tải lại trang sang bản mới nhất (hỗ trợ Safari iPadOS bfcache).
  */
 
-import { BUILD } from '../version.js?v=20261212_346';
-import { escapeHtml } from '../utils.js?v=20261212_346';
+import { BUILD } from '../version.js?v=20261226_348';
+import { escapeHtml } from '../utils.js?v=20261226_348';
 
 export const AUTO_RESUME_KEY = 'tinhoc_auto_resume_exam';
 export const RELOAD_META_KEY = 'tinhoc_force_reload_meta';
@@ -169,6 +169,8 @@ export const VersionGuard = {
     const nextBuild = String(serverBuild || '').trim();
     if (!BUILD_RE.test(nextBuild) || nextBuild === BUILD) return false;
     if (this.isReloading) return true;
+    // Đang mở Đấu trường 3D: tải lại sẽ mất trận. Lần kiểm tra định kỳ sau khi đóng sẽ tải lại.
+    if (typeof document !== 'undefined' && document.getElementById?.('arena3d')) return false;
 
     const isTakingExam = this.saveInProgressExamBeforeReload();
 

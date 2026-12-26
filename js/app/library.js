@@ -1,15 +1,15 @@
 /**
  * js/app/library.js — nhóm phương thức `AppLibrary` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261212_346';
-import { Practice } from '../practice.js?v=20261212_346';
-import { Exam } from '../exam.js?v=20261212_346';
-import { Search } from '../search.js?v=20261212_346';
-import { PrintManager } from '../print.js?v=20261212_346';
-import { Auth } from '../auth.js?v=20261212_346';
-import { escapeHtml, shuffle } from '../utils.js?v=20261212_346';
-import { Gradebook } from '../gradebook.js?v=20261212_346';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261212_346';
+import { Storage } from '../storage.js?v=20261226_348';
+import { Practice } from '../practice.js?v=20261226_348';
+import { Exam } from '../exam.js?v=20261226_348';
+import { Search } from '../search.js?v=20261226_348';
+import { PrintManager } from '../print.js?v=20261226_348';
+import { Auth } from '../auth.js?v=20261226_348';
+import { escapeHtml, shuffle } from '../utils.js?v=20261226_348';
+import { Gradebook } from '../gradebook.js?v=20261226_348';
+import { clearAllScores } from '../admin/clear-scores.js?v=20261226_348';
 
 export const AppLibrary = {
   async initSearchView() {
@@ -231,8 +231,8 @@ export const AppLibrary = {
             </div>
 
             ${Auth.isAdmin() ? `
-              <button id="btn-clear-history" class="text-xs text-rose-300 hover:text-white font-bold px-3 py-1.5 bg-rose-950/50 hover:bg-rose-900/60 border border-rose-700/60 rounded-xl transition self-start sm:self-auto shrink-0 flex items-center gap-1.5" title="Quyền Quản trị viên: Xóa dữ liệu lịch sử thi">
-                <i class="fa-solid fa-trash-can text-[11px]"></i> Xóa lịch sử (Admin)
+              <button id="btn-clear-history" class="text-xs text-rose-300 hover:text-white font-bold px-3 py-1.5 bg-rose-950/50 hover:bg-rose-900/60 border border-rose-700/60 rounded-xl transition self-start sm:self-auto shrink-0 flex items-center gap-1.5" title="Xóa điểm thi của mọi lớp (chỉ Quản trị viên)">
+                <i class="fa-solid fa-trash-can text-[11px]"></i> Xóa toàn bộ điểm (Admin)
               </button>
             ` : ''}
           </div>
@@ -389,14 +389,7 @@ export const AppLibrary = {
     const clearBtn = container.querySelector('#btn-clear-history');
     if (clearBtn) {
       clearBtn.addEventListener('click', async () => {
-        if (!Auth.isAdmin() && !Auth.isTeacher()) {
-          alertDialog('Học sinh không có quyền xóa lịch sử thi!');
-          return;
-        }
-        if (await confirmDialog('Thầy/Cô có chắc chắn muốn xóa toàn bộ lịch sử thi thử không?')) {
-          Storage.clearExamHistory();
-          this.renderHistory();
-        }
+        if (await clearAllScores()) this.renderHistory();
       });
     }
   },

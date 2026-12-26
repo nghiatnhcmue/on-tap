@@ -2,7 +2,7 @@
  * js/storage/accounts.js — phần `AccountsStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261212_346';
+import { STORAGE_KEYS } from './constants.js?v=20261226_348';
 
 export const AccountsStore = {
   // --- QUẢN LÝ TÀI KHOẢN & PHÂN QUYỀN (ADMIN) ---
@@ -18,6 +18,13 @@ export const AccountsStore = {
   isLegacySeedAccount(acc) {
     return Boolean(acc && ['admin', 'tesths', 'testgv'].includes(String(acc.uid || '').toLowerCase()) &&
       acc.createdAt === '2026-10-30T00:00:00.000Z');
+  },
+
+  /** Tài khoản theo Firebase uid (máy giáo viên/admin có danh sách này). Tài khoản Google có `uid` dạng `google_…`, uid Firebase nằm ở `firebaseUid`. */
+  getAccountByUid(uid) {
+    if (!uid) return null;
+    const list = this.getAccountsList();
+    return list.find(a => a?.firebaseUid === uid) || list.find(a => a?.uid === uid) || null;
   },
 
   getAccountsList() {

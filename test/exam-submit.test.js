@@ -222,6 +222,13 @@ const reviewHtml = Exam.renderReviewItems(Exam.examResult.details, 'all');
 assert.ok(reviewHtml.includes('Câu 1?'));
 assert.ok(reviewHtml.includes('Câu 2?'));
 console.log('  ✔ renderReviewItems hiển thị câu hỏi và đáp án đầy đủ');
+{
+  const item = (no, isCorrect) => ({ questionId: `x${no}`, level: '1', isCorrect, question: { id: `x${no}`, level: '1', examIndex: no, question: `Hỏi ${no}`, options: ['a', 'b', 'c', 'd'], answer: 'A' } });
+  const order = (filter) => [...Exam.renderReviewItems([item(1, true), item(3, false), item(4, true), item(2, false)], filter).matchAll(/Câu (\d+): (?:Đúng|Sai)/g)].map(m => +m[1]);
+  assert.deepEqual(order('all'), [1, 2, 3, 4], 'xem lại theo thứ tự câu học sinh đã làm');
+  assert.deepEqual(order('wrong'), [2, 3]);
+  console.log('  ✔ phần xem lại xếp theo thứ tự câu trong đề của em');
+}
 
 // Hết giờ: nộp tự động (isForced) KHÔNG được ghi là đình chỉ / 0 điểm
 Exam.resetState();

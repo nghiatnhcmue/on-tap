@@ -34,6 +34,11 @@ export const ICONS = {
   next: stroke('M5 12h14M13 6l6 6-6 6'),
   sound: stroke('M4 9v6h4l5 4V5L8 9ZM16.5 8.5a5 5 0 0 1 0 7'),
   mute: stroke('M4 9v6h4l5 4V5L8 9ZM17 9l5 5M22 9l-5 5'),
+  trash: stroke('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'),
+  screen: stroke('M3 5h18v11H3zM8 20h8'),
+  sheet: stroke('M6 3h9l4 4v14H6zM9 12h7M9 16h7'),
+  dice: stroke('M4 4h16v16H4zM8.5 8.5h.01M15.5 15.5h.01M12 12h.01'),
+  plus: stroke('M12 5v14M5 12h14'),
   copy: stroke('M9 9h10v11H9zM5 15V4h10')
 };
 
@@ -49,3 +54,11 @@ export function answerTile(idx, labelHtml, { button = false, tile = false, extra
 export function fmt(n) {
   return (Number(n) || 0).toLocaleString('vi-VN');
 }
+
+/** 4 chế độ chơi — dùng chung cho trang chính và cửa sổ tạo phòng. */
+export const MODES = [
+  { id: 'resource_quest', name: 'Đào vàng', icon: 'chest', k: 2, desc: 'Đúng thì mở 1 trong 3 rương: vàng, nhân đôi, khiên hoặc cướp vàng của bạn.' },
+  { id: 'speed_race', name: 'Đua tốc độ', icon: 'bolt', k: 1, desc: 'Càng nhanh càng nhiều điểm. Đúng liên tiếp được nhân điểm và nhận thẻ Đóng băng, Nhân đôi.' },
+  { id: 'boss_hunt', name: 'Săn boss', icon: 'boss', k: 0, desc: 'Cả lớp cùng một đội. Mỗi câu đúng trừ máu Siêu Trùm Bug trên màn chiếu.' },
+  { id: 'classic', name: 'Cổ điển', icon: 'clock', k: 3, desc: 'Ai cũng trả lời cùng lúc, xem biểu đồ A–D sau mỗi câu và bục vinh danh cuối trận.' }
+];

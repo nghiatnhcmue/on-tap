@@ -2,7 +2,8 @@
  * js/storage/learning.js — phần `LearningStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261212_346';
+import { STORAGE_KEYS } from './constants.js?v=20261226_348';
+import { localDay } from '../utils.js?v=20261226_348';
 
 export const LearningStore = {
   // --- NGÂN HÀNG CÂU HỎI HAY SAI (SMART MISTAKE BANK) ---
@@ -57,6 +58,7 @@ export const LearningStore = {
 
   clearWrongQuestions() {
     localStorage.removeItem(STORAGE_KEYS.WRONG_QUESTIONS);
+    this.notifyUserProgressChanged();
   },
 
   // --- QUẢN LÝ CÂU HỎI ĐÃ THÀNH THẠO / ĐÃ LÀM ĐÚNG (SMART LEARNING / MASTERY) ---
@@ -145,7 +147,7 @@ export const LearningStore = {
     }
   },
 
-  recordMasteredQuestion(questionId, grade = null, topic = null, lesson = null) {
+  recordMasteredQuestion(questionId, grade = null, topic = null, lesson = null, { push = true } = {}) {
     if (!questionId) return;
     try {
       const all = this.getAllMasteredQuestions();
@@ -157,20 +159,20 @@ export const LearningStore = {
       };
       localStorage.setItem(STORAGE_KEYS.MASTERED_QUESTIONS, JSON.stringify(all));
       this.markWrongQuestionResolved(questionId);
-      this.notifyUserProgressChanged();
+      if (push) this.notifyUserProgressChanged();
     } catch (e) {
       console.warn('Error recording mastered question:', e);
     }
   },
 
-  removeMasteredQuestion(questionId) {
+  removeMasteredQuestion(questionId, { push = true } = {}) {
     if (!questionId) return;
     try {
       const all = this.getAllMasteredQuestions();
       if (all[questionId]) {
         delete all[questionId];
         localStorage.setItem(STORAGE_KEYS.MASTERED_QUESTIONS, JSON.stringify(all));
-        this.notifyUserProgressChanged();
+        if (push) this.notifyUserProgressChanged();
       }
     } catch (e) {}
   },
@@ -235,8 +237,8 @@ export const LearningStore = {
       const raw = localStorage.getItem(STORAGE_KEYS.STUDY_STREAK);
       if (!raw) return { streak: 0, lastDate: null, todayCount: 0 };
       const data = JSON.parse(raw);
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const yesterdayStr = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      const todayStr = localDay();
+      const yesterdayStr = localDay(-1);
       if (data.lastDate !== todayStr && data.lastDate !== yesterdayStr) {
         return { streak: 0, lastDate: data.lastDate, todayCount: 0 };
       }
@@ -252,8 +254,8 @@ export const LearningStore = {
 
   recordDailyActivity() {
     try {
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const yesterdayStr = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      const todayStr = localDay();
+      const yesterdayStr = localDay(-1);
       const raw = localStorage.getItem(STORAGE_KEYS.STUDY_STREAK);
       let data = raw ? JSON.parse(raw) : { streak: 0, lastDate: null, todayCount: 0 };
 
@@ -285,7 +287,8 @@ export const LearningStore = {
     }
   },
 
-  recordPracticeResult(isCorrect, question = null) {
+  /** `push: false`: chỉ lưu trên máy và đánh dấu chờ đẩy, nơi gọi tự đẩy sau (Đấu trường 3D trả lời rất nhanh). */
+  recordPracticeResult(isCorrect, question = null, { push = true } = {}) {
     try {
       const stats = this.getPracticeStats();
       stats.total += 1;
@@ -293,18 +296,19 @@ export const LearningStore = {
         stats.correct += 1;
         if (question?.id) {
           this.markWrongQuestionResolved(question.id);
-          this.recordMasteredQuestion(question.id, question.grade, question.topic, question.lesson);
+          this.recordMasteredQuestion(question.id, question.grade, question.topic, question.lesson, { push: false });
         }
       } else {
         stats.wrong += 1;
         if (question?.id) {
-          this.removeMasteredQuestion(question.id);
+          this.removeMasteredQuestion(question.id, { push: false });
           this.recordWrongQuestion(question);
         }
       }
       localStorage.setItem(STORAGE_KEYS.PRACTICE_STATS, JSON.stringify(stats));
       this.recordDailyActivity();
-      this.notifyUserProgressChanged();
+      if (push) this.notifyUserProgressChanged();
+      else this.setProgressSyncState({ dirtyAt: Date.now() });
       return stats;
     } catch (e) {
       console.error('Error recording practice result', e);

@@ -10,22 +10,24 @@
  * 5. Cơ chế Local-First an toàn: Mất mạng vẫn làm bài bình thường, khi có mạng tự động đẩy dữ liệu lên đám mây.
  */
 
-import { Storage } from './storage.js?v=20261212_346';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261212_346';
-import { normalizeVideoBaseUrl } from './core/video-url.js?v=20261212_346';
-import { getFirebaseUser, authedFetch } from './api.js?v=20261212_346';
-import { showToast } from './ui/toast.js?v=20261212_346';
+import { Storage } from './storage.js?v=20261226_348';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261226_348';
+import { normalizeVideoBaseUrl } from './core/video-url.js?v=20261226_348';
+import { getFirebaseUser, authedFetch } from './api.js?v=20261226_348';
+import { showToast } from './ui/toast.js?v=20261226_348';
+import { mergeProgress, normalizeProgress } from './core/progress-merge.js?v=20261226_348';
+import { mergeQuestionBanks } from './core/question-bank.js?v=20261226_348';
 import {
   CLOUD_CONFIG_KEY, getDbBaseUrl, normalizeDbBaseUrl, firebaseKey,
   dbGet, dbPut, dbPatch, dbDelete, dbSoftDelete
-} from './core/db.js?v=20261212_346';
+} from './core/db.js?v=20261226_348';
 import {
   FIREBASE_DB_URL as DEFAULT_FIREBASE_DB_URL,
   FIREBASE_PROJECT_ID as DEFAULT_FIREBASE_PROJECT_ID,
   FIREBASE_AUTH_DOMAIN as DEFAULT_FIREBASE_AUTH_DOMAIN,
   FIREBASE_API_KEY as DEFAULT_FIREBASE_API_KEY,
   cleanFirebaseApiKey, isFirebaseApiKey
-} from './core/firebase-config.js?v=20261212_346';
+} from './core/firebase-config.js?v=20261226_348';
 
 // Giữ các tên export cũ để không vỡ module đang import từ cloud-sync.js
 export { DEFAULT_FIREBASE_DB_URL, DEFAULT_FIREBASE_PROJECT_ID, DEFAULT_FIREBASE_AUTH_DOMAIN, DEFAULT_FIREBASE_API_KEY };
@@ -935,12 +937,13 @@ export const CloudSync = {
     const fbUser = getFirebaseUser();
     if (!fbUser || !fbUser.uid) return;
     const url = (baseUrl || this.getBaseUrl()).replace(/\/+$/, '');
+    const askedAt = Date.now();
     try {
       const qUrl = `${url}/exam_history.json?orderBy=${encodeURIComponent('"uid"')}&equalTo=${encodeURIComponent(JSON.stringify(fbUser.uid))}`;
       const res = await authedFetch(qUrl, { cache: 'no-cache' });
       if (!res || !res.ok) return;
-      const remoteData = await res.json();
-      if (!remoteData || typeof remoteData !== 'object') return;
+      const remoteData = (await res.json()) || {};
+      if (typeof remoteData !== 'object') return;
 
       const localHistory = Storage.getExamHistory();
       const localMap = new Map();
@@ -949,6 +952,17 @@ export const CloudSync = {
       });
 
       let updated = false;
+      // Bài phòng thi đã từng lên Cloud mà nay không còn -> giáo viên đã xóa để em làm lại
+      const remoteKeys = new Set(Object.values(remoteData).filter(r => r && !r.isDeleted).map(r => this.getResultUniqueKey(r)));
+      for (const [key, item] of localMap) {
+        const wasOnCloud = item.cloudSyncedAt || item.isSyncedByWorker;
+        const isOwn = item.uid ? item.uid === fbUser.uid : String(item.studentEmail || '').toLowerCase() === fbUser.email;
+        const settled = askedAt - new Date(item.date || 0).getTime() > 5 * 60_000;   // không đụng bài vừa nộp
+        if (item.roomId && wasOnCloud && isOwn && settled && !remoteKeys.has(key)) {
+          localMap.delete(key);
+          updated = true;
+        }
+      }
       Object.entries(remoteData).forEach(([, remoteItem]) => {
         if (!remoteItem || remoteItem.isDeleted) return;
         const key = this.getResultUniqueKey(remoteItem);
@@ -979,6 +993,7 @@ export const CloudSync = {
     }
   },
 
+  /** Trả về true khi đã đọc đủ /exam_history (giáo viên, admin); false khi mất mạng hoặc không có quyền đọc hết. */
   async syncHistory(baseUrl) {
     const url = baseUrl || this.getBaseUrl();
     try {
@@ -987,7 +1002,7 @@ export const CloudSync = {
         // Học sinh không có quyền đọc toàn bộ exam_history -> kéo lịch sử của chính mình & đẩy bù bài chưa lên
         await this.syncOwnHistory(url);
         await this.pushUnsyncedOwnResults();
-        return;
+        return false;
       }
       const remoteData = remoteDataRaw || {};
 
@@ -1053,8 +1068,10 @@ export const CloudSync = {
           this.pushExamResultToCloud(localItem).catch(() => {});
         }
       }
+      return true;
     } catch (e) {
       console.warn('Sync history error', e);
+      return false;
     }
   },
 
@@ -1077,6 +1094,8 @@ export const CloudSync = {
   async pushExamResultToCloud(result) {
     if (!result) return false;
     if (result.scoreHiddenByServer) return true; // Worker đã ghi bản có điểm thật; bản máy chỉ là chỗ trống
+    // Điểm phòng thi của học sinh chỉ do Worker ghi; máy học sinh chỉ được cập nhật hồ sơ trên bài đã có
+    if (result.roomId && !result.cloudSyncedAt && !result.isSyncedByWorker && !this.isCurrentUserPrivileged()) return false;
     const key = this.getCleanKey(this.getResultUniqueKey(result));
     const url = this.getBaseUrl();
     const fbUser = getFirebaseUser();
@@ -1117,16 +1136,76 @@ export const CloudSync = {
     return ok;
   },
 
-  async deleteExamResultFromCloud(resultOrId) {
-    if (!resultOrId) return;
-    const idVal = typeof resultOrId === 'object' ? (resultOrId.id || '') : String(resultOrId);
-    const key = this.getCleanKey(typeof resultOrId === 'object' ? this.getResultUniqueKey(resultOrId) : String(resultOrId));
-    const url = this.getBaseUrl();
-    try {
-      await dbSoftDelete(`exam_history/${key}`, { id: idVal, updatedAt: new Date().toISOString() }, { base: url });
-    } catch (e) {
-      console.warn('Lỗi xóa kết quả thi trên cloud:', e);
+  /** Xóa một bài. Trả về false (và báo cho giáo viên) nếu máy chủ chưa nhận: lần đồng bộ sau bài sẽ hiện lại. */
+  async deleteExamResultFromCloud(result) {
+    if (!result) return false;
+    const done = await this.deleteExamResultsFromCloud([result]);
+    if (done.size) return true;
+    showToast('Chưa xóa được bài thi trên Cloud nên bài sẽ hiện lại sau khi đồng bộ. Thầy/Cô kiểm tra mạng hoặc đăng nhập lại rồi xóa lại nhé.', 'warning', { duration: 8000 });
+    return false;
+  },
+
+  /** Đánh dấu xóa nhiều bài. Trả về tập getResultUniqueKey() của các bài máy chủ đã nhận. */
+  async deleteExamResultsFromCloud(results) {
+    const marks = {};
+    const keyOf = {};
+    results.forEach(item => {
+      const unique = this.getResultUniqueKey(item);
+      const key = this.getCleanKey(unique);
+      keyOf[key] = unique;
+      marks[key] = { isDeleted: true, deletedAt: Date.now(), id: String(item.id || '').slice(0, 128), updatedAt: new Date().toISOString() };
+    });
+    return new Set([...await this.writeExamHistory(marks)].map(key => keyOf[key]));
+  },
+
+  /**
+   * Ghi nhiều bản ghi /exam_history theo lô. Firebase nhận cả lô hoặc không nhận gì, nên lô bị từ chối
+   * được chia đôi để tìm đúng bản ghi hỏng. Trả về tập khóa đã ghi được.
+   */
+  async writeExamHistory(records) {
+    const entries = Object.entries(records);
+    const queue = [];
+    for (let i = 0; i < entries.length; i += 200) queue.push(entries.slice(i, i + 200));
+    const done = new Set();
+    let refused = 0;
+    while (queue.length) {
+      const chunk = queue.shift();
+      let ok;
+      try {
+        ok = (await dbPatch('exam_history', Object.fromEntries(chunk), { base: this.getBaseUrl() })).ok;
+      } catch (e) {
+        console.warn('Mất kết nối khi ghi Sổ điểm:', e);
+        break;
+      }
+      if (ok) chunk.forEach(([key]) => done.add(key));
+      else if (chunk.length > 1) queue.unshift(chunk.slice(0, chunk.length >> 1), chunk.slice(chunk.length >> 1));
+      else if (++refused >= 5 && !done.size) break;   // tài khoản không có quyền: dừng, không thử từng bài
     }
+    return done;
+  },
+
+  /**
+   * Đưa bảng điểm trong tệp sao lưu lên lại Cloud rồi đồng bộ về máy. Bài trên Cloud mới hơn thì giữ nguyên.
+   * Trả về {restored, failed}, hoặc null khi chưa đọc được Cloud (chưa thay đổi gì).
+   */
+  async restoreExamHistory(results) {
+    let remote;
+    try {
+      remote = await dbGet('exam_history', { base: this.getBaseUrl() });
+    } catch (e) { /* mất mạng */ }
+    if (remote === undefined) return null;
+    const time = (r) => new Date(r.updatedAt || 0).getTime() || 0;
+    const records = {};
+    results.forEach(item => {
+      if (!item || typeof item !== 'object' || item.isDeleted || item.scoreHiddenByServer) return;
+      const key = this.getCleanKey(this.getResultUniqueKey(item));
+      const current = remote?.[key];
+      if (current && !current.isDeleted && time(current) >= time(item)) return;
+      records[key] = this.normalizeExamResultForCloud(item);
+    });
+    const done = await this.writeExamHistory(records);
+    await this.syncHistory();
+    return { restored: done.size, failed: Object.keys(records).length - done.size };
   },
 
   // --- ĐỒNG BỘ TIẾN TRÌNH HỌC TẬP CÁ NHÂN THEO TỪNG TÀI KHOẢN (PRACTICE, BOOKMARKS, WRONG QS, VIDEO) ---
@@ -1157,37 +1236,28 @@ export const CloudSync = {
     try {
       const remoteSnap = await dbGet(`user_progress/${userKey}`, { base: url });
       if (remoteSnap === undefined) return null;
-      const localSnap = Storage.getUserProgressSnapshot ? Storage.getUserProgressSnapshot() : null;
-
-      if (!remoteSnap) {
-        if (localSnap && (localSnap.practiceStats?.total > 0 || localSnap.bookmarks?.length > 0 || localSnap.wrongQuestions?.length > 0)) {
-          await this.pushUserProgressToCloud(user);
-        }
-        return localSnap;
-      }
+      const localSnap = Storage.getUserProgressSnapshot();
+      const { owner, dirtyAt } = Storage.getProgressSyncState();
+      const isOthers = Boolean(owner) && owner !== userKey;   // máy dùng chung: dữ liệu của tài khoản trước
 
       // Khôi phục tên file .mp4 cho videoProgress
-      const restoredVidProg = {};
-      if (remoteSnap.videoProgress && typeof remoteSnap.videoProgress === 'object') {
-        Object.entries(remoteSnap.videoProgress).forEach(([k, val]) => {
-          const restoredName = this.restoreVideoFileName(k);
-          restoredVidProg[restoredName || k] = val;
-        });
-      }
+      const remote = remoteSnap ? {
+        ...remoteSnap,
+        videoProgress: Object.fromEntries(Object.entries(remoteSnap.videoProgress || {})
+          .map(([k, val]) => [this.restoreVideoFileName(k) || k, val]))
+      } : null;
 
-      const merged = {
-        practiceStats: remoteSnap.practiceStats || localSnap?.practiceStats || { total: 0, correct: 0, wrong: 0 },
-        bookmarks: Array.isArray(remoteSnap.bookmarks) ? remoteSnap.bookmarks : (localSnap?.bookmarks || []),
-        wrongQuestions: Array.isArray(remoteSnap.wrongQuestions) ? remoteSnap.wrongQuestions : (localSnap?.wrongQuestions || []),
-        studyStreak: remoteSnap.studyStreak || localSnap?.studyStreak || { streak: 0, lastDate: null, todayCount: 0 },
-        userNotes: remoteSnap.userNotes || localSnap?.userNotes || {},
-        videoProgress: Object.keys(restoredVidProg).length > 0 ? restoredVidProg : (localSnap?.videoProgress || {}),
-        updatedAt: remoteSnap.updatedAt || new Date().toISOString()
-      };
+      let merged;
+      if (isOthers) merged = normalizeProgress(remote);
+      else if (!remote || dirtyAt) merged = mergeProgress(localSnap, remote);
+      else merged = normalizeProgress(remote);
+      merged.updatedAt = remoteSnap?.updatedAt || new Date().toISOString();
 
-      if (Storage.applyUserProgressSnapshot) {
-        Storage.applyUserProgressSnapshot(merged);
-      }
+      // Trong lúc chờ mạng em có thể đã làm thêm câu -> để lượt đồng bộ sau xử lý, không ghi đè
+      if (Storage.getProgressSyncState().dirtyAt !== dirtyAt) return localSnap;
+      Storage.applyUserProgressSnapshot(merged);
+      Storage.setProgressSyncState({ owner: userKey, ...(isOthers ? { dirtyAt: 0 } : {}) });
+      if (!isOthers && (dirtyAt || !remote)) await this.pushUserProgressToCloud(user);
       return merged;
     } catch (e) {
       console.warn('Lỗi đồng bộ tiến trình học tập cá nhân:', e);
@@ -1200,6 +1270,11 @@ export const CloudSync = {
     if (!userKey || !Storage.getUserProgressSnapshot) return false;
     const url = this.getBaseUrl();
     try {
+      const { owner, dirtyAt } = Storage.getProgressSyncState();
+      if (owner !== userKey) {   // chưa biết dữ liệu trên máy là của ai: đồng bộ (và gộp) trước rồi mới đẩy
+        await this.syncUserProgress(null, user);
+        return true;
+      }
       const snap = Storage.getUserProgressSnapshot();
       const cleanVidProg = {};
       if (snap.videoProgress && typeof snap.videoProgress === 'object') {
@@ -1213,6 +1288,7 @@ export const CloudSync = {
         updatedAt: new Date().toISOString()
       };
       const res = await dbPut(`user_progress/${userKey}`, payload, { base: url });
+      if (res.ok && Storage.getProgressSyncState().dirtyAt === dirtyAt) Storage.setProgressSyncState({ dirtyAt: 0 });
       return res.ok;
     } catch (e) {
       console.warn('Lỗi đẩy tiến trình học tập cá nhân lên cloud:', e);
@@ -1407,90 +1483,38 @@ export const CloudSync = {
     const url = baseUrl || this.getBaseUrl();
     try {
       const remoteData = await dbGet(`custom_questions`, { base: url });
-      if (remoteData === undefined) return;
-      if (!remoteData) {
-        // Nếu trên Cloud chưa có gì mà máy có câu hỏi tự tạo, đẩy lên Cloud
-        const customAll = Storage.getCustomQuestions ? Storage.getCustomQuestions() : {};
-        const modified = Storage.getModifiedQuestions ? Storage.getModifiedQuestions() : {};
-        const deleted = Storage.getDeletedQuestionIds ? Storage.getDeletedQuestionIds() : [];
-        const hasLocal = (customAll['10']?.length || customAll['11']?.length || customAll['12']?.length || Object.keys(modified).length || deleted.length);
-        if (hasLocal) {
-          await this.pushCustomQuestionsToCloud();
-        }
-        return;
+      if (remoteData === undefined) return false;
+      // Học sinh nhận đúng bản trên Cloud; giáo viên/admin gộp thêm các câu máy này vừa đổi
+      const before = Storage.getQuestionBank();
+      const canWrite = this.isCurrentUserPrivileged();
+      const { bank, patch } = mergeQuestionBanks(canWrite ? before : null, remoteData);
+      if (JSON.stringify(bank) !== JSON.stringify(before)) {
+        Storage.setQuestionBank(bank);
+        if (typeof window !== 'undefined' && window.App) window.App.gradeCache = {};
       }
+      if (!canWrite || Object.keys(patch).length === 0) return true;
 
-      let changed = false;
-
-      // 1. Đồng bộ câu hỏi tự tạo (custom)
-      if (remoteData.custom && typeof remoteData.custom === 'object') {
-        const localCustom = Storage.getCustomQuestions ? Storage.getCustomQuestions() : { '10': [], '11': [], '12': [] };
-        ['10', '11', '12'].forEach(grade => {
-          const remoteList = remoteData.custom[grade] || [];
-          if (Array.isArray(remoteList) && remoteList.length > 0) {
-            const map = new Map();
-            (localCustom[grade] || []).forEach(q => { if (q && q.id) map.set(q.id, q); });
-            remoteList.forEach(q => {
-              if (q && q.id && !map.has(q.id)) {
-                map.set(q.id, q);
-                changed = true;
-              }
-            });
-            localCustom[grade] = Array.from(map.values());
-          }
-        });
-        localStorage.setItem('tinhoc_custom_questions', JSON.stringify(localCustom));
-      }
-
-      // 2. Đồng bộ câu hỏi gốc được sửa (modified)
-      if (remoteData.modified && typeof remoteData.modified === 'object') {
-        const localModified = Storage.getModifiedQuestions ? Storage.getModifiedQuestions() : {};
-        Object.entries(remoteData.modified).forEach(([id, q]) => {
-          if (q && id && !localModified[id]) {
-            localModified[id] = q;
-            changed = true;
-          }
-        });
-        localStorage.setItem('tinhoc_modified_questions', JSON.stringify(localModified));
-      }
-
-      // 3. Đồng bộ câu hỏi gốc bị xóa (deleted)
-      if (Array.isArray(remoteData.deleted)) {
-        const localDeleted = new Set(Storage.getDeletedQuestionIds ? Storage.getDeletedQuestionIds() : []);
-        remoteData.deleted.forEach(id => {
-          if (id && !localDeleted.has(id)) {
-            localDeleted.add(id);
-            changed = true;
-          }
-        });
-        localStorage.setItem('tinhoc_deleted_question_ids', JSON.stringify(Array.from(localDeleted)));
-      }
-
-      if (changed) {
-        console.log('✅ Đã cập nhật ngân hàng câu hỏi mới nhất từ Cloud');
-        if (typeof window !== 'undefined' && window.App) {
-          window.App.gradeCache = {};
-        }
-      }
+      const res = await dbPatch(`custom_questions`, { ...patch, updatedAt: new Date().toISOString() }, { base: url });
+      if (!res.ok) this.warnPushRejected('ngân hàng câu hỏi', res.status);
+      return res.ok;
     } catch (e) {
-      console.warn('Lỗi đồng bộ câu hỏi từ cloud:', e);
+      console.warn('Lỗi đồng bộ câu hỏi với cloud:', e);
+      return false;
     }
   },
 
+  /** Đẩy các câu vừa đổi (đọc bản trên Cloud, gộp rồi chỉ ghi phần khác). */
   async pushCustomQuestionsToCloud() {
-    const url = this.getBaseUrl();
-    try {
-      const payload = {
-        custom: Storage.getCustomQuestions ? Storage.getCustomQuestions() : { '10': [], '11': [], '12': [] },
-        modified: Storage.getModifiedQuestions ? Storage.getModifiedQuestions() : {},
-        deleted: Storage.getDeletedQuestionIds ? Storage.getDeletedQuestionIds() : [],
-        updatedAt: new Date().toISOString()
-      };
-      await dbPut(`custom_questions`, payload, { base: url });
-      console.log('✅ Đã đẩy cập nhật ngân hàng câu hỏi lên Cloud thành công!');
-    } catch (e) {
-      console.warn('Lỗi đẩy câu hỏi lên cloud:', e);
-    }
+    return this.syncCustomQuestions();
+  },
+
+  /** Máy chủ từ chối ghi: báo một lần, không lặp lại mỗi chu kỳ đồng bộ. */
+  warnPushRejected(what, status) {
+    console.warn(`Cloud từ chối ghi ${what}: HTTP ${status}`);
+    this._rejected = this._rejected || new Set();
+    if (this._rejected.has(what)) return;
+    this._rejected.add(what);
+    showToast(`Chưa đưa được ${what} lên Cloud. Dữ liệu vẫn được giữ trên máy này; Thầy/Cô thử đăng nhập lại nhé.`, 'warning');
   },
 
   async pushQuestionsToCloud(grade = null) {
@@ -1656,110 +1680,74 @@ export const CloudSync = {
 
   // 12. ĐỒNG BỘ CÂU HỎI ĐÓNG GÓP TỪ GIÁO VIÊN (EXCEL / SOẠN TAY)
   async syncTeacherContributions(baseUrl = null) {
-    const url = baseUrl || this.getBaseUrl();
-    if (!url || !url.startsWith('http')) return;
-
-    try {
-      const cloudData = await dbGet(`teacher_contributions`, { base: url });
-      if (cloudData !== undefined) {
-        if (cloudData && typeof cloudData === 'object') {
-          const cloudList = Array.isArray(cloudData) ? cloudData : Object.values(cloudData);
-          const localList = Storage.getAllTeacherContributions();
-          const map = new Map();
-          localList.forEach(item => { if (item?.id) map.set(item.id, item); });
-          cloudList.forEach(item => {
-            if (item?.id) {
-              const existing = map.get(item.id);
-              if (!existing) {
-                map.set(item.id, item);
-              } else {
-                const cTime = new Date(item.updatedAt || item.submittedAt || item.createdAt || 0).getTime();
-                const lTime = new Date(existing.updatedAt || existing.submittedAt || existing.createdAt || 0).getTime();
-                if (cTime >= lTime) map.set(item.id, item);
-              }
-            }
-          });
-          const merged = Array.from(map.values());
-          localStorage.setItem('tinhoc_teacher_contributions', JSON.stringify(merged));
-        } else {
-          const localList = Storage.getAllTeacherContributions();
-          if (localList.length > 0) await this.pushTeacherContributionsToCloud();
-        }
-      }
-    } catch (e) {
-      console.warn('Lỗi syncTeacherContributions:', e);
-    }
-  },
-
-  async pushTeacherContributionsToCloud() {
-    const url = this.getBaseUrl();
-    if (!url || !url.startsWith('http')) return false;
-
-    try {
-      const list = Storage.getAllTeacherContributions();
-      const obj = {};
-      list.forEach(item => {
-        if (item?.id) obj[item.id] = item;
-      });
-      await dbPut(`teacher_contributions`, obj, { base: url });
-      return true;
-    } catch (e) {
-      console.warn('Lỗi pushTeacherContributionsToCloud:', e);
-      return false;
-    }
+    return this.syncTeacherItems('teacher_contributions', 'gói câu hỏi đóng góp',
+      () => Storage.getAllTeacherContributions(), (list) => Storage.setAllTeacherContributions(list), baseUrl);
   },
 
   // 13. ĐỒNG BỘ VIDEO BÀI GIẢNG ĐÓNG GÓP TỰ DO TỪ GIÁO VIÊN
   async syncTeacherVideos(baseUrl = null) {
-    const url = baseUrl || this.getBaseUrl();
-    if (!url || !url.startsWith('http')) return;
+    return this.syncTeacherItems('teacher_videos', 'video bài giảng',
+      () => Storage.getAllTeacherVideos(), (list) => Storage.setAllTeacherVideos(list), baseUrl);
+  },
 
+  /**
+   * Gộp từng mục theo lần sửa gần nhất rồi chỉ ghi các mục máy này mới hơn (Rules chỉ cho ghi từng mục).
+   * `cloudSyncedAt` chỉ lưu ở máy: mục đã từng có trên Cloud mà nay không còn nghĩa là đã bị xóa ở máy khác.
+   */
+  async syncTeacherItems(node, what, read, write, baseUrl = null) {
+    const url = baseUrl || this.getBaseUrl();
+    const time = (x) => new Date(x.updatedAt || x.submittedAt || x.createdAt || 0).getTime() || 0;
     try {
-      const cloudData = await dbGet(`teacher_videos`, { base: url });
-      if (cloudData !== undefined) {
-        if (cloudData && typeof cloudData === 'object') {
-          const cloudList = Array.isArray(cloudData) ? cloudData : Object.values(cloudData);
-          const localList = Storage.getAllTeacherVideos();
-          const map = new Map();
-          localList.forEach(item => { if (item?.id) map.set(item.id, item); });
-          cloudList.forEach(item => {
-            if (item?.id) {
-              const existing = map.get(item.id);
-              if (!existing) {
-                map.set(item.id, item);
-              } else {
-                const cTime = new Date(item.updatedAt || item.submittedAt || item.createdAt || 0).getTime();
-                const lTime = new Date(existing.updatedAt || existing.submittedAt || existing.createdAt || 0).getTime();
-                if (cTime >= lTime) map.set(item.id, item);
-              }
-            }
-          });
-          const merged = Array.from(map.values());
-          localStorage.setItem('tinhoc_teacher_videos', JSON.stringify(merged));
-        } else {
-          const localList = Storage.getAllTeacherVideos();
-          if (localList.length > 0) await this.pushTeacherVideosToCloud();
+      const cloudData = await dbGet(node, { base: url });
+      if (cloudData === undefined) return false;
+      const cloud = new Map(Object.values(cloudData || {}).filter(x => x?.id).map(x => [x.id, x]));
+      const canWrite = this.isCurrentUserPrivileged();
+      const merged = [];
+      const patch = {};
+      read().forEach(item => {
+        if (!item?.id) return;
+        const remote = cloud.get(item.id);
+        cloud.delete(item.id);
+        if (remote && (!canWrite || time(remote) >= time(item))) {
+          merged.push({ ...remote, cloudSyncedAt: item.cloudSyncedAt || Date.now() });
+        } else if (canWrite && (remote || !item.cloudSyncedAt)) {
+          const { cloudSyncedAt, ...clean } = item;
+          patch[firebaseKey(item.id)] = clean;
+          merged.push(item);
         }
+      });
+      cloud.forEach(remote => merged.push({ ...remote, cloudSyncedAt: Date.now() }));
+      merged.sort((a, b) => time(b) - time(a));
+      write(merged);
+
+      const pushed = Object.values(patch);
+      if (pushed.length === 0) return true;
+      const res = await dbPatch(node, patch, { base: url });
+      if (!res.ok) {
+        this.warnPushRejected(what, res.status);
+        return false;
       }
+      const ids = new Set(pushed.map(x => x.id));
+      write(read().map(x => (ids.has(x.id) ? { ...x, cloudSyncedAt: Date.now() } : x)));
+      return true;
     } catch (e) {
-      console.warn('Lỗi syncTeacherVideos:', e);
+      console.warn(`Lỗi đồng bộ ${node}:`, e);
+      return false;
     }
   },
 
-  async pushTeacherVideosToCloud() {
-    const url = this.getBaseUrl();
-    if (!url || !url.startsWith('http')) return false;
+  async deleteTeacherContributionFromCloud(id) {
+    return this.deleteTeacherItemFromCloud('teacher_contributions', id);
+  },
 
+  async deleteTeacherVideoFromCloud(id) {
+    return this.deleteTeacherItemFromCloud('teacher_videos', id);
+  },
+
+  async deleteTeacherItemFromCloud(node, id) {
     try {
-      const list = Storage.getAllTeacherVideos();
-      const obj = {};
-      list.forEach(item => {
-        if (item?.id) obj[item.id] = item;
-      });
-      await dbPut(`teacher_videos`, obj, { base: url });
-      return true;
+      return (await dbPatch(node, { [firebaseKey(id)]: null })).ok;
     } catch (e) {
-      console.warn('Lỗi pushTeacherVideosToCloud:', e);
       return false;
     }
   },
@@ -1824,11 +1812,14 @@ export const CloudSync = {
   },
 
   async deleteArenaRoomFromCloud(pin, baseUrl = null) {
-    if (!pin) return;
+    if (!pin) return false;
     const url = baseUrl || this.getBaseUrl();
     try {
-      await dbDelete(`arena_rooms/${pin}`, { base: url });
+      const res = await dbDelete(`arena_rooms/${pin}`, { base: url });
       await dbDelete(`arena_room_secrets/${pin}`, { base: url });
-    } catch (e) {}
+      return res.ok;
+    } catch (e) {
+      return false;
+    }
   },
 };

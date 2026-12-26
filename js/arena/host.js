@@ -2,18 +2,20 @@
  * js/arena/host.js — phần `ArenaHost` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import { escapeHtml } from '../utils.js?v=20261212_346';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261212_346';
-import { ICONS } from './ui-kit.js?v=20261212_346';
-import { getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261212_346';
+import { escapeHtml } from '../utils.js?v=20261226_348';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261226_348';
+import { ICONS } from './ui-kit.js?v=20261226_348';
+import { Storage } from '../storage.js?v=20261226_348';
+import { CloudSync } from '../cloud-sync.js?v=20261226_348';
+import { getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261226_348';
 
 export const ArenaHost = {
   /** Danh sách học sinh trong phòng chờ (dùng chung cho vẽ lần đầu & cập nhật realtime). */
-  renderLobbyKids(players) {
+  renderLobbyKids(players, meId = null) {
     if (!players.length) return '<p class="ag-empty">Đang chờ học sinh nhập mã PIN…</p>';
     return players.map(p => {
       const blook = this.BLOOKS.find(b => b.id === p.blookId) || this.BLOOKS[0];
-      return `<div class="ag-kid${p.isReady ? ' is-ready' : ''}">${this.renderBlookIcon(blook.id, 'w-9 h-9 rounded-full')}<span>${escapeHtml(p.name)}</span></div>`;
+      return `<div class="ag-kid${p.isReady ? ' is-ready' : ''}${meId && (p.id || p.uid) === meId ? ' is-me' : ''}">${this.renderBlookIcon(blook.id, 'w-9 h-9 rounded-full')}<span>${escapeHtml(p.name)}</span></div>`;
     }).join('');
   },
 
@@ -81,8 +83,14 @@ export const ArenaHost = {
     if (btnExit) {
       btnExit.onclick = async () => {
         if (await confirmDialog('Thầy/Cô có chắc chắn muốn đóng phòng đấu trường này không?')) {
+          const pin = room.pin;
           this.cleanupRoomListener();
+          Storage.deleteArenaRoom(pin);
+          const closed = await CloudSync.deleteArenaRoomFromCloud(pin);   // máy học sinh thấy phòng mất thì tự báo và thoát
+          this.activeRoom = null;
+          this.activeRole = null;
           this.renderMainView();
+          if (!closed) alertDialog('Chưa đóng được phòng trên hệ thống do lỗi kết nối. Thầy/Cô kiểm tra mạng rồi xóa phòng trong danh sách ở trang Đấu trường nhé.');
         }
       };
     }

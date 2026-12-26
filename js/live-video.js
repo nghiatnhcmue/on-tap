@@ -10,19 +10,19 @@
  * - Tổng kết buổi học: Bục vinh danh Podium Top 1-2-3, lưu vào Sổ điểm lớp (Gradebook) và xuất Excel BOM tiếng Việt.
  */
 
-import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261212_346';
-import { getFirebaseUser } from './api.js?v=20261212_346';
-import { Storage } from './storage.js?v=20261212_346';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261212_346';
-import { escapeHtml, formatMMSS, toNum } from './utils.js?v=20261212_346';
-import { fireConfetti } from './lazy-libs.js?v=20261212_346';
-import { Proctor } from './proctor.js?v=20261212_346';
-import { Gradebook } from './gradebook.js?v=20261212_346';
-import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261212_346';
-import { loadGrade, loadManifest } from './core/grade-data.js?v=20261212_346';
-import { showToast } from './ui/toast.js?v=20261212_346';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261212_346';
-import { resolveVideoUrl } from './core/video-url.js?v=20261212_346';
+import { getDbBaseUrl, dbStreamUrl, dbGet, dbPut, dbPatch, dbDelete } from './core/db.js?v=20261226_348';
+import { getFirebaseUser } from './api.js?v=20261226_348';
+import { Storage } from './storage.js?v=20261226_348';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261226_348';
+import { escapeHtml, formatMMSS, toNum, csvLine, localDay } from './utils.js?v=20261226_348';
+import { fireConfetti } from './lazy-libs.js?v=20261226_348';
+import { Proctor } from './proctor.js?v=20261226_348';
+import { Gradebook } from './gradebook.js?v=20261226_348';
+import { normalizeAnswerLetter, getLevelLabel } from './core/question.js?v=20261226_348';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261226_348';
+import { showToast } from './ui/toast.js?v=20261226_348';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261226_348';
+import { resolveVideoUrl } from './core/video-url.js?v=20261226_348';
 
 export const LiveVideo = {
   manifest: null,
@@ -4777,18 +4777,20 @@ export const LiveVideo = {
         const score10 = stats.totalMilestones > 0
           ? Number(((s.correctUpToNow / stats.totalMilestones) * 10).toFixed(1))
           : 0;
+        const account = Storage.getAccountByUid(s.uid);
         const record = {
-          id: `live_${Date.now()}_${s.uid}`,
-          studentName: s.name,
-          studentEmail: s.email || `${s.uid}@tinhoc.edu.vn`,
-          school: s.school || remote.school || '',
-          className: s.className || remote.className || '',
+          id: `live_${remote.roomId || remote.id}_${s.uid}`,   // cố định theo phòng + em: bấm lưu nhiều lần vẫn một dòng
+          uid: s.uid,
+          studentName: account?.fullName || s.name,
+          studentEmail: account?.email || s.email || '',
+          school: account?.school || s.school || remote.school || '',
+          className: account?.className || s.className || remote.className || '',
           grade: String(remote.grade || '12'),
           examTitle: `[Live Video] ${remote.lessonTitle || remote.title}`,
           score: score10,
           correctCount: Number(s.correctUpToNow) || 0,
           totalQuestions: Number(stats.totalMilestones) || 0,
-          timeSpentSeconds: 1200,
+          timeSpentSeconds: remote.startedAt && remote.updatedAt ? Math.max(0, Math.round((remote.updatedAt - remote.startedAt) / 1000)) : 0,
           submittedAt: new Date().toISOString(),
           status: 'valid'
         };
@@ -4818,20 +4820,20 @@ export const LiveVideo = {
     const headers = ['Hạng', 'Họ và Tên', 'Trường Học', 'Lớp', ...milestoneCols, 'Số Câu Đúng', 'Tổng Số Mốc', 'Tỷ Lệ Đúng (%)', 'Tổng Điểm', 'Thời Gian Ghi Nhận'];
     const rows = students.map((s, idx) => {
       const mCells = (s.milestoneResults || []).map(mr => {
-        if (!mr.answered) return '"Chưa nộp"';
-        return `"${mr.isCorrect ? 'Đúng' : 'Sai'} (${mr.selected})"` ;
+        if (!mr.answered) return 'Chưa nộp';
+        return `${mr.isCorrect ? 'Đúng' : 'Sai'} (${mr.selected})`;
       });
       return [
         idx + 1,
-        `"${(s.name || '').replace(/"/g, '""')}"`,
-        `"${(s.school || remote.school || '').replace(/"/g, '""')}"`,
-        `"${(s.className || remote.className || '').replace(/"/g, '""')}"`,
+        s.name || '',
+        s.school || remote.school || '',
+        s.className || remote.className || '',
         ...mCells,
         s.correctUpToNow || 0,
         stats.totalMilestones,
         `${s.accuracyUpToNow || 0}%`,
         s.scoreUpToNow || 0,
-        `"${new Date().toLocaleString('vi-VN')}"`
+        new Date().toLocaleString('vi-VN')
       ];
     });
 
@@ -4842,7 +4844,7 @@ export const LiveVideo = {
       ...milestones.map(m => [
         `Mốc ${m.number}`,
         this.formatTime(m.sec),
-        `"${(m.question || '').replace(/"/g, '""')}"`,
+        m.question || '',
         m.answer,
         m.submittedCount,
         m.correctCount,
@@ -4852,18 +4854,12 @@ export const LiveVideo = {
       ])
     ];
 
-    const allLines = [
-      headers.join(','),
-      ...rows.map(r => r.join(',')),
-      ...summarySection.map(r => r.join(','))
-    ];
-
-    const csvContent = '\uFEFF' + allLines.join('\r\n');
+    const csvContent = '\uFEFF' + [headers, ...rows, ...summarySection].map(csvLine).join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Ket_Qua_Tiet_Hoc_Live_${remote.roomId}_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `Ket_Qua_Tiet_Hoc_Live_${remote.roomId}_${localDay()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   },

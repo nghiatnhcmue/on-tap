@@ -1,7 +1,7 @@
 /**
  * js/auth/shared.js — hằng/hàm cấp module dùng chung cho các phần của Auth.
  */
-import { Storage } from '../storage.js?v=20261212_346';
+import { Storage } from '../storage.js?v=20261226_348';
 
 export const AUTH_STORAGE_KEY = 'tinhoc_user';
 

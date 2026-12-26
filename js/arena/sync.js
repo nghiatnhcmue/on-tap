@@ -2,14 +2,14 @@
  * js/arena/sync.js — phần `ArenaSync` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import defaultGameEngine from '../game-engine.js?v=20261212_346';
-import { Storage } from '../storage.js?v=20261212_346';
-import { dbGet, dbPut, dbPatch, dbStreamUrl } from '../core/db.js?v=20261212_346';
-import { answerToIndex, getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261212_346';
-import { getFirebaseUser } from '../api.js?v=20261212_346';
-import { showToast } from '../ui/toast.js?v=20261212_346';
-import { ICONS, LETTERS, fmt } from './ui-kit.js?v=20261212_346';
-import { escapeHtml, toNum } from '../utils.js?v=20261212_346';
+import defaultGameEngine from '../game-engine.js?v=20261226_348';
+import { Storage } from '../storage.js?v=20261226_348';
+import { dbGet, dbPut, dbPatch, dbStreamUrl } from '../core/db.js?v=20261226_348';
+import { answerToIndex, getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261226_348';
+import { getFirebaseUser } from '../api.js?v=20261226_348';
+import { showToast } from '../ui/toast.js?v=20261226_348';
+import { ICONS, LETTERS, fmt } from './ui-kit.js?v=20261226_348';
+import { escapeHtml, toNum } from '../utils.js?v=20261226_348';
 
 /**
  * Phòng Arena trên Cloud ai đăng nhập cũng ghi được (Rules: auth != null) -> các trường số
@@ -21,8 +21,9 @@ function sanitizeArenaRoom(room) {
   room.currentQuestionIndex = toNum(room.currentQuestionIndex, 0);
   if (room.pin !== undefined) room.pin = String(room.pin).replace(/[^0-9A-Za-z]/g, '');
   if (room.players && typeof room.players === 'object') {
-    Object.values(room.players).forEach(p => {
+    Object.entries(room.players).forEach(([uid, p]) => {
       if (!p || typeof p !== 'object') return;
+      p.uid = p.id = uid;   // Cloud chỉ lưu uid ở tên khóa; bảng xếp hạng và Sổ điểm cần nó trong bản ghi
       ['score', 'correctCount', 'streak', 'responseTime'].forEach(k => { if (p[k] !== undefined) p[k] = toNum(p[k], 0); });
       if (p.metadata && typeof p.metadata === 'object') {
         ['gold', 'shields', 'damage', 'distance'].forEach(k => { if (p.metadata[k] !== undefined) p.metadata[k] = toNum(p.metadata[k], 0); });
@@ -78,9 +79,10 @@ export const ArenaSync = {
     const poll = async () => {
       if (this._arenaSyncToken !== token) return;
       if (this.arenaEventSource && this.arenaEventSource.readyState === 1) return;
-      let remote = null;
+      let remote;
       try { remote = await dbGet(roomPath); } catch {}
       if (this._arenaSyncToken !== token) return;
+      if (remote === null && this.activeRole === 'player') { this.handleRoomClosed(); return; }
       if (!remote && typeof Storage !== 'undefined' && typeof Storage.getArenaRoom === 'function') {
         remote = Storage.getArenaRoom(pin);
       }
@@ -108,6 +110,10 @@ export const ArenaSync = {
         const payload = JSON.parse(e.data);
         if (!payload) return;
         this._streamState = applyStreamEvent(this._streamState, kind, payload.path, payload.data);
+        if (kind === 'put' && payload.path === '/' && payload.data === null && this._arenaSyncToken === token) {
+          this.handleRoomClosed();
+          return;
+        }
         this.scheduleRemoteUpdate(token);
       } catch {}
     };
@@ -193,16 +199,7 @@ export const ArenaSync = {
         if (qCountEl) qCountEl.textContent = playersArr.length;
         const listEl = document.getElementById('lobby-players-list');
         if (listEl) {
-          listEl.innerHTML = playersArr.map(p => {
-            const pb = this.BLOOKS.find(x => x.id === p.blookId) || this.BLOOKS[0];
-            const isMe = (p.id || p.uid) === this.playerInfo.uid;
-            return `
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl ${isMe ? 'bg-purple-100 dark:bg-purple-950/80 border border-purple-300 dark:border-purple-700' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700'} text-xs">
-                ${this.renderBlookIcon(pb.id, 'w-5 h-5 rounded-md')}
-                <span class="font-bold text-slate-700 dark:text-slate-200">${escapeHtml(p.name)}</span>
-              </div>
-            `;
-          }).join('');
+          listEl.innerHTML = this.renderLobbyKids(playersArr, this.playerInfo.uid);
         }
       }
     }
@@ -438,16 +435,16 @@ export const ArenaSync = {
     switch (mode) {
       case 'resource_quest':
       case 'gold_quest':
-        return '🪙 Đào Vàng & Rương Báu (Resource Quest)';
+        return 'Đào vàng';
       case 'speed_race':
       case 'speed_racer':
-        return '🏎️ Đua Top Tốc Độ (Speed Race)';
+        return 'Đua tốc độ';
       case 'boss_hunt':
       case 'boss_raid':
-        return '👾 Săn Boss Diệt Bug (Boss Raid)';
+        return 'Săn boss';
       case 'classic':
       case 'classic_kahoot':
-        return '⚡ Tốc Độ Cổ Điển (Classic Kahoot)';
+        return 'Cổ điển';
       default:
         return 'Đấu Trường Trí Tuệ';
     }

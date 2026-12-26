@@ -10,18 +10,18 @@
  * - HỖ TRỢ THIẾT LẬP CÂU HỎI & MỐC DỪNG (Question & Checkpoint Editor): Cho phép Giáo viên & Admin tạo, sửa, xóa mốc dừng và câu hỏi trực tiếp trên web, tự động đồng bộ đám mây realtime!
  */
 
-import { Storage } from './storage.js?v=20261212_346';
-import { Auth } from './auth.js?v=20261212_346';
-import { escapeHtml, genId, formatMMSS, safeUrl } from './utils.js?v=20261212_346';
-import { Proctor } from './proctor.js?v=20261212_346';
-import { loadGrade, loadManifest } from './core/grade-data.js?v=20261212_346';
-import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261212_346';
-import { resolveVideoUrl, normalizeStreamingUrl } from './core/video-url.js?v=20261212_346';
+import { Storage } from './storage.js?v=20261226_348';
+import { Auth } from './auth.js?v=20261226_348';
+import { escapeHtml, genId, formatMMSS, safeUrl } from './utils.js?v=20261226_348';
+import { Proctor } from './proctor.js?v=20261226_348';
+import { loadGrade, loadManifest } from './core/grade-data.js?v=20261226_348';
+import { alertDialog, confirmDialog, promptDialog } from './ui/dialog.js?v=20261226_348';
+import { resolveVideoUrl, normalizeStreamingUrl } from './core/video-url.js?v=20261226_348';
 
 async function getLiveVideo() {
   if (typeof window !== 'undefined' && window.LiveVideo) return window.LiveVideo;
   try {
-    const mod = await import('./live-video.js?v=20261212_346');
+    const mod = await import('./live-video.js?v=20261226_348');
     if (typeof window !== 'undefined') window.LiveVideo = mod.LiveVideo;
     return mod.LiveVideo;
   } catch (err) {
@@ -735,8 +735,7 @@ export const InteractiveVideo = {
       btn.onclick = async () => {
         const vidId = btn.getAttribute('data-iv-submit-video');
         if (await confirmDialog('Bạn có chắc muốn gửi video bài giảng này lên Kho chung để Ban Quản Trị (Admin) phê duyệt?')) {
-          Storage.submitVideoForApproval(vidId);
-          alertDialog('🚀 Đã gửi video bài giảng lên Kho chung thành công! Vui lòng đợi Admin kiểm duyệt.');
+          alertDialog(Storage.submitVideoForApproval(vidId).message);
           this.render();
         }
       };
@@ -747,7 +746,8 @@ export const InteractiveVideo = {
       btn.onclick = async () => {
         const vidId = btn.getAttribute('data-iv-delete-video');
         if (await confirmDialog('Bạn có chắc chắn muốn xóa video bài giảng này không?')) {
-          Storage.deleteTeacherVideo(vidId);
+          const res = await Storage.deleteTeacherVideo(vidId);
+          if (!res.success) alertDialog(res.message);
           this.render();
         }
       };

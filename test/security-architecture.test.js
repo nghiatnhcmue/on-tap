@@ -282,6 +282,13 @@ function installMockFetch() {
         return new Response(JSON.stringify(body), { status: 200 });
       }
 
+      if (method === 'PATCH') {
+        const merged = { ...(getByPath(rtdb, segs) || {}), ...JSON.parse(init.body) };
+        Object.keys(merged).forEach(k => { if (merged[k] === null) delete merged[k]; });
+        setByPath(rtdb, segs, merged);
+        return new Response(JSON.stringify(merged), { status: 200 });
+      }
+
       if (method === 'DELETE') {
         setByPath(rtdb, segs, undefined);
         return new Response('null', { status: 200 });
@@ -392,9 +399,10 @@ console.log('🧪 HẠNG MỤC 1: Bảo vệ mật khẩu & đáp án phòng thi
   assert.deepEqual(hiddenData.details, [], 'chế độ hidden không trả đáp án trong HTTP response');
   assert.equal(rtdb.exam_history[hiddenData.submissionId].score, 10, 'nhưng vẫn lưu điểm thật vào /exam_history cho Giáo viên');
 
-  // 1f-2. Phòng 'hidden' nhưng Worker KHÔNG ghi được /exam_history -> phải trả đủ kết quả để client tự đẩy bài
-  //       (nếu vẫn giấu, client chỉ còn điểm 0 giữ chỗ và giáo viên sẽ thấy 0 điểm)
+  // 1f-2. Worker KHÔNG ghi được /exam_history -> báo lỗi để máy học sinh giữ bài và nộp lại, không lộ điểm;
+  //       nộp lại khi máy chủ ghi được thì nhận điểm bình thường.
   {
+    rtdb.exam_history[hiddenData.submissionId].isDeleted = true; // giáo viên xóa bài cũ -> được làm lại
     const realFetch = globalThis.fetch;
     globalThis.fetch = async (url, init = {}) => {
       if (String(url).includes('/exam_history/') && (init.method || 'GET').toUpperCase() === 'PUT') {
@@ -402,7 +410,7 @@ console.log('🧪 HẠNG MỤC 1: Bảo vệ mật khẩu & đáp án phòng thi
       }
       return realFetch(url, init);
     };
-    const hiddenFail = await worker.fetch(new Request('https://example.test/api/exam/submit', {
+    const submitAgain = () => worker.fetch(new Request('https://example.test/api/exam/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${studentToken}` },
       body: JSON.stringify({
@@ -412,12 +420,15 @@ console.log('🧪 HẠNG MỤC 1: Bảo vệ mật khẩu & đáp án phòng thi
         answers: { rq_h1: { chosenLetter: 'A', chosenText: 'Bộ xử lý' } }
       })
     }), adminEnv);
+    const hiddenFail = await submitAgain();
     globalThis.fetch = realFetch;
+    assert.equal(hiddenFail.status, 503);
     const hf = await hiddenFail.json();
-    assert.equal(hf.isSyncedByWorker, false);
-    assert.equal(hf.resultHidden, undefined, 'chưa ghi được bài thì không giấu kết quả');
-    assert.equal(hf.score, 10, 'client cần điểm thật để tự đẩy bài lên cho giáo viên');
-    assert.equal(hf.resultDisplayMode, 'hidden', 'giao diện học sinh vẫn ẩn điểm theo chế độ phòng');
+    assert.equal(hf.reason, 'SAVE_FAILED');
+    assert.equal(hf.score, undefined, 'không lộ điểm của phòng ẩn điểm');
+    const retry = await (await submitAgain()).json();
+    assert.equal(retry.resultHidden, true, 'lượt nộp lỗi phải trả lại chỗ để em nộp lại');
+    assert.equal(rtdb.exam_history[retry.submissionId].score, 10);
   }
 
   // 1g. Nộp bài phòng 'score_only': trả điểm, gỡ sạch đáp án

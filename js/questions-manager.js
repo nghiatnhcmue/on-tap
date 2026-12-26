@@ -1,14 +1,14 @@
-﻿import { ensureXLSX } from './lazy-libs.js?v=20261212_346';
+﻿import { ensureXLSX } from './lazy-libs.js?v=20261226_348';
 /**
  * tinhoc-hub: Questions Manager (Quản Lý Câu Hỏi)
  * Dành cho Giáo viên (GV) & Quản trị viên (Admin)
  * Cho phép: Thêm, Sửa, Xóa câu hỏi trong ngân hàng đề, lọc và tìm kiếm trực quan.
  */
 
-import { Storage } from './storage.js?v=20261212_346';
-import { Auth } from './auth.js?v=20261212_346';
-import { escapeHtml, genId } from './utils.js?v=20261212_346';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261212_346';
+import { Storage } from './storage.js?v=20261226_348';
+import { Auth } from './auth.js?v=20261226_348';
+import { escapeHtml, genId } from './utils.js?v=20261226_348';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261226_348';
 
 export const QuestionsManager = {
   container: null,
@@ -380,20 +380,14 @@ Quản trị viên (Admin) sẽ xem xét và phê duyệt trong thời gian sớ
     return false;
   },
 
-  async render() {
-    if (!this.container) return;
-
-    // Kiểm tra quyền hạn
-    if (!Auth.isTeacher()) {
-  
-    let mainTabContentHtml = '';
-    if (this.activeManagerTab === 'my-contributions') {
-      mainTabContentHtml = `
+  /** Nội dung tab "Kho Câu Hỏi Đóng Góp Của Tôi". */
+  renderMyContributions(myContributions) {
+    return `
         <div class="space-y-4">
           <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/60 text-xs text-emerald-900 dark:text-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
               <i class="fa-solid fa-cloud-arrow-up text-emerald-600 dark:text-emerald-400 text-base shrink-0"></i>
-              <span><b>Kho Câu Hỏi Đóng Góp Của Bạn:</b> Soạn hoặc nhập câu hỏi từ Excel. Bấm <b>"Gửi Lên Kho Chung"</b> để Ban Quản Trị (Admin) phê duyệt đưa vào hệ thống dùng chung.</span>
+              <span><b>Kho Câu Hỏi Đóng Góp Của Bạn:</b> Soạn hoặc nhập câu hỏi từ Excel. Bấm <b>"Gửi duyệt"</b> để Ban Quản Trị (Admin) phê duyệt đưa vào hệ thống dùng chung.</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <button id="btn-qm-inner-download-excel" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 font-bold hover:bg-emerald-100 transition shadow-xs">
@@ -501,13 +495,15 @@ Quản trị viên (Admin) sẽ xem xét và phê duyệt trong thời gian sớ
           `}
         </div>
       `;
-    } else {
-      mainTabContentHtml = `
-${mainTabContentHtml}
-      `;
-    }
+  },
 
-    this.container.innerHTML = `
+  async render() {
+    if (!this.container) return;
+    const myContributions = Storage.getTeacherContributions(Auth.getCurrentUser()?.email);
+
+    // Kiểm tra quyền hạn
+    if (!Auth.isTeacher()) {
+      this.container.innerHTML = `
         <div class="text-center py-20 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-8 shadow-sm">
           <div class="w-16 h-16 rounded-3xl bg-rose-100 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center text-3xl mx-auto mb-4">
             <i class="fa-solid fa-lock"></i>
@@ -564,9 +560,6 @@ ${mainTabContentHtml}
     const topicsList = (this.manifest && this.manifest.grades[this.currentGrade])
       ? Object.keys(this.manifest.grades[this.currentGrade].topics || {})
       : [];
-
-    const currentUser = Auth.getCurrentUser();
-    const myContributions = Storage.getTeacherContributions(currentUser?.email);
 
     const activeEl = document.activeElement;
     const isKwFocused = activeEl && activeEl.id === 'qm-filter-keyword';
@@ -629,6 +622,7 @@ ${mainTabContentHtml}
           </button>
         </div>
 
+        ${this.activeManagerTab === 'my-contributions' ? this.renderMyContributions(myContributions) : `
         <!-- Thanh Tìm Kiếm & Bộ Lọc Nâng Cao -->
         <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
@@ -709,6 +703,7 @@ ${mainTabContentHtml}
             </button>
           </div>
         ` : ''}
+        `}
 
       </div>
 
@@ -1068,7 +1063,14 @@ ${mainTabContentHtml}
 
     // Nút Khôi phục dữ liệu gốc
     this.container.querySelector('#btn-qm-reset-default')?.addEventListener('click', async () => {
-      if (await confirmDialog(`Khôi phục ngân hàng câu hỏi Khối ${this.currentGrade} về mặc định ban đầu? Mọi câu hỏi Thầy/Cô đã thêm hoặc sửa của khối này sẽ bị hủy bỏ.`)) {
+      const { custom, changed } = Storage.countCustomizations(this.currentGrade);
+      if (custom + changed === 0) {
+        alertDialog(`Ngân hàng câu hỏi Khối ${this.currentGrade} đang là bản gốc, không có gì để khôi phục.`);
+        return;
+      }
+      if (await confirmDialog(
+        `Khôi phục ngân hàng câu hỏi Khối ${this.currentGrade} về bản gốc?\n• Xóa ${custom} câu giáo viên đã thêm\n• Bỏ ${changed} chỗ sửa hoặc xóa câu gốc\nNgân hàng dùng chung nên thay đổi áp dụng cho tất cả giáo viên và không hoàn tác được.`,
+        { okText: 'Khôi phục', danger: true })) {
         Storage.resetQuestionsToDefault(this.currentGrade);
         alertDialog('Đã khôi phục ngân hàng câu hỏi về dữ liệu gốc ban đầu!');
         this.render();
@@ -1106,22 +1108,16 @@ ${mainTabContentHtml}
               alertDialog('Tệp JSON không hợp lệ hoặc không chứa danh sách câu hỏi!');
               return;
             }
-            let added = 0;
-            list.forEach(q => {
-              if (q && q.question) {
-                Storage.saveQuestion({
-                  grade: String(q.grade || this.currentGrade),
-                  level: String(q.level || '1'),
-                  topic: q.topic || 'Chủ đề nhập từ JSON',
-                  lesson: q.lesson || 'Bài học nhập từ JSON',
-                  question: q.question,
-                  options: Array.isArray(q.options) ? q.options : [],
-                  answer: String(q.answer || 'A'),
-                  note: q.note || ''
-                });
-                added++;
-              }
-            });
+            const added = Storage.saveQuestions(list.filter(q => q && q.question).map(q => ({
+              grade: String(q.grade || this.currentGrade),
+              level: String(q.level || '1'),
+              topic: q.topic || 'Chủ đề nhập từ JSON',
+              lesson: q.lesson || 'Bài học nhập từ JSON',
+              question: q.question,
+              options: Array.isArray(q.options) ? q.options : [],
+              answer: String(q.answer || 'A'),
+              note: q.note || ''
+            }))).length;
             alertDialog(`Đã nhập thành công ${added} câu hỏi vào ngân hàng đề!`);
             this.render();
           } catch (err) {
@@ -1246,8 +1242,7 @@ ${mainTabContentHtml}
       btn.onclick = async () => {
         const pkgId = btn.getAttribute('data-qm-submit-pkg');
         if (await confirmDialog('Bạn có chắc muốn gửi gói câu hỏi này lên Kho chung để Ban Quản Trị (Admin) phê duyệt?')) {
-          Storage.submitContributionForApproval(pkgId);
-          alertDialog('🚀 Đã gửi gói câu hỏi lên Kho chung thành công! Vui lòng đợi Admin kiểm duyệt.');
+          alertDialog(Storage.submitContributionForApproval(pkgId).message);
           this.render();
         }
       };
@@ -1258,7 +1253,8 @@ ${mainTabContentHtml}
       btn.onclick = async () => {
         const pkgId = btn.getAttribute('data-qm-delete-pkg');
         if (await confirmDialog('Bạn có chắc chắn muốn xóa gói câu hỏi này không?')) {
-          Storage.deleteTeacherContribution(pkgId);
+          const res = await Storage.deleteTeacherContribution(pkgId);
+          if (!res.success) alertDialog(res.message);
           this.render();
         }
       };

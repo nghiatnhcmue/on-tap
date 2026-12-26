@@ -1,14 +1,14 @@
 /**
  * js/app/exam-setup.js — nhóm phương thức `AppExamSetup` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261212_346';
-import { Exam } from '../exam.js?v=20261212_346';
-import { Auth } from '../auth.js?v=20261212_346';
-import { escapeHtml } from '../utils.js?v=20261212_346';
-import { CloudSync } from '../cloud-sync.js?v=20261212_346';
-import { getLevelLabel } from '../core/question.js?v=20261212_346';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261212_346';
-import { VersionGuard } from '../core/version-guard.js?v=20261212_346';
+import { Storage } from '../storage.js?v=20261226_348';
+import { Exam } from '../exam.js?v=20261226_348';
+import { Auth } from '../auth.js?v=20261226_348';
+import { escapeHtml } from '../utils.js?v=20261226_348';
+import { CloudSync } from '../cloud-sync.js?v=20261226_348';
+import { getLevelLabel } from '../core/question.js?v=20261226_348';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261226_348';
+import { VersionGuard } from '../core/version-guard.js?v=20261226_348';
 
 export const AppExamSetup = {
   renderMockExamSetup() {
@@ -720,6 +720,18 @@ export const AppExamSetup = {
         alertDialog('Hồ sơ học sinh chưa hoàn tất! Bạn bắt buộc phải điền Họ và tên, Lớp, Trường để tham gia phòng thi.');
         Auth.openRequiredProfileModal();
         return;
+      }
+    }
+
+    // Máy chỉ giữ một bài đang làm: không để bài mới xóa mất bài phòng thi chưa nộp
+    const unsent = (Auth.isTeacher() || Auth.isAdmin()) ? null : Storage.getActiveExamSession();
+    if (unsent?.examConfig?.roomId && unsent.examConfig.roomId !== config.roomId) {
+      const goOn = await confirmDialog(
+        `Bài "${unsent.examConfig.title || 'phòng thi'}" của em chưa được nộp.\nLàm bài mới thì bài đó sẽ bị xóa khỏi máy này.`,
+        { okText: 'Bỏ bài cũ, làm bài mới', cancelText: 'Quay lại bài cũ', danger: true });
+      if (!goOn) {
+        await this.resumeActiveExam(unsent);
+        return false;
       }
     }
 

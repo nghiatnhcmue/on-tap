@@ -2,8 +2,8 @@
  * js/storage/results.js — phần `ResultsStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261212_346';
-import { genId, toNum } from '../utils.js?v=20261212_346';
+import { STORAGE_KEYS } from './constants.js?v=20261226_348';
+import { genId, toNum } from '../utils.js?v=20261226_348';
 
 const TIME_UP_REASON = 'Hết giờ làm bài';
 
@@ -94,6 +94,7 @@ export const ResultsStore = {
     return history.filter(item => {
       const itemEmail = (item.studentEmail || '').trim().toLowerCase();
       const itemName = (item.studentName || '').trim().toLowerCase();
+      if (uid && String(item.uid || '').toLowerCase() === uid) return true;
       if (email && itemEmail && itemEmail === email) return true;
       if (uid && itemEmail && (itemEmail === uid || itemEmail.split('@')[0] === uid)) return true;
       if (username && itemEmail && itemEmail.split('@')[0] === username) return true;
@@ -118,6 +119,10 @@ export const ResultsStore = {
           if (parsed.email) student.email = parsed.email;
         }
       } catch (err) {}
+      // Giáo viên lưu điểm hộ học sinh (Đấu trường, Live Video): không điền tên/email của giáo viên vào chỗ thiếu
+      if (result.uid && result.studentEmail !== undefined && result.studentEmail !== student.email) {
+        student = { fullName: '', className: '', school: '', email: '' };
+      }
 
       const safeScore = Math.min(10, Math.max(0, Number.isFinite(Number(result.score)) ? Number(result.score) : 0));
       const safeGradeRaw = String(result.grade ?? '12').trim();
@@ -212,20 +217,6 @@ export const ResultsStore = {
     }
   },
 
-  clearExamHistory() {
-    const authObj = (typeof window !== 'undefined' && window.Auth) ? window.Auth : (typeof Auth !== 'undefined' ? Auth : null);
-    const isAllowed = authObj && (
-      (typeof authObj.isAdmin === 'function' && authObj.isAdmin()) ||
-      (typeof authObj.isTeacher === 'function' && authObj.isTeacher())
-    );
-    if (!isAllowed) {
-      console.warn('Học sinh không có quyền xóa toàn bộ lịch sử thi.');
-      return false;
-    }
-    localStorage.removeItem(STORAGE_KEYS.EXAM_HISTORY);
-    return true;
-  },
-
   deleteExamResult(id) {
     if (!id) return { success: false, message: 'Thiếu ID bài thi!' };
     const authObj = (typeof window !== 'undefined' && window.Auth) ? window.Auth : (typeof Auth !== 'undefined' ? Auth : null);
@@ -299,6 +290,9 @@ export const ResultsStore = {
       if (updatedData.roomId !== undefined) {
         item.roomId = String(updatedData.roomId).trim() || null;
       }
+      if (updatedData.teacherNote !== undefined) {
+        item.teacherNote = String(updatedData.teacherNote || '').trim().slice(0, 1000);
+      }
       if (updatedData.violationCount !== undefined) {
         item.violationCount = parseInt(updatedData.violationCount, 10) || 0;
       }
@@ -324,7 +318,11 @@ export const ResultsStore = {
     }
   },
 
-  deleteExamResultsBulk(idsOrFilterFn) {
+  /**
+   * Xóa nhiều bài: xóa trên Cloud trước, bài nào Cloud đã nhận mới xóa trên máy.
+   * @param {string[]|((item) => boolean)} idsOrFilterFn
+   */
+  async deleteExamResultsBulk(idsOrFilterFn) {
     const authObj = (typeof window !== 'undefined' && window.Auth) ? window.Auth : (typeof Auth !== 'undefined' ? Auth : null);
     const isAllowed = authObj && (
       (typeof authObj.isAdmin === 'function' && authObj.isAdmin()) ||
@@ -332,44 +330,49 @@ export const ResultsStore = {
     );
     if (!isAllowed) {
       console.warn('Học sinh không có quyền xóa hàng loạt kết quả thi.');
-      return { success: false, message: 'Học sinh không có quyền xóa hàng loạt kết quả thi!' };
+      return { success: false, count: 0, failed: 0, message: 'Học sinh không có quyền xóa hàng loạt kết quả thi!' };
     }
     try {
-      let history = this.getExamHistory();
-      let toDelete = [];
-      if (Array.isArray(idsOrFilterFn)) {
-        const idSet = new Set(idsOrFilterFn);
-        toDelete = history.filter(item => idSet.has(item.id));
-        history = history.filter(item => !idSet.has(item.id));
-      } else if (typeof idsOrFilterFn === 'function') {
-        toDelete = history.filter(idsOrFilterFn);
-        history = history.filter(item => !idsOrFilterFn(item));
-      } else {
-        return { success: false, message: 'Tham số không hợp lệ!' };
-      }
-
-      localStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(history));
-
       const cs = this.getCloudSync();
-      if (cs && typeof cs.deleteExamResultFromCloud === 'function') {
-        toDelete.forEach(item => {
-          cs.deleteExamResultFromCloud(item).catch(() => {});
-        });
-      }
-      this.notifyUserProgressChanged();
-      return { success: true, message: `Đã xóa ${toDelete.length} bài thi thành công!`, count: toDelete.length };
+      const ids = Array.isArray(idsOrFilterFn) ? new Set(idsOrFilterFn) : null;
+      const toDelete = this.getExamHistory().filter(ids ? item => ids.has(item.id) : idsOrFilterFn);
+      const done = await cs.deleteExamResultsFromCloud(toDelete);
+      // Đọc lại: trong lúc chờ có thể vừa đồng bộ thêm bài mới
+      const kept = this.getExamHistory().filter(item => !done.has(cs.getResultUniqueKey(item)));
+      localStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(kept));
+
+      const failed = toDelete.length - done.size;
+      return {
+        success: failed === 0,
+        count: done.size,
+        failed,
+        message: failed === 0
+          ? `Đã xóa ${done.size} bài thi thành công!`
+          : `Đã xóa ${done.size} bài thi. Còn ${failed} bài chưa xóa được trên Cloud nên vẫn giữ nguyên. Thầy/Cô kiểm tra mạng hoặc đăng nhập lại rồi thử lại nhé.`
+      };
     } catch (e) {
       console.error('Error bulk deleting exam results', e);
-      return { success: false, message: 'Lỗi khi xóa hàng loạt: ' + e.message };
+      return { success: false, count: 0, failed: 0, message: 'Lỗi khi xóa hàng loạt: ' + e.message };
     }
   },
 
   // --- LƯU NHÁP & KHÔI PHỤC BÀI THI ĐANG LÀM DỞ (AUTO-SAVE SESSION) ---
+  /** Người đang dùng máy (email hoặc uid) — để bài thi lưu nháp không bị bạn khác trên máy dùng chung mở ra. */
+  getSessionOwner() {
+    try {
+      const u = JSON.parse(localStorage.getItem('tinhoc_user') || 'null');
+      return String(u?.email || u?.uid || '').trim().toLowerCase();
+    } catch (e) {
+      return '';
+    }
+  },
+
   saveActiveExamSession(sessionData) {
     try {
       if (!sessionData || !sessionData.examQuestions || sessionData.examQuestions.length === 0) return;
       const payload = {
         ...sessionData,
+        owner: this.getSessionOwner(),
         savedAt: Date.now()
       };
       localStorage.setItem(STORAGE_KEYS.ACTIVE_EXAM_SESSION, JSON.stringify(payload));
@@ -378,15 +381,28 @@ export const ResultsStore = {
     }
   },
 
+  /**
+   * Phiên thi chưa nộp. Hết giờ mà chưa nộp được (mất mạng) thì phiên vẫn còn, kèm `isLocked: true`:
+   * không làm tiếp được nữa, chỉ nộp. Phòng thi tính giờ theo mốc kết thúc nên đóng tab giờ vẫn chạy.
+   */
   getActiveExamSession() {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.ACTIVE_EXAM_SESSION);
       if (!raw) return null;
       const data = JSON.parse(raw);
-      // Chỉ khôi phục các phiên làm bài trong vòng 3 giờ gần nhất và còn thời gian
-      if (!data.savedAt || (Date.now() - data.savedAt) > 3 * 3600 * 1000 || (data.remainingSeconds || 0) <= 5) {
+      const isRoom = Boolean(data?.examConfig?.roomId);
+      const maxAge = isRoom ? 7 * 86400_000 : 3 * 3600_000;
+      if (!data?.savedAt || (Date.now() - data.savedAt) > maxAge) {
         this.clearActiveExamSession();
         return null;
+      }
+      const owner = this.getSessionOwner();
+      if (data.owner && owner && data.owner !== owner) return null;
+      const isUnlimited = data.isUnlimitedTime || data.examConfig?.duration === 0;
+      if (!isUnlimited) {
+        if (isRoom && data.deadlineAt) data.remainingSeconds = Math.ceil((data.deadlineAt - Date.now()) / 1000);
+        data.remainingSeconds = Math.max(0, Math.floor(Number(data.remainingSeconds) || 0));
+        if (data.remainingSeconds === 0) data.isLocked = true;
       }
       return data;
     } catch (e) {

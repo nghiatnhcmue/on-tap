@@ -2,8 +2,9 @@
  * js/storage/arena.js — phần `ArenaStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261212_346';
-import { getDbBaseUrl } from '../core/db.js?v=20261212_346';
+import { STORAGE_KEYS } from './constants.js?v=20261226_348';
+import { getDbBaseUrl } from '../core/db.js?v=20261226_348';
+import { mergeArena3D } from '../core/arena3d-progress.js?v=20261226_348';
 
 export const ArenaStore = {
   // ==========================================
@@ -48,6 +49,33 @@ export const ArenaStore = {
       return true;
     }
     return false;
+  },
+
+  // --- ĐẤU TRƯỜNG 3D ---
+  getArena3D() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEYS.ARENA3D) || '{}') || {};
+    } catch {
+      return {};
+    }
+  },
+
+  /** Lưu trên máy và đánh dấu chờ đẩy. Gộp với bản đang có, phòng khi vừa đồng bộ về kỷ lục từ máy khác. */
+  saveArena3D(progress) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.ARENA3D, JSON.stringify(mergeArena3D(progress, this.getArena3D())));
+      this.setProgressSyncState({ dirtyAt: Date.now() });
+    } catch (e) {
+      console.warn('Không lưu được tiến trình Đấu trường 3D:', e);
+    }
+  },
+
+  getArena3DMuted() {
+    return localStorage.getItem(STORAGE_KEYS.ARENA3D_MUTED) === '1';
+  },
+
+  setArena3DMuted(muted) {
+    try { localStorage.setItem(STORAGE_KEYS.ARENA3D_MUTED, muted ? '1' : '0'); } catch (e) {}
   },
 
   getArenaHistory() {

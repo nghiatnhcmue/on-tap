@@ -2,7 +2,7 @@
  * js/storage/settings.js — phần `SettingsStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261212_346';
+import { STORAGE_KEYS } from './constants.js?v=20261226_348';
 
 export const SettingsStore = {
   // --- CÀI ĐẶT ---
@@ -106,6 +106,7 @@ export const SettingsStore = {
       studyStreak: this.getStudyStreak(),
       userNotes: this.getAllQuestionNotes(),
       videoProgress: this.getAllVideoProgress(),
+      arena3d: this.getArena3D(),
       updatedAt: new Date().toISOString()
     };
   },
@@ -120,12 +121,29 @@ export const SettingsStore = {
       if (snap.studyStreak) localStorage.setItem(STORAGE_KEYS.STUDY_STREAK, JSON.stringify(snap.studyStreak));
       if (snap.userNotes) localStorage.setItem(STORAGE_KEYS.USER_NOTES, JSON.stringify(snap.userNotes));
       if (snap.videoProgress) localStorage.setItem(STORAGE_KEYS.VIDEO_PROGRESS, JSON.stringify(snap.videoProgress));
+      if (snap.arena3d) localStorage.setItem(STORAGE_KEYS.ARENA3D, JSON.stringify(snap.arena3d));
     } catch (e) {
       console.warn('Error applying user progress snapshot:', e);
     }
   },
 
+  /** Tiến trình học trên máy thuộc tài khoản nào và có thay đổi chưa đẩy lên Cloud không. */
+  getProgressSyncState() {
+    try {
+      return { owner: '', dirtyAt: 0, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS_SYNC) || '{}') };
+    } catch (e) {
+      return { owner: '', dirtyAt: 0 };
+    }
+  },
+
+  setProgressSyncState(patch) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.PROGRESS_SYNC, JSON.stringify({ ...this.getProgressSyncState(), ...patch }));
+    } catch (e) {}
+  },
+
   notifyUserProgressChanged() {
+    this.setProgressSyncState({ dirtyAt: Date.now() });
     try {
       const cs = this.getCloudSync();
       if (cs && typeof cs.pushUserProgressToCloud === 'function') {

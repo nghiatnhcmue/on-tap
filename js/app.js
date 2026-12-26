@@ -3,28 +3,28 @@
  * Hệ thống Ôn tập & Thi thử Tin học THPT - Chuẩn GDPT 2018
  */
 
-import { Storage, CURRENT_BUILD } from './storage.js?v=20261212_346';
-import { Practice } from './practice.js?v=20261212_346';
-import { Exam } from './exam.js?v=20261212_346';
-import { Search } from './search.js?v=20261212_346';
-import { PrintManager } from './print.js?v=20261212_346';
-import { Auth } from './auth.js?v=20261212_346';
-import { Leaderboard } from './leaderboard.js?v=20261212_346';
-import { QuestionsManager } from './questions-manager.js?v=20261212_346';
-import { ExamRooms } from './exam-rooms.js?v=20261212_346';
-import { Proctor } from './proctor.js?v=20261212_346';
-import { Gradebook } from './gradebook.js?v=20261212_346';
-import { CloudSync } from './cloud-sync.js?v=20261212_346';
-import { fetchRawGrade, cleanGradeKey, loadManifest as loadManifestData } from './core/grade-data.js?v=20261212_346';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261212_346';
-import { getAdminManager, getInteractiveVideo, getLiveVideo, getArena, getRandomPicker } from './app/lazy-modules.js?v=20261212_346';
-import { AppHome } from './app/home.js?v=20261212_346';
-import { AppPracticeSetup } from './app/practice-setup.js?v=20261212_346';
-import { AppExamSetup } from './app/exam-setup.js?v=20261212_346';
-import { AppLibrary } from './app/library.js?v=20261212_346';
-import { AppAuthUi } from './app/auth-ui.js?v=20261212_346';
-import { resolveUserGrade } from './core/emasi-exams.js?v=20261212_346';
-import { VersionGuard, AUTO_RESUME_KEY } from './core/version-guard.js?v=20261212_346';
+import { Storage, CURRENT_BUILD } from './storage.js?v=20261226_348';
+import { Practice } from './practice.js?v=20261226_348';
+import { Exam } from './exam.js?v=20261226_348';
+import { Search } from './search.js?v=20261226_348';
+import { PrintManager } from './print.js?v=20261226_348';
+import { Auth } from './auth.js?v=20261226_348';
+import { Leaderboard } from './leaderboard.js?v=20261226_348';
+import { QuestionsManager } from './questions-manager.js?v=20261226_348';
+import { ExamRooms } from './exam-rooms.js?v=20261226_348';
+import { Proctor } from './proctor.js?v=20261226_348';
+import { Gradebook } from './gradebook.js?v=20261226_348';
+import { CloudSync } from './cloud-sync.js?v=20261226_348';
+import { fetchRawGrade, cleanGradeKey, loadManifest as loadManifestData } from './core/grade-data.js?v=20261226_348';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261226_348';
+import { getAdminManager, getInteractiveVideo, getLiveVideo, getArena, getRandomPicker } from './app/lazy-modules.js?v=20261226_348';
+import { AppHome } from './app/home.js?v=20261226_348';
+import { AppPracticeSetup } from './app/practice-setup.js?v=20261226_348';
+import { AppExamSetup } from './app/exam-setup.js?v=20261226_348';
+import { AppLibrary } from './app/library.js?v=20261226_348';
+import { AppAuthUi } from './app/auth-ui.js?v=20261226_348';
+import { resolveUserGrade } from './core/emasi-exams.js?v=20261226_348';
+import { VersionGuard, AUTO_RESUME_KEY } from './core/version-guard.js?v=20261226_348';
 
 if (typeof window !== 'undefined') {
   window.CURRENT_BUILD = CURRENT_BUILD;
@@ -135,20 +135,13 @@ class App {
     this.enforceAuthentication();
 
     // Tự động khôi phục bài thi đang làm dở nếu vừa reload bắt buộc để cập nhật phiên bản
+    // hoặc còn bài phòng thi hết giờ mà lần trước chưa nộp được
     try {
-      if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(AUTO_RESUME_KEY) === '1') {
-        sessionStorage.removeItem(AUTO_RESUME_KEY);
-        const savedSession = Storage.getActiveExamSession();
-        if (savedSession) {
-          const resumeGrade = savedSession.examConfig?.grade || this.currentGrade;
-          await this.loadGradeData(resumeGrade);
-          const resumeQuestions = [...(this.gradeCache[resumeGrade] || [])];
-          await this.switchTab('exam-room');
-          const roomEl = document.getElementById('view-exam-room');
-          Exam.init(roomEl, resumeQuestions, this.manifest);
-          Exam.resumeSavedSession(savedSession);
-        }
-      }
+      const afterUpdate = typeof sessionStorage !== 'undefined' && sessionStorage.getItem(AUTO_RESUME_KEY) === '1';
+      if (afterUpdate) sessionStorage.removeItem(AUTO_RESUME_KEY);
+      const savedSession = Auth.isLoggedIn() ? Storage.getActiveExamSession() : null;
+      const unsent = Boolean(savedSession?.isLocked && savedSession.examConfig?.roomId);
+      if (savedSession && (afterUpdate || unsent)) await this.resumeActiveExam(savedSession);
     } catch (e) {
       console.warn('Không thể tự động khôi phục phiên thi sau khi cập nhật:', e);
     }

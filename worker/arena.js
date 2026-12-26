@@ -107,6 +107,35 @@ function playerPatch(player) {
   return out;
 }
 
+const COUNTER_PATHS = new Set(['score', 'metadata/gold', 'metadata/shields']);
+const snapshotPlayer = p => JSON.parse(JSON.stringify(playerPatch(p)));
+
+/**
+ * Chỉ ghi phần THAY ĐỔI của người chơi. Số đếm (điểm, vàng, khiên) ghi bằng phép cộng dồn phía máy chủ,
+ * để em đang trả lời không bị mất điểm khi cùng lúc bị cướp vàng / đóng băng.
+ */
+export function diffPlayer(before, after) {
+  const out = {};
+  const put = (path, a, b) => {
+    if (b === undefined || JSON.stringify(a) === JSON.stringify(b)) return;
+    out[path] = COUNTER_PATHS.has(path) ? { '.sv': { increment: (Number(b) || 0) - (Number(a) || 0) } } : b;
+  };
+  const next = playerPatch(after);
+  Object.keys(next).forEach(k => {
+    if (k !== 'metadata') { put(k, before[k], next[k]); return; }
+    Object.keys(next.metadata || {}).forEach(m => put(`metadata/${m}`, before.metadata?.[m], next.metadata[m]));
+  });
+  return out;
+}
+
+/** Giành quyền dùng rương / quyền cướp / thẻ đúng MỘT lần, kể cả khi bấm 2 lần cùng lúc. */
+async function claimOnce(rtdb, path, stillValid, nextValue) {
+  const { value, etag } = await rtdb.getWithEtag(path);
+  if (!stillValid(value) || !(await rtdb.putIf(path, nextValue, etag))) {
+    throw new ArenaError(409, 'ALREADY_USED', 'Thao tác này đã được thực hiện rồi.');
+  }
+}
+
 /** Trừ máu boss nguyên tử (ETag + thử lại). Trả máu còn lại. */
 async function applyBossDamage(rtdb, pin, damage) {
   const path = `arena_rooms/${pin}/metadata/bossCurrentHp`;
@@ -151,6 +180,7 @@ export async function handleArenaAnswer({ rtdb, uid, body, now = Date.now(), eng
   const lock = await rtdb.getWithEtag(lockPath);
   if (lock.value !== null && lock.value !== undefined) throw new ArenaError(409, 'ALREADY_ANSWERED', 'Bạn đã trả lời câu này rồi.');
 
+  const before = snapshotPlayer(player);
   const hpBefore = Number(session.metadata.bossCurrentHp) || 0;
   let result;
   try {
@@ -168,7 +198,7 @@ export async function handleArenaAnswer({ rtdb, uid, body, now = Date.now(), eng
 
   const p = session.players[uid];
   const pub = {};
-  Object.entries(playerPatch(p)).forEach(([k, v]) => { pub[`players/${uid}/${k}`] = v; });
+  Object.entries(diffPlayer(before, p)).forEach(([k, v]) => { pub[`players/${uid}/${k}`] = v; });
   pub[`answered/${qIndex}/${uid}`] = true;
   await rtdb.patch(`arena_rooms/${pin}`, pub);
 
@@ -236,6 +266,7 @@ export async function handleArenaAction({ rtdb, uid, body, now = Date.now(), eng
   }
 
   const chestIndex = Number.isInteger(Number(body?.chestIndex)) ? Number(body.chestIndex) : 0;
+  const before = Object.fromEntries(Object.entries(session.players).map(([id, p]) => [id, snapshotPlayer(p)]));
   // payload.rate KHÔNG nhận từ client: engine dùng stealRate trong metadata
   const delta = engine.triggerAction(session, {
     type, playerId: uid, targetPlayerId,
@@ -243,13 +274,20 @@ export async function handleArenaAction({ rtdb, uid, body, now = Date.now(), eng
   });
   if (/FAILED$/.test(delta.type || '')) throw new ArenaError(409, delta.type, delta.broadcastMessage || 'Không thực hiện được.');
 
+  const mine = `arena_rooms/${pin}/players/${uid}`;
+  if (type === 'CHEST_PICK') await claimOnce(rtdb, `${mine}/metadata/pendingChests`, v => toArray(v).length > 0, null);
+  if (type === 'STEAL_EXECUTE') await claimOnce(rtdb, `${mine}/metadata/canSteal`, v => v === true, false);
+  if (type === 'USE_POWERUP') {
+    await claimOnce(rtdb, `${mine}/inventory`,
+      v => JSON.stringify(toArray(v).filter(Boolean)) === JSON.stringify(before[uid].inventory), player.inventory);
+  }
+
   // Ghi mọi người chơi bị ảnh hưởng trong MỘT lần PATCH nhiều đường dẫn
   const multi = {};
   Object.keys(delta.playerDeltas || {}).concat([uid]).forEach(id => {
     const p = session.players[id];
     if (!p) return;
-    const fields = playerPatch(p);
-    Object.entries(fields).forEach(([k, v]) => { multi[`players/${id}/${k}`] = v; });
+    Object.entries(diffPlayer(before[id], p)).forEach(([k, v]) => { multi[`players/${id}/${k}`] = v; });
   });
   if (delta.sessionDelta?.status === 'game_over') { multi.status = 'game_over'; multi.endedAt = now; }
   await rtdb.patch(`arena_rooms/${pin}`, multi);

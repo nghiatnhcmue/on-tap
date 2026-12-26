@@ -28,7 +28,7 @@ Danh sách lỗ hổng (V1–V10) và vị trí mã: xem `spec.md` §0. Agent ph
 4. **Không siết Firebase Security Rules trên production trước khi client đã gửi ID token trên mọi request.** Siết sớm = sập web. Luôn thử Rules trên **DB staging** trước.
 5. **Không làm rò dữ liệu học sinh ra bên thứ ba** (vd gửi họ tên qua URL tới `ui-avatars.com`). Avatar sinh cục bộ bằng `js/avatars.js`.
 6. **Không commit secret, `.env`, service-account JSON, hay khóa vào git.** Nếu cần, thêm vào `.gitignore` và dùng `wrangler secret put`.
-7. **Không đổi kiến trúc sang bundler/framework nặng** (Webpack/Vite/React/Vue) trừ khi spec yêu cầu rõ. Giữ ES Modules thuần.
+7. **App chính giữ ES Modules thuần, không bundler/framework** (Webpack/Vite/React/Vue) trừ khi spec yêu cầu rõ. **Ngoại lệ:** Đấu trường 3D trong `arena3d/` dùng React + TypeScript + Vite. Phần này nhận dữ liệu qua `js/arena/arena3d.js`, không tự gọi Firebase, không tự ghi `localStorage`, không ghi điểm. Sửa `arena3d/` xong phải chạy `npm test` và `npm run build` trong thư mục đó rồi commit cả `assets/arena3d/app/`.
 
 ---
 
