@@ -19,6 +19,8 @@ export function lessonsOfGrade(manifest, grade) {
   const names = new Set(lessons.map(l => l.name));
   // Vài bài lớp 12 ghi tên hơi khác nhau ở hai nơi ("Bài 21. ..." và "Bài 21 ..."): so theo số bài
   const numberOf = (name) => String(name).match(/^Bài\s*0*(\d+)/i)?.[1];
+  // Dữ liệu có chỗ để Bài 10 trước Bài 9; xếp sai thì bài lớp chưa học lọt vào bộ câu mỗi ngày
+  if (lessons.every(l => numberOf(l.name))) lessons.sort((a, b) => numberOf(a.name) - numberOf(b.name));
   return lessons.map(({ topic, name, total }) => {
     const v = videos.find(x => x.lesson === name)
       || videos.find(x => !names.has(x.lesson) && numberOf(name) && numberOf(x.lesson) === numberOf(name));
