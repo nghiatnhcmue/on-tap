@@ -4,6 +4,7 @@
  */
 import { STORAGE_KEYS } from './constants.js?v=20261226_349';
 import { localDay } from '../utils.js?v=20261226_349';
+import { nextReview } from '../core/study-core.js?v=20261226_349';
 
 export const LearningStore = {
   // --- NGÂN HÀNG CÂU HỎI HAY SAI (SMART MISTAKE BANK) ---
@@ -97,11 +98,13 @@ export const LearningStore = {
     try {
       const allMastered = this.getAllMasteredQuestions();
       let wrongItems = this.getWrongQuestions();
+      const wrongBefore = new Set(wrongItems.map(item => item.id));
       const resolvedIds = new Set();
 
       correctList.forEach(q => {
         if (!q || !q.id) return;
         allMastered[q.id] = {
+          ...nextReview(allMastered[q.id], { today: localDay(), wasWrong: wrongBefore.has(q.id) }),
           masteredAt: new Date().toISOString(),
           grade: q.grade || null,
           topic: q.topic || null,
@@ -151,7 +154,9 @@ export const LearningStore = {
     if (!questionId) return;
     try {
       const all = this.getAllMasteredQuestions();
+      const wasWrong = this.getWrongQuestions().some(item => item.id === questionId);
       all[questionId] = {
+        ...nextReview(all[questionId], { today: localDay(), wasWrong }),
         masteredAt: new Date().toISOString(),
         grade: grade || null,
         topic: topic || null,
@@ -295,7 +300,6 @@ export const LearningStore = {
       if (isCorrect) {
         stats.correct += 1;
         if (question?.id) {
-          this.markWrongQuestionResolved(question.id);
           this.recordMasteredQuestion(question.id, question.grade, question.topic, question.lesson, { push: false });
         }
       } else {

@@ -1285,6 +1285,7 @@ export const CloudSync = {
       const payload = {
         ...snap,
         videoProgress: cleanVidProg,
+        lessons: Storage.getLessonSummary(),   // tóm tắt theo bài, phần duy nhất giáo viên tải về ở Sổ điểm
         updatedAt: new Date().toISOString()
       };
       const res = await dbPut(`user_progress/${userKey}`, payload, { base: url });

@@ -6,6 +6,7 @@
  */
 
 import { mergeArena3D } from './arena3d-progress.js?v=20261226_349';
+import { mergeStudyPlan } from './study-core.js?v=20261226_349';
 
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
@@ -19,7 +20,8 @@ export const EMPTY_PROGRESS = {
   studyStreak: { streak: 0, lastDate: null, todayCount: 0 },
   userNotes: {},
   videoProgress: {},
-  arena3d: {}
+  arena3d: {},
+  studyPlan: {}
 };
 
 /** Bản đầy đủ mọi trường (Cloud không lưu mảng/đối tượng rỗng nên trường thiếu nghĩa là rỗng). */
@@ -35,7 +37,8 @@ export function normalizeProgress(snap) {
     studyStreak: { ...EMPTY_PROGRESS.studyStreak, ...obj(s.studyStreak) },
     userNotes: obj(s.userNotes),
     videoProgress: obj(s.videoProgress),
-    arena3d: obj(s.arena3d)
+    arena3d: obj(s.arena3d),
+    studyPlan: obj(s.studyPlan)
   };
 }
 
@@ -96,6 +99,7 @@ export function mergeProgress(localSnap, remoteSnap) {
     studyStreak: mergeStreak(l.studyStreak, r.studyStreak),
     userNotes: { ...r.userNotes, ...l.userNotes },
     videoProgress: video,
-    arena3d: mergeArena3D(l.arena3d, r.arena3d)
+    arena3d: mergeArena3D(l.arena3d, r.arena3d),
+    studyPlan: mergeStudyPlan(l.studyPlan, r.studyPlan)
   };
 }

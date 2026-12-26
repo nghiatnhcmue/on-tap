@@ -20,6 +20,7 @@ import { LeaderboardStore } from './storage/leaderboard.js?v=20261226_349';
 import { SettingsStore } from './storage/settings.js?v=20261226_349';
 import { ResultsStore } from './storage/results.js?v=20261226_349';
 import { LearningStore } from './storage/learning.js?v=20261226_349';
+import { StudyStore } from './storage/study.js?v=20261226_349';
 import { SchoolsStore } from './storage/schools.js?v=20261226_349';
 import { BackupStore } from './storage/backup.js?v=20261226_349';
 import { TeacherContentStore } from './storage/teacher-content.js?v=20261226_349';
@@ -38,6 +39,7 @@ export const Storage = Object.assign(
   SettingsStore,
   ResultsStore,
   LearningStore,
+  StudyStore,
   SchoolsStore,
   BackupStore,
   TeacherContentStore,
