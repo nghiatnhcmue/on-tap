@@ -4,15 +4,16 @@
  * đánh giá xu hướng tiến độ (Đang tiến bộ 🚀 / Cần cố gắng ⚠️ / Xuất sắc 🏆), và xuất file Excel chuẩn.
  */
 
-import { Storage } from './storage.js?v=20261226_349';
-import { Auth, SCHOOLS_DATA } from './auth.js?v=20261226_349';
-import { escapeHtml, csvLine, localDay } from './utils.js?v=20261226_349';
-import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261226_349';
-import { enrichHistoryWithAccounts, studentKeyFor } from './core/leaderboard-core.js?v=20261226_349';
+import { Storage } from './storage.js?v=20261226_350';
+import { Auth, SCHOOLS_DATA } from './auth.js?v=20261226_350';
+import { escapeHtml, csvLine, localDay } from './utils.js?v=20261226_350';
+import { alertDialog, confirmDialog } from './ui/dialog.js?v=20261226_350';
+import { enrichHistoryWithAccounts, studentKeyFor } from './core/leaderboard-core.js?v=20261226_350';
+import { GradebookStudy } from './gradebook-study.js?v=20261226_350';
 
 export const Gradebook = {
   container: null,
-  activeTab: 'students', // 'students' | 'class' | 'sessions'
+  activeTab: 'students', // 'students' | 'class' | 'sessions' | 'study'
   filterSchool: 'all',
   filterGrade: 'all',
   filterClass: 'all',
@@ -252,7 +253,9 @@ export const Gradebook = {
     const accountsList = typeof Storage.getAccountsList === 'function' ? Storage.getAccountsList() : [];
     const history = enrichHistoryWithAccounts(Storage.getExamHistory(), accountsList, Auth.getCurrentUser());
 
-    if (history.length === 0) {
+    const isStudyTab = this.activeTab === 'study';   // tự học theo bài: không dùng bảng điểm, vào được cả khi chưa có bài thi
+
+    if (history.length === 0 && !isStudyTab) {
       this.container.innerHTML = `
         <div class="text-center py-16 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-8">
           <div class="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-3xl mx-auto mb-4">
@@ -265,8 +268,12 @@ export const Gradebook = {
           <button id="btn-gradebook-refresh-empty" class="mt-4 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-bold transition inline-flex items-center gap-2 shadow-sm shadow-blue-500/20">
             <i class="fa-solid fa-cloud-arrow-down"></i> Tải Kết Quả Mới Nhất Từ Cloud
           </button>
+          <button type="button" data-gb-tab="study" class="mt-4 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-2xl text-xs font-bold transition inline-flex items-center gap-2">
+            <i class="fa-solid fa-book-open-reader"></i> Xem Tự Học Theo Bài
+          </button>
         </div>
       `;
+      this.bindTabs();
       const btnEmptyRefresh = this.container.querySelector('#btn-gradebook-refresh-empty');
       if (btnEmptyRefresh) {
         btnEmptyRefresh.onclick = async () => {
@@ -376,8 +383,8 @@ export const Gradebook = {
           </div>
         </div>
 
-        <!-- 4 Thẻ KPI Tổng Quan -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+        <!-- 4 Thẻ KPI Tổng Quan (tính từ bài thi, nên không hiện ở tab Tự học) -->
+        <div class="${isStudyTab ? 'hidden' : 'grid'} grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
           <!-- Sĩ số học sinh -->
           <div class="p-5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-3.5">
             <div class="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl shrink-0">
@@ -441,16 +448,19 @@ export const Gradebook = {
               <button type="button" data-gb-tab="sessions" class="px-4 py-2 rounded-xl text-xs font-bold ${this.activeTab === 'sessions' ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-blue-600'} transition whitespace-nowrap">
                 <i class="fa-solid fa-list-check mr-1.5"></i> Toàn Bộ Bài Thi (${filteredHistory.length})
               </button>
+              <button type="button" data-gb-tab="study" class="px-4 py-2 rounded-xl text-xs font-bold ${isStudyTab ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-blue-600'} transition whitespace-nowrap">
+                <i class="fa-solid fa-book-open-reader mr-1.5"></i> Tự Học Theo Bài
+              </button>
             </div>
 
-            <!-- Tìm kiếm tên học sinh -->
+            ${isStudyTab ? '' : `<!-- Tìm kiếm tên học sinh -->
             <div class="relative w-full sm:w-64">
               <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
               <input aria-label="Tìm học sinh trong sổ điểm" type="text" id="gb-input-search" value="${escapeHtml(this.searchQuery)}" placeholder="Tìm theo tên học sinh, email..." class="w-full pl-9 pr-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
+            </div>`}
           </div>
 
-          <!-- Bộ lọc đa chiều: Trường, Khối, Lớp, Phòng thi, Xu hướng -->
+          ${isStudyTab ? '' : `<!-- Bộ lọc đa chiều: Trường, Khối, Lớp, Phòng thi, Xu hướng -->
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
             <!-- 1. Lọc Trường -->
             <div>
@@ -501,7 +511,7 @@ export const Gradebook = {
                 <option value="needs_effort" ${this.filterTrend === 'needs_effort' ? 'selected' : ''}>⚠️ Cần cố gắng</option>
               </select>
             </div>
-          </div>
+          </div>`}
         </div>
 
         <!-- NỘI DUNG TƯƠNG ỨNG THEO TAB -->
@@ -515,6 +525,7 @@ export const Gradebook = {
     `;
 
     this.bindEvents(history, studentsProgress);
+    if (isStudyTab) GradebookStudy.mount(this.container.querySelector('#gb-tab-content-area'));
   },
 
   // --- TAB 1: DANH SÁCH TIẾN TRÌNH HỌC SINH ---
@@ -970,16 +981,18 @@ export const Gradebook = {
     modal.classList.add('flex');
   },
 
-  bindEvents(history, studentsProgress) {
-    if (!this.container) return;
-
-    // Chuyển Tab
+  bindTabs() {
     this.container.querySelectorAll('[data-gb-tab]').forEach(btn => {
       btn.onclick = () => {
         this.activeTab = btn.getAttribute('data-gb-tab');
         this.render();
       };
     });
+  },
+
+  bindEvents(history, studentsProgress) {
+    if (!this.container) return;
+    this.bindTabs();
 
     // Switcher lớp trong Tab 2
     const classSwitcher = this.container.querySelector('#class-analytics-switcher');

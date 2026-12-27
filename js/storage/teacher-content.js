@@ -2,9 +2,9 @@
  * js/storage/teacher-content.js — phần `TeacherContentStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261226_349';
-import { genId } from '../utils.js?v=20261226_349';
-import { isBaseQuestionId } from '../core/question-bank.js?v=20261226_349';
+import { STORAGE_KEYS } from './constants.js?v=20261226_350';
+import { genId } from '../utils.js?v=20261226_350';
+import { isBaseQuestionId } from '../core/question-bank.js?v=20261226_350';
 
 /** Hai kho giáo viên đóng góp có cùng vòng đời: nháp -> chờ duyệt -> đã duyệt / bị từ chối. */
 const KINDS = {

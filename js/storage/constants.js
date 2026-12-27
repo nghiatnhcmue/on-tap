@@ -1,7 +1,7 @@
 /**
  * js/storage/constants.js — Khóa localStorage và dữ liệu mặc định của Storage.
  */
-import { FIREBASE_API_KEY } from '../core/firebase-config.js?v=20261226_349';
+import { FIREBASE_API_KEY } from '../core/firebase-config.js?v=20261226_350';
 
 
 export const STORAGE_KEYS = {
@@ -23,6 +23,7 @@ export const STORAGE_KEYS = {
   USER_NOTES: 'tinhoc_user_notes',
   PROGRESS_SYNC: 'tinhoc_progress_sync', // { owner: uid, dirtyAt: ms|0 }
   STUDY_STREAK: 'tinhoc_study_streak',
+  STUDY_PLAN: 'tinhoc_study_plan',       // bài đang học, bộ câu trong ngày, lịch ôn thi (đồng bộ cùng tiến trình học)
   VIDEO_CONFIG: 'tinhoc_video_config',
   VIDEO_PROGRESS: 'tinhoc_video_progress',
   CUSTOM_VIDEO_QUESTIONS: 'tinhoc_custom_video_questions',

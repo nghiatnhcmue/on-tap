@@ -3,11 +3,12 @@
  * Quản lý tính năng Ôn tập chuyên đề, luyện tập trắc nghiệm, đúng/sai, trả lời ngắn
  */
 
-import { Storage } from './storage.js?v=20261226_349';
-import { Auth } from './auth.js?v=20261226_349';
-import { escapeHtml, shuffle, shuffleInPlace } from './utils.js?v=20261226_349';
-import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer, LEVEL_LABELS, filterIndependentQuestions } from './core/question.js?v=20261226_349';
-import { promptDialog } from './ui/dialog.js?v=20261226_349';
+import { Storage } from './storage.js?v=20261226_350';
+import { Auth } from './auth.js?v=20261226_350';
+import { escapeHtml, shuffle, shuffleInPlace } from './utils.js?v=20261226_350';
+import { renderMath, hasMathDelimiters, scoreTrueFalse, checkShortAnswer, LEVEL_LABELS, filterIndependentQuestions } from './core/question.js?v=20261226_350';
+import { promptDialog } from './ui/dialog.js?v=20261226_350';
+import { clipButtonHtml, bindClipButtons, isClipOpen } from './ui/video-clip.js?v=20261226_350';
 
 // renderMath / hasMathDelimiters dời sang js/core/question.js (re-export để giữ API cũ)
 export { renderMath, hasMathDelimiters };
@@ -25,6 +26,7 @@ export const Practice = {
   filteredQuestions: [],
   currentIndex: 0,
   viewMode: 'single', // 'single' | 'list'
+  session: null,      // phiên học có tổng kết, xem startSession()
   sessionStats: { answered: 0, correct: 0, wrong: 0 },
   userAnswers: {}, // key: question.id -> answer state
   tempTfChoices: {},
@@ -36,6 +38,7 @@ export const Practice = {
   _isPromptingNote: false,
 
   init(containerEl, allQuestions, manifest) {
+    this.session = null;
     this.container = containerEl;
     this.allQuestions = filterIndependentQuestions(allQuestions);
     this.manifest = manifest || null;
@@ -58,6 +61,7 @@ export const Practice = {
   },
 
   resetState() {
+    this.session = null;
     this.sessionStats = { answered: 0, correct: 0, wrong: 0 };
     this.userAnswers = {};
     this.tempTfChoices = {};
@@ -68,7 +72,96 @@ export const Practice = {
     this.currentIndex = 0;
   },
 
+  // --- PHIÊN HỌC: một bộ câu cố định, chỉ xem dạng thẻ, làm hết thì có tổng kết ---
+  /**
+   * @param {Array} questions các câu cần làm, giữ đúng thứ tự
+   * @param {object} opts
+   *   title     tên phiên          offset, total  số câu đã làm trước đó và tổng số câu, để ghi "Câu 7 / 15"
+   *   onAnswer(q, isCorrect)       gọi TRƯỚC khi lưu kết quả câu đó
+   *   onFinish({ total, correct, wrongQuestions })  em bấm "Xem tổng kết"; phiên đã đóng, vùng chứa để trống cho nơi gọi
+   * @returns {boolean} false nếu không có câu nào
+   */
+  startSession(questions, { title = '', offset = 0, total = 0, onAnswer = null, onFinish = null } = {}) {
+    const list = filterIndependentQuestions(questions);
+    if (!list.length) return false;
+    this.resetState();
+    this.session = { title, offset, total: total || offset + list.length, onAnswer, onFinish, backfill: false };
+    this.rawFilteredQuestions = list;
+    this.applyShuffle();
+    this.render();
+    return true;
+  },
+
+  endSession() {
+    if (!this.session) return;
+    this.resetState();
+    this.rawFilteredQuestions = [...this.questions];
+    this.filteredQuestions = [];   // phím mũi tên không vẽ đè lên màn hình tổng kết
+  },
+
+  /** Nút bên phải của thẻ câu hỏi làm gì: 'next' | 'last' | 'skipped' | 'wait' | 'finish'. */
+  nextStep() {
+    const isLast = this.currentIndex >= this.filteredQuestions.length - 1;
+    if (!this.session) return { kind: isLast ? 'last' : 'next', label: 'Câu tiếp' };
+    const open = this.filteredQuestions.map((q, i) => i).filter(i => !this.userAnswers[this.filteredQuestions[i].id]);
+    if (!open.length) return { kind: 'finish', label: 'Xem tổng kết' };
+    const others = open.filter(i => i !== this.currentIndex);
+    if (this.session.backfill && others.length) return { kind: 'skipped', label: `Còn ${open.length} câu chưa làm`, index: others.find(i => i > this.currentIndex) ?? others[0] };
+    if (!isLast) return { kind: 'next', label: 'Câu tiếp' };
+    if (others.length) return { kind: 'skipped', label: `Còn ${open.length} câu chưa làm`, index: others[0] };
+    return { kind: 'wait', label: 'Xem tổng kết' };
+  },
+
+  nextButtonHtml(step) {
+    const icon = { finish: 'fa-flag-checkered', wait: 'fa-flag-checkered', skipped: 'fa-rotate-left' }[step.kind] || 'fa-arrow-right';
+    return `${step.label} <i class="fa-solid ${icon}"></i>`;
+  },
+
+  goNext() {
+    const step = this.nextStep();
+    if (step.kind === 'next') this.safeNavigate('next');
+    else if (step.kind === 'skipped') {
+      this.session.backfill = true;
+      this.currentIndex = step.index;
+      this.render();
+    } else if (step.kind === 'finish') {
+      const { onFinish } = this.session;
+      const wrongQuestions = this.rawFilteredQuestions.filter(q => !this.userAnswers[q.id].isCorrect);
+      const total = this.rawFilteredQuestions.length;
+      this.endSession();
+      onFinish?.({ total, correct: total - wrongQuestions.length, wrongQuestions });
+    }
+  },
+
+  isCardView() {
+    return Boolean(this.session) || this.viewMode === 'single';
+  },
+
+  /** Ghi kết quả một câu. `counted`: có tính vào số câu đúng đang hiện không (Đúng/Sai được 3 ý vẫn tính là đúng). */
+  recordAnswer(q, isCorrect, counted = isCorrect) {
+    this.sessionStats.answered++;
+    if (this.session ? isCorrect : counted) this.sessionStats.correct++;
+    else this.sessionStats.wrong++;
+    try {
+      this.session?.onAnswer?.(q, isCorrect);
+    } catch (e) {
+      console.warn('Lỗi ghi nhận phiên học:', e);
+    }
+    try {
+      Storage.recordPracticeResult(isCorrect, q);
+    } catch (e) {
+      console.warn('Lỗi ghi nhận kết quả luyện tập:', e);
+    }
+    const nextBtn = this.session && this.container?.querySelector('#btn-next-q');
+    if (nextBtn) {
+      const step = this.nextStep();
+      nextBtn.innerHTML = this.nextButtonHtml(step);
+      nextBtn.disabled = step.kind === 'wait';
+    }
+  },
+
   setQuestions(questions) {
+    this.session = null;
     this.questions = filterIndependentQuestions(questions);
     this.rawFilteredQuestions = [...this.questions];
     this.applyShuffle();
@@ -81,6 +174,7 @@ export const Practice = {
   },
 
   filter(grade, topic, lesson, level, excludeMastered = false) {
+    if (this.session) this.endSession();
     this.lastFilter = { grade, topic, lesson, level, excludeMastered };
     let result = Array.isArray(this.questions) ? this.questions : [];
 
@@ -112,6 +206,7 @@ export const Practice = {
   },
 
   setShuffle(shuffleQuestions, shuffleOptions) {
+    if (this.session) this.endSession();
     this.shuffleQuestions = !!shuffleQuestions;
     this.shuffleOptions = !!shuffleOptions;
     this.applyShuffle();
@@ -125,7 +220,7 @@ export const Practice = {
 
   applyShuffle() {
     let list = [...(this.rawFilteredQuestions || this.questions || [])];
-    if (this.shuffleQuestions) {
+    if (this.shuffleQuestions && !this.session) {
       shuffleInPlace(list);
     }
 
@@ -156,6 +251,7 @@ export const Practice = {
 
   render() {
     if (!this.container) return;
+    bindClipButtons(this.container, id => this.filteredQuestions.find(q => q.id === id));
 
     if (this.filteredQuestions.length === 0) {
       this.container.innerHTML = `
@@ -181,7 +277,7 @@ export const Practice = {
       return;
     }
 
-    if (this.viewMode === 'single') {
+    if (this.isCardView()) {
       this.renderSingleQuestion();
     } else {
       this.renderListQuestions();
@@ -190,7 +286,9 @@ export const Practice = {
 
   renderSingleQuestion() {
     const q = this.filteredQuestions[this.currentIndex];
-    const total = this.filteredQuestions.length;
+    const position = (this.session?.offset || 0) + this.currentIndex + 1;
+    const total = this.session?.total || this.filteredQuestions.length;
+    const step = this.nextStep();
     const isBookmarked = Storage.isBookmarked(q.id);
     const userAns = this.userAnswers[q.id];
 
@@ -224,6 +322,7 @@ export const Practice = {
             <button id="btn-toggle-bookmark" class="p-2 rounded-xl transition ${isBookmarked ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-500' : 'bg-slate-100 dark:bg-slate-700 text-slate-400 hover:text-amber-500'}" title="${isBookmarked ? 'Bỏ lưu' : 'Lưu câu hỏi này'}">
               <i class="${isBookmarked ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i>
             </button>
+            ${this.session ? '' : `
             <div class="flex items-center bg-slate-100 dark:bg-slate-700 rounded-xl p-1 text-xs">
               <button id="btn-view-single" class="px-2.5 py-1 rounded-lg ${this.viewMode === 'single' ? 'bg-white dark:bg-slate-800 shadow text-blue-600 font-bold' : 'text-slate-500'}" title="Từng câu">
                 <i class="fa-regular fa-square mr-1"></i>Thẻ
@@ -231,14 +330,15 @@ export const Practice = {
               <button id="btn-view-list" class="px-2.5 py-1 rounded-lg ${this.viewMode === 'list' ? 'bg-white dark:bg-slate-800 shadow text-blue-600 font-bold' : 'text-slate-500'}" title="Danh sách">
                 <i class="fa-solid fa-list mr-1"></i>Danh sách
               </button>
-            </div>
+            </div>`}
           </div>
         </div>
 
         <!-- Tiến độ & Điều hướng nhanh -->
         <div class="pt-4 flex items-center justify-between gap-4">
           <div class="text-sm font-semibold text-slate-700 dark:text-slate-300">
-            Câu <span class="text-blue-600 dark:text-blue-400 text-base font-extrabold">${this.currentIndex + 1}</span> / ${total}
+            ${this.session?.title ? `<span class="block text-xs font-bold text-slate-500 dark:text-slate-400">${escapeHtml(this.session.title)}</span>` : ''}
+            Câu <span class="text-blue-600 dark:text-blue-400 text-base font-extrabold">${position}</span> / ${total}
           </div>
           
           <div class="flex items-center gap-3 text-xs">
@@ -251,7 +351,7 @@ export const Practice = {
           </div>
 
           <div class="w-1/3 max-w-[200px] bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
-            <div class="bg-blue-600 h-full transition-all duration-300" style="width: ${((this.currentIndex + 1) / total) * 100}%"></div>
+            <div class="bg-blue-600 h-full transition-all duration-300" style="width: ${Math.min(100, (position / total) * 100)}%"></div>
           </div>
         </div>
       </div>
@@ -282,8 +382,8 @@ export const Practice = {
           Dùng phím <kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-700 rounded text-slate-600 dark:text-slate-300 font-mono">←</kbd> và <kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-700 rounded text-slate-600 dark:text-slate-300 font-mono">→</kbd> để chuyển câu
         </div>
 
-        <button id="btn-next-q" ${this.currentIndex === total - 1 ? 'disabled' : ''} class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 font-medium text-white text-sm disabled:opacity-40 disabled:cursor-not-allowed transition shadow-md shadow-blue-500/20 flex items-center gap-2">
-          Câu tiếp <i class="fa-solid fa-arrow-right"></i>
+        <button id="btn-next-q" ${step.kind === 'last' || step.kind === 'wait' ? 'disabled' : ''} class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 font-medium text-white text-sm disabled:opacity-40 disabled:cursor-not-allowed transition shadow-md shadow-blue-500/20 flex items-center gap-2">
+          ${this.nextButtonHtml(step)}
         </button>
       </div>
     `;
@@ -337,9 +437,7 @@ export const Practice = {
             <i class="${userAns.isCorrect ? 'fa-solid fa-circle-check text-emerald-500' : 'fa-solid fa-circle-xmark text-rose-500'}"></i>
             ${userAns.isCorrect ? 'Chính xác!' : `Chưa chính xác! Đáp án đúng là: ${escapeHtml(answer)}`}
           </div>
-          <div class="text-xs opacity-90">
-            ${userAns.isCorrect ? 'Bạn đã nắm vững kiến thức câu hỏi này.' : 'Hãy xem lại lý thuyết trong bài để khắc sâu kiến thức.'}
-          </div>
+          ${userAns.isCorrect ? '<div class="text-xs opacity-90">Bạn đã nắm vững kiến thức câu hỏi này.</div>' : clipButtonHtml(q)}
         </div>
       ` : ''}
     `;
@@ -398,6 +496,7 @@ export const Practice = {
           <div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 text-sm">
             <span class="font-bold">Kết quả:</span> Bạn trả lời đúng ${userAns.correctSubCount} / 4 ý. 
             Điểm theo quy chế Bộ GD&ĐT: <span class="font-bold text-blue-600 dark:text-blue-400">${userAns.points} / 1.0 điểm</span>.
+            ${userAns.isCorrect ? '' : `<div>${clipButtonHtml(q)}</div>`}
           </div>
         `}
       </div>
@@ -430,6 +529,7 @@ export const Practice = {
               ${userAns.isCorrect ? 'Chính xác tuyệt đối!' : `Chưa chính xác!`}
             </div>
             <div>Đáp án chuẩn là: <span class="font-bold font-mono px-2 py-0.5 bg-black/10 rounded">${escapeHtml(q.answer)}</span></div>
+            ${userAns.isCorrect ? '' : clipButtonHtml(q)}
           </div>
         ` : ''}
       </div>
@@ -671,9 +771,7 @@ export const Practice = {
         <i class="${isCorrect ? 'fa-solid fa-circle-check text-emerald-500' : 'fa-solid fa-circle-xmark text-rose-500'}"></i>
         ${isCorrect ? 'Chính xác!' : `Chưa chính xác! Đáp án đúng là: ${escapeHtml(correctAns)}`}
       </div>
-      <div class="text-xs opacity-90">
-        ${isCorrect ? 'Bạn đã nắm vững kiến thức câu hỏi này.' : 'Hãy xem lại lý thuyết trong bài để khắc sâu kiến thức.'}
-      </div>
+      ${isCorrect ? '<div class="text-xs opacity-90">Bạn đã nắm vững kiến thức câu hỏi này.</div>' : clipButtonHtml(q)}
     `;
 
     const optionsContainer = optionBtns[0]?.parentElement;
@@ -728,19 +826,12 @@ export const Practice = {
       isCorrect: correctSubCount === 4
     };
 
-    this.sessionStats.answered++;
-    if (correctSubCount >= 3) this.sessionStats.correct++;
-    else this.sessionStats.wrong++;
-    try {
-      Storage.recordPracticeResult(correctSubCount === 4, q);
-    } catch (e) {
-      console.warn('Lỗi ghi nhận kết quả luyện tập:', e);
-    }
+    this.recordAnswer(q, correctSubCount === 4, correctSubCount >= 3);
 
-    const card = this.container.querySelector(`#q-card-${qId}`) || (this.viewMode === 'single' ? this.container : null);
+    const card = this.container.querySelector(`#q-card-${qId}`) || (this.isCardView() ? this.container : null);
     if (card) {
       this.applyTfResult(card, q, choices, correctParts, correctSubCount, points);
-      if (this.viewMode === 'single') this.updateSingleStatsDisplay();
+      if (this.isCardView()) this.updateSingleStatsDisplay();
     } else {
       this.render();
     }
@@ -777,6 +868,7 @@ export const Practice = {
     resultBox.innerHTML = `
       <span class="font-bold">Kết quả:</span> Bạn trả lời đúng ${correctSubCount} / 4 ý. 
       Điểm theo quy chế Bộ GD&ĐT: <span class="font-bold text-blue-600 dark:text-blue-400">${points} / 1.0 điểm</span>.
+      ${correctSubCount === 4 ? '' : `<div>${clipButtonHtml(q)}</div>`}
     `;
     if (checkBtnContainer && checkBtnContainer.parentNode) {
       checkBtnContainer.parentNode.replaceChild(resultBox, checkBtnContainer);
@@ -818,19 +910,12 @@ export const Practice = {
     const isCorrect = checkShortAnswer(val, q.answer);
 
     this.userAnswers[qId] = { input: val, isCorrect };
-    this.sessionStats.answered++;
-    if (isCorrect) this.sessionStats.correct++;
-    else this.sessionStats.wrong++;
-    try {
-      Storage.recordPracticeResult(isCorrect, q);
-    } catch (e) {
-      console.warn('Lỗi ghi nhận kết quả:', e);
-    }
+    this.recordAnswer(q, isCorrect);
 
-    const card = this.container.querySelector(`#q-card-${qId}`) || (this.viewMode === 'single' ? this.container : null);
+    const card = this.container.querySelector(`#q-card-${qId}`) || (this.isCardView() ? this.container : null);
     if (card) {
       this.applyTlnResult(card, q, val, isCorrect);
-      if (this.viewMode === 'single') this.updateSingleStatsDisplay();
+      if (this.isCardView()) this.updateSingleStatsDisplay();
     } else {
       this.render();
     }
@@ -861,6 +946,7 @@ export const Practice = {
       <div class="text-xs opacity-90">
         ${isCorrect ? 'Câu trả lời của bạn trùng khớp hoàn toàn với đáp án chuẩn.' : 'Hãy chú ý định dạng chuỗi, từ khóa hoặc khoảng trắng theo yêu cầu bài học.'}
       </div>
+      ${isCorrect ? '' : clipButtonHtml(q)}
     `;
 
     if (checkBtnContainer && checkBtnContainer.parentNode) {
@@ -912,13 +998,13 @@ export const Practice = {
     const prevBtn = this.container.querySelector('#btn-prev-q');
     const nextBtn = this.container.querySelector('#btn-next-q');
     if (prevBtn) prevBtn.onclick = () => this.safeNavigate('prev');
-    if (nextBtn) nextBtn.onclick = () => this.safeNavigate('next');
+    if (nextBtn) nextBtn.onclick = () => this.goNext();
 
     // Phím tắt mũi tên Trái / Phải để chuyển câu
     if (!this._onPracticeKeyDown) {
       this._onPracticeKeyDown = (e) => {
         // Trình nghe gắn vào window nên vẫn chạy khi đã sang trang khác hoặc khi có cửa sổ che lên
-        if (this.viewMode !== 'single' || !this.container?.offsetParent || document.getElementById('arena3d')) return;
+        if (!this.isCardView() || !this.container?.offsetParent || document.getElementById('arena3d') || isClipOpen()) return;
         const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
         if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
 
@@ -951,15 +1037,7 @@ export const Practice = {
         const correctAns = q.displayAnswer || q.answer || 'A';
         const isCorrect = (chosen === correctAns);
         this.userAnswers[qId] = { chosen, isCorrect };
-        
-        this.sessionStats.answered++;
-        if (isCorrect) this.sessionStats.correct++;
-        else this.sessionStats.wrong++;
-        try {
-          Storage.recordPracticeResult(isCorrect, q);
-        } catch (e) {
-          console.warn('Lỗi ghi nhận kết quả:', e);
-        }
+        this.recordAnswer(q, isCorrect);
 
         this.applyMCQOptionSelection(this.container, q, chosen, correctAns, isCorrect);
         this.updateSingleStatsDisplay();
@@ -1079,15 +1157,7 @@ export const Practice = {
         const correctAns = targetQ.displayAnswer || targetQ.answer || 'A';
         const isCorrect = (chosen === correctAns);
         this.userAnswers[qId] = { chosen, isCorrect };
-
-        this.sessionStats.answered++;
-        if (isCorrect) this.sessionStats.correct++;
-        else this.sessionStats.wrong++;
-        try {
-          Storage.recordPracticeResult(isCorrect, targetQ);
-        } catch (e) {
-          console.warn('Lỗi ghi nhận kết quả:', e);
-        }
+        this.recordAnswer(targetQ, isCorrect);
 
         this.applyMCQOptionSelection(card, targetQ, chosen, correctAns, isCorrect);
       };

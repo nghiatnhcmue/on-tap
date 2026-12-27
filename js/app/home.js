@@ -1,17 +1,17 @@
 /**
  * js/app/home.js — nhóm phương thức `AppHome` của class App (mixin vào App.prototype tại js/app.js).
  */
-import { Storage } from '../storage.js?v=20261226_349';
-import { dbGet } from '../core/db.js?v=20261226_349';
-import { Practice } from '../practice.js?v=20261226_349';
-import { Exam } from '../exam.js?v=20261226_349';
-import { Auth } from '../auth.js?v=20261226_349';
-import { escapeHtml, toNum } from '../utils.js?v=20261226_349';
-import { CloudSync } from '../cloud-sync.js?v=20261226_349';
-import { confirmDialog } from '../ui/dialog.js?v=20261226_349';
-import { showToast } from '../ui/toast.js?v=20261226_349';
-import { getLiveVideo } from './lazy-modules.js?v=20261226_349';
-import { loadEmasiExams, getEmasiExamById, getEmasiExamStats, resolveUserGrade } from '../core/emasi-exams.js?v=20261226_349';
+import { Storage } from '../storage.js?v=20261226_350';
+import { dbGet } from '../core/db.js?v=20261226_350';
+import { Practice } from '../practice.js?v=20261226_350';
+import { Exam } from '../exam.js?v=20261226_350';
+import { Auth } from '../auth.js?v=20261226_350';
+import { escapeHtml, toNum } from '../utils.js?v=20261226_350';
+import { CloudSync } from '../cloud-sync.js?v=20261226_350';
+import { confirmDialog } from '../ui/dialog.js?v=20261226_350';
+import { showToast } from '../ui/toast.js?v=20261226_350';
+import { getLiveVideo } from './lazy-modules.js?v=20261226_350';
+import { loadEmasiExams, getEmasiExamById, getEmasiExamStats, resolveUserGrade } from '../core/emasi-exams.js?v=20261226_350';
 
 export const AppHome = {
   renderHome() {
@@ -54,6 +54,7 @@ export const AppHome = {
     // Hiển thị danh sách nhiệm vụ & bài tập Thầy/Cô đã giao cho lớp của học sinh này
     this.renderStudentAssignedTasks();
 
+    this.renderStudyHomeCard();
     const homeStatsContainer = document.getElementById('home-user-stats');
     if (homeStatsContainer) {
       homeStatsContainer.innerHTML = `
@@ -503,7 +504,7 @@ export const AppHome = {
                   <button type="button" onclick="window.AppInstance.switchTab('practice', 'mockexam')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm">
                     <i class="fa-solid fa-stopwatch"></i> Tự thi thử
                   </button>
-                  <button type="button" data-tab-target="practice" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition">
+                  <button type="button" onclick="window.AppInstance.switchTab('practice', 'questions')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition">
                     <i class="fa-solid fa-book-open"></i> Ôn tập câu hỏi
                   </button>
                 </div>

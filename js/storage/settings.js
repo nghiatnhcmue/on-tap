@@ -2,7 +2,7 @@
  * js/storage/settings.js — phần `SettingsStore` của đối tượng Storage (ghép tại js/storage.js).
  * Phương thức dùng `this` = Storage (facade), nên có thể gọi chéo sang domain khác.
  */
-import { STORAGE_KEYS } from './constants.js?v=20261226_349';
+import { STORAGE_KEYS } from './constants.js?v=20261226_350';
 
 export const SettingsStore = {
   // --- CÀI ĐẶT ---
@@ -107,6 +107,7 @@ export const SettingsStore = {
       userNotes: this.getAllQuestionNotes(),
       videoProgress: this.getAllVideoProgress(),
       arena3d: this.getArena3D(),
+      studyPlan: this.getStudyPlan(),
       updatedAt: new Date().toISOString()
     };
   },
@@ -122,6 +123,7 @@ export const SettingsStore = {
       if (snap.userNotes) localStorage.setItem(STORAGE_KEYS.USER_NOTES, JSON.stringify(snap.userNotes));
       if (snap.videoProgress) localStorage.setItem(STORAGE_KEYS.VIDEO_PROGRESS, JSON.stringify(snap.videoProgress));
       if (snap.arena3d) localStorage.setItem(STORAGE_KEYS.ARENA3D, JSON.stringify(snap.arena3d));
+      if (snap.studyPlan) localStorage.setItem(STORAGE_KEYS.STUDY_PLAN, JSON.stringify(snap.studyPlan));
     } catch (e) {
       console.warn('Error applying user progress snapshot:', e);
     }

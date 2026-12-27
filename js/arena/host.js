@@ -2,12 +2,12 @@
  * js/arena/host.js — phần `ArenaHost` của Arena (ghép tại js/arena.js).
  * Phương thức dùng `this` = Arena, gọi chéo được sang các phần khác.
  */
-import { escapeHtml } from '../utils.js?v=20261226_349';
-import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261226_349';
-import { ICONS } from './ui-kit.js?v=20261226_349';
-import { Storage } from '../storage.js?v=20261226_349';
-import { CloudSync } from '../cloud-sync.js?v=20261226_349';
-import { getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261226_349';
+import { escapeHtml } from '../utils.js?v=20261226_350';
+import { alertDialog, confirmDialog } from '../ui/dialog.js?v=20261226_350';
+import { ICONS } from './ui-kit.js?v=20261226_350';
+import { Storage } from '../storage.js?v=20261226_350';
+import { CloudSync } from '../cloud-sync.js?v=20261226_350';
+import { getQuestionTimeLimitSec } from '../core/arena-engine.js?v=20261226_350';
 
 export const ArenaHost = {
   /** Danh sách học sinh trong phòng chờ (dùng chung cho vẽ lần đầu & cập nhật realtime). */

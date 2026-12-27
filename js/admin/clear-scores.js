@@ -1,10 +1,10 @@
 /**
  * js/admin/clear-scores.js — Xóa toàn bộ điểm thi của mọi lớp (chỉ Admin), luôn tải tệp sao lưu về trước.
  */
-import { Storage } from '../storage.js?v=20261226_349';
-import { CloudSync } from '../cloud-sync.js?v=20261226_349';
-import { alertDialog, promptDialog } from '../ui/dialog.js?v=20261226_349';
-import { localDay } from '../utils.js?v=20261226_349';
+import { Storage } from '../storage.js?v=20261226_350';
+import { CloudSync } from '../cloud-sync.js?v=20261226_350';
+import { alertDialog, promptDialog } from '../ui/dialog.js?v=20261226_350';
+import { localDay } from '../utils.js?v=20261226_350';
 
 const CONFIRM_WORD = 'XOA';
 
